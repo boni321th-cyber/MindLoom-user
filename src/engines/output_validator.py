@@ -856,7 +856,7 @@ class EngineOutputValidator:
                         if not isinstance(value, str) or not value.strip() or len(value.strip()) > 240:
                             return self._blocked("Legal citation required fields are malformed.")
                         record[field] = value.strip()
-                    if not re.fullmatch(r"(?:1[5-9]\\d{2}|20\\d{2}|21\\d{2})", record["year"]):
+                    if not re.fullmatch(r"(?:1[5-9]\d{2}|20\d{2}|21\d{2})", record["year"]):
                         return self._blocked("Legal citation year is outside the supported format.")
                     for field in optional:
                         value = input_payload.get(field)
