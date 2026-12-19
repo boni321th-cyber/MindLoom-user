@@ -37,11 +37,11 @@ class PythonStaticAnalysisTests(unittest.TestCase):
             {"eval", "os.system", "subprocess.run"},
         )
         aliased = analyze_python_source({"code": (
-            "def invoke(command):\\n"
-            "    operating.system(command)\\n"
-            "    launch(command)\\n"
-            "import os as operating\\n"
-            "from subprocess import run as launch\\n"
+            "def invoke(command):\n"
+            "    operating.system(command)\n"
+            "    launch(command)\n"
+            "import os as operating\n"
+            "from subprocess import run as launch\n"
         )})
         self.assertTrue(aliased["ok"])
         self.assertEqual(
