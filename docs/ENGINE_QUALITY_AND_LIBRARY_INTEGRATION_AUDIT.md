@@ -1477,3 +1477,24 @@ tampered turnout result. The checks validate arithmetic under the declared
 method only. They do not authenticate electoral returns, assess electoral
 law, validate survey sampling, establish population representativeness or
 supply substantive social-science interpretation.
+
+
+## Independent validation expansion: Psychology, Finance, Arts/Design and Law
+
+Further bounded recomputation is now included for:
+
+- Psychology / survey methods: reverse-scored Likert items, missing-response
+  counts, totals and means; Cronbach's alpha, sample item variances and total
+  score variance from a rectangular response matrix.
+- Accounting & Finance: cash-conversion-cycle DSO, DIO, DPO and cycle days.
+- Arts & Design: WCAG relative-luminance contrast ratio and AA/AAA threshold
+  flags for supplied foreground/background RGB hex colors.
+- Law: minimum citation-field completeness and exact IRAC section / word-count
+  structure.
+
+The existing output-validator test module now covers valid examples and a
+tampered contrast result. These are mechanical checks only: alpha does not
+prove scale validity or unidimensionality; WCAG text contrast does not assess
+whole-interface accessibility; citation completeness does not verify a case
+or its precedential status; IRAC structure does not assess legal reasoning or
+applicable law.
