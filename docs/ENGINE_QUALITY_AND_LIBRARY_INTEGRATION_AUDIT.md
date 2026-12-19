@@ -1352,7 +1352,9 @@ aliases before checking its sensitive-API indicator list. It covers forms such
 as `import os as operating; operating.system(...)` and
 `from subprocess import run as launch; launch(...)`, as well as direct
 module-qualified calls. The report includes the count of resolved import
-aliases. This is a static review aid, not a sandbox or security certification:
+aliases. The existing analyzer regression test covers both module aliases and
+from-import function aliases, including calls textually preceding import
+statements. This is a static review aid, not a sandbox or security certification:
 dynamic `getattr`, reflection, monkey-patching, indirect dispatch and runtime
 behavior can still evade source-level indicators. Submitted code is never
 imported or executed.
