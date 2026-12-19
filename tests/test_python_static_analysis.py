@@ -69,6 +69,18 @@ class PythonStaticAnalysisTests(unittest.TestCase):
             {finding["api"] for finding in process_apis["findings"]},
             {"os.execv", "asyncio.create_subprocess_shell", "subprocess.getoutput"},
         )
+        destructive = analyze_python_source({"code": (
+            "import builtins as runtime\n"
+            "import shutil as files\n"
+            "from pathlib import Path as ItemPath\n"
+            "runtime.eval(user_input)\n"
+            "files.rmtree(target)\n"
+            "ItemPath.unlink(path)\n"
+        )})
+        self.assertEqual(
+            {finding["api"] for finding in destructive["findings"]},
+            {"builtins.eval", "shutil.rmtree", "pathlib.Path.unlink"},
+        )
 
     def test_invalid_syntax_is_reported_as_analysis_result(self):
         result = analyze_python_source({"code": "def broken(:\n    pass"})
