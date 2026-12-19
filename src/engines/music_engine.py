@@ -47,7 +47,7 @@ def _music_chord_analysis(payload):
         return {
             "ok": True, "input_notes": notes,
             "pitch_classes": sorted({int(item.pitchClass) for item in parsed}),
-            "pitch_class_names": [music_chord.pitchClasses],
+            "pitch_class_names": list(music_chord.pitchClasses),
             "common_name": music_chord.commonName,
             "pitched_common_name": music_chord.pitchedCommonName,
             "normal_order": list(music_chord.normalOrder),
