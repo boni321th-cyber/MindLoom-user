@@ -303,6 +303,27 @@ class EngineOutputValidatorTests(unittest.TestCase):
             "daily_loads": [10, 20, 30, 40, 50, 60, 70]
         })["release_decision"], "blocked_invalid_output")
 
+    def test_astronomy_and_music_frequency_outputs_are_independently_recomputed(self):
+        orbit = self.validator.validate("kepler_orbital_period", {
+            "ok": True, "orbital_period_seconds": 31558196.018,
+            "orbital_period_days": 365.256, "orbital_period_years": 1.000038},
+            {"semi_major_axis_au": 1.0, "central_mass_solar": 1.0})
+        self.assertEqual(orbit["release_decision"], "ready_with_checks")
+        midi = self.validator.validate("midi_pitch_frequency", {
+            "ok": True, "midi_note": 69, "note_name": "A4",
+            "frequency_hz": 440.0, "concert_a_hz": 440.0},
+            {"midi_note": 69})
+        self.assertEqual(midi["release_decision"], "ready_with_checks")
+        tuned = self.validator.validate("midi_pitch_frequency", {
+            "ok": True, "midi_note": 60, "note_name": "C4",
+            "frequency_hz": 261.6255653005986, "concert_a_hz": 442.0},
+            {"midi_note": 60, "concert_a_hz": 442.0})
+        self.assertEqual(tuned["release_decision"], "ready_with_checks")
+        bad = dict(midi, frequency_hz=432.0)
+        self.assertEqual(self.validator.validate("midi_pitch_frequency", bad, {
+            "midi_note": 69
+        })["release_decision"], "blocked_invalid_output")
+
     def test_history_and_training_capabilities_are_independently_recomputed(self):
         chronology_inputs = {"events": [
             {"label": "Later", "date": "2020-02-01", "source": "Source B"},
