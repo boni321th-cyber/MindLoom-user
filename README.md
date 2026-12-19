@@ -1851,3 +1851,12 @@ already in its optional worker profile; none is required by the base API.
 These are bounded specialist tools, not claims that every topic in those
 subjects is fully covered. See the engine quality audit and scientific library
 roadmap for assumptions, remaining gaps and validation limits.
+
+
+### Biology and Electronics capability updates
+
+Biology now supports bounded Biopython DNA translation with an explicit
+reading frame and genetic-code table. Electronics now supports SciPy frequency
+response analysis for an ideal first-order RC low-pass filter. Both
+capabilities are exposed through the question router and bounded output
+validator; assumptions and limitations are documented in the engine audit.
