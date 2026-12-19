@@ -13,6 +13,7 @@ from rq.job import Job
 from rq.serializers import JSONSerializer
 
 QUEUE_NAME = "mindloom-lessons"
+ASSESSMENT_QUEUE_NAME = "mindloom-assessments"
 JOB_TIMEOUT_SECONDS = 150
 RESULT_TTL_SECONDS = 900
 FAILURE_TTL_SECONDS = 86400
@@ -137,3 +138,40 @@ def fetch_lesson_job(job_id: str) -> Job | None:
         if isinstance(exc, NoSuchJobError):
             return None
         raise RuntimeError("The asynchronous job queue is temporarily unavailable.") from exc
+
+
+def _assessment_queue() -> Queue:
+    return Queue(
+        ASSESSMENT_QUEUE_NAME, connection=_connection(), serializer=JSONSerializer,
+        default_timeout=JOB_TIMEOUT_SECONDS,
+    )
+
+
+def check_assessment_queue() -> None:
+    """Fail early before consuming quota if the assessment queue is unavailable."""
+    _connection().close()
+
+
+def enqueue_assessment_job(session_id: str, skill_key: str | None, owner_id: str) -> Job:
+    """Queue an owner-scoped assessment task without passing access tokens."""
+    if not isinstance(session_id, str) or not isinstance(owner_id, str) or not owner_id:
+        raise RuntimeError("Invalid asynchronous assessment job payload.")
+    return _assessment_queue().enqueue_call(
+        func="src.job_tasks.generate_assessment_job",
+        args=(session_id, skill_key, owner_id),
+        timeout=JOB_TIMEOUT_SECONDS,
+        result_ttl=RESULT_TTL_SECONDS,
+        failure_ttl=FAILURE_TTL_SECONDS,
+        meta={"owner_id": owner_id},
+    )
+
+
+def fetch_assessment_job(job_id: str) -> Job | None:
+    """Fetch only from the assessment queue's Redis connection."""
+    try:
+        return Job.fetch(job_id, connection=_connection(), serializer=JSONSerializer)
+    except Exception as exc:
+        from rq.exceptions import NoSuchJobError
+        if isinstance(exc, NoSuchJobError):
+            return None
+        raise RuntimeError("The asynchronous assessment queue is temporarily unavailable.") from exc
