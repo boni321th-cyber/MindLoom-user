@@ -1515,3 +1515,15 @@ Regression coverage includes valid results and a tampered harmony output.
 These checks validate arithmetic and output integrity only. They do not
 establish causality, social fairness, palette quality or whole-interface
 accessibility.
+
+
+## Philosophy & Ethics: formal reasoning verification
+
+Independent output checks now cover propositional truth tables (including
+tautology/contradiction/contingency classification), propositional argument
+validity with explicit counterexamples, and the structure of supplied
+premises/conclusion/inferential-link records. The bounded parser accepts the
+engine's documented propositional grammar only, with a maximum of eight
+variables. No Python expression evaluation is used. These checks do not
+interpret natural language or establish premise truth, soundness, moral
+correctness, predicate logic or modal logic.
