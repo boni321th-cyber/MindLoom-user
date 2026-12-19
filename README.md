@@ -1838,3 +1838,15 @@ SciPy, Pint, RDKit, ChemPy, Cantera, Biopython, GeographicLib, Astropy and
 Skyfield) from optional packages that are only inventoried or planned. A
 registered engine or discoverable package is not proof of complete subject
 expertise or production integration.
+
+
+### Additional subject-engine capabilities
+
+The latest engine batch adds NetworkX-based project critical-path analysis
+(Business & Management), statsmodels OLS regression (Statistics), Shapely
+planar polygon topology validation (Geography), and music21 chord analysis
+(Music). Each library is imported only when its named capability runs and is
+already in its optional worker profile; none is required by the base API.
+These are bounded specialist tools, not claims that every topic in those
+subjects is fully covered. See the engine quality audit and scientific library
+roadmap for assumptions, remaining gaps and validation limits.
