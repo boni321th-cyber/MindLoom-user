@@ -7,7 +7,7 @@ from redis import Redis
 from rq import Queue, Worker
 from rq.serializers import JSONSerializer
 
-from src.job_queue import QUEUE_NAME
+from src.job_queue import ASSESSMENT_QUEUE_NAME, QUEUE_NAME
 
 
 def main() -> None:
@@ -19,8 +19,11 @@ def main() -> None:
         socket_timeout=2, health_check_interval=30,
     )
     connection.ping()
-    queue = Queue(QUEUE_NAME, connection=connection, serializer=JSONSerializer)
-    worker = Worker([queue], connection=connection, serializer=JSONSerializer)
+    queues = [
+        Queue(name, connection=connection, serializer=JSONSerializer)
+        for name in (QUEUE_NAME, ASSESSMENT_QUEUE_NAME)
+    ]
+    worker = Worker(queues, connection=connection, serializer=JSONSerializer)
     worker.work(with_scheduler=False)
 
 
