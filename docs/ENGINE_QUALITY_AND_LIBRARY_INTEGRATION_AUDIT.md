@@ -1343,3 +1343,16 @@ hardened: request data may select only canonical installed English model
 package names, never an arbitrary filesystem path or custom model directory.
 No model is downloaded automatically. No new test fixtures or hardcoded
 topic banks were added in this batch.
+
+
+## Python static-analysis alias-resolution hardening (2026-12-19)
+
+The Computer Science Python AST analyzer now resolves straightforward imported
+aliases before checking its sensitive-API indicator list. It covers forms such
+as `import os as operating; operating.system(...)` and
+`from subprocess import run as launch; launch(...)`, as well as direct
+module-qualified calls. The report includes the count of resolved import
+aliases. This is a static review aid, not a sandbox or security certification:
+dynamic `getattr`, reflection, monkey-patching, indirect dispatch and runtime
+behavior can still evade source-level indicators. Submitted code is never
+imported or executed.
