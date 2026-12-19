@@ -378,17 +378,43 @@ def main() -> int:
       "subjects_without_prompt_coverage":sorted(set(core.subjects)-set(all_cases)),
       "subject_count":len(all_cases),"registered_engine_count":len(core.subjects),
       "registered_engines":list(core.subjects),"lesson_generator":"AIEngine.generate_lesson",
-      "scope_note":"This measures the shared AI lesson generator. Subject-engine registration is not execution. Automated scores assess structure only. Factual correctness needs independent subject-expert review; actual learning gain needs student pre/post assessment.",
+      "scope_note":"For every ephemeral topic prompt, the benchmark first executes the registered subject engine domain_query capability, then separately measures the shared AI lesson generator. The retrieval result is recorded but is not treated as a citation or injected into the lesson. Automated scores assess structure only. Factual correctness needs independent subject-expert review; actual learning gain needs student pre/post assessment.",
       "test_inputs_persisted_as_knowledge":False,"human_review_rubric":human_review_template(),"cases":[]}
     for subject,questions in all_cases.items():
       for index,question in enumerate(questions,1):
         level=("beginner","intermediate","advanced")[(index-1)%3]
         language="Bengali" if subject=="bangla" else "English"
+        engine_started=time.monotonic()
+        try:
+          engine_query=core.route(subject,"domain_query",{"query":question})
+        except Exception as exc:
+          engine_query={"ok":False,"status":"benchmark_engine_query_exception",
+                        "error":type(exc).__name__}
+        engine_query_elapsed=round(time.monotonic()-engine_started,3)
+        engine_payload=engine_query.get("result") if isinstance(engine_query,dict) else None
+        engine_query_ok=(
+          isinstance(engine_query,dict) and engine_query.get("ok") is True
+          and engine_query.get("status")=="executed"
+          and isinstance(engine_payload,dict) and engine_payload.get("ok") is True
+        )
+        engine_matches=engine_payload.get("matches",[]) if isinstance(engine_payload,dict) else []
+        if not isinstance(engine_matches,list):
+          engine_matches=[]
+        engine_query_record={
+          "executed":bool(engine_query_ok),
+          "capability":"domain_query",
+          "engine_version":engine_query.get("engine_version") if isinstance(engine_query,dict) else None,
+          "execution_status":engine_query.get("status") if isinstance(engine_query,dict) else "invalid_response",
+          "evidence_status":engine_payload.get("status") if isinstance(engine_payload,dict) else None,
+          "approved_matches":len(engine_matches),
+          "shared_rag_status":engine_payload.get("shared_rag_status") if isinstance(engine_payload,dict) else None,
+          "elapsed_seconds":engine_query_elapsed,
+        }
         started=time.monotonic()
         lesson=ai.generate_lesson(subject=subject,topic=question,voice_lang=language,
                                   level=level,reference=None,
                                   intent="analyze" if index%3==0 else "explain")
-        elapsed=round(time.monotonic()-started,3)
+        lesson_elapsed=round(time.monotonic()-started,3)
         usable=isinstance(lesson,dict) and isinstance(lesson.get("steps"),list)
         assessment=assess_lesson_structure(lesson,level) if usable else {
           "checks":{},"score":0,"max_score":5,
@@ -396,16 +422,21 @@ def main() -> int:
         fallback=not usable or lesson.get("_model")=="fallback" or lesson.get("_reason") is not None
         report["cases"].append({"subject":subject,"round":index,"question":question,
           "level":level,"language":language,"registered_subject_engine":subject in core.subjects,
-          "subject_engine_executed_for_lesson":False,"lesson_generated":usable,
+          "subject_engine_executed_for_lesson":False,
+          "subject_engine_query":engine_query_record,
+          "lesson_generated":usable,
           "fallback_or_unavailable":bool(fallback),"model":lesson.get("_model") if usable else None,
           "source_supported":bool(lesson.get("_source_supported",False)) if usable else False,
           "grounded":bool(lesson.get("_grounded",False)) if usable else False,
-          "structure_assessment":assessment,"elapsed_seconds":elapsed,
+          "structure_assessment":assessment,"elapsed_seconds":round(engine_query_elapsed+lesson_elapsed,3),
           "lesson":lesson if usable else None,"human_review":human_review_template()})
-        print(f"[{subject} {index}/{len(questions)}] {'GENERATED' if usable else 'FAILED'}; structure {assessment['score']}/5 ({elapsed}s)",flush=True)
+        print(f"[{subject} {index}/{len(questions)}] engine={'OK' if engine_query_ok else 'FAILED'}; evidence={engine_query_record['evidence_status']}; lesson={'GENERATED' if usable else 'FAILED'}; structure {assessment['score']}/5 ({engine_query_elapsed+lesson_elapsed:.3f}s)",flush=True)
     cases=report["cases"]
     report["summary"]={"total":len(cases),"generated":sum(c["lesson_generated"] for c in cases),
       "failed":sum(not c["lesson_generated"] for c in cases),
+      "subject_engine_queries_executed":sum(c["subject_engine_query"]["executed"] for c in cases),
+      "subject_engine_query_failures":sum(not c["subject_engine_query"]["executed"] for c in cases),
+      "topics_with_approved_evidence":sum(c["subject_engine_query"]["approved_matches"] > 0 for c in cases),
       "fallback_or_unavailable":sum(c["fallback_or_unavailable"] for c in cases),
       "average_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases)/len(cases),3) if cases else 0,
       "structure_score_max":5,"human_review_completed":0,"learning_gain_measured":False,
@@ -413,7 +444,7 @@ def main() -> int:
        "generated":sum(c["subject"]==s and c["lesson_generated"] for c in cases),
        "mean_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases if c["subject"]==s)/max(1,sum(c["subject"]==s for c in cases)),3)}
        for s in all_cases},
-      "pass_semantics":"Generated means a lesson object was returned. Structure score does not certify factual accuracy, expertise, audio quality or learning gain."}
+      "pass_semantics":"Engine query success means the subject engine executed its domain_query capability; approved evidence count is reported separately. Generated means a lesson object was returned. Structure score does not certify factual accuracy, expertise, audio quality or learning gain."}
     Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report["summary"],ensure_ascii=False,indent=2))
     return 0 if report["summary"]["failed"]==0 else 1
