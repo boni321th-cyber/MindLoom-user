@@ -596,9 +596,89 @@ def _hypothesis_test(payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "error": "invalid_hypothesis_test_inputs"}
 
 
+
+def _ordinary_least_squares(payload: dict[str, Any]) -> dict[str, Any]:
+    """Fit a bounded OLS model with statsmodels; report diagnostics, not causality."""
+    try:
+        raw_y, raw_x = payload["y"], payload["x"]
+        if not isinstance(raw_y, list) or not 3 <= len(raw_y) <= 10000:
+            raise ValueError("y_must_contain_3_to_10000_observations")
+        if not isinstance(raw_x, list) or len(raw_x) != len(raw_y):
+            raise ValueError("x_rows_must_match_y_observations")
+        if not raw_x or not isinstance(raw_x[0], list):
+            raise ValueError("x_must_be_a_rectangular_numeric_matrix")
+        width = len(raw_x[0])
+        if not 1 <= width <= 20 or any(not isinstance(row, list) or len(row) != width for row in raw_x):
+            raise ValueError("x_must_have_1_to_20_consistent_predictors")
+        y = _numeric_list(raw_y, minimum=3, maximum=10000)
+        x = [[_number(value, f"x_{i}_{j}") for j, value in enumerate(row)]
+             for i, row in enumerate(raw_x)]
+        include_intercept = payload.get("include_intercept", True)
+        if not isinstance(include_intercept, bool):
+            raise ValueError("include_intercept_must_be_boolean")
+        names = payload.get("feature_names")
+        if names is None:
+            names = [f"x{index + 1}" for index in range(width)]
+        if (not isinstance(names, list) or len(names) != width
+                or any(not isinstance(name, str) or not name.strip() or len(name) > 80
+                       for name in names) or len(set(names)) != len(names)):
+            raise ValueError("feature_names_must_be_unique_nonempty_labels")
+        parameter_count = width + int(include_intercept)
+        if len(y) <= parameter_count:
+            raise ValueError("observations_must_exceed_parameter_count")
+        try:
+            import statsmodels.api as sm
+        except ImportError:
+            return {"ok": False, "error": "statsmodels_unavailable",
+                    "dependency": "requirements-optional/data-analytics.txt"}
+        design = sm.add_constant(x, has_constant="add") if include_intercept else x
+        model = sm.OLS(y, design, missing="raise")
+        fitted = model.fit()
+        if int(fitted.model.rank) != parameter_count:
+            raise ValueError("design_matrix_is_rank_deficient")
+        coefficients = [float(value) for value in fitted.params]
+        standard_errors = [float(value) for value in fitted.bse]
+        p_values = [float(value) for value in fitted.pvalues]
+        confidence = fitted.conf_int()
+        intervals = [[float(row[0]), float(row[1])] for row in confidence]
+        metrics = {
+            "r_squared": float(fitted.rsquared),
+            "adjusted_r_squared": float(fitted.rsquared_adj),
+            "f_statistic": float(fitted.fvalue) if fitted.fvalue is not None else None,
+            "f_p_value": float(fitted.f_pvalue) if fitted.f_pvalue is not None else None,
+            "residual_standard_error": float(math.sqrt(fitted.mse_resid)),
+        }
+        values = coefficients + standard_errors + p_values + [
+            value for interval in intervals for value in interval
+        ] + [value for value in metrics.values() if value is not None]
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("model_output_not_finite")
+        labels = (["intercept"] if include_intercept else []) + names
+        return {
+            "ok": True, "n_observations": len(y), "parameter_count": parameter_count,
+            "coefficients": dict(zip(labels, coefficients)),
+            "standard_errors": dict(zip(labels, standard_errors)),
+            "p_values": dict(zip(labels, p_values)),
+            "confidence_intervals_95": {
+                label: interval for label, interval in zip(labels, intervals)
+            },
+            "model_metrics": metrics,
+            "method": "ordinary least squares (statsmodels)",
+            "limitations": "OLS association model only. Check residual assumptions, influential observations, heteroscedasticity, multicollinearity, sampling design and multiple testing. Coefficients and p-values do not establish causality or justify extrapolation.",
+            "tool": "statsmodels",
+            "tool_version": __import__("statsmodels").__version__,
+        }
+    except (KeyError, TypeError, ValueError, OverflowError, ZeroDivisionError) as exc:
+        return {"ok": False, "error": str(exc)[:160]}
+
+
 class StatisticsEngine(SourceGroundedSubjectEngine):
     def __init__(self):
-        super().__init__("statistics", "Statistics", version="0.5.0")
+        super().__init__("statistics", "Statistics", version="0.6.0")
+        self.declare_capability(CapabilitySpec(
+            "ordinary_least_squares",
+            "Fit a bounded ordinary least-squares regression with statsmodels diagnostics and confidence intervals",
+            lambda: _ordinary_least_squares, ("y", "x"), version="1.0.0"))
         self.declare_capability(CapabilitySpec(
             "descriptive_statistics", "Mean, median, mode, variance and standard deviation",
             lambda: _describe, ("values",), version="1.1.0"))
