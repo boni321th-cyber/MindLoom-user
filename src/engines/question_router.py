@@ -110,6 +110,26 @@ _ENGINE_CONTRACTS["arts_design"].update({
     "hsl_color_harmony": ({"color"}, set()),
     "palette_contrast_audit": ({"foregrounds", "background"}, set()),
 })
+_ENGINE_CONTRACTS["geography"].update({
+    "planar_polygon_topology": ({"coordinates"}, set()),
+})
+_ENGINE_CONTRACTS["statistics"].update({
+    "ordinary_least_squares": ({"y", "x"}, {"include_intercept", "feature_names"}),
+})
+_ENGINE_CONTRACTS["business_management"].update({
+    "project_critical_path": ({"activities"}, set()),
+})
+_ENGINE_CONTRACTS["music"].update({
+    "music_chord_analysis": ({"notes"}, set()),
+})
+_ENGINE_CONTRACTS["astronomy"].update({
+    "celestial_coordinate_transform": (
+        {"source_frame", "target_frame", "longitude_deg", "latitude_deg"}, set()),
+    "tle_satellite_observation": (
+        {"tle_line1", "tle_line2", "observed_at", "observer_latitude_deg",
+         "observer_longitude_deg", "observer_elevation_m"}, set()),
+})
+
 _ENGINE_CONTRACTS["business_management"].update({
     "break_even_analysis": ({"fixed_cost", "price_per_unit", "variable_cost_per_unit"}, set()),
     "unit_economics": ({"acquisition_spend", "new_customers", "monthly_revenue_per_customer",
