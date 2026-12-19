@@ -1919,3 +1919,17 @@ filesystem deletion APIs (`os.remove/unlink/rmdir`, `shutil.rmtree` and
 existing conservative alias resolver can safely resolve them. These findings
 are review indicators only: they do not establish malicious intent, perform
 data-flow/path analysis, or replace sandboxing and filesystem permissions.
+
+
+### Independent specialist-calculation validation
+
+The output validator now recomputes selected deterministic capabilities from
+their original inputs for Accounting & Finance (financial ratios, straight-line
+depreciation and discounted cash flow), Engineering (axial-member response,
+central-load simply supported beam and linear thermal expansion), History
+(chronology ordering and duplicate dates), and Health & Sports Science
+(session-RPE load). Timeline interval arithmetic is also checked independently.
+Incorrect numeric fields or chronology output are blocked rather than released
+as checked results. These are model-specific calculations with stated
+assumptions, not professional financial, engineering, historical-source,
+medical or training approval.
