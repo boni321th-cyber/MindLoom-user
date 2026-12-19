@@ -316,7 +316,7 @@ class EngineOutputValidatorTests(unittest.TestCase):
         self.assertEqual(midi["release_decision"], "ready_with_checks")
         tuned = self.validator.validate("midi_pitch_frequency", {
             "ok": True, "midi_note": 60, "note_name": "C4",
-            "frequency_hz": 261.6255653005986, "concert_a_hz": 442.0},
+            "frequency_hz": 262.81477241560134, "concert_a_hz": 442.0},
             {"midi_note": 60, "concert_a_hz": 442.0})
         self.assertEqual(tuned["release_decision"], "ready_with_checks")
         bad = dict(midi, frequency_hz=432.0)
