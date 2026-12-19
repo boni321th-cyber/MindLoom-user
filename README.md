@@ -72,6 +72,11 @@ diagram or visualization tool is never a separate subject engine. Engines are
 loaded lazily, and optional scientific packages must not be imported or
 installed during API startup.
 
+Computer Science includes bounded Python AST inspection and optional SQL AST
+analysis via SQLGlot (`requirements-optional/computer-science.txt`). SQL is
+parsed but never executed or sent to a database; SQL AST results are structural
+review outputs, not a query-safety certification.
+
 
 
 ### Provider Usage Telemetry
