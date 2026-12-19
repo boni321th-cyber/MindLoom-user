@@ -1966,3 +1966,12 @@ HSL hue-rotation and multi-color WCAG text-contrast verification. These
 calculations remain descriptive/mechanical: cross-tabs do not establish
 causation, diversity indices do not measure social fairness, and color
 contrast alone does not certify a complete interface as accessible.
+
+
+### Philosophy & Ethics verification
+
+The validator now independently evaluates bounded propositional truth tables
+and propositional argument validity over truth assignments, and verifies
+argument-structure field integrity. This is formal truth-functional logic
+only; it does not translate natural language, prove real-world premise truth,
+cover predicate/modal logic, or establish soundness.
