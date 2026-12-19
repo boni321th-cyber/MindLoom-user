@@ -1235,3 +1235,32 @@ The existing ephemeral 190-prompt benchmark was previously only generating lesso
 The benchmark now performs a separate GlobalCore.route(subject, domain_query, {query: topic}) call for every prompt before lesson generation. Each case records whether the subject engine executed, engine version, retrieval evidence status, approved match count and shared-RAG status. The summary reports successful subject-engine queries, failures and prompts with approved evidence independently of lesson generation.
 
 Prompts remain ephemeral evaluation inputs only. The benchmark does not ingest them, save them as lessons, or create topic-specific capabilities. The subject engine query and lesson-generation paths are measured separately; a successful query means the retrieval capability ran, not that it found evidence or proved the generated lesson correct. The benchmark still does not exercise every structured scientific calculator with domain-valid numeric payloads. Those capabilities require separate input-driven verification, and the human rubric must be completed by subject experts before factual/pedagogical quality claims.
+
+
+## 1,000-prompt subject-engine stress evaluation (2026-12-19)
+
+Added `tests/subject_engine_stress_benchmark.py`. It builds a balanced suite
+of 1,000 unique topic-task prompts: 40 for each of the 25 registered subject
+engines. The prompts are generated at runtime from the existing 190
+ephemeral topic seeds and ten evaluation lenses (prerequisites, mechanism,
+comparison, worked example, boundary conditions, transfer, misconception
+diagnosis, evidence/uncertainty, derivation and cross-domain connection).
+The fixture creates no subject-engine topics, curriculum entries, saved
+lessons or knowledge passages.
+
+Every pull-request CI unit-test run now executes the 1,000 prompts through
+`GlobalCore.route(subject, "domain_query", ...)`. The artifact records
+per-subject route success/failure, evidence-found versus no-approved-evidence,
+shared-RAG availability/errors, engine versions and p50/p95/max route latency.
+This is a retrieval/routing stress test: it does not prove the subject engine
+can independently teach or solve every topic.
+
+The manual workflow can also run 1,000 sequential AI lesson generations with
+`live_lessons=true` (default), requiring the repository `GROQ_API_KEY`
+secret and sufficient provider quota. The report captures generation/fallback
+rates, five structural checks, per-subject latency and up to three weakest
+lesson samples per subject with the 16-dimension human-review rubric left
+unscored. Full live output, factual correctness, spoken-audio pronunciation,
+visual alignment and student learning gain still require human or learner
+evaluation. The 1,000 prompts are 1,000 distinct task prompts derived from 190
+underlying seed concepts, not 1,000 wholly independent base concepts.
