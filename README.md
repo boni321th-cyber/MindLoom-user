@@ -1791,3 +1791,8 @@ Guest requests without an Authorization header remain allowed; a supplied Bearer
 The audit branch adds a deployment guard: `GlobalCore.health()` checks discoverability of all 25 mapped engine modules plus the shared cross-discipline module without eagerly importing heavy scientific packages. `GET /api/health` reports `degraded` if any required module is missing. This checks packaged module presence, not complete capability execution. The audit branch also retains its earlier Supabase publishable-key environment fallback and distinct 401/403 handling. See `docs/PRODUCTION_ENGINE_ROUTING_AUDIT.md` for exact inspected blob SHAs and limitations.
 
 The public `/api/health/libraries` inventory now reports each optional package's `light`, `medium`, `heavy` or `mixed` deployment tier and execution location. It includes discoverability checks for PyVista/VTK, meshio, trimesh, Dask and Zarr. Availability remains inventory-only and is not represented as engine integration.
+
+
+### Durable assessment worker (2026-12-19)
+
+Authenticated clients can submit `POST /api/jobs/assessment` and poll `GET /api/jobs/assessment/{job_id}`. Assessment generation runs on the dedicated `mindloom-assessments` RQ queue, shares the existing Redis worker process, revalidates that the lesson session belongs to the requesting student, and persists the validated question set before returning a finished job result. The original synchronous `POST /api/assessment/generate` remains supported. Configure Redis and run `python -m src.job_worker` as a separate worker process. Assessment jobs consume quota at enqueue time and currently have no idempotency-key replay or automatic retry policy; see `docs/SCALING_AND_CAPACITY.md`.
