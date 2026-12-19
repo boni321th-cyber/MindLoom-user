@@ -1032,8 +1032,8 @@ class EngineOutputValidator:
                     def parse_proposition(expression):
                         if not isinstance(expression, str) or not expression.strip() or len(expression) > 500:
                             raise ValueError("invalid_expression")
-                        tokens = re.findall(r"\\s*(<->|->|\\bAND\\b|\\bOR\\b|\\bNOT\\b|\\bXOR\\b|[A-Z]|\\(|\\))", expression.upper())
-                        if "".join(tokens).replace(" ", "") != re.sub(r"\\s+", "", expression.upper()):
+                        tokens = re.findall(r"\s*(<->|->|\bAND\b|\bOR\b|\bNOT\b|\bXOR\b|[A-Z]|\(|\))", expression.upper())
+                        if "".join(tokens).replace(" ", "") != re.sub(r"\s+", "", expression.upper()):
                             raise ValueError("unsupported_token")
                         variables = sorted({token for token in tokens if re.fullmatch(r"[A-Z]", token)})
                         if not variables or len(variables) > 8:
