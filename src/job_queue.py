@@ -30,6 +30,11 @@ def _connection() -> Redis:
     return client
 
 
+def check_lesson_queue() -> None:
+    """Fail early before quota consumption if the shared queue is unavailable."""
+    _connection().close()
+
+
 def _queue() -> Queue:
     return Queue(
         QUEUE_NAME, connection=_connection(), serializer=JSONSerializer,
@@ -42,16 +47,14 @@ def enqueue_lesson_job(payload: dict[str, Any], owner_id: str) -> Job:
     if not isinstance(payload, dict) or not isinstance(owner_id, str) or not owner_id:
         raise RuntimeError("Invalid asynchronous lesson job payload.")
     queue = _queue()
-    job = queue.enqueue(
-        "src.job_tasks.generate_lesson_job",
-        payload,
-        owner_id,
-        job_timeout=JOB_TIMEOUT_SECONDS,
+    job = queue.enqueue_call(
+        func="src.job_tasks.generate_lesson_job",
+        args=(payload, owner_id),
+        timeout=JOB_TIMEOUT_SECONDS,
         result_ttl=RESULT_TTL_SECONDS,
         failure_ttl=FAILURE_TTL_SECONDS,
+        meta={"owner_id": owner_id},
     )
-    job.meta["owner_id"] = owner_id
-    job.save_meta()
     return job
 
 
