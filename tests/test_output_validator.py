@@ -256,6 +256,36 @@ class EngineOutputValidatorTests(unittest.TestCase):
             "color": "#FF0000"
         })["release_decision"], "blocked_invalid_output")
 
+    def test_philosophy_logic_outputs_are_independently_recomputed(self):
+        truth = self.validator.validate("propositional_truth_table", {
+            "ok": True, "variables": ["P", "Q"],
+            "rows": [{"P": False, "Q": False, "result": True},
+                     {"P": False, "Q": True, "result": True},
+                     {"P": True, "Q": False, "result": True},
+                     {"P": True, "Q": True, "result": True}],
+            "classification": "tautology"}, {"expression": "P OR NOT P"})
+        self.assertEqual(truth["release_decision"], "ready_with_checks")
+        argument_inputs = {"premises": ["P -> Q", "P"], "conclusion": "Q"}
+        argument = self.validator.validate("propositional_argument_validity", {
+            "ok": True, "valid": True, "classification": "valid",
+            "variables": ["P", "Q"], "counterexamples": []}, argument_inputs)
+        self.assertEqual(argument["release_decision"], "ready_with_checks")
+        structure_inputs = {"premises": ["All humans are mortal.", "Socrates is human."],
+                            "conclusion": "Socrates is mortal.",
+                            "inferential_link": "Modus ponens with a universal premise."}
+        structure = self.validator.validate("argument_structure", {
+            "ok": True, "premises": structure_inputs["premises"],
+            "conclusion": structure_inputs["conclusion"],
+            "inferential_link": structure_inputs["inferential_link"],
+            "premise_count": 2, "structure_complete": True}, structure_inputs)
+        self.assertEqual(structure["release_decision"], "ready_with_checks")
+        invalid = dict(argument, valid=False, classification="invalid",
+                       counterexamples=[{"P": True, "Q": False,
+                                         "premises": [True, True], "conclusion": False}])
+        self.assertEqual(self.validator.validate("propositional_argument_validity", invalid, {
+            "premises": ["P -> Q", "P"], "conclusion": "Q"
+        })["release_decision"], "blocked_invalid_output")
+
     def test_history_and_training_capabilities_are_independently_recomputed(self):
         chronology_inputs = {"events": [
             {"label": "Later", "date": "2020-02-01", "source": "Source B"},
