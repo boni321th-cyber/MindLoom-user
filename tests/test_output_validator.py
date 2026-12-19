@@ -284,6 +284,25 @@ class EngineOutputValidatorTests(unittest.TestCase):
             "premises": ["P -> Q", "P"], "conclusion": "Q"
         })["release_decision"], "blocked_invalid_output")
 
+    def test_weekly_training_and_inventory_turnover_recomputation(self):
+        weekly = self.validator.validate("weekly_training_load_summary", {
+            "ok": True, "daily_loads": [10, 20, 30, 40, 50, 60, 70],
+            "weekly_load": 280.0, "mean_daily_load": 40.0,
+            "population_standard_deviation": 20.0, "training_monotony": 2.0,
+            "training_strain": 560.0},
+            {"daily_loads": [10, 20, 30, 40, 50, 60, 70]})
+        self.assertEqual(weekly["release_decision"], "ready_with_checks")
+        inventory = self.validator.validate("inventory_turnover", {
+            "ok": True, "average_inventory": 25.0, "inventory_turnover": 4.0,
+            "days_inventory_outstanding": 91.25},
+            {"cost_of_goods_sold": 100, "opening_inventory": 20,
+             "closing_inventory": 30, "period_days": 365})
+        self.assertEqual(inventory["release_decision"], "ready_with_checks")
+        bad = dict(weekly, training_strain=100.0)
+        self.assertEqual(self.validator.validate("weekly_training_load_summary", bad, {
+            "daily_loads": [10, 20, 30, 40, 50, 60, 70]
+        })["release_decision"], "blocked_invalid_output")
+
     def test_history_and_training_capabilities_are_independently_recomputed(self):
         chronology_inputs = {"events": [
             {"label": "Later", "date": "2020-02-01", "source": "Source B"},
