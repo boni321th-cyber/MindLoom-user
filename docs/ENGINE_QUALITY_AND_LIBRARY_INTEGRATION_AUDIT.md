@@ -1435,3 +1435,28 @@ security scanner: there is no taint/data-flow analysis, path canonicalization,
 call-graph resolution or runtime inspection. Deletion APIs may be legitimate;
 their presence should prompt review of path validation, authorization and
 least-privilege boundaries, not an automatic conclusion of maliciousness.
+
+
+## Independent validation expansion: Finance, Engineering, History and Health/Sports
+
+The output validator now independently recomputes the following from the
+original request payload:
+
+- Accounting & Finance: current ratio, debt/equity, gross/operating/net margins,
+  straight-line depreciation and discounted cash-flow NPV plus period present
+  values.
+- Engineering: axial stress/strain/extension/yield safety factor, central-load
+  simply supported Euler-Bernoulli beam reactions/moment/deflection, and
+  one-dimensional linear thermal expansion.
+- History: ISO-date chronology ordering, stable same-date ordering and
+  duplicate-date reporting; timeline elapsed and inclusive calendar intervals.
+- Health & Sports Science: per-session duration × RPE and aggregate session
+  load.
+
+The existing `tests/test_output_validator.py` now exercises successful
+recomputation and tampered financial/beam outputs. The validator marks these
+as `ready_with_checks` only when bounded arithmetic agrees; this is not
+independent empirical evidence or a professional design, financial, legal,
+historical-source or medical review. Engineering checks retain the simplified
+linear model assumptions, and chronology checks sort supplied claims without
+verifying whether events actually occurred.
