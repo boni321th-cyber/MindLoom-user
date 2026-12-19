@@ -81,8 +81,43 @@ def _function_complexity(function: ast.FunctionDef | ast.AsyncFunctionDef) -> in
     return complexity
 
 
+def _shadowed_import_names(tree: ast.AST, aliases: dict[str, str]) -> set[str]:
+    """Conservatively find import names rebound anywhere in the submitted module.
+
+    This intentionally prefers missed alias findings over falsely treating a
+    local parameter/variable as the imported module or function.
+    """
+    bound: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            bound.add(node.id)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound.add(node.name)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                args = node.args
+                bound.update(arg.arg for arg in (
+                    *args.posonlyargs, *args.args, *args.kwonlyargs
+                ))
+                if args.vararg:
+                    bound.add(args.vararg.arg)
+                if args.kwarg:
+                    bound.add(args.kwarg.arg)
+        elif isinstance(node, ast.Lambda):
+            args = node.args
+            bound.update(arg.arg for arg in (
+                *args.posonlyargs, *args.args, *args.kwonlyargs
+            ))
+            if args.vararg:
+                bound.add(args.vararg.arg)
+            if args.kwarg:
+                bound.add(args.kwarg.arg)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            bound.add(node.name)
+    return set(aliases).intersection(bound)
+
+
 def _canonical_call_name(node: ast.AST, aliases: dict[str, str]) -> str | None:
-    """Resolve straightforward import aliases without evaluating source."""
+    """Resolve straightforward, non-shadowed import aliases."""
     name = _dotted_name(node)
     if not name:
         return None
@@ -138,6 +173,11 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
                     import_aliases[imported.asname or imported.name] = (
                         f"{import_node.module}.{imported.name}"
                     )
+    shadowed_aliases = _shadowed_import_names(tree, import_aliases)
+    safe_import_aliases = {
+        name: target for name, target in import_aliases.items()
+        if name not in shadowed_aliases
+    }
     functions: list[dict[str, Any]] = []
     classes: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []
@@ -167,7 +207,7 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
         if isinstance(node, _DECISION_NODES):
             decision_points += 1
         if isinstance(node, ast.Call):
-            name = _canonical_call_name(node.func, import_aliases)
+            name = _canonical_call_name(node.func, safe_import_aliases)
             if name in _DANGEROUS_CALLS:
                 severity, message = _DANGEROUS_CALLS[name]
                 findings.append({
@@ -193,7 +233,8 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
             "decision_point_count": decision_points,
         },
         "imports": sorted(imports),
-        "resolved_import_alias_count": len(import_aliases),
+        "resolved_import_alias_count": len(safe_import_aliases),
+        "shadowed_import_alias_count": len(shadowed_aliases),
         "functions": functions,
         "functions_truncated": sum(
             isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n, _ in rows
@@ -209,7 +250,7 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
             ),
         },
         "analysis_scope": (
-            "Static AST inspection with straightforward import-alias resolution only. Indirect calls, dynamic getattr, reflection, monkey-patching and runtime dispatch may evade detection. No imports, execution, network access or filesystem access "
+            "Static AST inspection with straightforward import-alias resolution. Aliases rebound or used as parameters anywhere in the module are excluded conservatively, which can miss valid alias calls elsewhere. Indirect calls, dynamic getattr, reflection, monkey-patching and runtime dispatch may evade detection. No imports, execution, network access or filesystem access "
             "were performed. Findings are review indicators, not a safety certification."
         ),
     }
