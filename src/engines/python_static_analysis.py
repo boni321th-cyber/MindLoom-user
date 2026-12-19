@@ -123,6 +123,21 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "error": "source_structure_too_deep"}
 
     imports: set[str] = set()
+    import_aliases: dict[str, str] = {}
+    # Resolve imports before scanning calls so source order cannot hide aliases.
+    for import_node in ast.walk(tree):
+        if isinstance(import_node, ast.Import):
+            for imported in import_node.names:
+                local_name = imported.asname or imported.name.split(".")[0]
+                import_aliases[local_name] = (
+                    imported.name if imported.asname else imported.name.split(".")[0]
+                )
+        elif isinstance(import_node, ast.ImportFrom) and import_node.module:
+            for imported in import_node.names:
+                if imported.name != "*":
+                    import_aliases[imported.asname or imported.name] = (
+                        f"{import_node.module}.{imported.name}"
+                    )
     functions: list[dict[str, Any]] = []
     classes: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []
@@ -130,14 +145,8 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
     for node, _depth in rows:
         if isinstance(node, ast.Import):
             imports.update(alias.name for alias in node.names)
-            for alias in node.names:
-                local_name = alias.asname or alias.name.split(".")[0]
-                import_aliases[local_name] = alias.name if alias.asname else alias.name.split(".")[0]
         elif isinstance(node, ast.ImportFrom) and node.module:
             imports.add(node.module)
-            for alias in node.names:
-                if alias.name != "*":
-                    import_aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             if len(functions) < MAX_REPORTED_FUNCTIONS:
                 args = node.args
@@ -158,7 +167,7 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
         if isinstance(node, _DECISION_NODES):
             decision_points += 1
         if isinstance(node, ast.Call):
-            name = _dotted_name(node.func)
+            name = _canonical_call_name(node.func, import_aliases)
             if name in _DANGEROUS_CALLS:
                 severity, message = _DANGEROUS_CALLS[name]
                 findings.append({
