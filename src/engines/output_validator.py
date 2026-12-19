@@ -27,7 +27,7 @@ _SUBJECT_ENGINE_CAPABILITIES = {
     "text_profile", "midi_pitch_frequency", "python_static_analysis",
     # History, Business, Accounting, Psychology, Sociology, Politics,
     # Philosophy, Law, Engineering, Health/Sports and Arts/Design.
-    "chronology_audit", "timeline_interval_analysis", "break_even_analysis",
+    "chronology_audit", "timeline_interval_analysis", "break_even_analysis", "project_critical_path", "ordinary_least_squares", "planar_polygon_topology", "music_chord_analysis",
     "unit_economics", "discounted_cash_flow", "inventory_turnover",
     "financial_ratios", "straight_line_depreciation", "cash_conversion_cycle",
     "likert_scale_score", "cronbach_alpha", "z_score_standardization",
