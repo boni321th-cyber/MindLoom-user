@@ -1298,3 +1298,24 @@ The most urgent observed weakness is the lack of approved source matches in
 the CI environment. Next quality work should prioritize evidence availability
 and meaningful capability-specific verification, especially for the three
 one-capability subjects, without adding topic catalogues to engines.
+
+
+## Computer Science SQL AST capability (2026-12-19)
+
+The Computer Science engine now exposes `sql_static_analysis`, backed by
+SQLGlot through the optional `requirements-optional/computer-science.txt`
+profile. It parses bounded learner-supplied SQL (20,000 characters, at most
+10 statements and 12,000 AST nodes), supports generic, PostgreSQL, MySQL,
+SQLite and BigQuery dialect selection, and reports statement kinds, referenced
+table/column names, joins, predicate clauses, aggregate functions, subqueries
+and placeholders. It identifies syntactic write statements but never executes
+SQL, opens a database connection, checks schema/permissions, or estimates a
+query plan. A reported read-only syntax tree is not a security guarantee.
+
+The dependency is imported only when this capability executes; ordinary API
+startup and other Computer Science lessons do not require SQLGlot. The
+capability is registered in the subject engine, question-router contract and
+output validator. Output validation is structural only and remains
+`needs_review`; no independent SQL parser differential or live database
+behavior is claimed. The optional profile must be installed in the relevant
+worker before enabling this capability there.
