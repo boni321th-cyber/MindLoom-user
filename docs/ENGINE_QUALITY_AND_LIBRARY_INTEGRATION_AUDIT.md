@@ -1358,3 +1358,20 @@ statements. This is a static review aid, not a sandbox or security certification
 dynamic `getattr`, reflection, monkey-patching, indirect dispatch and runtime
 behavior can still evade source-level indicators. Submitted code is never
 imported or executed.
+
+
+## Python AST alias-shadowing false-positive reduction (2026-12-19)
+
+The static analyzer now conservatively excludes an imported alias from
+canonical-call resolution if that identifier is rebound or used as a function
+parameter anywhere in the submitted module. This prevents a parameter such as
+`def invoke(operating): operating.system(...)` from being mislabeled as
+`os.system` merely because another scope imports `os as operating`.
+
+This is a deliberate module-wide safety trade-off rather than full Python
+lexical-scope or control-flow analysis: a legitimate alias call in another
+scope may be missed when the same identifier is shadowed elsewhere. The report
+exposes `shadowed_import_alias_count`; `resolved_import_alias_count` counts
+only aliases actually eligible for resolution. Existing Python analyzer
+regression coverage now checks this false-positive case. No submitted source
+is imported or executed, and the analyzer remains a review aid, not a sandbox.
