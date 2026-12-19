@@ -76,6 +76,9 @@ Computer Science includes bounded Python AST inspection and optional SQL AST
 analysis via SQLGlot (`requirements-optional/computer-science.txt`). SQL is
 parsed but never executed or sent to a database; SQL AST results are structural
 review outputs, not a query-safety certification.
+Python AST review also resolves straightforward import aliases before checking
+sensitive API indicators; dynamic/reflection-based calls may still evade static
+analysis, so this is not a sandbox or security certification.
 
 
 
