@@ -1975,3 +1975,12 @@ and propositional argument validity over truth assignments, and verifies
 argument-structure field integrity. This is formal truth-functional logic
 only; it does not translate natural language, prove real-world premise truth,
 cover predicate/modal logic, or establish soundness.
+
+
+### Additional health and finance checks
+
+Weekly training-load summaries are now checked against all seven daily inputs,
+including population standard deviation, monotony and strain. Inventory
+turnover and days-in-inventory are recomputed from supplied COGS and opening/
+closing balances. These are descriptive monitoring/accounting calculations,
+not medical advice or a standalone business-performance assessment.
