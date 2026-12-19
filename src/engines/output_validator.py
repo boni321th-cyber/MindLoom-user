@@ -6,6 +6,7 @@ other domain outputs remain marked for review unless a dedicated check exists.
 """
 from __future__ import annotations
 import math
+import re
 from typing import Any
 
 _SUBJECT_ENGINE_CAPABILITIES = {
