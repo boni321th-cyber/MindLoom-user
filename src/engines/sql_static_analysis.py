@@ -15,6 +15,7 @@ _WRITE_TYPES = {"Insert", "Update", "Delete", "Create", "Drop", "Alter", "Merge"
 # Only these top-level statement classes are positively classified as read-only.
 # Unknown dialect commands and transaction/control statements remain unclassified.
 _READ_ONLY_TYPES = {"Select", "Union", "Intersect", "Except", "Values"}
+_SIDE_EFFECT_NODE_TYPES = {"Into", "Lock", "Command"}
 
 
 def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
