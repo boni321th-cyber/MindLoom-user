@@ -27,7 +27,9 @@ capacity control is unavailable, generation fails closed with HTTP 503.
 
 ## Cost controls still required
 
-Provider token usage is now recorded from provider responses for lesson and assessment calls. With Redis, daily and monthly counters are shared; without it, telemetry is process-local and explicitly non-global. Counters include prompt/completion/total tokens, request counts and model-operation counts. Prompts and student identifiers are not stored.\n\nThe request/concurrency gate and token telemetry are not a dollar budget. Accurate cost accounting
+Provider token usage is now recorded from provider responses for lesson and assessment calls. With Redis, daily and monthly counters are shared; without it, telemetry is process-local and explicitly non-global. Counters include prompt/completion/total tokens, request counts and model-operation counts. Prompts and student identifiers are not stored.
+
+The request/concurrency gate and token telemetry are not a dollar budget. Accurate cost accounting
 requires recording actual provider token usage/model and reconciling it with
 provider invoices. Do not infer spend from request count alone. The current
 implementation does not yet implement a hard daily/monthly provider spend cap,
@@ -48,7 +50,9 @@ A Redis-backed RQ queue now provides an optional asynchronous lesson path:
 - Worker entrypoint: `python -m src.job_worker`.
 - Worker and API must share the same trusted Redis database and
   `MINDLOOM_REDIS_URL`. Run the worker as a separate background service.
-- The synchronous `POST /api/lesson` remains supported for existing clients.\n- Optional `Idempotency-Key` (8-128 safe characters) on enqueue is scoped to the authenticated owner and canonical request payload; repeat submissions with the same payload return the original job without consuming quota again. Reusing a key with a different payload receives HTTP 409. A concurrent in-flight duplicate receives HTTP 409.\n- Completed idempotency mappings are retained for 24 hours. If the RQ job result expires before the mapping, replay returns HTTP 410 rather than silently creating a second job. A crash between enqueue and mapping persistence can leave a short-lived pending reservation (5 minutes); this is deliberately not described as a cross-database transaction.
+- The synchronous `POST /api/lesson` remains supported for existing clients.
+- Optional `Idempotency-Key` (8-128 safe characters) on enqueue is scoped to the authenticated owner and canonical request payload; repeat submissions with the same payload return the original job without consuming quota again. Reusing a key with a different payload receives HTTP 409. A concurrent in-flight duplicate receives HTTP 409.
+- Completed idempotency mappings are retained for 24 hours. If the RQ job result expires before the mapping, replay returns HTTP 410 rather than silently creating a second job. A crash between enqueue and mapping persistence can leave a short-lived pending reservation (5 minutes); this is deliberately not described as a cross-database transaction.
 - Queue submission fails with HTTP 503 if Redis is not configured/available;
   it never silently falls back to an in-process queue.
 
