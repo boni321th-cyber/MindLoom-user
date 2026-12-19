@@ -175,3 +175,12 @@ This map broadens evaluation beyond the science subjects. “Candidate” means 
 - Parse uploaded mesh/image files in an isolated worker with CPU, memory, wall-clock and file-size limits.
 - Do not assume a server-generated PyVista plot is automatically interactive in a browser.
 - Native packages, MPI solvers and GPU stacks must remain out of base API startup.
+
+## Astronomy adapter added
+
+The Astronomy engine now uses Astropy's `SkyCoord` frame transformation for
+static ICRS equatorial ↔ Galactic coordinate conversion. This is a real
+on-demand adapter, not merely a manifest declaration. It is intentionally
+limited to angular frame conversion; time-dependent observation corrections,
+proper motion, parallax and solar-system ephemerides are not claimed. Skyfield
+remains a candidate until a separate, bounded ephemeris capability is needed.
