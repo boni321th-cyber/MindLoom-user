@@ -22,7 +22,7 @@ _SUBJECT_ENGINE_CAPABILITIES = {
     "market_equilibrium", "price_elasticity", "descriptive_statistics",
     "frequency_table", "pearson_correlation", "one_sample_t_test",
     "probability_distribution", "hypothesis_test", "ohms_law",
-    "kepler_orbital_period",
+    "kepler_orbital_period", "celestial_coordinate_transform",
     # Language, Music and Computer Science.
     "text_profile", "midi_pitch_frequency", "python_static_analysis",
     # History, Business, Accounting, Psychology, Sociology, Politics,
