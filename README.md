@@ -1814,8 +1814,9 @@ Lesson enqueue now mirrors assessment recovery: pending idempotency keys store t
 The Astronomy engine uses Astropy on demand for static ICRS equatorial ↔
 Galactic coordinate transformations through `celestial_coordinate_transform`.
 Install `requirements-optional/astronomy.txt` only on the worker that runs this
-capability. Skyfield ephemerides are still a future integration, not an active
-feature. See `docs/SCIENTIFIC_LIBRARY_ROADMAP.md`.
+capability. The same optional profile now includes Skyfield-backed TLE satellite
+observation using user-supplied orbital elements; no ephemeris download is automatic.
+See `docs/SCIENTIFIC_LIBRARY_ROADMAP.md`.
 
 
 ### Astronomy library integration
