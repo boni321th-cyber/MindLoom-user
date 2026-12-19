@@ -2012,3 +2012,12 @@ against the standard fixed rotation matrix using vector angular separation,
 including reverse transforms and identity transforms. This validates the
 frame-rotation arithmetic only; it does not account for epoch, proper motion,
 parallax, aberration or solar-system effects.
+
+
+### Political science: Hamilton allocation verification
+
+Largest-remainder (Hamilton) seat allocations are independently recomputed from
+integer vote counts and seat totals, including exact quota remainders and
+deterministic input-order tie breaking. Tampered allocations are rejected.
+This arithmetic does not apply legal thresholds, district rules or
+jurisdiction-specific electoral law.
