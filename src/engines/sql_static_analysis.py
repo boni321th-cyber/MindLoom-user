@@ -54,6 +54,8 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
     node_count = 0
     write_statements = 0
     unclassified_statements = 0
+    nested_write_nodes = 0
+    side_effect_nodes = 0
     for expression in expressions:
         statement_type = type(expression).__name__
         statement_types.append(statement_type)
@@ -67,6 +69,10 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
                 return {"ok": False, "error": "sql_ast_too_large",
                         "max_ast_nodes": MAX_AST_NODES}
             kind = type(node).__name__
+            if node is not expression and kind in _WRITE_TYPES:
+                nested_write_nodes += 1
+            if kind in _SIDE_EFFECT_NODE_TYPES:
+                side_effect_nodes += 1
             if kind == "Table":
                 name = getattr(node, "name", "")
                 if name:
@@ -92,14 +98,19 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
         "dialect": dialect,
         "statement_count": len(expressions),
         "statement_types": statement_types,
-        "read_only": write_statements == 0 and unclassified_statements == 0,
+        "read_only": (
+            write_statements == 0 and nested_write_nodes == 0
+            and side_effect_nodes == 0 and unclassified_statements == 0
+        ),
         "read_only_status": (
-            "contains_write" if write_statements else
+            "contains_write" if write_statements or nested_write_nodes else
+            "contains_lock_or_side_effect_clause" if side_effect_nodes else
             "unknown_or_non_read_only_statement" if unclassified_statements else
             "read_only"
         ),
-        "write_statement_count": write_statements,
+        "write_statement_count": write_statements + nested_write_nodes,
         "unclassified_statement_count": unclassified_statements,
+        "side_effect_clause_count": side_effect_nodes,
         "tables": sorted(tables),
         "columns": sorted(columns),
         "metrics": {
