@@ -23,8 +23,8 @@ def _text_normalization_profile(p):
     if not isinstance(text, str) or not text.strip() or len(text) > 20000:
         return {"ok": False, "error": "text_required_or_too_long"}
     normalized = unicodedata.normalize("NFC", text)
-    normalized = re.sub(r"[ \\t\\r\\f\\v]+", " ", normalized)
-    normalized = re.sub(r" *\\n *", "\\n", normalized).strip()
+    normalized = re.sub(r"[ \t\r\f\v]+", " ", normalized)
+    normalized = re.sub(r" *\n *", "\n", normalized).strip()
     tokens = _BN.findall(normalized)
     punctuation = sum(unicodedata.category(ch).startswith("P") for ch in normalized)
     controls = sum(unicodedata.category(ch) == "Cc" for ch in normalized)
