@@ -1375,3 +1375,20 @@ exposes `shadowed_import_alias_count`; `resolved_import_alias_count` counts
 only aliases actually eligible for resolution. Existing Python analyzer
 regression coverage now checks this false-positive case. No submitted source
 is imported or executed, and the analyzer remains a review aid, not a sandbox.
+
+
+## Python process-execution indicator coverage expansion (2026-12-19)
+
+The non-executing Python AST review now recognizes additional direct process
+execution entry points: the `os.exec*` and `os.spawn*` families,
+`subprocess.getoutput/getstatusoutput`,
+`asyncio.create_subprocess_shell/create_subprocess_exec`, and
+`pty.spawn`. Straightforward import aliases are resolved unless the alias
+identifier is conservatively shadowed elsewhere in the module. Existing
+analyzer regression coverage now includes direct `os.execv`, asynchronous
+shell creation and an aliased `subprocess.getoutput` call.
+
+This remains a finite indicator list, not a complete security scanner. It does
+not perform data-flow analysis, resolve dynamic dispatch, inspect runtime
+environment or execute the submitted source. A missing finding is not evidence
+that code is safe; a finding is a review prompt, not proof of malicious intent.
