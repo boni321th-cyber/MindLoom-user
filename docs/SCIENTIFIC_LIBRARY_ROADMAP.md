@@ -182,5 +182,20 @@ The Astronomy engine now uses Astropy's `SkyCoord` frame transformation for
 static ICRS equatorial ↔ Galactic coordinate conversion. This is a real
 on-demand adapter, not merely a manifest declaration. It is intentionally
 limited to angular frame conversion; time-dependent observation corrections,
-proper motion, parallax and solar-system ephemerides are not claimed. Skyfield
-remains a candidate until a separate, bounded ephemeris capability is needed.
+proper motion, parallax and solar-system ephemerides are not claimed. Skyfield is now wired to the bounded TLE satellite observation capability; the capability uses user-supplied TLE data and does not download ephemerides automatically.
+
+
+## Subject capability adapters added (2026-12-19)
+
+- NetworkX now backs Business & Management project critical-path scheduling
+  from supplied finish-to-start activity dependencies.
+- statsmodels now backs bounded OLS regression in the Statistics engine.
+- Shapely now backs planar polygon topology/validity inspection in Geography.
+- music21 now backs note-spelling/chord analysis in Music.
+
+All four adapters are lazy and use already declared optional dependency
+profiles. Their output schemas, assumptions and limitations are recorded in
+`docs/ENGINE_QUALITY_AND_LIBRARY_INTEGRATION_AUDIT.md`. The OLS and other
+new outputs are structurally checked but are not independently recomputed by
+the release validator yet. A manifest entry or a passing package import alone
+is not deployment/runtime or pedagogical-quality evidence.
