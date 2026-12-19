@@ -15,7 +15,10 @@ def _text_profile(p):
         import spacy
         # Use an installed model only; never download one implicitly.
         model_name = p.get("spacy_model")
-        if isinstance(model_name, str) and model_name and len(model_name) <= 80:
+        # Only canonical installed model package names are accepted. Never let
+        # request data select an arbitrary filesystem path or custom model code.
+        allowed_models = {"en_core_web_sm", "en_core_web_md", "en_core_web_lg", "en_core_web_trf"}
+        if isinstance(model_name, str) and model_name in allowed_models:
             nlp = spacy.load(model_name)
             doc = nlp(text)
             return {"ok": True, "word_count": len(words), "sentence_count": len(sentences),
