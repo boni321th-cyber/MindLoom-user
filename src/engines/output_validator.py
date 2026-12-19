@@ -613,6 +613,40 @@ class EngineOutputValidator:
                         return self._blocked("Timeline interval does not match calendar recomputation.")
                     checks.append("timeline_interval_recomputed")
                     domain_checked = True
+                elif capability == "largest_remainder_allocation":
+                    parties, seats = input_payload.get("parties"), input_payload.get("seats")
+                    if (not isinstance(parties, list) or not 1 <= len(parties) <= 100
+                            or type(seats) is not int or not 1 <= seats <= 10000):
+                        return self._blocked("Largest-remainder allocation inputs are malformed.")
+                    names, votes = set(), []
+                    for party in parties:
+                        if not isinstance(party, dict):
+                            return self._blocked("Largest-remainder party entry is malformed.")
+                        name, count = party.get("name"), party.get("votes")
+                        if (not isinstance(name, str) or not name.strip() or len(name.strip()) > 120
+                                or type(count) is not int or count < 0 or name.strip() in names):
+                            return self._blocked("Party names or vote counts are invalid.")
+                        name = name.strip()
+                        names.add(name)
+                        votes.append((name, count))
+                    total = sum(count for _, count in votes)
+                    if total <= 0:
+                        return self._blocked("Largest-remainder allocation requires positive total votes.")
+                    rows = []
+                    for name, count in votes:
+                        quotient, remainder = divmod(count * seats, total)
+                        rows.append({"name": name, "votes": count, "seats": quotient,
+                                     "remainder_numerator": remainder,
+                                     "remainder_denominator": total})
+                    remaining = seats - sum(row["seats"] for row in rows)
+                    order = sorted(range(len(rows)),
+                                   key=lambda index: (-rows[index]["remainder_numerator"], index))
+                    for index in order[:remaining]:
+                        rows[index]["seats"] += 1
+                    if payload.get("total_votes") != total or payload.get("results") != rows:
+                        return self._blocked("Hamilton allocation does not match exact quota and remainder recomputation.")
+                    checks.append("largest_remainder_allocation_recomputed")
+                    domain_checked = True
                 elif capability == "voter_turnout":
                     eligible, cast = input_payload.get("eligible_voters"), input_payload.get("ballots_cast")
                     invalid = input_payload.get("invalid_ballots", 0)
