@@ -77,8 +77,11 @@ analysis via SQLGlot (`requirements-optional/computer-science.txt`). SQL is
 parsed but never executed or sent to a database; SQL AST results are structural
 review outputs, not a query-safety certification.
 Python AST review also resolves straightforward import aliases before checking
-sensitive API indicators; dynamic/reflection-based calls may still evade static
-analysis, so this is not a sandbox or security certification.
+sensitive API indicators. To reduce false positives, aliases whose names are
+rebound or used as parameters anywhere in the module are conservatively excluded
+from alias resolution; this may miss a valid alias call elsewhere in that file.
+Dynamic/reflection-based calls may still evade static analysis, so this is not a
+sandbox or security certification.
 
 
 
