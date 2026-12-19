@@ -610,6 +610,115 @@ class EngineOutputValidator:
                         return self._blocked("Timeline interval does not match calendar recomputation.")
                     checks.append("timeline_interval_recomputed")
                     domain_checked = True
+                elif capability == "voter_turnout":
+                    eligible, cast = input_payload.get("eligible_voters"), input_payload.get("ballots_cast")
+                    invalid = input_payload.get("invalid_ballots", 0)
+                    if any(type(value) is not int or value < 0 for value in (eligible, cast, invalid)):
+                        return self._blocked("Voter-turnout counts must be nonnegative integers.")
+                    if eligible <= 0 or cast > eligible or invalid > cast:
+                        return self._blocked("Voter-turnout counts are inconsistent.")
+                    valid = cast - invalid
+                    expected = cast / eligible * 100
+                    if (not close("turnout_percent", expected)
+                            or payload.get("valid_ballots") != valid
+                            or payload.get("invalid_ballots") != invalid):
+                        return self._blocked("Voter-turnout output does not match recomputation.")
+                    expected_valid_pct = valid / cast * 100 if cast else None
+                    actual_valid_pct = payload.get("valid_ballot_percent_of_cast")
+                    if expected_valid_pct is None:
+                        if actual_valid_pct is not None:
+                            return self._blocked("Valid-ballot percentage must be null when no ballots were cast.")
+                    elif not close("valid_ballot_percent_of_cast", expected_valid_pct):
+                        return self._blocked("Valid-ballot percentage does not match recomputation.")
+                    checks.append("voter_turnout_recomputed")
+                    domain_checked = True
+                elif capability == "z_score_standardization":
+                    values = input_payload.get("values")
+                    if (not isinstance(values, list) or not 2 <= len(values) <= 10000
+                            or any(isinstance(value, bool) or not isinstance(value, (int, float))
+                                   or not math.isfinite(float(value)) for value in values)):
+                        return self._blocked("Z-score inputs are malformed.")
+                    numbers = [float(value) for value in values]
+                    scale = max(abs(value) for value in numbers)
+                    if scale == 0:
+                        return self._blocked("Z-score inputs have zero variance.")
+                    scaled = [value / scale for value in numbers]
+                    mean_scaled = math.fsum(scaled) / len(scaled)
+                    variance_scaled = math.fsum((value - mean_scaled) ** 2 for value in scaled) / len(scaled)
+                    deviation_scaled = math.sqrt(variance_scaled)
+                    if deviation_scaled <= 0 or not math.isfinite(deviation_scaled):
+                        return self._blocked("Z-score inputs have zero or invalid variance.")
+                    expected_mean = mean_scaled * scale
+                    expected_sd = deviation_scaled * scale
+                    expected_scores = [(value - mean_scaled) / deviation_scaled for value in scaled]
+                    actual_scores = payload.get("z_scores")
+                    if (not math.isfinite(expected_mean) or not math.isfinite(expected_sd)
+                            or not close("mean", expected_mean)
+                            or not close("population_standard_deviation", expected_sd)
+                            or not isinstance(actual_scores, list) or len(actual_scores) != len(expected_scores)
+                            or any(isinstance(actual, bool) or not isinstance(actual, (int, float))
+                                   or not math.isfinite(float(actual))
+                                   or not math.isclose(float(actual), expected, rel_tol=1e-9, abs_tol=1e-9)
+                                   for actual, expected in zip(actual_scores, expected_scores))):
+                        return self._blocked("Z-score output does not match recomputation.")
+                    checks.append("z_score_standardization_recomputed")
+                    domain_checked = True
+                elif capability == "gini_coefficient":
+                    values = input_payload.get("values")
+                    if (not isinstance(values, list) or not 2 <= len(values) <= 100000
+                            or any(isinstance(value, bool) or not isinstance(value, (int, float))
+                                   or not math.isfinite(float(value)) or float(value) < 0
+                                   for value in values)):
+                        return self._blocked("Gini inputs are malformed.")
+                    ordered = sorted(float(value) for value in values)
+                    scale = ordered[-1]
+                    if scale <= 0:
+                        return self._blocked("Gini inputs must have a positive total.")
+                    normalized = [value / scale for value in ordered]
+                    total_scaled = math.fsum(normalized)
+                    n = len(normalized)
+                    weighted = math.fsum((index + 1) * value
+                                         for index, value in enumerate(normalized))
+                    expected = min(1.0, max(0.0,
+                        (2 * weighted) / (n * total_scaled) - (n + 1) / n))
+                    if (not close("gini_coefficient", expected)
+                            or payload.get("population_count") != n):
+                        return self._blocked("Gini coefficient does not match recomputation.")
+                    checks.append("gini_coefficient_recomputed")
+                    domain_checked = True
+                elif capability == "dhondt_seat_allocation":
+                    parties, seats = input_payload.get("parties"), input_payload.get("seats")
+                    if (not isinstance(parties, list) or not 1 <= len(parties) <= 100
+                            or type(seats) is not int or not 1 <= seats <= 10000):
+                        return self._blocked("D'Hondt inputs are malformed.")
+                    rows, names = [], set()
+                    for party in parties:
+                        if not isinstance(party, dict):
+                            return self._blocked("D'Hondt party entry is malformed.")
+                        name, votes = party.get("name"), party.get("votes")
+                        if (not isinstance(name, str) or not name.strip() or len(name) > 120
+                                or type(votes) is not int or votes < 0 or name.strip() in names):
+                            return self._blocked("D'Hondt party names or votes are invalid.")
+                        names.add(name.strip())
+                        rows.append({"name": name.strip(), "votes": votes, "seats": 0})
+                    if not rows or not any(row["votes"] for row in rows):
+                        return self._blocked("D'Hondt requires at least one party with votes.")
+                    order = []
+                    for seat_no in range(1, seats + 1):
+                        winner = 0
+                        for candidate in range(1, len(rows)):
+                            left = rows[candidate]["votes"] * (rows[winner]["seats"] + 1)
+                            right = rows[winner]["votes"] * (rows[candidate]["seats"] + 1)
+                            if left > right:
+                                winner = candidate
+                        rows[winner]["seats"] += 1
+                        order.append({"seat": seat_no, "party": rows[winner]["name"],
+                                      "quotient": {"numerator": rows[winner]["votes"],
+                                                   "denominator": rows[winner]["seats"]}})
+                    if payload.get("results") != rows or payload.get("allocation_order") != order:
+                        return self._blocked("D'Hondt allocation does not match exact quotient recomputation.")
+                    checks.append("dhondt_seat_allocation_recomputed")
+                    domain_checked = True
                 elif capability == "linear_kinematics":
                     from fractions import Fraction
                     raw = tuple(input_payload[k] for k in
