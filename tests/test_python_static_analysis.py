@@ -57,6 +57,18 @@ class PythonStaticAnalysisTests(unittest.TestCase):
         self.assertEqual(shadowed["findings"], [])
         self.assertEqual(shadowed["resolved_import_alias_count"], 0)
         self.assertEqual(shadowed["shadowed_import_alias_count"], 1)
+        process_apis = analyze_python_source({"code": (
+            "import os\\n"
+            "import asyncio\\n"
+            "from subprocess import getoutput as shell_output\\n"
+            "os.execv('/bin/tool', ['tool'])\\n"
+            "asyncio.create_subprocess_shell('echo test')\\n"
+            "shell_output('echo test')\\n"
+        )})
+        self.assertEqual(
+            {finding["api"] for finding in process_apis["findings"]},
+            {"os.execv", "asyncio.create_subprocess_shell", "subprocess.getoutput"},
+        )
 
     def test_invalid_syntax_is_reported_as_analysis_result(self):
         result = analyze_python_source({"code": "def broken(:\n    pass"})
