@@ -1827,3 +1827,14 @@ timezone-aware timestamp and observer location. Install the isolated optional
 profile with `pip install -r requirements-optional/astronomy.txt`; the base
 API does not download ephemerides or install astronomy packages. TLE age and
 source accuracy remain the caller's responsibility.
+
+
+## Subject engines and scientific-library coverage
+
+The 25-engine implementation and its verified-vs-planned library status are
+tracked in [docs/ENGINE_QUALITY_AND_LIBRARY_INTEGRATION_AUDIT.md](docs/ENGINE_QUALITY_AND_LIBRARY_INTEGRATION_AUDIT.md#full-25-subject-engine-and-library-coverage-map-2026-12-19).
+That matrix deliberately separates working adapters (for example SymPy,
+SciPy, Pint, RDKit, ChemPy, Cantera, Biopython, GeographicLib, Astropy and
+Skyfield) from optional packages that are only inventoried or planned. A
+registered engine or discoverable package is not proof of complete subject
+expertise or production integration.
