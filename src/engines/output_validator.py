@@ -719,6 +719,171 @@ class EngineOutputValidator:
                         return self._blocked("D'Hondt allocation does not match exact quotient recomputation.")
                     checks.append("dhondt_seat_allocation_recomputed")
                     domain_checked = True
+                elif capability == "likert_scale_score":
+                    items = input_payload.get("items")
+                    minimum, maximum = input_payload.get("minimum", 1), input_payload.get("maximum", 5)
+                    if (type(minimum) is not int or type(maximum) is not int
+                            or minimum >= maximum or maximum - minimum > 20
+                            or not isinstance(items, list) or not 1 <= len(items) <= 200):
+                        return self._blocked("Likert scoring inputs are malformed.")
+                    scored, total = [], 0
+                    for index, item in enumerate(items):
+                        if not isinstance(item, dict):
+                            return self._blocked("Likert item is malformed.")
+                        label, response = item.get("label"), item.get("response")
+                        reverse = item.get("reverse", False)
+                        if (not isinstance(label, str) or not label.strip() or len(label) > 160
+                                or not isinstance(reverse, bool)):
+                            return self._blocked("Likert item fields are malformed.")
+                        if response is None:
+                            continue
+                        if type(response) is not int or not minimum <= response <= maximum:
+                            return self._blocked("Likert response is outside scale bounds.")
+                        score = minimum + maximum - response if reverse else response
+                        total += score
+                        scored.append({"label": label.strip(), "raw_response": response,
+                                       "reverse_scored": reverse, "score": score})
+                    if not scored:
+                        return self._blocked("Likert scale has no answered items.")
+                    expected = {"scored_items": scored, "answered_items": len(scored),
+                                "missing_items": len(items) - len(scored), "total_score": total,
+                                "mean_score": total / len(scored), "scale_minimum": minimum,
+                                "scale_maximum": maximum}
+                    if any(payload.get(key) != value for key, value in expected.items()):
+                        return self._blocked("Likert scoring does not match item-level recomputation.")
+                    checks.append("likert_scale_score_recomputed")
+                    domain_checked = True
+                elif capability == "cronbach_alpha":
+                    matrix = input_payload.get("responses")
+                    if (not isinstance(matrix, list) or not 2 <= len(matrix) <= 10000
+                            or any(not isinstance(row, list) or not 2 <= len(row) <= 200
+                                   for row in matrix)):
+                        return self._blocked("Cronbach alpha response matrix is malformed.")
+                    width = len(matrix[0])
+                    if any(len(row) != width for row in matrix):
+                        return self._blocked("Cronbach alpha response matrix is not rectangular.")
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for row in matrix for value in row):
+                        return self._blocked("Cronbach alpha responses must be finite numbers.")
+                    numbers = [[float(value) for value in row] for row in matrix]
+                    scale = max(abs(value) for row in numbers for value in row)
+                    if scale == 0:
+                        return self._blocked("Cronbach alpha total-score variance is zero.")
+                    normalized = [[value / scale for value in row] for row in numbers]
+                    def sample_variance(values):
+                        mean = math.fsum(values) / len(values)
+                        return math.fsum((value - mean) ** 2 for value in values) / (len(values) - 1)
+                    totals = [math.fsum(row) for row in normalized]
+                    total_var = sample_variance(totals)
+                    if total_var <= 0 or not math.isfinite(total_var):
+                        return self._blocked("Cronbach alpha total-score variance is invalid.")
+                    item_vars = [sample_variance([row[index] for row in normalized])
+                                 for index in range(width)]
+                    alpha = width / (width - 1) * (1 - math.fsum(item_vars) / total_var)
+                    total_sd = scale * math.sqrt(total_var)
+                    total_variance = total_sd * total_sd
+                    item_variances = []
+                    for variance in item_vars:
+                        sd = scale * math.sqrt(variance)
+                        item_variances.append(sd * sd)
+                    if (not all(math.isfinite(value) for value in [alpha, total_variance, *item_variances])
+                            or not close("cronbach_alpha", alpha)
+                            or payload.get("respondent_count") != len(matrix)
+                            or payload.get("item_count") != width
+                            or not close("total_score_variance", total_variance)
+                            or not isinstance(payload.get("item_variances"), list)
+                            or len(payload["item_variances"]) != width
+                            or any(isinstance(actual, bool) or not isinstance(actual, (int, float))
+                                   or not math.isfinite(float(actual))
+                                   or not math.isclose(float(actual), expected, rel_tol=1e-9, abs_tol=1e-9)
+                                   for actual, expected in zip(payload["item_variances"], item_variances))):
+                        return self._blocked("Cronbach alpha output does not match sample-variance recomputation.")
+                    checks.append("cronbach_alpha_recomputed")
+                    domain_checked = True
+                elif capability == "cash_conversion_cycle":
+                    raw = [input_payload.get(key) for key in
+                           ("net_credit_sales", "cost_of_goods_sold", "average_receivables",
+                            "average_inventory", "average_payables")]
+                    days = input_payload.get("period_days", 365)
+                    if (any(isinstance(value, bool) or not isinstance(value, (int, float))
+                            or not math.isfinite(float(value)) for value in raw + [days])):
+                        return self._blocked("Cash-conversion inputs are malformed.")
+                    sales, cogs, receivables, inventory, payables = map(float, raw)
+                    days = float(days)
+                    if (sales <= 0 or cogs <= 0 or min(receivables, inventory, payables) < 0
+                            or not 1 <= days <= 366):
+                        return self._blocked("Cash-conversion inputs violate the supported domain.")
+                    expected = {"days_sales_outstanding": receivables / sales * days,
+                                "days_inventory_outstanding": inventory / cogs * days,
+                                "days_payables_outstanding": payables / cogs * days}
+                    expected["cash_conversion_cycle_days"] = (
+                        expected["days_sales_outstanding"] + expected["days_inventory_outstanding"]
+                        - expected["days_payables_outstanding"])
+                    if (not all(math.isfinite(value) for value in expected.values())
+                            or not all(close(key, value) for key, value in expected.items())):
+                        return self._blocked("Cash-conversion cycle does not match recomputation.")
+                    checks.append("cash_conversion_cycle_recomputed")
+                    domain_checked = True
+                elif capability == "color_contrast":
+                    def luminance(hex_color):
+                        if (not isinstance(hex_color, str)
+                                or not re.fullmatch(r"#[0-9a-fA-F]{6}", hex_color)):
+                            raise ValueError("invalid_hex_color")
+                        channels = [int(hex_color[index:index + 2], 16) / 255
+                                    for index in (1, 3, 5)]
+                        linear = [channel / 12.92 if channel <= 0.04045
+                                  else ((channel + 0.055) / 1.055) ** 2.4
+                                  for channel in channels]
+                        return math.fsum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
+                    foreground = luminance(input_payload.get("foreground"))
+                    background = luminance(input_payload.get("background"))
+                    ratio = (max(foreground, background) + 0.05) / (min(foreground, background) + 0.05)
+                    expected = {"contrast_ratio": round(ratio, 4),
+                                "wcag_aa_normal_text": ratio >= 4.5,
+                                "wcag_aa_large_text": ratio >= 3.0,
+                                "wcag_aaa_normal_text": ratio >= 7.0,
+                                "wcag_aaa_large_text": ratio >= 4.5}
+                    if any(payload.get(key) != value for key, value in expected.items()):
+                        return self._blocked("WCAG contrast output does not match relative-luminance recomputation.")
+                    checks.append("wcag_color_contrast_recomputed")
+                    domain_checked = True
+                elif capability == "legal_citation_completeness":
+                    required = ("jurisdiction", "court", "year", "case_name")
+                    optional = ("reporter", "volume", "page", "neutral_citation", "docket_number")
+                    record = {}
+                    for field in required:
+                        value = input_payload.get(field)
+                        if not isinstance(value, str) or not value.strip() or len(value.strip()) > 240:
+                            return self._blocked("Legal citation required fields are malformed.")
+                        record[field] = value.strip()
+                    if not re.fullmatch(r"(?:1[5-9]\\d{2}|20\\d{2}|21\\d{2})", record["year"]):
+                        return self._blocked("Legal citation year is outside the supported format.")
+                    for field in optional:
+                        value = input_payload.get(field)
+                        if value is not None:
+                            if not isinstance(value, str) or not value.strip() or len(value.strip()) > 240:
+                                return self._blocked("Legal citation optional field is malformed.")
+                            record[field] = value.strip()
+                    if not any(record.get(field) for field in ("reporter", "neutral_citation", "docket_number")):
+                        return self._blocked("Legal citation identifier is missing.")
+                    if payload.get("citation_record") != record or payload.get("completeness") != "minimum_fields_present":
+                        return self._blocked("Legal citation completeness output does not match supplied fields.")
+                    checks.append("legal_citation_completeness_recomputed")
+                    domain_checked = True
+                elif capability == "irac_structure_check":
+                    sections = {}
+                    for field in ("issue", "rule", "application", "conclusion"):
+                        value = input_payload.get(field)
+                        if not isinstance(value, str) or not value.strip() or len(value.strip()) > 5000:
+                            return self._blocked("IRAC section is malformed or empty.")
+                        sections[field] = value.strip()
+                    counts = {field: len(value.split()) for field, value in sections.items()}
+                    if (payload.get("structure") != sections or payload.get("word_counts") != counts
+                            or payload.get("total_words") != sum(counts.values())
+                            or payload.get("structure_complete") is not True):
+                        return self._blocked("IRAC structure output does not match section recomputation.")
+                    checks.append("irac_structure_check_recomputed")
+                    domain_checked = True
                 elif capability == "linear_kinematics":
                     from fractions import Fraction
                     raw = tuple(input_payload[k] for k in
