@@ -153,14 +153,61 @@ def _polygon_area(payload: dict) -> dict:
         return {"ok": False, "error": "invalid_polygon_coordinates"}
 
 
+
+def _planar_polygon_topology(payload: dict) -> dict:
+    """Inspect a planar polygon using Shapely; coordinates are not assumed geographic."""
+    try:
+        raw = payload.get("coordinates")
+        if not isinstance(raw, list) or not 3 <= len(raw) <= 10000:
+            raise ValueError("coordinates_must_be_list_of_3_to_10000_xy_pairs")
+        points = []
+        for index, point in enumerate(raw):
+            if not isinstance(point, (list, tuple)) or len(point) != 2:
+                raise ValueError("each_coordinate_must_be_xy_pair")
+            x, y = point
+            if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                   or not math.isfinite(float(value)) or abs(float(value)) > 1e9
+                   for value in (x, y)):
+                raise ValueError("coordinates_must_be_finite_bounded_numbers")
+            points.append((float(x), float(y)))
+        try:
+            from shapely.geometry import Polygon
+            from shapely.validation import explain_validity
+        except ImportError:
+            return {"ok": False, "error": "shapely_unavailable",
+                    "dependency": "requirements-optional/geospatial.txt"}
+        polygon = Polygon(points)
+        valid = bool(polygon.is_valid)
+        area, perimeter = float(polygon.area), float(polygon.length)
+        bounds = [float(value) for value in polygon.bounds]
+        if not all(math.isfinite(value) for value in (area, perimeter, *bounds)):
+            raise ValueError("geometry_result_not_finite")
+        return {
+            "ok": True, "valid": valid,
+            "validity_reason": "Valid Geometry" if valid else explain_validity(polygon),
+            "area_coordinate_units_squared": area,
+            "perimeter_coordinate_units": perimeter,
+            "bounds_xy": bounds,
+            "vertex_count": len(points),
+            "tool": "Shapely",
+            "limitations": "Planar Cartesian geometry only. Input coordinates must already be in an appropriate projected CRS; longitude/latitude degrees must not be interpreted as metres. This checks polygon validity, not geodetic area or suitability for a specific GIS analysis.",
+        }
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        return {"ok": False, "error": str(exc)[:160]}
+
+
 class GeographyEngine(SourceGroundedSubjectEngine):
     """One Geography engine; source knowledge and general geospatial calculations."""
 
     def __init__(self, *, reviewer_authorizer: Callable[[str, str, bool, str], bool] | None = None) -> None:
         super().__init__(
-            "geography", "Geography", version="1.1.0",
+            "geography", "Geography", version="1.2.0",
             reviewer_authorizer=reviewer_authorizer,
         )
+        self.declare_capability(CapabilitySpec(
+            "planar_polygon_topology",
+            "Validate a planar polygon and calculate area, perimeter and bounds using Shapely",
+            lambda: _planar_polygon_topology, ("coordinates",), version="1.0.0"))
         self.declare_capability(CapabilitySpec(
             "great_circle_distance", "Calculate spherical great-circle distance and initial bearing using a stable vector-angle formulation",
             lambda: _distance, ("lat1", "lon1", "lat2", "lon2"), version="1.0.0"))
