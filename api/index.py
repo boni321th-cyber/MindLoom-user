@@ -24,7 +24,7 @@ from src.engines.question_router import QuestionRouter
 from src.engines.task_planner import TaskPlanner
 from src.free_tier import FREE_TIER_POLICY, consume_guest_lesson
 from src.distributed_limits import provider_limit_health, provider_request, record_provider_usage
-from src.job_queue import check_lesson_queue, enqueue_lesson_job, fetch_lesson_job
+from src.job_queue import (check_lesson_queue, complete_lesson_idempotency, enqueue_lesson_job, fetch_lesson_job, release_lesson_idempotency, reserve_lesson_idempotency)
 
 app = FastAPI(title="MindLoom API", version="1.2.0")
 origins = [v.strip() for v in os.getenv("MINDLOOM_ALLOWED_ORIGINS", "").split(",") if v.strip()]
@@ -33,7 +33,7 @@ app.add_middleware(
     allow_origins=origins or ["http://localhost:3000"],
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "Idempotency-Key"],
 )
 
 
@@ -388,25 +388,65 @@ async def create_lesson(payload: LessonRequest,
 
 @app.post("/api/jobs/lesson", status_code=202)
 def enqueue_lesson(payload: LessonRequest,
-                   authorization: str | None = Header(default=None)) -> dict[str, Any]:
-    """Queue an authenticated lesson request for a separate Redis worker."""
+                   authorization: str | None = Header(default=None),
+                   idempotency_key: str | None = Header(default=None, alias="Idempotency-Key")) -> dict[str, Any]:
+    """Queue an authenticated lesson; an optional idempotency key prevents duplicate jobs."""
     user, token = _authenticated_user(authorization)
+    owner_id = str(user["id"])
     if not payload.question.strip():
         raise HTTPException(status_code=422, detail="প্রশ্নটি খালি রাখা যাবে না।")
     if not _ai().client:
         raise HTTPException(status_code=503, detail="AI lesson provider is not configured.")
+    if idempotency_key is not None and not re.fullmatch(r"[A-Za-z0-9._:-]{8,128}", idempotency_key):
+        raise HTTPException(status_code=400, detail="Idempotency-Key must be 8-128 safe characters.")
     try:
         check_lesson_queue()
+        reservation = (
+            reserve_lesson_idempotency(owner_id, idempotency_key)
+            if idempotency_key is not None else None
+        )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    usage = _free_tier_quota(token, "lessons")
+
+    if reservation and reservation["state"] == "pending":
+        raise HTTPException(status_code=409, detail="A request with this Idempotency-Key is already being submitted.")
+    if reservation and reservation["state"] == "existing":
+        try:
+            existing = fetch_lesson_job(reservation["job_id"])
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if existing is None or existing.meta.get("owner_id") != owner_id:
+            raise HTTPException(status_code=410, detail="This idempotent job has expired; use a new Idempotency-Key.")
+        status_value = existing.get_status(refresh=True)
+        status = status_value.value if hasattr(status_value, "value") else str(status_value)
+        return {
+            "ok": True, "job_id": existing.id, "status": status,
+            "status_url": f"/api/jobs/{existing.id}", "idempotent_replay": True,
+        }
+
     try:
-        job = enqueue_lesson_job(payload.model_dump(), str(user["id"]))
+        usage = _free_tier_quota(token, "lessons")
+        job = enqueue_lesson_job(payload.model_dump(), owner_id)
+        if reservation and not complete_lesson_idempotency(reservation, job.id):
+            # Job is safely queued; the pending reservation prevents a second enqueue
+            # until its TTL expires, even if mapping persistence was interrupted.
+            return {
+                "ok": True, "job_id": job.id, "status": "queued",
+                "status_url": f"/api/jobs/{job.id}", "usage": usage,
+                "idempotency_mapping_pending": True,
+            }
+    except HTTPException:
+        if reservation:
+            release_lesson_idempotency(reservation)
+        raise
     except RuntimeError as exc:
+        if reservation:
+            release_lesson_idempotency(reservation)
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return {
         "ok": True, "job_id": job.id, "status": "queued",
         "status_url": f"/api/jobs/{job.id}", "usage": usage,
+        "idempotent_replay": False if reservation else None,
     }
 
 
