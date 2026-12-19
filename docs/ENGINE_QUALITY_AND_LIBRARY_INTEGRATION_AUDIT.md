@@ -1564,3 +1564,13 @@ zero-churn and zero-CAC handling. Regression cases include tampered CAC
 rejection. These are simplified operating metrics, not forecasts or
 valuations; actual economics depend on cohorts, discounting, churn variation,
 overhead, taxes, demand and other omitted factors.
+
+
+## Astronomy: ICRS/Galactic frame verification
+
+The validator independently applies the fixed ICRS-to-Galactic rotation matrix
+(or its transpose for the inverse transform) to a unit direction vector and
+compares the returned direction by angular separation. This avoids longitude
+wrap and pole singularity problems. Regression cases cover both transform
+directions, an identity transform and a tampered result. The check is limited
+to static frame rotation; it is not a full astrometric observation model.
