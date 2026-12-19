@@ -90,6 +90,67 @@ def _celestial_coordinate_transform(p):
                 "detail": type(exc).__name__}
 
 
+def _tle_observation(p):
+    """Compute a TLE satellite's topocentric position with Skyfield; no network fetch."""
+    from datetime import datetime
+    try:
+        line1, line2 = p.get("tle_line1"), p.get("tle_line2")
+        if (not isinstance(line1, str) or not isinstance(line2, str)
+                or len(line1) != 69 or len(line2) != 69
+                or not line1.startswith("1 ") or not line2.startswith("2 ")
+                or any(ord(char) < 32 or ord(char) > 126 for char in line1 + line2)):
+            raise ValueError("tle_lines_must_be_valid_69_character_text")
+        raw_time = p.get("observed_at")
+        if not isinstance(raw_time, str) or len(raw_time) > 40:
+            raise ValueError("observed_at_must_be_iso8601_text")
+        observed_at = datetime.fromisoformat(raw_time.replace("Z", "+00:00"))
+        if observed_at.tzinfo is None or observed_at.utcoffset() is None:
+            raise ValueError("observed_at_must_include_timezone")
+        def finite_number(name, minimum, maximum):
+            value = p.get(name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{name}_must_be_numeric")
+            value = float(value)
+            if not math.isfinite(value) or not minimum <= value <= maximum:
+                raise ValueError(f"{name}_out_of_range")
+            return value
+        latitude = finite_number("observer_latitude_deg", -90.0, 90.0)
+        longitude = finite_number("observer_longitude_deg", -180.0, 180.0)
+        elevation = finite_number("observer_elevation_m", -500.0, 10000.0)
+        try:
+            from skyfield.api import EarthSatellite, load, wgs84
+        except ImportError:
+            return {"ok": False, "error": "skyfield_unavailable",
+                    "dependency": "requirements-optional/astronomy.txt"}
+        timescale = load.timescale(builtin=True)
+        satellite = EarthSatellite(line1, line2, "user-supplied TLE", timescale)
+        instant = timescale.from_datetime(observed_at)
+        observer = wgs84.latlon(latitude, longitude, elevation_m=elevation)
+        topocentric = (satellite - observer).at(instant)
+        altitude, azimuth, distance = topocentric.altaz()
+        result = {
+            "altitude_deg": float(altitude.degrees),
+            "azimuth_deg": float(azimuth.degrees) % 360.0,
+            "range_km": float(distance.km),
+        }
+        if not all(math.isfinite(value) for value in result.values()) or result["range_km"] <= 0:
+            raise ValueError("non_finite_satellite_observation")
+        return {
+            "ok": True, **result,
+            "observed_at": observed_at.isoformat(),
+            "observer": {"latitude_deg": latitude, "longitude_deg": longitude,
+                         "elevation_m": elevation},
+            "tool": "Skyfield",
+            "model": "TLE-based SGP4 satellite propagation and WGS84 topocentric observation",
+            "limitations": "Accuracy depends on the supplied TLE epoch and quality; stale or inaccurate TLEs degrade results. This computes one observation, not a pass prediction, collision assessment or operational tracking guarantee.",
+        }
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        return {"ok": False, "error": str(exc)[:160]}
+    except Exception as exc:
+        return {"ok": False, "error": "tle_observation_failed",
+                "detail": type(exc).__name__}
+
+
 class AstronomyEngine(SourceGroundedSubjectEngine):
     def __init__(self):
         super().__init__("astronomy", "Astronomy", version="1.0.0")
@@ -102,6 +163,14 @@ class AstronomyEngine(SourceGroundedSubjectEngine):
             lambda: _celestial_coordinate_transform,
             ("source_frame", "target_frame", "longitude_deg", "latitude_deg"),
             version="1.0.0"))
+        self.declare_capability(CapabilitySpec(
+            "tle_satellite_observation",
+            "Calculate a user-supplied TLE satellite's observed altitude, azimuth and range for a timezone-aware time and observer location using Skyfield",
+            lambda: _tle_observation,
+            ("tle_line1", "tle_line2", "observed_at", "observer_latitude_deg",
+             "observer_longitude_deg", "observer_elevation_m"),
+            version="1.0.0"))
+
 
 def create_engine():
     return AstronomyEngine()
