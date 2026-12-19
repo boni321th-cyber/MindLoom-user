@@ -358,11 +358,11 @@ class EngineOutputValidatorTests(unittest.TestCase):
             "seats": 7}
         output = {"ok": True, "method": "Hamilton largest remainder",
             "total_votes": 200, "results": [
-                {"name": "A", "votes": 100, "seats": 4,
+                {"name": "A", "votes": 100, "seats": 3,
                  "remainder_numerator": 100, "remainder_denominator": 200},
                 {"name": "B", "votes": 80, "seats": 3,
                  "remainder_numerator": 160, "remainder_denominator": 200},
-                {"name": "C", "votes": 20, "seats": 0,
+                {"name": "C", "votes": 20, "seats": 1,
                  "remainder_numerator": 140, "remainder_denominator": 200}]}
         valid = self.validator.validate("largest_remainder_allocation", output, inputs)
         self.assertEqual(valid["release_decision"], "ready_with_checks")
