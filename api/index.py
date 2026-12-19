@@ -718,10 +718,15 @@ async def enqueue_assessment(
             enqueue_assessment_job, str(payload.session_id), payload.skill_key, owner_id
         )
         if reservation:
-            mapped = await run_in_threadpool(complete_assessment_idempotency, reservation, job.id)
+            try:
+                mapped = await run_in_threadpool(
+                    complete_assessment_idempotency, reservation, job.id
+                )
+            except Exception:
+                mapped = False
             if not mapped:
-                # The job is already queued. Keep the short pending reservation so
-                # an immediate retry cannot enqueue a duplicate during recovery.
+                # Enqueue succeeded. Never release this reservation on mapping
+                # failure: doing so would let a retry create a second assessment.
                 return {
                     "ok": True, "job_id": job.id, "status": "queued",
                     "status_url": f"/api/jobs/assessment/{job.id}", "usage": usage,
