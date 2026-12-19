@@ -1955,3 +1955,14 @@ IRAC section/word-count structure. These checks validate the declared
 mechanical calculations or supplied-field structure only. They do not
 establish psychometric validity, legal authority or correctness, accessibility
 of a complete interface, or financial performance.
+
+
+### Sociology and design verification expansion
+
+Sociology outputs now receive independent recomputation for categorical
+cross-tabulation counts, sorted categories, row percentages, and Shannon
+diversity from raw category counts. Arts & Design outputs receive independent
+HSL hue-rotation and multi-color WCAG text-contrast verification. These
+calculations remain descriptive/mechanical: cross-tabs do not establish
+causation, diversity indices do not measure social fairness, and color
+contrast alone does not certify a complete interface as accessible.
