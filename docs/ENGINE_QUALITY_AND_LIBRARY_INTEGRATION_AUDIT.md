@@ -1206,3 +1206,23 @@ with explicit required/optional field contracts. Structured execution still
 requires the router to extract every supplied value from the student's own
 question; when it cannot ground the complete payload, it safely falls back to
 the subject's text-only `domain_query` route rather than inventing values.
+
+
+## Biology and Electronics capability expansion (2026-12-19)
+
+- **Biology — `dna_translation`:** Biopython translates user-supplied
+  coding-strand DNA using a selected reading frame and NCBI genetic code table.
+  Input length, frame, table identifier and output size are bounded. The
+  capability states strand/frame assumptions and does not infer gene identity,
+  expression or protein function.
+- **Electronics — `rc_low_pass_response`:** SciPy computes the frequency
+  response of an ideal first-order unloaded passive RC low-pass filter,
+  including time constant, cutoff frequency, gain and phase. The model
+  excludes source/load impedance, parasitics, tolerances and nonlinear
+  behaviour; it is not a SPICE replacement.
+
+Both capabilities are exposed through the subject question router and bounded
+output validator. Biopython is already declared in the optional Biology
+profile; SciPy is an existing project dependency. Output checks are structural,
+not independent scientific recomputation. Optional worker runtime and
+pedagogical quality still require separate verification.
