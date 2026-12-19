@@ -144,7 +144,11 @@ authorization must use trusted server-side roles, never user-editable metadata.
 
 ## Benchmarking
 
-The live lesson benchmark covers 190 ephemeral prompts across all 25 registered subject contexts (10 prompts for each of the original ten contexts and 3 for each of the additional fifteen). It requires the GitHub Actions secret `GROQ_API_KEY`. It exercises the shared lesson generator, not each subject engine implementation; a valid structured response is not verified factual accuracy.
+The balanced subject-engine stress benchmark creates **1,000 unique topic-task prompts** (40 for each of 25 registered subject engines) at runtime from the existing 190 ephemeral topic seeds. Ten evaluation lenses probe prerequisites, mechanisms, comparisons, worked examples, edge cases, transfer, misconception correction, evidence, derivation and cross-domain connections. These are test inputs only: no prompt is stored as engine knowledge, lesson content, curriculum or a new capability.
+
+Every pull-request unit-test run executes the 1,000 prompts through each subject engine's `domain_query` route and uploads a JSON stress report. This verifies routing, execution, evidence availability, shared-RAG status and latency; retrieval execution is not a factuality or teaching-quality score.
+
+The manual GitHub Actions workflow can additionally generate 1,000 live lessons by enabling `live_lessons`; this requires the repository secret `GROQ_API_KEY`, sufficient provider quota and may take substantial time. It records lesson-generation failures, fallback use, five structural checks, latency and up to three weak lesson samples per subject for human review. The automated structure score does not certify factual correctness, natural audio quality, visual correctness or measured learning gain. The 1,000 prompts are 1,000 distinct topic-task prompts derived from 190 underlying seed concepts, not 1,000 unrelated base concepts.
 
 ## Supabase migration and environment
 
