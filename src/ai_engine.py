@@ -795,6 +795,10 @@ Return strictly valid JSON matching this schema:
                         return lesson
                     print(f"[AIEngine {model_name}] reply was not a usable lesson, trying next model")
                 except Exception as e:
+                    # API admission failures (429/503) are control-plane decisions,
+                    # not model-format failures; never swallow them into fallback.
+                    if e.__class__.__name__ == "HTTPException":
+                        raise
                     print(f"[AIEngine Groq Attempt with {model_name} failed]: {e}")
                     continue
 
