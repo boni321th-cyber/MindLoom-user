@@ -885,6 +885,131 @@ class EngineOutputValidator:
                         return self._blocked("IRAC structure output does not match section recomputation.")
                     checks.append("irac_structure_check_recomputed")
                     domain_checked = True
+                elif capability == "shannon_diversity":
+                    counts = input_payload.get("counts")
+                    if not isinstance(counts, dict) or not 1 <= len(counts) <= 1000:
+                        return self._blocked("Shannon diversity counts are malformed.")
+                    clean = {}
+                    for label, count in counts.items():
+                        if (not isinstance(label, str) or not label.strip() or len(label.strip()) > 120
+                                or type(count) is not int or count < 0):
+                            return self._blocked("Shannon diversity category/count is invalid.")
+                        clean[label.strip()] = count
+                    total = sum(clean.values())
+                    if total <= 0:
+                        return self._blocked("Shannon diversity total must be positive.")
+                    proportions = {key: value / total for key, value in clean.items() if value > 0}
+                    entropy = -math.fsum(value * math.log(value) for value in proportions.values())
+                    effective = math.exp(entropy)
+                    if (payload.get("total_observations") != total
+                            or payload.get("category_count") != len(proportions)
+                            or not close("shannon_entropy_nats", entropy)
+                            or not close("effective_number_of_categories", effective)
+                            or payload.get("proportions") != proportions):
+                        return self._blocked("Shannon diversity output does not match frequency recomputation.")
+                    checks.append("shannon_diversity_recomputed")
+                    domain_checked = True
+                elif capability == "categorical_crosstab":
+                    records = input_payload.get("records")
+                    row_field, column_field = input_payload.get("row_field"), input_payload.get("column_field")
+                    if (not isinstance(records, list) or not 1 <= len(records) <= 10000
+                            or not isinstance(row_field, str) or not row_field.strip()
+                            or not isinstance(column_field, str) or not column_field.strip()
+                            or row_field == column_field):
+                        return self._blocked("Categorical cross-tab inputs are malformed.")
+                    counts, row_totals, columns = {}, {}, set()
+                    for record in records:
+                        if not isinstance(record, dict):
+                            return self._blocked("Categorical cross-tab record is malformed.")
+                        row, col = record.get(row_field), record.get(column_field)
+                        if (not isinstance(row, str) or not row.strip() or len(row.strip()) > 120
+                                or not isinstance(col, str) or not col.strip() or len(col.strip()) > 120):
+                            return self._blocked("Categorical cross-tab categories are invalid.")
+                        row, col = row.strip(), col.strip()
+                        counts.setdefault(row, {})
+                        counts[row][col] = counts[row].get(col, 0) + 1
+                        row_totals[row] = row_totals.get(row, 0) + 1
+                        columns.add(col)
+                    ordered_columns = sorted(columns)
+                    rows = []
+                    for row in sorted(counts):
+                        cells = {col: counts[row].get(col, 0) for col in ordered_columns}
+                        rows.append({"category": row, "count": row_totals[row], "cells": cells,
+                                     "row_percentages": {col: round(cells[col] / row_totals[row] * 100, 4)
+                                                         for col in ordered_columns}})
+                    if (payload.get("row_field") != row_field or payload.get("column_field") != column_field
+                            or payload.get("total_records") != len(records)
+                            or payload.get("column_categories") != ordered_columns
+                            or payload.get("rows") != rows):
+                        return self._blocked("Categorical cross-tab does not match raw-record recomputation.")
+                    checks.append("categorical_crosstab_recomputed")
+                    domain_checked = True
+                elif capability == "hsl_color_harmony":
+                    raw = input_payload.get("color")
+                    if not isinstance(raw, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", raw):
+                        return self._blocked("HSL harmony input must be a six-digit RGB hex color.")
+                    red, green, blue = (int(raw[index:index + 2], 16) / 255
+                                        for index in (1, 3, 5))
+                    high, low = max(red, green, blue), min(red, green, blue)
+                    light = (high + low) / 2
+                    if high == low:
+                        hue, saturation = 0.0, 0.0
+                    else:
+                        delta = high - low
+                        saturation = delta / (1 - abs(2 * light - 1))
+                        if high == red:
+                            hue = ((green - blue) / delta) % 6
+                        elif high == green:
+                            hue = (blue - red) / delta + 2
+                        else:
+                            hue = (red - green) / delta + 4
+                        hue *= 60
+                    def hue_hex(angle):
+                        chroma = (1 - abs(2 * light - 1)) * saturation
+                        x = chroma * (1 - abs((angle / 60) % 2 - 1))
+                        offset = light - chroma / 2
+                        sector = int(angle // 60) % 6
+                        parts = [(chroma, x, 0), (x, chroma, 0), (0, chroma, x),
+                                 (0, x, chroma), (x, 0, chroma), (chroma, 0, x)][sector]
+                        return "#" + "".join(f"{round((value + offset) * 255):02X}" for value in parts)
+                    expected_hsl = {"hue_degrees": round(hue, 4),
+                                    "saturation_percent": round(saturation * 100, 4),
+                                    "lightness_percent": round(light * 100, 4)}
+                    expected_harmonies = {
+                        "complementary": [hue_hex((hue + 180) % 360)],
+                        "analogous": [hue_hex((hue - 30) % 360), hue_hex((hue + 30) % 360)],
+                        "triadic": [hue_hex((hue + 120) % 360), hue_hex((hue + 240) % 360)]}
+                    if (payload.get("input") != raw.upper() or payload.get("hsl") != expected_hsl
+                            or payload.get("harmonies") != expected_harmonies):
+                        return self._blocked("HSL harmony output does not match hue-rotation recomputation.")
+                    checks.append("hsl_color_harmony_recomputed")
+                    domain_checked = True
+                elif capability == "palette_contrast_audit":
+                    foregrounds, background = input_payload.get("foregrounds"), input_payload.get("background")
+                    if not isinstance(foregrounds, list) or not 1 <= len(foregrounds) <= 50:
+                        return self._blocked("Palette foreground list is malformed.")
+                    def relative_luminance(hex_color):
+                        if not isinstance(hex_color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", hex_color):
+                            raise ValueError("invalid_color")
+                        channels = [int(hex_color[index:index + 2], 16) / 255
+                                    for index in (1, 3, 5)]
+                        linear = [value / 12.92 if value <= 0.04045
+                                  else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+                        return math.fsum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
+                    bg_lum = relative_luminance(background)
+                    rows = []
+                    for foreground in foregrounds:
+                        fg_lum = relative_luminance(foreground)
+                        ratio = (max(fg_lum, bg_lum) + 0.05) / (min(fg_lum, bg_lum) + 0.05)
+                        rows.append({"foreground": foreground, "contrast_ratio": round(ratio, 4),
+                                     "wcag_aa_normal_text": ratio >= 4.5,
+                                     "wcag_aa_large_text": ratio >= 3.0,
+                                     "wcag_aaa_normal_text": ratio >= 7.0})
+                    if (payload.get("background") != background or payload.get("results") != rows
+                            or payload.get("passing_aa_normal_text") != sum(row["wcag_aa_normal_text"] for row in rows)):
+                        return self._blocked("Palette contrast audit does not match per-color luminance recomputation.")
+                    checks.append("palette_contrast_audit_recomputed")
+                    domain_checked = True
                 elif capability == "linear_kinematics":
                     from fractions import Fraction
                     raw = tuple(input_payload[k] for k in
