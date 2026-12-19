@@ -1802,3 +1802,5 @@ Queue observability is exposed through the aggregate job_queues field in GET /ap
 
 
 Assessment enqueue now accepts the optional owner-scoped Idempotency-Key header. Same key + same session/skill returns the existing job without consuming quota again; key reuse with different input returns 409. The completed mapping is retained for 24 hours. Crash windows across Supabase quota consumption and Redis enqueue are still not transactional; see docs/SCALING_AND_CAPACITY.md.
+
+Assessment idempotency also assigns a deterministic owner/key-derived RQ job ID, allowing retries to recover a job that was enqueued even if the Redis mapping write did not complete. Quota reservation and Redis enqueue still are not a cross-system transaction.
