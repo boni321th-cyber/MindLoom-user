@@ -75,9 +75,10 @@ installed during API startup.
 Computer Science includes bounded Python AST inspection and optional SQL AST
 analysis via SQLGlot (`requirements-optional/computer-science.txt`). SQL is
 parsed but never executed or sent to a database. SQL read-only classification
-uses a strict allowlist of SELECT-family statement types; known writes and
-unclassified commands are not labeled read-only. This is a structural review
-output, not a query-safety certification.
+uses a strict allowlist of SELECT-family statement types; known writes,
+nested write nodes (such as data-modifying CTEs), locking clauses, SELECT INTO
+and unclassified commands are not labeled read-only. This is a structural
+review output, not a query-safety certification.
 Python AST review also resolves straightforward import aliases before checking
 sensitive API indicators. Its bounded process-execution indicators include
 shell/process APIs from `os`, `subprocess`, `asyncio` and `pty`. To reduce
