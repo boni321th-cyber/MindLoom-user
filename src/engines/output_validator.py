@@ -41,6 +41,7 @@ _SUBJECT_ENGINE_CAPABILITIES = {
     "session_training_load", "weekly_training_load_summary",
     "color_contrast", "hsl_color_harmony", "palette_contrast_audit",
     "kepler_orbital_period", "midi_pitch_frequency",
+    "break_even_analysis", "unit_economics",
 }
 
 
@@ -1241,6 +1242,66 @@ class EngineOutputValidator:
                             or not close_frequency_value(payload.get("concert_a_hz"), tuning)):
                         return self._blocked("MIDI pitch output does not match equal-tempered frequency recomputation.")
                     checks.append("midi_pitch_frequency_recomputed")
+                    domain_checked = True
+                elif capability == "break_even_analysis":
+                    fixed, price, variable = (input_payload.get("fixed_cost"),
+                                              input_payload.get("price_per_unit"),
+                                              input_payload.get("variable_cost_per_unit"))
+                    raw = (fixed, price, variable)
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for value in raw):
+                        return self._blocked("Break-even inputs must be finite numbers.")
+                    fixed, price, variable = map(float, raw)
+                    if fixed < 0 or price <= 0 or variable < 0 or price <= variable:
+                        return self._blocked("Break-even inputs are outside the supported positive-contribution domain.")
+                    contribution = price - variable
+                    exact_units = fixed / contribution
+                    whole_units = math.ceil(exact_units)
+                    revenue = whole_units * price
+                    margin = contribution / price
+                    if (not all(math.isfinite(value) for value in (exact_units, revenue, margin))
+                            or not close("contribution_per_unit", contribution)
+                            or not close("contribution_margin_ratio", margin)
+                            or not close("break_even_units_exact", exact_units)
+                            or payload.get("break_even_units_whole") != whole_units
+                            or not close("break_even_revenue_at_whole_units", revenue)):
+                        return self._blocked("Break-even analysis does not match independent unit-economics recomputation.")
+                    checks.append("break_even_analysis_recomputed")
+                    domain_checked = True
+                elif capability == "unit_economics":
+                    spend = input_payload.get("acquisition_spend")
+                    customers = input_payload.get("new_customers")
+                    revenue = input_payload.get("monthly_revenue_per_customer")
+                    variable = input_payload.get("monthly_variable_cost_per_customer")
+                    churn = input_payload.get("monthly_customer_churn_rate")
+                    raw = (spend, customers, revenue, variable, churn)
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for value in raw):
+                        return self._blocked("Unit-economics inputs must be finite numbers.")
+                    spend, customers, revenue, variable, churn = map(float, raw)
+                    contribution = revenue - variable
+                    if (spend < 0 or customers <= 0 or not customers.is_integer()
+                            or revenue < 0 or variable < 0 or contribution <= 0
+                            or not 0 <= churn <= 1):
+                        return self._blocked("Unit-economics inputs are outside the supported domain.")
+                    cac = spend / customers
+                    ltv = contribution / churn if churn > 0 else None
+                    ratio = ltv / cac if ltv is not None and cac > 0 else None
+                    payback = cac / contribution
+                    if (not all(math.isfinite(value) for value in (cac, contribution, payback))
+                            or (ltv is not None and not math.isfinite(ltv))
+                            or (ratio is not None and not math.isfinite(ratio))
+                            or not close("customer_acquisition_cost", cac)
+                            or not close("monthly_contribution_per_customer", contribution)
+                            or not close("payback_months", payback)
+                            or (ltv is None and payload.get("simple_steady_state_ltv") is not None)
+                            or (ltv is not None and not close("simple_steady_state_ltv", ltv))
+                            or (ratio is None and payload.get("ltv_to_cac_ratio") is not None)
+                            or (ratio is not None and not close("ltv_to_cac_ratio", ratio))
+                            or payload.get("ltv_status") != ("finite_under_constant_churn_assumption"
+                                                              if churn > 0 else "unbounded_when_churn_is_zero")):
+                        return self._blocked("Unit-economics outputs do not match independent recomputation.")
+                    checks.append("unit_economics_recomputed")
                     domain_checked = True
                 elif capability == "linear_kinematics":
                     from fractions import Fraction
