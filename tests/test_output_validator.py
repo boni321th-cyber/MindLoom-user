@@ -350,6 +350,40 @@ class EngineOutputValidatorTests(unittest.TestCase):
              "longitude_deg": 0.0, "latitude_deg": 0.0})
         self.assertEqual(tampered["release_decision"], "blocked_invalid_output")
 
+    def test_hamilton_largest_remainder_allocation_is_recomputed(self):
+        inputs = {"parties": [
+            {"name": "A", "votes": 100},
+            {"name": "B", "votes": 80},
+            {"name": "C", "votes": 20}],
+            "seats": 7}
+        output = {"ok": True, "method": "Hamilton largest remainder",
+            "total_votes": 200, "results": [
+                {"name": "A", "votes": 100, "seats": 4,
+                 "remainder_numerator": 100, "remainder_denominator": 200},
+                {"name": "B", "votes": 80, "seats": 3,
+                 "remainder_numerator": 160, "remainder_denominator": 200},
+                {"name": "C", "votes": 20, "seats": 0,
+                 "remainder_numerator": 140, "remainder_denominator": 200}]}
+        valid = self.validator.validate("largest_remainder_allocation", output, inputs)
+        self.assertEqual(valid["release_decision"], "ready_with_checks")
+        tie_inputs = {"parties": [{"name": "A", "votes": 1},
+                                  {"name": "B", "votes": 1},
+                                  {"name": "C", "votes": 1}], "seats": 2}
+        tie_output = {"ok": True, "method": "Hamilton largest remainder",
+            "total_votes": 3, "results": [
+                {"name": "A", "votes": 1, "seats": 1,
+                 "remainder_numerator": 2, "remainder_denominator": 3},
+                {"name": "B", "votes": 1, "seats": 1,
+                 "remainder_numerator": 2, "remainder_denominator": 3},
+                {"name": "C", "votes": 1, "seats": 0,
+                 "remainder_numerator": 2, "remainder_denominator": 3}]}
+        self.assertEqual(self.validator.validate("largest_remainder_allocation",
+            tie_output, tie_inputs)["release_decision"], "ready_with_checks")
+        tampered = dict(output, results=[dict(row) for row in output["results"]])
+        tampered["results"][0]["seats"] = 3
+        self.assertEqual(self.validator.validate("largest_remainder_allocation",
+            tampered, inputs)["release_decision"], "blocked_invalid_output")
+
     def test_business_management_unit_economics_recomputed(self):
         breakeven = self.validator.validate("break_even_analysis", {
             "ok": True, "contribution_per_unit": 40.0,
