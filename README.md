@@ -1808,3 +1808,11 @@ Assessment idempotency also assigns a deterministic owner/key-derived RQ job ID,
 The shared worker uses RQ round-robin dequeue scheduling across lesson and assessment queues to avoid strict-priority starvation. Each worker still runs one job at a time; see docs/SCALING_AND_CAPACITY.md.
 
 Lesson enqueue now mirrors assessment recovery: pending idempotency keys store the canonical payload fingerprint and use a deterministic owner/key-derived job ID, so a same-payload retry can recover an already-enqueued job after a mapping-write interruption. Different payloads are rejected while the reservation is pending.
+
+### Astronomy scientific-library integration
+
+The Astronomy engine uses Astropy on demand for static ICRS equatorial ↔
+Galactic coordinate transformations through `celestial_coordinate_transform`.
+Install `requirements-optional/astronomy.txt` only on the worker that runs this
+capability. Skyfield ephemerides are still a future integration, not an active
+feature. See `docs/SCIENTIFIC_LIBRARY_ROADMAP.md`.
