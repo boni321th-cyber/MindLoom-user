@@ -1908,3 +1908,14 @@ a transparent Flesch Reading Ease estimate with heuristic syllable counting;
 it is a rough prose-screening metric, not a grade diagnosis. Optional spaCy
 model selection is restricted to canonical installed English model packages,
 not arbitrary paths. See the engine quality audit for limitations.
+
+
+### Python static-analysis coverage expansion
+
+The non-executing Python AST review now also flags straightforward calls through
+the `builtins` module for dynamic evaluation/compilation/import, plus common
+filesystem deletion APIs (`os.remove/unlink/rmdir`, `shutil.rmtree` and
+`pathlib.Path.unlink/rmdir`). Imported aliases are covered where the
+existing conservative alias resolver can safely resolve them. These findings
+are review indicators only: they do not establish malicious intent, perform
+data-flow/path analysis, or replace sandboxing and filesystem permissions.
