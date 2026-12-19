@@ -1392,3 +1392,21 @@ This remains a finite indicator list, not a complete security scanner. It does
 not perform data-flow analysis, resolve dynamic dispatch, inspect runtime
 environment or execute the submitted source. A missing finding is not evidence
 that code is safe; a finding is a review prompt, not proof of malicious intent.
+
+
+## SQL static-analysis read-only classification hardening (2026-12-19)
+
+The SQLGlot adapter no longer treats every statement not explicitly listed as
+a write as read-only. It positively classifies only a narrow SELECT-family
+allowlist (`Select`, `Union`, `Intersect`, `Except`, `Values`).
+Known write statement classes are counted separately; transaction, session,
+administrative, dialect-specific and otherwise unclassified statement types
+produce `read_only: false` and
+`read_only_status: unknown_or_non_read_only_statement`. The output exposes
+`unclassified_statement_count` so callers can distinguish an unknown command
+from a recognized write.
+
+This is deliberately fail-closed for the label, not a security guarantee.
+Even SELECT statements can invoke expensive functions, access sensitive
+objects, lock rows, or have dialect-specific side effects. No SQL is executed,
+and the adapter still does not inspect database permissions, schemas or plans.
