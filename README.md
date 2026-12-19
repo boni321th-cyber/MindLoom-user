@@ -1816,3 +1816,14 @@ Galactic coordinate transformations through `celestial_coordinate_transform`.
 Install `requirements-optional/astronomy.txt` only on the worker that runs this
 capability. Skyfield ephemerides are still a future integration, not an active
 feature. See `docs/SCIENTIFIC_LIBRARY_ROADMAP.md`.
+
+
+### Astronomy library integration
+
+The Astronomy engine now has an optional Skyfield-backed
+`tle_satellite_observation` capability for user-supplied TLE satellite
+observations. It returns topocentric altitude, azimuth and range for a
+timezone-aware timestamp and observer location. Install the isolated optional
+profile with `pip install -r requirements-optional/astronomy.txt`; the base
+API does not download ephemerides or install astronomy packages. TLE age and
+source accuracy remain the caller's responsibility.
