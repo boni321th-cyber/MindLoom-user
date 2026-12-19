@@ -215,6 +215,47 @@ class EngineOutputValidatorTests(unittest.TestCase):
             "foreground": "#000000", "background": "#FFFFFF"
         })["release_decision"], "blocked_invalid_output")
 
+    def test_sociology_and_design_capabilities_are_independently_recomputed(self):
+        diversity = self.validator.validate("shannon_diversity", {
+            "ok": True, "total_observations": 2, "category_count": 2,
+            "shannon_entropy_nats": 0.6931471805599453,
+            "effective_number_of_categories": 2.0,
+            "proportions": {"A": 0.5, "B": 0.5}},
+            {"counts": {"A": 1, "B": 1}})
+        self.assertEqual(diversity["release_decision"], "ready_with_checks")
+        records = [{"group": "A", "choice": "X"}, {"group": "A", "choice": "Y"},
+                   {"group": "B", "choice": "X"}]
+        crosstab = self.validator.validate("categorical_crosstab", {
+            "ok": True, "row_field": "group", "column_field": "choice",
+            "total_records": 3, "column_categories": ["X", "Y"],
+            "rows": [
+                {"category": "A", "count": 2, "cells": {"X": 1, "Y": 1},
+                 "row_percentages": {"X": 50.0, "Y": 50.0}},
+                {"category": "B", "count": 1, "cells": {"X": 1, "Y": 0},
+                 "row_percentages": {"X": 100.0, "Y": 0.0}}]},
+            {"records": records, "row_field": "group", "column_field": "choice"})
+        self.assertEqual(crosstab["release_decision"], "ready_with_checks")
+        harmony = self.validator.validate("hsl_color_harmony", {
+            "ok": True, "input": "#FF0000",
+            "hsl": {"hue_degrees": 0.0, "saturation_percent": 100.0, "lightness_percent": 50.0},
+            "harmonies": {"complementary": ["#00FFFF"],
+                          "analogous": ["#FF0080", "#FF8000"],
+                          "triadic": ["#00FF00", "#0000FF"]}},
+            {"color": "#FF0000"})
+        self.assertEqual(harmony["release_decision"], "ready_with_checks")
+        palette = self.validator.validate("palette_contrast_audit", {
+            "ok": True, "background": "#FFFFFF",
+            "results": [{"foreground": "#000000", "contrast_ratio": 21.0,
+                         "wcag_aa_normal_text": True, "wcag_aa_large_text": True,
+                         "wcag_aaa_normal_text": True}],
+            "passing_aa_normal_text": 1},
+            {"foregrounds": ["#000000"], "background": "#FFFFFF"})
+        self.assertEqual(palette["release_decision"], "ready_with_checks")
+        tampered = dict(harmony, harmonies={"complementary": ["#FFFFFF"]})
+        self.assertEqual(self.validator.validate("hsl_color_harmony", tampered, {
+            "color": "#FF0000"
+        })["release_decision"], "blocked_invalid_output")
+
     def test_history_and_training_capabilities_are_independently_recomputed(self):
         chronology_inputs = {"events": [
             {"label": "Later", "date": "2020-02-01", "source": "Source B"},
