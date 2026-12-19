@@ -1498,3 +1498,20 @@ prove scale validity or unidimensionality; WCAG text contrast does not assess
 whole-interface accessibility; citation completeness does not verify a case
 or its precedential status; IRAC structure does not assess legal reasoning or
 applicable law.
+
+
+## Sociology and Arts & Design verification
+
+The validator now recomputes:
+
+- Sociology / Anthropology: categorical cross-tabs from raw records, including
+  category ordering, cell counts, row totals and row percentages; Shannon
+  entropy and effective category count from supplied frequencies.
+- Arts & Design: HSL hue, saturation and lightness, complementary/analogous/
+  triadic hue rotations, plus every foreground/background contrast ratio and
+  WCAG AA/AAA text-threshold flag in a palette audit.
+
+Regression coverage includes valid results and a tampered harmony output.
+These checks validate arithmetic and output integrity only. They do not
+establish causality, social fairness, palette quality or whole-interface
+accessibility.
