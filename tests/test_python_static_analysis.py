@@ -36,6 +36,19 @@ class PythonStaticAnalysisTests(unittest.TestCase):
             {finding["api"] for finding in result["findings"]},
             {"eval", "os.system", "subprocess.run"},
         )
+        aliased = analyze_python_source({"code": (
+            "def invoke(command):\\n"
+            "    operating.system(command)\\n"
+            "    launch(command)\\n"
+            "import os as operating\\n"
+            "from subprocess import run as launch\\n"
+        )})
+        self.assertTrue(aliased["ok"])
+        self.assertEqual(
+            {finding["api"] for finding in aliased["findings"]},
+            {"os.system", "subprocess.run"},
+        )
+        self.assertEqual(aliased["resolved_import_alias_count"], 2)
 
     def test_invalid_syntax_is_reported_as_analysis_result(self):
         result = analyze_python_source({"code": "def broken(:\n    pass"})
