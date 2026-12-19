@@ -1799,3 +1799,6 @@ Authenticated clients can submit `POST /api/jobs/assessment` and poll `GET /api/
 
 
 Queue observability is exposed through the aggregate job_queues field in GET /api/health: per-queue depth, started/failed counts, worker count and heartbeat staleness, without exposing student or job payload data. Failed jobs remain in RQ's failed registry for 24 hours; automatic retries and public requeue endpoints remain disabled until side-effect idempotency is stronger. See docs/SCALING_AND_CAPACITY.md.
+
+
+Assessment enqueue now accepts the optional owner-scoped Idempotency-Key header. Same key + same session/skill returns the existing job without consuming quota again; key reuse with different input returns 409. The completed mapping is retained for 24 hours. Crash windows across Supabase quota consumption and Redis enqueue are still not transactional; see docs/SCALING_AND_CAPACITY.md.
