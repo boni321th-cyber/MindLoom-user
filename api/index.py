@@ -556,9 +556,9 @@ def _generate_assessment_for_owner(owner_id: str, session_id: str, skill_key_inp
         "four distinct short options, and a concise explanation grounded in the lesson. "
         "Return JSON: {questions:[{question:string,options:[A-option,B-option,C-option,D-option],"
         "answer:'A'|'B'|'C'|'D',explanation:string,error_code:'concept'|'formula'|'calculation'|'unit'|'reasoning'|'careless'|'other'}]}. "
-        "Questions must assess understanding, not trick wording. Use the same language as the lesson.\\n"
-        f"Subject: {session.get('subject')}\\nTopic: {session.get('topic_title')}\\n"
-        f"Difficulty: {session.get('level') or 'beginner'}\\nLesson JSON:\\n{source}"
+        "Questions must assess understanding, not trick wording. Use the same language as the lesson.\n"
+        f"Subject: {session.get('subject')}\nTopic: {session.get('topic_title')}\n"
+        f"Difficulty: {session.get('level') or 'beginner'}\nLesson JSON:\n{source}"
     )
     generated = None
     for model_name in _ai().models:
