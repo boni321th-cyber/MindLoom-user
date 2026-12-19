@@ -396,6 +396,137 @@ class EngineOutputValidator:
                         return self._blocked("GC percentage does not match independent recomputation.")
                     checks.append("dna_sequence_analysis_recomputed")
                     domain_checked = True
+                elif capability == "financial_ratios":
+                    fields = ("current_assets", "current_liabilities", "total_liabilities",
+                              "total_equity", "revenue", "cost_of_goods_sold",
+                              "operating_income", "net_income")
+                    raw = [input_payload.get(key) for key in fields]
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for value in raw):
+                        return self._blocked("Financial-ratio inputs are malformed.")
+                    ca, cl, liabilities, equity, revenue, cogs, operating, net = map(float, raw)
+                    if cl <= 0 or equity <= 0 or revenue <= 0 or min(ca, liabilities, cogs) < 0:
+                        return self._blocked("Financial-ratio inputs violate the supported domain.")
+                    expected = {
+                        "current_ratio": ca / cl,
+                        "debt_to_equity": liabilities / equity,
+                        "gross_margin": (revenue - cogs) / revenue,
+                        "operating_margin": operating / revenue,
+                        "net_margin": net / revenue,
+                    }
+                    actual = payload.get("ratios")
+                    if not isinstance(actual, dict) or any(
+                            key not in actual or isinstance(actual[key], bool)
+                            or not isinstance(actual[key], (int, float))
+                            or not math.isfinite(float(actual[key]))
+                            or not math.isclose(float(actual[key]), value, rel_tol=1e-9, abs_tol=1e-9)
+                            for key, value in expected.items()):
+                        return self._blocked("Financial ratios do not match recomputation.")
+                    checks.append("financial_ratios_recomputed")
+                    domain_checked = True
+                elif capability == "straight_line_depreciation":
+                    raw = [input_payload.get(key) for key in
+                           ("asset_cost", "salvage_value", "useful_life_years")]
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for value in raw):
+                        return self._blocked("Depreciation inputs are malformed.")
+                    cost, salvage, life = map(float, raw)
+                    if cost < 0 or salvage < 0 or salvage > cost or life <= 0:
+                        return self._blocked("Depreciation inputs violate the supported domain.")
+                    annual = (cost - salvage) / life
+                    expected = {"depreciable_amount": cost - salvage,
+                                "annual_depreciation": annual,
+                                "monthly_depreciation": annual / 12}
+                    if not all(math.isfinite(value) for value in expected.values()) or not all(
+                            close(key, value) for key, value in expected.items()):
+                        return self._blocked("Straight-line depreciation does not match recomputation.")
+                    checks.append("straight_line_depreciation_recomputed")
+                    domain_checked = True
+                elif capability == "discounted_cash_flow":
+                    initial = input_payload.get("initial_investment")
+                    rate = input_payload.get("discount_rate")
+                    flows = input_payload.get("cash_flows")
+                    if (isinstance(initial, bool) or not isinstance(initial, (int, float))
+                            or isinstance(rate, bool) or not isinstance(rate, (int, float))
+                            or not math.isfinite(float(initial)) or not math.isfinite(float(rate))
+                            or not isinstance(flows, list) or not 1 <= len(flows) <= 200
+                            or any(isinstance(value, bool) or not isinstance(value, (int, float))
+                                   or not math.isfinite(float(value)) for value in flows)):
+                        return self._blocked("Discounted-cash-flow inputs are malformed.")
+                    initial, rate = float(initial), float(rate)
+                    values = [float(value) for value in flows]
+                    if initial < 0 or not 0 <= rate <= 5:
+                        return self._blocked("Discounted-cash-flow inputs violate the supported domain.")
+                    discounted = [value / ((1 + rate) ** (index + 1))
+                                  for index, value in enumerate(values)]
+                    npv = math.fsum([-initial, *discounted])
+                    actual_pv = payload.get("present_value_by_period")
+                    if (not math.isfinite(npv) or not all(math.isfinite(value) for value in discounted)
+                            or not isinstance(actual_pv, list) or len(actual_pv) != len(discounted)
+                            or not close("net_present_value", npv)
+                            or any(isinstance(actual, bool) or not isinstance(actual, (int, float))
+                                   or not math.isfinite(float(actual))
+                                   or not math.isclose(float(actual), expected, rel_tol=1e-9, abs_tol=1e-9)
+                                   for actual, expected in zip(actual_pv, discounted))):
+                        return self._blocked("Discounted cash flow does not match recomputation.")
+                    checks.append("discounted_cash_flow_recomputed")
+                    domain_checked = True
+                elif capability == "simply_supported_beam_center_load":
+                    raw = [input_payload.get(key) for key in
+                           ("point_load_n", "span_m", "youngs_modulus_gpa", "second_moment_mm4")]
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for value in raw):
+                        return self._blocked("Beam-analysis inputs are malformed.")
+                    force, span, modulus, inertia = map(float, raw)
+                    if force < 0 or span <= 0 or modulus <= 0 or inertia <= 0:
+                        return self._blocked("Beam-analysis inputs violate the supported domain.")
+                    span_mm, modulus_n_mm2 = span * 1000, modulus * 1000
+                    expected = {
+                        "support_reaction_each_n": force / 2,
+                        "maximum_bending_moment_n_m": force * span / 4,
+                        "maximum_midspan_deflection_mm":
+                            force * span_mm ** 3 / (48 * modulus_n_mm2 * inertia),
+                    }
+                    if not all(math.isfinite(value) for value in expected.values()) or not all(
+                            close(key, value) for key, value in expected.items()):
+                        return self._blocked("Beam-analysis output does not match Euler-Bernoulli recomputation.")
+                    checks.append("simply_supported_beam_center_load_recomputed")
+                    domain_checked = True
+                elif capability == "thermal_expansion":
+                    raw = [input_payload.get(key) for key in
+                           ("original_length_m", "linear_expansion_per_c", "temperature_change_c")]
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for value in raw):
+                        return self._blocked("Thermal-expansion inputs are malformed.")
+                    length, coefficient, delta_t = map(float, raw)
+                    if length < 0 or coefficient < 0:
+                        return self._blocked("Thermal-expansion inputs violate the supported domain.")
+                    change = length * coefficient * delta_t
+                    final = length + change
+                    expected = {"length_change_m": change, "final_length_m": final,
+                                "length_change_mm": change * 1000}
+                    if (final < 0 or not all(math.isfinite(value) for value in expected.values())
+                            or not all(close(key, value) for key, value in expected.items())):
+                        return self._blocked("Thermal-expansion output does not match recomputation.")
+                    checks.append("thermal_expansion_recomputed")
+                    domain_checked = True
+                elif capability == "timeline_interval_analysis":
+                    from datetime import date
+                    start_raw, end_raw = input_payload.get("start_date"), input_payload.get("end_date")
+                    if not isinstance(start_raw, str) or not isinstance(end_raw, str):
+                        return self._blocked("Timeline dates must be ISO date strings.")
+                    start_date, end_date = date.fromisoformat(start_raw), date.fromisoformat(end_raw)
+                    if end_date < start_date:
+                        return self._blocked("Timeline end date precedes start date.")
+                    days = (end_date - start_date).days
+                    expected = {"elapsed_days": days, "elapsed_weeks": days / 7,
+                                "inclusive_calendar_days": days + 1}
+                    if (payload.get("start_date") != start_date.isoformat()
+                            or payload.get("end_date") != end_date.isoformat()
+                            or not all(close(key, value) for key, value in expected.items())):
+                        return self._blocked("Timeline interval does not match calendar recomputation.")
+                    checks.append("timeline_interval_recomputed")
+                    domain_checked = True
                 elif capability == "linear_kinematics":
                     from fractions import Fraction
                     raw = tuple(input_payload[k] for k in
