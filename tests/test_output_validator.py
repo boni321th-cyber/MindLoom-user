@@ -166,6 +166,55 @@ class EngineOutputValidatorTests(unittest.TestCase):
             "eligible_voters": 1000, "ballots_cast": 800, "invalid_ballots": 40
         })["release_decision"], "blocked_invalid_output")
 
+    def test_psychology_design_law_and_cashflow_validation(self):
+        likert = self.validator.validate("likert_scale_score", {
+            "ok": True, "scored_items": [
+                {"label": "Item A", "raw_response": 1, "reverse_scored": True, "score": 5},
+                {"label": "Item B", "raw_response": 4, "reverse_scored": False, "score": 4}],
+            "answered_items": 2, "missing_items": 1, "total_score": 9,
+            "mean_score": 4.5, "scale_minimum": 1, "scale_maximum": 5},
+            {"items": [{"label": "Item A", "response": 1, "reverse": True},
+                       {"label": "Item B", "response": 4},
+                       {"label": "Item C", "response": None}]})
+        self.assertEqual(likert["release_decision"], "ready_with_checks")
+        cronbach = self.validator.validate("cronbach_alpha", {
+            "ok": True, "cronbach_alpha": 1.0, "respondent_count": 4, "item_count": 2,
+            "item_variances": [5/3, 5/3], "total_score_variance": 20/3},
+            {"responses": [[1, 2], [2, 3], [3, 4], [4, 5]]})
+        self.assertEqual(cronbach["release_decision"], "ready_with_checks")
+        cash = self.validator.validate("cash_conversion_cycle", {
+            "ok": True, "days_sales_outstanding": 36.5,
+            "days_inventory_outstanding": 36.5, "days_payables_outstanding": 18.25,
+            "cash_conversion_cycle_days": 54.75},
+            {"net_credit_sales": 3650, "cost_of_goods_sold": 1825,
+             "average_receivables": 365, "average_inventory": 182.5,
+             "average_payables": 91.25, "period_days": 365})
+        self.assertEqual(cash["release_decision"], "ready_with_checks")
+        contrast = self.validator.validate("color_contrast", {
+            "ok": True, "contrast_ratio": 21.0, "wcag_aa_normal_text": True,
+            "wcag_aa_large_text": True, "wcag_aaa_normal_text": True,
+            "wcag_aaa_large_text": True, "standard": "WCAG relative luminance contrast ratio"},
+            {"foreground": "#000000", "background": "#FFFFFF"})
+        self.assertEqual(contrast["release_decision"], "ready_with_checks")
+        citation_inputs = {"jurisdiction": "US", "court": "Supreme Court",
+            "year": "2020", "case_name": "Example v. Sample", "reporter": "123 U.S. 456"}
+        citation = self.validator.validate("legal_citation_completeness", {
+            "ok": True, "citation_record": citation_inputs,
+            "completeness": "minimum_fields_present"}, citation_inputs)
+        self.assertEqual(citation["release_decision"], "ready_with_checks")
+        irac_inputs = {"issue": "Whether X applies.", "rule": "Rule Y applies.",
+            "application": "Facts meet Y.", "conclusion": "Therefore X."}
+        irac = self.validator.validate("irac_structure_check", {
+            "ok": True, "structure": irac_inputs,
+            "word_counts": {key: len(value.split()) for key, value in irac_inputs.items()},
+            "total_words": sum(len(value.split()) for value in irac_inputs.values()),
+            "structure_complete": True}, irac_inputs)
+        self.assertEqual(irac["release_decision"], "ready_with_checks")
+        bad = dict(contrast, contrast_ratio=4.5)
+        self.assertEqual(self.validator.validate("color_contrast", bad, {
+            "foreground": "#000000", "background": "#FFFFFF"
+        })["release_decision"], "blocked_invalid_output")
+
     def test_history_and_training_capabilities_are_independently_recomputed(self):
         chronology_inputs = {"events": [
             {"label": "Later", "date": "2020-02-01", "source": "Source B"},
