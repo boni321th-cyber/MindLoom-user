@@ -88,6 +88,82 @@ class EngineOutputValidatorTests(unittest.TestCase):
             {"value": "101101", "source_base": 2, "target_base": 16})
         self.assertEqual(result["release_decision"], "ready_with_checks")
 
+    def test_finance_capabilities_are_independently_recomputed(self):
+        cases = [
+            ("financial_ratios", {
+                "ok": True, "ratios": {"current_ratio": 2.0, "debt_to_equity": 0.5,
+                "gross_margin": 0.4, "operating_margin": 0.2, "net_margin": 0.1}},
+             {"current_assets": 200, "current_liabilities": 100, "total_liabilities": 150,
+              "total_equity": 300, "revenue": 500, "cost_of_goods_sold": 300,
+              "operating_income": 100, "net_income": 50}),
+            ("straight_line_depreciation", {"ok": True, "depreciable_amount": 1000,
+             "annual_depreciation": 200, "monthly_depreciation": 200/12},
+             {"asset_cost": 1200, "salvage_value": 200, "useful_life_years": 5}),
+            ("discounted_cash_flow", {"ok": True, "net_present_value": -1000 + 600/1.1 + 600/1.21,
+             "present_value_by_period": [600/1.1, 600/1.21]},
+             {"initial_investment": 1000, "cash_flows": [600, 600], "discount_rate": 0.1}),
+        ]
+        for capability, output, inputs in cases:
+            with self.subTest(capability=capability):
+                result = self.validator.validate(capability, output, inputs)
+                self.assertEqual(result["release_decision"], "ready_with_checks")
+        wrong = dict(cases[0][1], ratios={**cases[0][1]["ratios"], "gross_margin": 0.9})
+        self.assertEqual(self.validator.validate(cases[0][0], wrong, cases[0][2])["release_decision"],
+                         "blocked_invalid_output")
+
+    def test_engineering_capabilities_are_independently_recomputed(self):
+        cases = [
+            ("axial_member_analysis", {"ok": True, "axial_stress_mpa": 100.0,
+             "engineering_strain": 0.0005, "axial_extension_mm": 0.5,
+             "yield_safety_factor": 2.5},
+             {"axial_force_n": 10000, "cross_section_area_mm2": 100, "length_mm": 1000,
+              "youngs_modulus_gpa": 200, "yield_strength_mpa": 250}),
+            ("simply_supported_beam_center_load", {"ok": True, "support_reaction_each_n": 500,
+             "maximum_bending_moment_n_m": 500, "maximum_midspan_deflection_mm": 0.8333333333333334},
+             {"point_load_n": 1000, "span_m": 2, "youngs_modulus_gpa": 200,
+              "second_moment_mm4": 1_000_000}),
+            ("thermal_expansion", {"ok": True, "length_change_m": 0.0012,
+             "final_length_m": 2.0012, "length_change_mm": 1.2},
+             {"original_length_m": 2, "linear_expansion_per_c": 0.000012,
+              "temperature_change_c": 50}),
+        ]
+        for capability, output, inputs in cases:
+            with self.subTest(capability=capability):
+                result = self.validator.validate(capability, output, inputs)
+                self.assertEqual(result["release_decision"], "ready_with_checks")
+        wrong = dict(cases[1][1], maximum_midspan_deflection_mm=8.0)
+        self.assertEqual(self.validator.validate(cases[1][0], wrong, cases[1][2])["release_decision"],
+                         "blocked_invalid_output")
+
+    def test_history_and_training_capabilities_are_independently_recomputed(self):
+        chronology_inputs = {"events": [
+            {"label": "Later", "date": "2020-02-01", "source": "Source B"},
+            {"label": "Earlier", "date": "2020-01-01", "source": "Source A"},
+            {"label": "Same day", "date": "2020-01-01", "source": "Source C"},
+        ]}
+        chronology_output = {"ok": True, "events": [
+            {"label": "Earlier", "date": "2020-01-01", "source": "Source A"},
+            {"label": "Same day", "date": "2020-01-01", "source": "Source C"},
+            {"label": "Later", "date": "2020-02-01", "source": "Source B"},
+        ], "event_count": 3, "duplicate_dates": ["2020-01-01"]}
+        result = self.validator.validate("chronology_audit", chronology_output, chronology_inputs)
+        self.assertEqual(result["release_decision"], "ready_with_checks")
+        timeline = self.validator.validate("timeline_interval_analysis", {
+            "ok": True, "start_date": "2020-01-01", "end_date": "2020-01-31",
+            "elapsed_days": 30, "elapsed_weeks": 30/7, "inclusive_calendar_days": 31},
+            {"start_date": "2020-01-01", "end_date": "2020-01-31"})
+        self.assertEqual(timeline["release_decision"], "ready_with_checks")
+        training = self.validator.validate("session_training_load", {
+            "ok": True, "session_count": 2, "total_session_load_arbitrary_units": 600,
+            "sessions": [
+                {"session": 1, "duration_minutes": 60, "session_rpe": 5,
+                 "load_arbitrary_units": 300},
+                {"session": 2, "duration_minutes": 30, "session_rpe": 10,
+                 "load_arbitrary_units": 300}]},
+            {"sessions": [{"duration_minutes": 60, "session_rpe": 5},
+                          {"duration_minutes": 30, "session_rpe": 10}]})
+        self.assertEqual(training["release_decision"], "ready_with_checks")
+
 
 class OrchestratorValidationIntegrationTests(unittest.TestCase):
     def test_successful_execution_has_validation(self):
