@@ -90,6 +90,10 @@ _ENGINE_CONTRACTS["astronomy"].update({
 })
 _ENGINE_CONTRACTS["english"].update({
     "text_profile": ({"text"}, set()),
+    "reading_level_estimate": ({"text"}, set()),
+})
+_ENGINE_CONTRACTS["bangla"].update({
+    "text_normalization_profile": ({"text"}, set()),
 })
 _ENGINE_CONTRACTS["bangla"].update({
     "text_profile": ({"text"}, set()),
