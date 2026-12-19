@@ -77,7 +77,7 @@ def reserve_lesson_idempotency(owner_id: str, idempotency_key: str, payload_fing
     client = _connection()
     if client.set(redis_key, token, nx=True, ex=_IDEMPOTENCY_PENDING_TTL_SECONDS):
         return {"state": "reserved", "redis_key": redis_key, "token": token,
-                "payload_fingerprint": payload_fingerprint, "candidate_job_id": digest[:32]}
+                "payload_fingerprint": payload_fingerprint}
     current = client.get(redis_key)
     if current is None:
         raise RuntimeError("Idempotency reservation expired; retry the request.")
@@ -169,7 +169,7 @@ def reserve_assessment_idempotency(owner_id: str, idempotency_key: str, payload_
     client = _connection()
     if client.set(redis_key, token, nx=True, ex=_IDEMPOTENCY_PENDING_TTL_SECONDS):
         return {"state": "reserved", "redis_key": redis_key, "token": token,
-                "payload_fingerprint": payload_fingerprint}
+                "payload_fingerprint": payload_fingerprint, "candidate_job_id": digest[:32]}
     current = client.get(redis_key)
     if current is None:
         raise RuntimeError("Idempotency reservation expired; retry the request.")
