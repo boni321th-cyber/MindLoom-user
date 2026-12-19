@@ -1527,3 +1527,13 @@ engine's documented propositional grammar only, with a maximum of eight
 variables. No Python expression evaluation is used. These checks do not
 interpret natural language or establish premise truth, soundness, moral
 correctness, predicate logic or modal logic.
+
+
+## Health/Sports Science and inventory accounting verification
+
+Independent recomputation now covers the seven-day training-load summary
+(weekly total, daily mean, population SD, monotony and strain) and inventory
+turnover / days inventory outstanding from supplied COGS and opening/closing
+balances. Training metrics are descriptive, not injury predictions or
+diagnoses. Inventory ratios depend on consistent accounting periods and
+valuation and do not establish operational performance by themselves.
