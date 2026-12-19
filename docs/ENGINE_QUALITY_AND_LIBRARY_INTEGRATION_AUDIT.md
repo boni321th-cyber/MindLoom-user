@@ -1537,3 +1537,18 @@ turnover / days inventory outstanding from supplied COGS and opening/closing
 balances. Training metrics are descriptive, not injury predictions or
 diagnoses. Inventory ratios depend on consistent accounting periods and
 valuation and do not establish operational performance by themselves.
+
+
+## Astronomy and Music: independent deterministic checks
+
+- Astronomy: Kepler's third-law orbital period is recomputed in log space from
+  the original semi-major axis and central mass; seconds, days and Julian-year
+  outputs are checked. The model assumes negligible orbiting-body mass and a
+  bound Keplerian orbit. This does not validate real multi-body dynamics.
+- Music: MIDI note number, note spelling and frequency are recomputed under
+  equal temperament and the caller's concert-A tuning. The optional music21
+  chord analysis remains interpretation-sensitive and is not independently
+  verified by this arithmetic check.
+
+Existing output-validator tests cover one-solar-mass/one-AU and alternate
+concert tuning, plus a tampered frequency rejection.
