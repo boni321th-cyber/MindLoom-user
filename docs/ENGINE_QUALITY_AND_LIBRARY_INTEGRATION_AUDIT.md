@@ -1088,3 +1088,21 @@ The optional-library readiness inventory now exposes group and per-package deplo
 - Skyfield ephemeris calculations remain unintegrated; no claim is made for
   observation epoch, proper motion, parallax, radial velocity or solar-system
   position prediction.
+
+
+## Astronomy engine: Skyfield TLE observation integration (2026-12-19)
+
+The Astronomy engine now exposes `tle_satellite_observation` as an optional,
+lazy Skyfield capability. It accepts two user-supplied 69-character TLE lines,
+an ISO-8601 observation timestamp with an explicit timezone, and a bounded
+observer latitude/longitude/elevation. Skyfield's built-in timescale is used;
+the capability does not download ephemeris data or access the network. It
+returns topocentric altitude, azimuth and range with the SGP4/TLE model
+identified in the output.
+
+The optional astronomy manifest already declares Skyfield, so the base API
+dependency set remains unchanged. The output validator recognizes the new
+capability's bounded result shape; it does not independently re-propagate the
+orbit. TLE freshness, source provenance, orbital decay and operational
+tracking accuracy remain outside this calculation. This is a real astronomy
+library adapter, not a general-purpose orbital dynamics engine.
