@@ -165,7 +165,7 @@ def reserve_assessment_idempotency(owner_id: str, idempotency_key: str, payload_
     redis_key = f"{os.getenv('MINDLOOM_REDIS_PREFIX', 'mindloom:prod')}:assessment:idempotency:{digest}"
     if not re.fullmatch(r"[0-9a-f]{64}", payload_fingerprint):
         raise RuntimeError("Invalid idempotency payload fingerprint.")
-    token = "pending:" + uuid.uuid4().hex
+    token = "pending:" + uuid.uuid4().hex + ":" + payload_fingerprint
     client = _connection()
     if client.set(redis_key, token, nx=True, ex=_IDEMPOTENCY_PENDING_TTL_SECONDS):
         return {"state": "reserved", "redis_key": redis_key, "token": token,
@@ -181,7 +181,12 @@ def reserve_assessment_idempotency(owner_id: str, idempotency_key: str, payload_
         if parts[2] != payload_fingerprint:
             return {"state": "conflict"}
         return {"state": "existing", "job_id": parts[1]}
-    return {"state": "pending", "candidate_job_id": digest[:32]}
+    if value.startswith("pending:"):
+        pending_parts = value.split(":", 2)
+        if len(pending_parts) == 3 and pending_parts[2] != payload_fingerprint:
+            return {"state": "conflict"}
+        return {"state": "pending", "candidate_job_id": digest[:32]}
+    return {"state": "pending"}
 
 
 def complete_assessment_idempotency(reservation: dict[str, str], job_id: str) -> bool:
