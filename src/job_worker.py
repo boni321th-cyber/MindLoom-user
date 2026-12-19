@@ -24,7 +24,7 @@ def main() -> None:
         for name in (QUEUE_NAME, ASSESSMENT_QUEUE_NAME)
     ]
     worker = Worker(queues, connection=connection, serializer=JSONSerializer)
-    worker.work(with_scheduler=False)
+    worker.work(with_scheduler=False, dequeue_strategy="round_robin")
 
 
 if __name__ == "__main__":
