@@ -510,6 +510,89 @@ class EngineOutputValidator:
                         return self._blocked("Thermal-expansion output does not match recomputation.")
                     checks.append("thermal_expansion_recomputed")
                     domain_checked = True
+                elif capability == "axial_member_analysis":
+                    raw = [input_payload.get(key) for key in
+                           ("axial_force_n", "cross_section_area_mm2", "length_mm",
+                            "youngs_modulus_gpa", "yield_strength_mpa")]
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for value in raw):
+                        return self._blocked("Axial-member inputs are malformed.")
+                    force, area, length, modulus, yield_strength = map(float, raw)
+                    if area <= 0 or length < 0 or modulus <= 0 or yield_strength <= 0:
+                        return self._blocked("Axial-member inputs violate the supported domain.")
+                    stress = force / area
+                    strain = stress / (modulus * 1000)
+                    extension = strain * length
+                    safety_factor = yield_strength / abs(stress) if stress else None
+                    if (not all(math.isfinite(value) for value in (stress, strain, extension))
+                            or (safety_factor is not None and not math.isfinite(safety_factor))
+                            or not close("axial_stress_mpa", stress)
+                            or not close("engineering_strain", strain)
+                            or not close("axial_extension_mm", extension)
+                            or payload.get("yield_safety_factor") != safety_factor):
+                        return self._blocked("Axial-member output does not match linear-elastic recomputation.")
+                    checks.append("axial_member_analysis_recomputed")
+                    domain_checked = True
+                elif capability == "session_training_load":
+                    sessions = input_payload.get("sessions")
+                    if not isinstance(sessions, list) or not 1 <= len(sessions) <= 500:
+                        return self._blocked("Training sessions are malformed.")
+                    expected_rows, total = [], 0.0
+                    for index, session in enumerate(sessions):
+                        if not isinstance(session, dict):
+                            return self._blocked("Training session entry is malformed.")
+                        duration, rpe = session.get("duration_minutes"), session.get("session_rpe")
+                        if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                               or not math.isfinite(float(value)) for value in (duration, rpe)):
+                            return self._blocked("Training session values are malformed.")
+                        duration, rpe = float(duration), float(rpe)
+                        if not 0 < duration <= 1440 or not 0 <= rpe <= 10:
+                            return self._blocked("Training session values are outside supported bounds.")
+                        load = duration * rpe
+                        total += load
+                        expected_rows.append({"session": index + 1, "duration_minutes": duration,
+                                              "session_rpe": rpe, "load_arbitrary_units": load})
+                    actual_rows = payload.get("sessions")
+                    if (not math.isfinite(total) or not close("total_session_load_arbitrary_units", total)
+                            or payload.get("session_count") != len(sessions)
+                            or not isinstance(actual_rows, list) or len(actual_rows) != len(expected_rows)):
+                        return self._blocked("Training-load summary does not match recomputation.")
+                    for actual, expected in zip(actual_rows, expected_rows):
+                        if (not isinstance(actual, dict) or actual.get("session") != expected["session"]
+                                or not all(
+                                    isinstance(actual.get(key), (int, float))
+                                    and not isinstance(actual.get(key), bool)
+                                    and math.isclose(float(actual[key]), value, rel_tol=1e-9, abs_tol=1e-9)
+                                    for key, value in expected.items() if key != "session")):
+                            return self._blocked("Training-load session row does not match recomputation.")
+                    checks.append("session_training_load_recomputed")
+                    domain_checked = True
+                elif capability == "chronology_audit":
+                    from datetime import date
+                    events = input_payload.get("events")
+                    if not isinstance(events, list) or not 1 <= len(events) <= 500:
+                        return self._blocked("Chronology events are malformed.")
+                    expected_rows = []
+                    for index, event in enumerate(events):
+                        if not isinstance(event, dict):
+                            return self._blocked("Chronology event entry is malformed.")
+                        label, raw_date, source = event.get("label"), event.get("date"), event.get("source")
+                        if (not isinstance(label, str) or not label.strip() or len(label) > 240
+                                or not isinstance(raw_date, str) or not isinstance(source, str)
+                                or not source.strip() or len(source) > 500):
+                            return self._blocked("Chronology event fields are malformed.")
+                        parsed = date.fromisoformat(raw_date)
+                        expected_rows.append({"label": label.strip(), "date": parsed.isoformat(),
+                                              "source": source.strip(), "_ordinal": index})
+                    ordered = sorted(expected_rows, key=lambda row: (row["date"], row["_ordinal"]))
+                    duplicates = sorted({row["date"] for row in ordered
+                                         if sum(other["date"] == row["date"] for other in ordered) > 1})
+                    for row in ordered:
+                        row.pop("_ordinal")
+                    if payload.get("events") != ordered or payload.get("event_count") != len(ordered) or payload.get("duplicate_dates") != duplicates:
+                        return self._blocked("Chronology order or duplicate-date report does not match recomputation.")
+                    checks.append("chronology_audit_recomputed")
+                    domain_checked = True
                 elif capability == "timeline_interval_analysis":
                     from datetime import date
                     start_raw, end_raw = input_payload.get("start_date"), input_payload.get("end_date")
