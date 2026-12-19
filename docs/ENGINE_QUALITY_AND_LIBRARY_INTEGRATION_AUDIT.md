@@ -1158,3 +1158,44 @@ complete specialist system.
   current specialist depth is limited. Their next work must add subject-level
   capabilities where a real domain task justifies them, rather than create
   chapter/topic engines or rename generic shared calculators.
+
+
+## Additional subject-engine capability batch (2026-12-19)
+
+Four real domain capabilities were added, without adding subject/topic engines
+or hardcoded lesson banks:
+
+- **Business & Management — `project_critical_path`:** NetworkX validates a
+  bounded project dependency DAG and the engine computes earliest/latest
+  activity times, float, project duration and one deterministic critical path.
+  It assumes deterministic finish-to-start dependencies and unlimited
+  resources; tied critical paths may exist.
+- **Statistics — `ordinary_least_squares`:** statsmodels fits a bounded OLS
+  regression from learner-supplied numeric observations and returns
+  coefficients, standard errors, p-values, 95% intervals and model metrics.
+  It rejects rank-deficient designs and does not claim causality. Results pass
+  the structural output contract and remain marked for review; the validator
+  does not independently refit the model.
+- **Geography — `planar_polygon_topology`:** Shapely checks polygon validity
+  and reports planar area, perimeter, bounds and validity reason. Coordinates
+  must be in a suitable projected Cartesian CRS; longitude/latitude degrees
+  are not silently treated as metres.
+- **Music — `music_chord_analysis`:** music21 parses supplied note spellings
+  and reports pitch classes, normal order and common chord names. Chord naming
+  can be ambiguous by spelling, inversion, voicing and musical context.
+
+The implementations use existing optional profiles:
+`requirements-optional/data-analytics.txt` (NetworkX and statsmodels),
+`requirements-optional/geospatial.txt` (Shapely), and
+`requirements-optional/music.txt` (music21). Imports occur only when the
+specific capability executes. No package was added to base API requirements.
+
+These four additions broaden practical education workflows but do not make
+the 25 engines exhaustive. The remaining subject engines still need domain
+coverage audits and specialist capabilities, especially language/NLP,
+history/source verification, law/jurisdiction support, computer-science
+sandboxing, biology beyond sequence primitives, electronics circuit
+simulation, and engineering simulation. Output validation for these four
+new capabilities currently enforces the registered bounded structural
+contract; independent domain recomputation and real optional-worker runtime
+verification remain follow-up work.
