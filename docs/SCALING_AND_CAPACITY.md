@@ -56,11 +56,7 @@ A Redis-backed RQ queue now provides an optional asynchronous lesson path:
 - Queue submission fails with HTTP 503 if Redis is not configured/available;
   it never silently falls back to an in-process queue.
 
-This first durable queue handles lesson generation only. It does not yet move
-assessment generation, CPU-heavy scientific simulations, or media rendering
-into workers. Failed jobs currently consume the quota at enqueue time, and
-automatic retry/dead-letter policy is intentionally not enabled until
-idempotent provider charging and retry semantics are defined. Configure worker
+The durable worker now handles lesson generation and assessment generation in separate Redis queues (`mindloom-lessons` and `mindloom-assessments`). Assessment jobs re-check ownership and lesson availability before quota consumption, then generate and persist the five validated questions in the worker. The existing synchronous assessment endpoint remains available. CPU-heavy scientific simulations and media rendering are not yet moved into workers. Failed lesson and assessment jobs currently consume quota at enqueue time. Automatic retry/dead-letter policy is intentionally not enabled until idempotent provider charging and retry semantics are defined. Assessment queue submissions do not yet have an idempotency key; clients should avoid blindly retrying an ambiguous enqueue response. Configure worker
 count and deployment plan only after measuring memory and provider limits.
 
 ## Database and load testing
