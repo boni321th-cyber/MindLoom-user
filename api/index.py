@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -402,7 +403,13 @@ def enqueue_lesson(payload: LessonRequest,
     try:
         check_lesson_queue()
         reservation = (
-            reserve_lesson_idempotency(owner_id, idempotency_key)
+            reserve_lesson_idempotency(
+                owner_id, idempotency_key,
+                hashlib.sha256(json.dumps(
+                    payload.model_dump(mode="json"), sort_keys=True,
+                    separators=(",", ":"), ensure_ascii=False,
+                ).encode("utf-8")).hexdigest(),
+            )
             if idempotency_key is not None else None
         )
     except RuntimeError as exc:
@@ -410,6 +417,8 @@ def enqueue_lesson(payload: LessonRequest,
 
     if reservation and reservation["state"] == "pending":
         raise HTTPException(status_code=409, detail="A request with this Idempotency-Key is already being submitted.")
+    if reservation and reservation["state"] == "conflict":
+        raise HTTPException(status_code=409, detail="This Idempotency-Key was already used with a different lesson request.")
     if reservation and reservation["state"] == "existing":
         try:
             existing = fetch_lesson_job(reservation["job_id"])
@@ -443,11 +452,17 @@ def enqueue_lesson(payload: LessonRequest,
         if reservation:
             release_lesson_idempotency(reservation)
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    return {
+    except Exception as exc:
+        if reservation:
+            release_lesson_idempotency(reservation)
+        raise HTTPException(status_code=503, detail="Lesson queue submission failed; retry with the same Idempotency-Key.") from exc
+    response = {
         "ok": True, "job_id": job.id, "status": "queued",
         "status_url": f"/api/jobs/{job.id}", "usage": usage,
-        "idempotent_replay": False if reservation else None,
     }
+    if reservation:
+        response["idempotent_replay"] = False
+    return response
 
 
 @app.get("/api/jobs/{job_id}")
