@@ -45,7 +45,9 @@ def _celestial_coordinate_transform(p):
     target = p.get("target_frame")
     longitude = p.get("longitude_deg")
     latitude = p.get("latitude_deg")
-    if source not in {"icrs", "galactic"} or target not in {"icrs", "galactic"}:
+    if (not isinstance(source, str) or not isinstance(target, str)
+            or source not in ("icrs", "galactic")
+            or target not in ("icrs", "galactic")):
         return {"ok": False, "error": "unsupported_coordinate_frame"}
     if any(isinstance(value, bool) or not isinstance(value, (int, float))
            for value in (longitude, latitude)):
@@ -55,13 +57,14 @@ def _celestial_coordinate_transform(p):
             or not 0 <= longitude < 360 or not -90 <= latitude <= 90):
         return {"ok": False, "error": "coordinates_out_of_range"}
     try:
-        from astropy.coordinates import SkyCoord
+        from astropy.coordinates import Galactic, ICRS, SkyCoord
         import astropy.units as u
         if source == "icrs":
             coordinate = SkyCoord(ra=longitude * u.deg, dec=latitude * u.deg, frame="icrs")
         else:
             coordinate = SkyCoord(l=longitude * u.deg, b=latitude * u.deg, frame="galactic")
-        transformed = coordinate.transform_to(target)
+        target_frame = ICRS() if target == "icrs" else Galactic()
+        transformed = coordinate.transform_to(target_frame)
         if target == "icrs":
             out_longitude = float(transformed.ra.deg) % 360.0
             out_latitude = float(transformed.dec.deg)
