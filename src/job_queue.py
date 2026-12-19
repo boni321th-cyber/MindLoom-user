@@ -10,6 +10,8 @@ from typing import Any
 from redis import Redis
 from rq import Queue
 from rq.job import Job
+from rq.registry import FailedJobRegistry, StartedJobRegistry
+from rq.worker import Worker
 from rq.serializers import JSONSerializer
 
 QUEUE_NAME = "mindloom-lessons"
@@ -175,3 +177,60 @@ def fetch_assessment_job(job_id: str) -> Job | None:
         if isinstance(exc, NoSuchJobError):
             return None
         raise RuntimeError("The asynchronous assessment queue is temporarily unavailable.") from exc
+
+
+def job_queue_health() -> dict[str, Any]:
+    """Return aggregate queue depth and worker heartbeat health without job payloads."""
+    redis_url = os.getenv("MINDLOOM_REDIS_URL", "").strip()
+    if not redis_url:
+        return {"status": "disabled", "redis_configured": False,
+                "queues": {}, "worker_count": 0, "stale_worker_count": 0}
+    connection = None
+    try:
+        from datetime import datetime, timezone
+
+        connection = _connection()
+        queues: dict[str, Any] = {}
+        total_queued = total_started = total_failed = 0
+        for name in (QUEUE_NAME, ASSESSMENT_QUEUE_NAME):
+            queue = Queue(name, connection=connection, serializer=JSONSerializer)
+            queued = int(queue.count)
+            started = int(StartedJobRegistry(queue=queue).count)
+            failed = int(FailedJobRegistry(queue=queue).count)
+            queues[name] = {"queued": queued, "started": started, "failed": failed}
+            total_queued += queued
+            total_started += started
+            total_failed += failed
+
+        workers = Worker.all(connection=connection)
+        now = datetime.now(timezone.utc)
+        heartbeat_ages: list[int] = []
+        for worker in workers:
+            heartbeat = getattr(worker, "last_heartbeat", None)
+            if heartbeat is None:
+                continue
+            if heartbeat.tzinfo is None:
+                heartbeat = heartbeat.replace(tzinfo=timezone.utc)
+            heartbeat_ages.append(max(0, int((now - heartbeat).total_seconds())))
+        stale_workers = sum(age > 120 for age in heartbeat_ages)
+        active_workers = len(heartbeat_ages)
+        status = "ready"
+        if (total_queued > 0 or total_started > 0) and active_workers == 0:
+            status = "degraded"
+        elif stale_workers:
+            status = "degraded"
+        return {
+            "status": status, "redis_configured": True, "queues": queues,
+            "worker_count": active_workers, "stale_worker_count": stale_workers,
+            "oldest_heartbeat_age_seconds": max(heartbeat_ages) if heartbeat_ages else None,
+            "totals": {"queued": total_queued, "started": total_started, "failed": total_failed},
+        }
+    except Exception:
+        return {"status": "unavailable", "redis_configured": True,
+                "queues": {}, "worker_count": 0, "stale_worker_count": 0}
+    finally:
+        if connection is not None:
+            try:
+                connection.close()
+            except Exception:
+                pass
