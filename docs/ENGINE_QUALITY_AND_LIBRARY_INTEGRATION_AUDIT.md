@@ -1460,3 +1460,20 @@ independent empirical evidence or a professional design, financial, legal,
 historical-source or medical review. Engineering checks retain the simplified
 linear model assumptions, and chronology checks sort supplied claims without
 verifying whether events actually occurred.
+
+
+## Independent validation expansion: Political Science and Statistics
+
+Additional specialist calculations now receive input-to-output recomputation:
+
+- Political Science: D'Hondt seat allocation using exact integer cross-
+  multiplication, preserving the engine's deterministic input-order tie rule;
+  voter turnout, valid-ballot counts and percentages.
+- Statistics: population z-score standardization and finite-sample Gini
+  coefficient, including output vector length and finite-value checks.
+
+The existing output-validator test module covers these success cases and a
+tampered turnout result. The checks validate arithmetic under the declared
+method only. They do not authenticate electoral returns, assess electoral
+law, validate survey sampling, establish population representativeness or
+supply substantive social-science interpretation.
