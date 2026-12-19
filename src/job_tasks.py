@@ -39,16 +39,21 @@ def _persist_lesson(owner_id: str, result: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(saved, list) or not saved:
         raise RuntimeError("Lesson was generated but could not be saved to student progress.")
     session = saved[0]
-    _sb_request(
-        "/rest/v1/activity_events", "", method="POST", service=True,
-        body={
-            "user_id": owner_id, "event_type": "lesson_started",
-            "subject": subject_value, "resource_key": question,
-            "metadata": {"level": level, "session_id": session.get("id"),
-                         "source": "async_worker"},
-        },
-        prefer="return=minimal",
-    )
+    try:
+        _sb_request(
+            "/rest/v1/activity_events", "", method="POST", service=True,
+            body={
+                "user_id": owner_id, "event_type": "lesson_started",
+                "subject": subject_value, "resource_key": question,
+                "metadata": {"level": level, "session_id": session.get("id"),
+                             "source": "async_worker"},
+            },
+            prefer="return=minimal",
+        )
+    except Exception:
+        # The durable lesson session is the source of truth; activity telemetry
+        # must not turn a successfully saved lesson into a failed/retryable job.
+        pass
     result["session"] = session
     result["saved"] = True
     return result
