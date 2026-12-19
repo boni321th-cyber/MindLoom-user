@@ -80,7 +80,7 @@ Provider-reported prompt/completion token usage and model-operation counts are r
 
 ## Scaling Reliability Updates
 
-Asynchronous lesson submission accepts an optional owner-scoped `Idempotency-Key`; retries reuse the original queued job and do not spend another Free Tier lesson quota unit. See the exact pending/expiry behavior in [docs/SCALING_AND_CAPACITY.md](docs/SCALING_AND_CAPACITY.md).
+Asynchronous lesson submission accepts an optional owner-scoped `Idempotency-Key`; retries with the same request reuse the original queued job and do not spend another Free Tier lesson quota unit. Reusing the key with different lesson content is rejected. See the exact pending/expiry behavior in [docs/SCALING_AND_CAPACITY.md](docs/SCALING_AND_CAPACITY.md).
 
 Every lesson model attempt now passes through the shared provider RPM/concurrency gate individually, including model fallbacks. Provider admission errors are propagated instead of being swallowed as ordinary model failures. Async queue readiness is checked before quota consumption, owner metadata is attached during job creation, and optional activity-event telemetry cannot invalidate an already persisted lesson session. A Redis outage between preflight and enqueue can still consume a quota unit because Redis and Supabase do not share a transaction.
 
