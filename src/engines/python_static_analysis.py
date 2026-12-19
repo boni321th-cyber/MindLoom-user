@@ -81,6 +81,16 @@ def _function_complexity(function: ast.FunctionDef | ast.AsyncFunctionDef) -> in
     return complexity
 
 
+def _canonical_call_name(node: ast.AST, aliases: dict[str, str]) -> str | None:
+    """Resolve straightforward import aliases without evaluating source."""
+    name = _dotted_name(node)
+    if not name:
+        return None
+    head, separator, tail = name.partition(".")
+    canonical = aliases.get(head, head)
+    return canonical + (separator + tail if separator else "")
+
+
 def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
     """Return deterministic syntax, structure, complexity and risk indicators."""
     source = payload.get("code")
@@ -120,8 +130,14 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
     for node, _depth in rows:
         if isinstance(node, ast.Import):
             imports.update(alias.name for alias in node.names)
+            for alias in node.names:
+                local_name = alias.asname or alias.name.split(".")[0]
+                import_aliases[local_name] = alias.name if alias.asname else alias.name.split(".")[0]
         elif isinstance(node, ast.ImportFrom) and node.module:
             imports.add(node.module)
+            for alias in node.names:
+                if alias.name != "*":
+                    import_aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             if len(functions) < MAX_REPORTED_FUNCTIONS:
                 args = node.args
@@ -183,7 +199,7 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
             ),
         },
         "analysis_scope": (
-            "Static AST inspection only. No imports, execution, network access or filesystem access "
+            "Static AST inspection with straightforward import-alias resolution only. Indirect calls, dynamic getattr, reflection, monkey-patching and runtime dispatch may evade detection. No imports, execution, network access or filesystem access "
             "were performed. Findings are review indicators, not a safety certification."
         ),
     }
