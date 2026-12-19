@@ -199,7 +199,7 @@ role or server key fails closed.
 
 Configure Auth email confirmation and production redirect URLs in the Supabase
 Auth dashboard. Never commit secrets or expose service-role keys in browser
-code. The 190-prompt live AI lesson benchmark remains a separate manual workflow.
+code. The 1,000-prompt live AI lesson benchmark remains a separate manual workflow and requires the GROQ_API_KEY repository secret.
 
 A follow-up migration, `supabase/migrations/20261216043000_mindloom_general_subject_sessions.sql`,
 allows the shared Global AI Engine's general-topic lessons to be stored without
@@ -1869,3 +1869,17 @@ validator; assumptions and limitations are documented in the engine audit.
 ### Ephemeral subject-engine topic evaluation (2026-12-19)
 
 The existing 190-prompt / 25-subject live benchmark now executes each registered subject engine domain_query capability with each topic prompt before generating the corresponding lesson. Its report separates engine-query execution, approved-evidence matches, shared-RAG status and lesson-generation results. Prompts are transient test inputs only: they are not ingested into engine knowledge, saved as lessons or registered as capabilities. This tests the current source-retrieval path, not every specialist calculator and not complete subject expertise. Automated structure scores are not factuality or learning-gain scores; the 16-dimension expert review remains unscored until humans review the generated lessons. Run manually with GROQ_API_KEY using python tests/subject_topic_benchmark.py --output subject-topic-benchmark.json.
+
+
+### 1,000-prompt stress run results (GitHub Actions run #1799)
+
+The CI retrieval/routing stress run completed all 1,000 prompts across all
+25 engines: 1,000/1,000 routes executed successfully, with no route failures.
+The test environment returned no approved evidence for all 1,000 prompts.
+The capability inventory contained 122 declared capabilities: 50 shared
+retrieval entries (two aliases per engine) and 72 specialist capabilities.
+Bangla, English and Computer Science each declared one specialist capability.
+This is a measurable coverage/evidence gap, not proof that production Supabase
+contains no approved sources. The run did not generate live lessons; therefore
+it does not establish factual or teaching quality. See the
+[GitHub Actions run and JSON artifact](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/50505485520).
