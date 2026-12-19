@@ -11,7 +11,10 @@ MAX_SQL_CHARS = 20_000
 MAX_STATEMENTS = 10
 MAX_AST_NODES = 12_000
 _ALLOWED_DIALECTS = {"generic", "postgres", "mysql", "sqlite", "bigquery"}
-_WRITE_TYPES = {"Insert", "Update", "Delete", "Create", "Drop", "Alter", "Merge", "TruncateTable"}
+_WRITE_TYPES = {"Insert", "Update", "Delete", "Create", "Drop", "Alter", "Merge", "TruncateTable", "Replace", "Copy"}
+# Only these top-level statement classes are positively classified as read-only.
+# Unknown dialect commands and transaction/control statements remain unclassified.
+_READ_ONLY_TYPES = {"Select", "Union", "Intersect", "Except", "Values"}
 
 
 def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
