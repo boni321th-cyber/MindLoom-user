@@ -1574,3 +1574,14 @@ compares the returned direction by angular separation. This avoids longitude
 wrap and pole singularity problems. Regression cases cover both transform
 directions, an identity transform and a tampered result. The check is limited
 to static frame rotation; it is not a full astrometric observation model.
+
+
+## Political Science: Hamilton largest-remainder verification
+
+The output validator independently recomputes each integer quota using exact
+integer division, then assigns remaining seats by descending remainder with
+stable input-order tie breaking. It checks total votes, every party's base
+quota, remainder numerator/denominator and final seat count. Regression cases
+cover ordinary allocation, tied remainders and tampered seats. This is a
+mathematical implementation check, not a statement about the legality or
+suitability of an electoral system.
