@@ -14,14 +14,14 @@ _SUBJECT_ENGINE_CAPABILITIES = {
     # Mathematics, Physics, Chemistry, Biology and Geography.
     "linear_equation", "symbolic_calculus", "numerical_ode", "linear_algebra", "projectile_motion", "linear_kinematics",
     "work_and_energy", "unit_conversion", "molecule_analysis",
-    "reaction_balance", "chemical_equilibrium", "dna_sequence_analysis",
+    "reaction_balance", "chemical_equilibrium", "dna_sequence_analysis", "dna_translation",
     "great_circle_distance", "spherical_polygon_area",
     "ellipsoidal_geodesic_distance", "ellipsoidal_polygon_area",
     # ICT, Economics, Statistics, Electronics and Astronomy.
     "base_conversion", "truth_table", "boolean_expression_truth_table",
     "market_equilibrium", "price_elasticity", "descriptive_statistics",
     "frequency_table", "pearson_correlation", "one_sample_t_test",
-    "probability_distribution", "hypothesis_test", "ohms_law",
+    "probability_distribution", "hypothesis_test", "ohms_law", "rc_low_pass_response",
     "kepler_orbital_period", "celestial_coordinate_transform", "tle_satellite_observation",
     # Language, Music and Computer Science.
     "text_profile", "midi_pitch_frequency", "python_static_analysis",
