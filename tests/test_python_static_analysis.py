@@ -49,6 +49,14 @@ class PythonStaticAnalysisTests(unittest.TestCase):
             {"os.system", "subprocess.run"},
         )
         self.assertEqual(aliased["resolved_import_alias_count"], 2)
+        shadowed = analyze_python_source({"code": (
+            "import os as operating\\n"
+            "def invoke(operating):\\n"
+            "    operating.system('not-the-imported-module')\\n"
+        )})
+        self.assertEqual(shadowed["findings"], [])
+        self.assertEqual(shadowed["resolved_import_alias_count"], 0)
+        self.assertEqual(shadowed["shadowed_import_alias_count"], 1)
 
     def test_invalid_syntax_is_reported_as_analysis_result(self):
         result = analyze_python_source({"code": "def broken(:\n    pass"})
