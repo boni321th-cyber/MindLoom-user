@@ -199,3 +199,14 @@ profiles. Their output schemas, assumptions and limitations are recorded in
 new outputs are structurally checked but are not independently recomputed by
 the release validator yet. A manifest entry or a passing package import alone
 is not deployment/runtime or pedagogical-quality evidence.
+
+
+## Computer Science parser integration (2026-12-19)
+
+SQLGlot is now declared in the optional
+`requirements-optional/computer-science.txt` profile and wired to the
+Computer Science engine's bounded `sql_static_analysis` capability. It parses
+generic, PostgreSQL, MySQL, SQLite and BigQuery SQL into an AST and summarizes
+query structure without executing statements or connecting to a database.
+The profile is not part of base API requirements. Static AST inspection does
+not establish query safety, authorization, schema validity or runtime cost.
