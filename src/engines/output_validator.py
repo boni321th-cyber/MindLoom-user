@@ -24,7 +24,7 @@ _SUBJECT_ENGINE_CAPABILITIES = {
     "probability_distribution", "hypothesis_test", "ohms_law", "rc_low_pass_response",
     "kepler_orbital_period", "celestial_coordinate_transform", "tle_satellite_observation",
     # Language, Music and Computer Science.
-    "text_profile", "midi_pitch_frequency", "python_static_analysis", "sql_static_analysis",
+    "text_profile", "text_normalization_profile", "reading_level_estimate", "midi_pitch_frequency", "python_static_analysis", "sql_static_analysis",
     # History, Business, Accounting, Psychology, Sociology, Politics,
     # Philosophy, Law, Engineering, Health/Sports and Arts/Design.
     "chronology_audit", "timeline_interval_analysis", "break_even_analysis", "project_critical_path", "ordinary_least_squares", "planar_polygon_topology", "music_chord_analysis",
