@@ -1264,3 +1264,37 @@ unscored. Full live output, factual correctness, spoken-audio pronunciation,
 visual alignment and student learning gain still require human or learner
 evaluation. The 1,000 prompts are 1,000 distinct task prompts derived from 190
 underlying seed concepts, not 1,000 wholly independent base concepts.
+
+
+### Measured result: 1,000-prompt CI run #1799 (2026-12-19)
+
+The latest 1,000-prompt retrieval/routing run completed successfully on commit
+`df65d2c098456a8bb5805837705c2e085a0c3388`:
+
+- 1,000 unique topic-task prompts; 40 per subject across all 25 registered engines.
+- 1,000/1,000 `domain_query` routes executed; zero route execution failures.
+- Zero approved evidence matches across the 1,000 prompts in this CI run.
+- Shared retrieval returned `no_approved_evidence`, not an explicit store error
+  or unavailable status. This is evidence that the CI test context supplied no
+  matching approved material; it is not proof that production Supabase has no
+  approved knowledge.
+- Route latency: p50 0.8 ms, p95 1.1 ms, maximum 7.6 ms. These are in-process
+  CI route timings with no AI generation; they are not end-user or production
+  latency measurements.
+- The capability inventory found 122 declarations: 50 inherited retrieval
+  entries (two aliases per engine) and 72 specialist capabilities. All 25
+  engines expose at least one specialist capability.
+- Lowest declared specialist breadth: Bangla (1), English (1), Computer
+  Science (1). Statistics has 7; Geography and Business & Management have 5
+  each. Capability count is only a breadth indicator, not a quality score.
+- `domain_query` and `knowledge_search` are aliases to the same retrieval
+  handler, not two independent reasoning systems.
+- The 1,000-prompt run did not call the live AI lesson generator. Factual
+  accuracy, pedagogy, voice quality, visual alignment and student learning
+  gains remain unmeasured by this run.
+
+The strongest verified result is routing stability, not teaching quality.
+The most urgent observed weakness is the lack of approved source matches in
+the CI environment. Next quality work should prioritize evidence availability
+and meaningful capability-specific verification, especially for the three
+one-capability subjects, without adding topic catalogues to engines.
