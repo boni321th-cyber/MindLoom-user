@@ -40,6 +40,7 @@ _SUBJECT_ENGINE_CAPABILITIES = {
     "simply_supported_beam_center_load", "thermal_expansion",
     "session_training_load", "weekly_training_load_summary",
     "color_contrast", "hsl_color_harmony", "palette_contrast_audit",
+    "kepler_orbital_period", "midi_pitch_frequency",
 }
 
 
@@ -1199,6 +1200,47 @@ class EngineOutputValidator:
                             or (days_inventory is not None and not close("days_inventory_outstanding", days_inventory))):
                         return self._blocked("Inventory turnover does not match recomputation.")
                     checks.append("inventory_turnover_recomputed")
+                    domain_checked = True
+                elif capability == "kepler_orbital_period":
+                    axis, mass = input_payload.get("semi_major_axis_au"), input_payload.get("central_mass_solar")
+                    if (any(isinstance(value, bool) or not isinstance(value, (int, float))
+                            or not math.isfinite(float(value)) or float(value) <= 0
+                            for value in (axis, mass))):
+                        return self._blocked("Kepler inputs must be finite positive semi-major axis and central mass.")
+                    log_period = (math.log(2 * math.pi)
+                                  + 1.5 * (math.log(float(axis)) + math.log(149_597_870_700.0))
+                                  - 0.5 * (math.log(6.67430e-11) + math.log(float(mass))
+                                           + math.log(1.98847e30)))
+                    try:
+                        period = math.exp(log_period)
+                    except OverflowError:
+                        return self._blocked("Kepler period exceeds the finite output range.")
+                    days, years = period / 86400.0, period / (365.25 * 86400.0)
+                    if (not all(math.isfinite(value) and value > 0 for value in (period, days, years))
+                            or not close("orbital_period_seconds", period)
+                            or not close("orbital_period_days", days)
+                            or not close("orbital_period_years", years)):
+                        return self._blocked("Kepler orbital period does not match independent Newtonian recomputation.")
+                    checks.append("kepler_orbital_period_recomputed")
+                    domain_checked = True
+                elif capability == "midi_pitch_frequency":
+                    note, tuning = input_payload.get("midi_note"), input_payload.get("concert_a_hz", 440.0)
+                    if (isinstance(note, bool) or not isinstance(note, (int, float))
+                            or not math.isfinite(float(note)) or not float(note).is_integer()
+                            or not 0 <= int(note) <= 127
+                            or isinstance(tuning, bool) or not isinstance(tuning, (int, float))
+                            or not math.isfinite(float(tuning)) or float(tuning) <= 0):
+                        return self._blocked("MIDI pitch inputs are outside the supported domain.")
+                    note, tuning = int(note), float(tuning)
+                    frequency = tuning * (2 ** ((note - 69) / 12))
+                    names = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+                    expected_name = f"{names[note % 12]}{note // 12 - 1}"
+                    if (not math.isfinite(frequency) or payload.get("midi_note") != note
+                            or payload.get("note_name") != expected_name
+                            or not close_frequency_value(payload.get("frequency_hz"), frequency)
+                            or not close_frequency_value(payload.get("concert_a_hz"), tuning)):
+                        return self._blocked("MIDI pitch output does not match equal-tempered frequency recomputation.")
+                    checks.append("midi_pitch_frequency_recomputed")
                     domain_checked = True
                 elif capability == "linear_kinematics":
                     from fractions import Fraction
