@@ -1984,3 +1984,13 @@ including population standard deviation, monotony and strain. Inventory
 turnover and days-in-inventory are recomputed from supplied COGS and opening/
 closing balances. These are descriptive monitoring/accounting calculations,
 not medical advice or a standalone business-performance assessment.
+
+
+### Astronomy and music calculation verification
+
+Kepler orbital periods are independently recomputed from the supplied semi-major
+axis and central mass using the same documented Newtonian two-body approximation
+and fixed SI/IAU constants. MIDI note frequencies, note names and alternate
+concert-A tuning are independently checked against equal temperament. This
+does not verify TLE freshness, observational coordinates, or music21 chord
+interpretations.
