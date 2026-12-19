@@ -1,7 +1,9 @@
 """Redis-backed RQ queue for durable asynchronous lesson generation."""
 from __future__ import annotations
 
+import hashlib
 import os
+import uuid
 from typing import Any
 
 from redis import Redis
@@ -40,6 +42,63 @@ def _queue() -> Queue:
         QUEUE_NAME, connection=_connection(), serializer=JSONSerializer,
         default_timeout=JOB_TIMEOUT_SECONDS,
     )
+
+
+_IDEMPOTENCY_TTL_SECONDS = 86400
+_IDEMPOTENCY_PENDING_TTL_SECONDS = 300
+_IDEMPOTENCY_COMPLETE_SCRIPT = """
+if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+redis.call('SET', KEYS[1], ARGV[2], 'EX', tonumber(ARGV[3]))
+return 1
+"""
+_IDEMPOTENCY_RELEASE_SCRIPT = """
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+"""
+
+
+def reserve_lesson_idempotency(owner_id: str, idempotency_key: str) -> dict[str, str]:
+    """Reserve a user-scoped idempotency key or return its existing job mapping."""
+    if not owner_id or not idempotency_key:
+        raise RuntimeError("Invalid idempotency identity.")
+    digest = hashlib.sha256(
+        (owner_id + "\\0" + idempotency_key).encode("utf-8")
+    ).hexdigest()
+    redis_key = f"{os.getenv('MINDLOOM_REDIS_PREFIX', 'mindloom:prod')}:lesson:idempotency:{digest}"
+    token = "pending:" + uuid.uuid4().hex
+    client = _connection()
+    if client.set(redis_key, token, nx=True, ex=_IDEMPOTENCY_PENDING_TTL_SECONDS):
+        return {"state": "reserved", "redis_key": redis_key, "token": token}
+    current = client.get(redis_key)
+    if current is None:
+        raise RuntimeError("Idempotency reservation expired; retry the request.")
+    value = current.decode("utf-8") if isinstance(current, bytes) else str(current)
+    if value.startswith("job:"):
+        return {"state": "existing", "job_id": value[4:]}
+    return {"state": "pending"}
+
+
+def complete_lesson_idempotency(reservation: dict[str, str], job_id: str) -> bool:
+    """Atomically replace this caller's reservation with its created job ID."""
+    client = _connection()
+    return bool(client.eval(
+        _IDEMPOTENCY_COMPLETE_SCRIPT, 1, reservation["redis_key"],
+        reservation["token"], "job:" + job_id, _IDEMPOTENCY_TTL_SECONDS,
+    ))
+
+
+def release_lesson_idempotency(reservation: dict[str, str]) -> None:
+    """Release only the reservation owned by this request."""
+    try:
+        _connection().eval(
+            _IDEMPOTENCY_RELEASE_SCRIPT, 1,
+            reservation["redis_key"], reservation["token"],
+        )
+    except Exception:
+        # The pending reservation has a short TTL and will self-expire.
+        pass
 
 
 def enqueue_lesson_job(payload: dict[str, Any], owner_id: str) -> Job:
