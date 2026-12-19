@@ -2003,3 +2003,12 @@ whole-unit break-even are independently recomputed. Unit-economics CAC,
 monthly contribution, simplified constant-churn LTV, LTV:CAC ratio and
 payback are also checked, including zero-churn / zero-CAC edge cases.
 These simplified metrics are not forecasts, valuations or investment advice.
+
+
+### Astronomy coordinate-frame verification
+
+Static ICRS/Galactic coordinate transformations are independently checked
+against the standard fixed rotation matrix using vector angular separation,
+including reverse transforms and identity transforms. This validates the
+frame-rotation arithmetic only; it does not account for epoch, proper motion,
+parallax, aberration or solar-system effects.
