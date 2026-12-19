@@ -213,7 +213,7 @@ def job_queue_health() -> dict[str, Any]:
                 heartbeat = heartbeat.replace(tzinfo=timezone.utc)
             heartbeat_ages.append(max(0, int((now - heartbeat).total_seconds())))
         stale_workers = sum(age > 120 for age in heartbeat_ages)
-        active_workers = len(heartbeat_ages)
+        active_workers = sum(age <= 120 for age in heartbeat_ages)
         status = "ready"
         if (total_queued > 0 or total_started > 0) and active_workers == 0:
             status = "degraded"
