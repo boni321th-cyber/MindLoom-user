@@ -1226,3 +1226,12 @@ output validator. Biopython is already declared in the optional Biology
 profile; SciPy is an existing project dependency. Output checks are structural,
 not independent scientific recomputation. Optional worker runtime and
 pedagogical quality still require separate verification.
+
+
+## Live topic benchmark now exercises subject-engine retrieval (2026-12-19)
+
+The existing ephemeral 190-prompt benchmark was previously only generating lessons through AIEngine.generate_lesson; its own report correctly marked subject_engine_executed_for_lesson: false. That meant subject-engine registration and retrieval were not actually exercised by those topic runs.
+
+The benchmark now performs a separate GlobalCore.route(subject, domain_query, {query: topic}) call for every prompt before lesson generation. Each case records whether the subject engine executed, engine version, retrieval evidence status, approved match count and shared-RAG status. The summary reports successful subject-engine queries, failures and prompts with approved evidence independently of lesson generation.
+
+Prompts remain ephemeral evaluation inputs only. The benchmark does not ingest them, save them as lessons, or create topic-specific capabilities. The subject engine query and lesson-generation paths are measured separately; a successful query means the retrieval capability ran, not that it found evidence or proved the generated lesson correct. The benchmark still does not exercise every structured scientific calculator with domain-valid numeric payloads. Those capabilities require separate input-driven verification, and the human rubric must be completed by subject experts before factual/pedagogical quality claims.
