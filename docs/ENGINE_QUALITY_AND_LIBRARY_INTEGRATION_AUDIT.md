@@ -1422,3 +1422,16 @@ This catches common SELECT INTO and SELECT FOR UPDATE patterns, but does not
 prove a SELECT is harmless: functions, extensions, views, row-level security,
 resource consumption and database-specific behavior still require database-
 side controls and query review.
+
+
+## Python dynamic-execution and destructive-filesystem indicator expansion
+
+The static AST indicator set now includes `builtins.eval/exec/compile/__import__`
+and common deletion calls through `os`, `shutil` and `pathlib.Path`.
+Straightforward import aliases are included when not conservatively shadowed.
+The existing Python static-analysis test now exercises aliased builtins,
+recursive deletion and pathlib deletion calls. This is still not a full
+security scanner: there is no taint/data-flow analysis, path canonicalization,
+call-graph resolution or runtime inspection. Deletion APIs may be legitimate;
+their presence should prompt review of path validation, authorization and
+least-privilege boundaries, not an automatic conclusion of maliciousness.
