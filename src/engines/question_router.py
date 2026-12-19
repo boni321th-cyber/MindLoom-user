@@ -99,6 +99,7 @@ _ENGINE_CONTRACTS["music"].update({
 })
 _ENGINE_CONTRACTS["computer_science"].update({
     "python_static_analysis": ({"code"}, set()),
+    "sql_static_analysis": ({"sql"}, {"dialect"}),
 })
 _ENGINE_CONTRACTS["accounting_finance"].update({
     "financial_ratios": ({"current_assets", "current_liabilities", "total_liabilities",
