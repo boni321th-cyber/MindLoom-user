@@ -36,7 +36,7 @@ def _reading_level_estimate(p):
     if not isinstance(text, str) or not text.strip() or len(text) > 20000:
         return {"ok": False, "error": "text_required_or_too_long"}
     words = re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", text)
-    sentences = [s for s in re.split(r"(?<=[.!?])\\s+", text.strip()) if s]
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
     if not words or not sentences:
         return {"ok": False, "error": "english_prose_required"}
     def syllables(word):
