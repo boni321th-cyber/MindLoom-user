@@ -697,6 +697,20 @@ async def enqueue_assessment(
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     if reservation and reservation["state"] == "pending":
+        try:
+            pending_job = await run_in_threadpool(
+                fetch_assessment_job, reservation["candidate_job_id"]
+            )
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if pending_job is not None and pending_job.meta.get("owner_id") == owner_id:
+            status_value = pending_job.get_status(refresh=True)
+            status = status_value.value if hasattr(status_value, "value") else str(status_value)
+            return {
+                "ok": True, "job_id": pending_job.id, "status": status,
+                "status_url": f"/api/jobs/assessment/{pending_job.id}",
+                "idempotent_replay": True, "idempotency_mapping_pending": True,
+            }
         raise HTTPException(status_code=409, detail="A request with this Idempotency-Key is already being submitted.")
     if reservation and reservation["state"] == "conflict":
         raise HTTPException(status_code=409, detail="This Idempotency-Key was already used with a different assessment request.")
