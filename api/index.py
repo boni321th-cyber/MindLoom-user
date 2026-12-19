@@ -27,9 +27,10 @@ from src.free_tier import FREE_TIER_POLICY, consume_guest_lesson
 from src.distributed_limits import provider_limit_health, provider_request, record_provider_usage
 from src.job_queue import (
     check_assessment_queue, check_lesson_queue, complete_lesson_idempotency,
-    enqueue_assessment_job, enqueue_lesson_job, fetch_assessment_job,
-    fetch_lesson_job, job_queue_health, release_lesson_idempotency,
-    reserve_lesson_idempotency,
+    complete_assessment_idempotency, enqueue_assessment_job, enqueue_lesson_job,
+    fetch_assessment_job, fetch_lesson_job, job_queue_health,
+    release_assessment_idempotency, release_lesson_idempotency,
+    reserve_assessment_idempotency, reserve_lesson_idempotency,
 )
 
 app = FastAPI(title="MindLoom API", version="1.2.0")
@@ -652,18 +653,56 @@ async def generate_assessment(payload: AssessmentGenerateRequest,
 
 
 @app.post("/api/jobs/assessment", status_code=202)
-async def enqueue_assessment(payload: AssessmentGenerateRequest,
-                             authorization: str | None = Header(default=None)) -> dict[str, Any]:
-    """Queue assessment generation for the authenticated owner's saved lesson."""
+async def enqueue_assessment(
+    payload: AssessmentGenerateRequest,
+    authorization: str | None = Header(default=None),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+) -> dict[str, Any]:
+    """Queue an authenticated assessment with optional safe idempotent replay."""
     user, token = await run_in_threadpool(_authenticated_user, authorization)
+    owner_id = str(user["id"])
     if not _ai().client:
         raise HTTPException(status_code=503, detail="AI assessment provider is not configured.")
     if not _service_key():
         raise HTTPException(status_code=503, detail="Assessment storage is not configured on the API server.")
+    if idempotency_key is not None and not re.fullmatch(r"[A-Za-z0-9._:-]{8,128}", idempotency_key):
+        raise HTTPException(status_code=400, detail="Idempotency-Key must be 8-128 safe characters.")
+
+    reservation = None
     try:
-        check_assessment_queue()
-        # Validate ownership and lesson availability before consuming quota or enqueueing.
-        uid = urllib.parse.quote(str(user["id"]))
+        await run_in_threadpool(check_assessment_queue)
+        if idempotency_key is not None:
+            fingerprint = hashlib.sha256(json.dumps(
+                payload.model_dump(mode="json"), sort_keys=True,
+                separators=(",", ":"), ensure_ascii=False,
+            ).encode("utf-8")).hexdigest()
+            reservation = await run_in_threadpool(
+                reserve_assessment_idempotency, owner_id, idempotency_key, fingerprint
+            )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    if reservation and reservation["state"] == "pending":
+        raise HTTPException(status_code=409, detail="A request with this Idempotency-Key is already being submitted.")
+    if reservation and reservation["state"] == "conflict":
+        raise HTTPException(status_code=409, detail="This Idempotency-Key was already used with a different assessment request.")
+    if reservation and reservation["state"] == "existing":
+        try:
+            existing = await run_in_threadpool(fetch_assessment_job, reservation["job_id"])
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if existing is None or existing.meta.get("owner_id") != owner_id:
+            raise HTTPException(status_code=410, detail="This idempotent job has expired; use a new Idempotency-Key.")
+        status_value = existing.get_status(refresh=True)
+        status = status_value.value if hasattr(status_value, "value") else str(status_value)
+        return {
+            "ok": True, "job_id": existing.id, "status": status,
+            "status_url": f"/api/jobs/assessment/{existing.id}", "idempotent_replay": True,
+        }
+
+    try:
+        # Validate ownership and lesson availability before consuming quota.
+        uid = urllib.parse.quote(owner_id)
         sid = urllib.parse.quote(str(payload.session_id))
         sessions = await run_in_threadpool(
             _rest_rows, "learning_sessions",
@@ -675,14 +714,42 @@ async def enqueue_assessment(payload: AssessmentGenerateRequest,
         if not isinstance(lesson, dict) or not lesson.get("steps"):
             raise HTTPException(status_code=409, detail="এই পাঠের lesson content পাওয়া যায়নি।")
         usage = await run_in_threadpool(_free_tier_quota, token, "assessments")
-        job = enqueue_assessment_job(str(payload.session_id), payload.skill_key, str(user["id"]))
+        job = await run_in_threadpool(
+            enqueue_assessment_job, str(payload.session_id), payload.skill_key, owner_id
+        )
+        if reservation:
+            mapped = await run_in_threadpool(complete_assessment_idempotency, reservation, job.id)
+            if not mapped:
+                # The job is already queued. Keep the short pending reservation so
+                # an immediate retry cannot enqueue a duplicate during recovery.
+                return {
+                    "ok": True, "job_id": job.id, "status": "queued",
+                    "status_url": f"/api/jobs/assessment/{job.id}", "usage": usage,
+                    "idempotency_mapping_pending": True,
+                }
     except HTTPException:
+        if reservation:
+            await run_in_threadpool(release_assessment_idempotency, reservation)
         raise
     except RuntimeError as exc:
+        if reservation:
+            await run_in_threadpool(release_assessment_idempotency, reservation)
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    return {"ok": True, "job_id": job.id, "status": "queued",
-            "status_url": f"/api/jobs/assessment/{job.id}", "usage": usage}
+    except Exception as exc:
+        if reservation:
+            await run_in_threadpool(release_assessment_idempotency, reservation)
+        raise HTTPException(
+            status_code=503,
+            detail="Assessment queue submission failed; retry with the same Idempotency-Key.",
+        ) from exc
 
+    response = {
+        "ok": True, "job_id": job.id, "status": "queued",
+        "status_url": f"/api/jobs/assessment/{job.id}", "usage": usage,
+    }
+    if reservation:
+        response["idempotent_replay"] = False
+    return response
 
 @app.get("/api/jobs/assessment/{job_id}")
 def assessment_job_status(job_id: str,
