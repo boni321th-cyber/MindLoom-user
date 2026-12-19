@@ -38,12 +38,67 @@ def _kepler_period(p):
     except (KeyError, TypeError, ValueError, OverflowError):
         return {"ok": False, "error": "invalid_semi_major_axis_or_central_mass"}
 
+
+def _celestial_coordinate_transform(p):
+    """Transform static angular coordinates between ICRS and Galactic frames."""
+    source = p.get("source_frame")
+    target = p.get("target_frame")
+    longitude = p.get("longitude_deg")
+    latitude = p.get("latitude_deg")
+    if source not in {"icrs", "galactic"} or target not in {"icrs", "galactic"}:
+        return {"ok": False, "error": "unsupported_coordinate_frame"}
+    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+           for value in (longitude, latitude)):
+        return {"ok": False, "error": "coordinates_must_be_numeric"}
+    longitude, latitude = float(longitude), float(latitude)
+    if (not math.isfinite(longitude) or not math.isfinite(latitude)
+            or not 0 <= longitude < 360 or not -90 <= latitude <= 90):
+        return {"ok": False, "error": "coordinates_out_of_range"}
+    try:
+        from astropy.coordinates import SkyCoord
+        import astropy.units as u
+        if source == "icrs":
+            coordinate = SkyCoord(ra=longitude * u.deg, dec=latitude * u.deg, frame="icrs")
+        else:
+            coordinate = SkyCoord(l=longitude * u.deg, b=latitude * u.deg, frame="galactic")
+        transformed = coordinate.transform_to(target)
+        if target == "icrs":
+            out_longitude = float(transformed.ra.deg) % 360.0
+            out_latitude = float(transformed.dec.deg)
+        else:
+            out_longitude = float(transformed.l.deg) % 360.0
+            out_latitude = float(transformed.b.deg)
+        if not all(math.isfinite(value) for value in (out_longitude, out_latitude)):
+            raise ValueError("non_finite_coordinate_result")
+        return {
+            "ok": True, "source_frame": source, "target_frame": target,
+            "longitude_deg": out_longitude, "latitude_deg": out_latitude,
+            "longitude_label": "right ascension (degrees)" if target == "icrs" else "Galactic longitude (degrees)",
+            "latitude_label": "declination (degrees)" if target == "icrs" else "Galactic latitude (degrees)",
+            "tool": "Astropy.coordinates",
+            "model": "static ICRS/Galactic frame transformation",
+            "limitations": "Angular frame conversion only; no observation epoch, proper motion, parallax, radial velocity, aberration or solar-system ephemeris.",
+        }
+    except ImportError:
+        return {"ok": False, "error": "astropy_unavailable",
+                "dependency": "requirements-optional/astronomy.txt"}
+    except Exception as exc:
+        return {"ok": False, "error": "coordinate_transform_failed",
+                "detail": type(exc).__name__}
+
+
 class AstronomyEngine(SourceGroundedSubjectEngine):
     def __init__(self):
         super().__init__("astronomy", "Astronomy", version="1.0.0")
         self.declare_capability(CapabilitySpec(
             "kepler_orbital_period", "Calculate orbital period from semi-major axis and central mass",
             lambda: _kepler_period, ("semi_major_axis_au", "central_mass_solar"), version="1.0.0"))
+        self.declare_capability(CapabilitySpec(
+            "celestial_coordinate_transform",
+            "Transform static angular coordinates between ICRS equatorial and Galactic frames with Astropy",
+            lambda: _celestial_coordinate_transform,
+            ("source_frame", "target_frame", "longitude_deg", "latitude_deg"),
+            version="1.0.0"))
 
 def create_engine():
     return AstronomyEngine()
