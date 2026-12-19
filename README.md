@@ -1994,3 +1994,12 @@ and fixed SI/IAU constants. MIDI note frequencies, note names and alternate
 concert-A tuning are independently checked against equal temperament. This
 does not verify TLE freshness, observational coordinates, or music21 chord
 interpretations.
+
+
+### Business management calculations
+
+Break-even contribution, exact and rounded unit thresholds, and revenue at
+whole-unit break-even are independently recomputed. Unit-economics CAC,
+monthly contribution, simplified constant-churn LTV, LTV:CAC ratio and
+payback are also checked, including zero-churn / zero-CAC edge cases.
+These simplified metrics are not forecasts, valuations or investment advice.
