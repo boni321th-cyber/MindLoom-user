@@ -25,6 +25,7 @@ from src.engines.question_router import QuestionRouter
 from src.engines.task_planner import TaskPlanner
 from src.free_tier import FREE_TIER_POLICY, consume_guest_lesson
 from src.distributed_limits import provider_limit_health, provider_request, record_provider_usage
+from src.job_queue import job_queue_health
 from src.job_queue import (check_assessment_queue, check_lesson_queue, complete_lesson_idempotency, enqueue_assessment_job, enqueue_lesson_job, fetch_assessment_job, fetch_lesson_job, release_lesson_idempotency, reserve_lesson_idempotency)
 
 app = FastAPI(title="MindLoom API", version="1.2.0")
@@ -238,6 +239,7 @@ async def health() -> dict[str, Any]:
         ),
         "admin_data_configured": bool(os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_SECRET_KEY")),
         "provider_capacity": provider_limit_health(),
+        "job_queues": job_queue_health(),
         "engine_architecture": engine_health,
         "optional_library_readiness": library_readiness(),
     }
