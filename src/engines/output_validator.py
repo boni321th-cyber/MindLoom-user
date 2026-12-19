@@ -1146,6 +1146,60 @@ class EngineOutputValidator:
                             return self._blocked("Propositional argument validity does not match truth-assignment recomputation.")
                         checks.append("propositional_argument_validity_recomputed")
                         domain_checked = True
+                elif capability == "weekly_training_load_summary":
+                    loads = input_payload.get("daily_loads")
+                    if (not isinstance(loads, list) or len(loads) != 7
+                            or any(isinstance(value, bool) or not isinstance(value, (int, float))
+                                   or not math.isfinite(float(value)) or float(value) < 0
+                                   for value in loads)):
+                        return self._blocked("Weekly training loads must contain seven finite nonnegative values.")
+                    values = [float(value) for value in loads]
+                    total = math.fsum(values)
+                    mean = total / 7
+                    scale = max(values)
+                    if scale == 0:
+                        deviation = 0.0
+                    else:
+                        scaled = [value / scale for value in values]
+                        scaled_mean = math.fsum(scaled) / 7
+                        variance = math.fsum((value - scaled_mean) ** 2 for value in scaled) / 7
+                        deviation = scale * math.sqrt(variance)
+                    monotony = mean / deviation if deviation > 0 else None
+                    strain = total * monotony if monotony is not None else None
+                    expected = {"daily_loads": values, "weekly_load": total,
+                                "mean_daily_load": mean, "population_standard_deviation": deviation,
+                                "training_monotony": monotony, "training_strain": strain}
+                    if (not all(math.isfinite(value) for value in (total, mean, deviation))
+                            or (monotony is not None and
+                                (not math.isfinite(monotony) or not math.isfinite(strain)))
+                            or any(payload.get(key) != value for key, value in expected.items())):
+                        return self._blocked("Weekly training summary does not match seven-day recomputation.")
+                    checks.append("weekly_training_load_summary_recomputed")
+                    domain_checked = True
+                elif capability == "inventory_turnover":
+                    cogs = input_payload.get("cost_of_goods_sold")
+                    opening = input_payload.get("opening_inventory")
+                    closing = input_payload.get("closing_inventory")
+                    days = input_payload.get("period_days", 365)
+                    raw = (cogs, opening, closing, days)
+                    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(float(value)) for value in raw):
+                        return self._blocked("Inventory turnover inputs must be finite numbers.")
+                    cogs, opening, closing, days = map(float, raw)
+                    average = opening / 2 + closing / 2
+                    if cogs < 0 or min(opening, closing) < 0 or average <= 0 or not 1 <= days <= 366:
+                        return self._blocked("Inventory turnover inputs violate the supported domain.")
+                    turnover = cogs / average
+                    days_inventory = days / turnover if turnover > 0 else None
+                    if (not math.isfinite(turnover)
+                            or (days_inventory is not None and not math.isfinite(days_inventory))
+                            or not close("average_inventory", average)
+                            or not close("inventory_turnover", turnover)
+                            or (days_inventory is None and payload.get("days_inventory_outstanding") is not None)
+                            or (days_inventory is not None and not close("days_inventory_outstanding", days_inventory))):
+                        return self._blocked("Inventory turnover does not match recomputation.")
+                    checks.append("inventory_turnover_recomputed")
+                    domain_checked = True
                 elif capability == "linear_kinematics":
                     from fractions import Fraction
                     raw = tuple(input_payload[k] for k in
