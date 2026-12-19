@@ -1933,3 +1933,13 @@ Incorrect numeric fields or chronology output are blocked rather than released
 as checked results. These are model-specific calculations with stated
 assumptions, not professional financial, engineering, historical-source,
 medical or training approval.
+
+
+### Political and statistical result verification
+
+The validator additionally recomputes D'Hondt seat allocation using exact integer
+quotient comparisons (including the documented input-order tie break), voter
+turnout percentages, population z-score standardization and the finite-sample
+Gini coefficient from supplied inputs. These checks verify arithmetic and
+allocation mechanics only; they do not validate election data, survey design,
+population representativeness or policy interpretation.
