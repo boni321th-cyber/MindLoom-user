@@ -1796,3 +1796,6 @@ The public `/api/health/libraries` inventory now reports each optional package's
 ### Durable assessment worker (2026-12-19)
 
 Authenticated clients can submit `POST /api/jobs/assessment` and poll `GET /api/jobs/assessment/{job_id}`. Assessment generation runs on the dedicated `mindloom-assessments` RQ queue, shares the existing Redis worker process, revalidates that the lesson session belongs to the requesting student, and persists the validated question set before returning a finished job result. The original synchronous `POST /api/assessment/generate` remains supported. Configure Redis and run `python -m src.job_worker` as a separate worker process. Assessment jobs consume quota at enqueue time and currently have no idempotency-key replay or automatic retry policy; see `docs/SCALING_AND_CAPACITY.md`.
+
+
+Queue observability is exposed through the aggregate job_queues field in GET /api/health: per-queue depth, started/failed counts, worker count and heartbeat staleness, without exposing student or job payload data. Failed jobs remain in RQ's failed registry for 24 hours; automatic retries and public requeue endpoints remain disabled until side-effect idempotency is stronger. See docs/SCALING_AND_CAPACITY.md.
