@@ -1860,3 +1860,8 @@ reading frame and genetic-code table. Electronics now supports SciPy frequency
 response analysis for an ideal first-order RC low-pass filter. Both
 capabilities are exposed through the question router and bounded output
 validator; assumptions and limitations are documented in the engine audit.
+
+
+### Ephemeral subject-engine topic evaluation (2026-12-19)
+
+The existing 190-prompt / 25-subject live benchmark now executes each registered subject engine domain_query capability with each topic prompt before generating the corresponding lesson. Its report separates engine-query execution, approved-evidence matches, shared-RAG status and lesson-generation results. Prompts are transient test inputs only: they are not ingested into engine knowledge, saved as lessons or registered as capabilities. This tests the current source-retrieval path, not every specialist calculator and not complete subject expertise. Automated structure scores are not factuality or learning-gain scores; the 16-dimension expert review remains unscored until humans review the generated lessons. Run manually with GROQ_API_KEY using python tests/subject_topic_benchmark.py --output subject-topic-benchmark.json.
