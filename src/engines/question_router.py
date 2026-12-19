@@ -19,7 +19,8 @@ _ENGINE_CONTRACTS = {
         "chemical_equilibrium": ({"temperature_k", "pressure_atm", "composition"}, {"mechanism"}),
     },
     "biology": {"domain_query": ({"query"}, set()), "knowledge_search": ({"query"}, set()),
-                "dna_sequence_analysis": ({"sequence"}, set())},
+                "dna_sequence_analysis": ({"sequence"}, set()),
+                "dna_translation": ({"sequence"}, {"frame", "table_id", "to_stop", "cds"})},
     "geography": {"domain_query": ({"query"}, set()), "knowledge_search": ({"query"}, set()),
                   "great_circle_distance": ({"lat1", "lon1", "lat2", "lon2"}, set()),
                   "spherical_polygon_area": ({"coordinates"}, set())},
@@ -82,6 +83,7 @@ _ENGINE_CONTRACTS["statistics"].update({
 })
 _ENGINE_CONTRACTS["electronics"].update({
     "ohms_law": ({"voltage_v", "current_a", "resistance_ohm"}, set()),
+                    "rc_low_pass_response": ({"resistance_ohm", "capacitance_f", "frequencies_hz"}, set()),
 })
 _ENGINE_CONTRACTS["astronomy"].update({
     "kepler_orbital_period": ({"semi_major_axis_au", "central_mass_solar"}, set()),
