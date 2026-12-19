@@ -24,7 +24,7 @@ from src.engines.question_router import QuestionRouter
 from src.engines.task_planner import TaskPlanner
 from src.free_tier import FREE_TIER_POLICY, consume_guest_lesson
 from src.distributed_limits import provider_limit_health, provider_request, record_provider_usage
-from src.job_queue import enqueue_lesson_job, fetch_lesson_job
+from src.job_queue import check_lesson_queue, enqueue_lesson_job, fetch_lesson_job
 
 app = FastAPI(title="MindLoom API", version="1.2.0")
 origins = [v.strip() for v in os.getenv("MINDLOOM_ALLOWED_ORIGINS", "").split(",") if v.strip()]
@@ -143,12 +143,12 @@ def _authenticated_user(authorization: str | None) -> tuple[dict[str, Any], str]
     return user, token
 
 
-def _provider_chat_completion(client: Any, **kwargs: Any) -> Any:
-    """Run one assessment completion under shared admission and record provider usage."""
+def _provider_chat_completion(client: Any, *, operation: str = "assessment", **kwargs: Any) -> Any:
+    """Run exactly one provider request under shared admission and record its usage."""
     try:
         with provider_request():
             response = client.chat.completions.create(**kwargs)
-        record_provider_usage(response, str(kwargs.get("model") or "unknown"), "assessment")
+        record_provider_usage(response, str(kwargs.get("model") or "unknown"), operation)
         return response
     except RuntimeError as exc:
         reason = str(exc)
@@ -286,14 +286,15 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
                      "engine": "global_ai_engine", "executions": []}
 
     try:
-        with provider_request():
-            lesson = ai.generate_lesson(
-                "math" if subject == "mathematics" else subject,
-                payload.question, route.get("language") or "Bengali", level,
-                intent=route.get("intent", "explain"),
-                engine_context=format_engine_context(execution),
-                usage_callback=lambda response, model: record_provider_usage(response, model, "lesson"),
-            )
+        lesson = ai.generate_lesson(
+            "math" if subject == "mathematics" else subject,
+            payload.question, route.get("language") or "Bengali", level,
+            intent=route.get("intent", "explain"),
+            engine_context=format_engine_context(execution),
+            provider_call=lambda **kwargs: _provider_chat_completion(
+                ai.client, operation="lesson", **kwargs
+            ),
+        )
     except RuntimeError as exc:
         reason = str(exc)
         if reason in {"provider_rate_limited", "provider_busy"}:
@@ -394,6 +395,10 @@ def enqueue_lesson(payload: LessonRequest,
         raise HTTPException(status_code=422, detail="প্রশ্নটি খালি রাখা যাবে না।")
     if not _ai().client:
         raise HTTPException(status_code=503, detail="AI lesson provider is not configured.")
+    try:
+        check_lesson_queue()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     usage = _free_tier_quota(token, "lessons")
     try:
         job = enqueue_lesson_job(payload.model_dump(), str(user["id"]))
