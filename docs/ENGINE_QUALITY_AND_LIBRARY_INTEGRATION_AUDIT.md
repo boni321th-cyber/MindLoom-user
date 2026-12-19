@@ -1410,3 +1410,15 @@ This is deliberately fail-closed for the label, not a security guarantee.
 Even SELECT statements can invoke expensive functions, access sensitive
 objects, lock rows, or have dialect-specific side effects. No SQL is executed,
 and the adapter still does not inspect database permissions, schemas or plans.
+
+
+### Nested SQL writes and side-effecting SELECT clauses
+
+A follow-up hardening pass also inspects the full SQL AST, not just the
+outermost statement. Nested write nodes (including data-modifying CTE forms)
+contribute to the write count. SQLGlot `Into`, `Lock` and `Command` nodes
+are counted as side-effect/locking clauses and force the read-only label off.
+This catches common SELECT INTO and SELECT FOR UPDATE patterns, but does not
+prove a SELECT is harmless: functions, extensions, views, row-level security,
+resource consumption and database-specific behavior still require database-
+side controls and query review.
