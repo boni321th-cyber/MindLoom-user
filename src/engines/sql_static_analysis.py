@@ -52,10 +52,14 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
     joins = predicates = aggregations = subqueries = placeholders = 0
     node_count = 0
     write_statements = 0
+    unclassified_statements = 0
     for expression in expressions:
         statement_type = type(expression).__name__
         statement_types.append(statement_type)
         write_statements += int(statement_type in _WRITE_TYPES)
+        unclassified_statements += int(
+            statement_type not in _WRITE_TYPES and statement_type not in _READ_ONLY_TYPES
+        )
         for node in expression.walk():
             node_count += 1
             if node_count > MAX_AST_NODES:
@@ -87,8 +91,14 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
         "dialect": dialect,
         "statement_count": len(expressions),
         "statement_types": statement_types,
-        "read_only": write_statements == 0,
+        "read_only": write_statements == 0 and unclassified_statements == 0,
+        "read_only_status": (
+            "contains_write" if write_statements else
+            "unknown_or_non_read_only_statement" if unclassified_statements else
+            "read_only"
+        ),
         "write_statement_count": write_statements,
+        "unclassified_statement_count": unclassified_statements,
         "tables": sorted(tables),
         "columns": sorted(columns),
         "metrics": {
