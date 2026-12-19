@@ -461,11 +461,8 @@ def project_critical_path(p: dict[str, Any]) -> dict[str, Any]:
                 "latest_finish": latest_finish[node],
                 "total_float": slack, "critical": slack == 0.0,
             })
-        critical_path = nx.dag_longest_path(
-            graph, weight=None
-        )
-        # NetworkX's unweighted longest path is not a CPM path when activity
-        # durations differ; derive a deterministic predecessor chain from ES/EF.
+        # Derive a duration-weighted critical chain from earliest-start/finish
+        # values; NetworkX's unweighted longest path would ignore durations.
         terminals = [node for node in order if not list(graph.successors(node))]
         end = min(terminals, key=lambda node: (-earliest_finish[node], order.index(node)))
         chain = []
