@@ -1106,3 +1106,55 @@ capability's bounded result shape; it does not independently re-propagate the
 orbit. TLE freshness, source provenance, orbital decay and operational
 tracking accuracy remain outside this calculation. This is a real astronomy
 library adapter, not a general-purpose orbital dynamics engine.
+
+
+## Full 25-subject engine and library coverage map (2026-12-19)
+
+This matrix distinguishes a library-backed capability already present in the
+engine from an optional package merely inventoried for a future adapter.
+Registration and shared calculators do not mean that a subject engine is a
+complete specialist system.
+
+| Subject engine | Confirmed executable capability / integration | Appropriate library path and status |
+|---|---|---|
+| Mathematics | SymPy symbolic solving, calculus and linear algebra; SciPy numerical integration and ODE solving | NumPy/SciPy already used for bounded numerical work; Z3 is an optional future constraint-solving adapter |
+| Physics | Mechanics calculations, Pint unit conversion, SciPy numerical ODE | Pint/SciPy wired; Pymunk is a future isolated simulation adapter |
+| Chemistry | Molecule descriptors, reaction balancing, chemical equilibrium, element validation | RDKit, ChemPy, Cantera and Periodictable wired lazily; native worker compatibility must be checked per deployment |
+| Biology | DNA sequence analysis | Biopython wired; scikit-bio/Biotite remain optional candidates |
+| Geography/Environment | Spherical geometry and WGS84 geodesic distance/area | GeographicLib wired; GeoPandas/Shapely/Cartopy/Xarray remain future GIS worker integrations |
+| Computer/ICT | Base conversion, Boolean truth tables and expression evaluation | Current implementation is bounded Python logic; no specialist package currently required |
+| Economics | Market equilibrium and price elasticity | Current deterministic calculations; statsmodels is a candidate for reviewed regression/time-series capabilities |
+| Statistics | Descriptive/frequency/correlation, distributions and hypothesis testing | SciPy wired; pandas/statsmodels are candidates for tabular and model-based analysis |
+| Electronics | Ohm's law | Current bounded calculation; Schemdraw is a visualization candidate and PySpice requires a separately provisioned ngspice worker |
+| Astronomy | Kepler period, Astropy coordinate transforms, new Skyfield TLE satellite observation | Astropy and Skyfield wired lazily; external ephemeris/TLE data freshness remains explicit |
+| English | Text profile and optional spaCy pipeline | spaCy is optional and model-dependent; no model download is automatic |
+| Bangla | Text profile | Current lightweight text handling; Bangla NLP/tokenization models remain unintegrated and require quality-reviewed model selection |
+| Music | MIDI pitch/frequency calculation | music21/pretty_midi remain candidates for notation, score and MIDI analysis |
+| History | Chronology/timeline checks through shared capabilities | pypdf/python-docx are document ingestion tools, not historical fact verification; source verification remains needed |
+| Computer Science | Bounded Python AST static analysis | Standard-library AST wired; isolated notebook/code sandbox is not yet enabled |
+| Business & Management | Break-even, unit economics and operational calculations | Current deterministic formulas; pandas/statsmodels could support uploaded business datasets after privacy and schema controls |
+| Accounting & Finance | Financial ratios, depreciation and cash-flow calculations | Current deterministic formulas; no specialist accounting package wired |
+| Psychology | Likert scoring and Cronbach alpha via shared capabilities | Current bounded calculations; statsmodels/Pingouin/PsychoPy are optional future adapters, not currently integrated |
+| Sociology & Anthropology | Crosstabs and diversity indices through shared capabilities | Current bounded calculations; pandas/NetworkX are future dataset/network adapters |
+| Political Science | D'Hondt/largest-remainder allocation and turnout | Current deterministic calculations; no specialist package required for these bounded methods |
+| Philosophy & Ethics | Argument structure and propositional validity checks | Current symbolic/logic calculations; no dedicated external package currently wired |
+| Law | Citation completeness and IRAC structure checks | Current structure checks only; no legal database or jurisdiction-specific authority verification |
+| Engineering | Axial member, beam and thermal expansion calculations | Current bounded mechanics; SciPy optimization/FEniCS/PySpice are future isolated engineering capabilities |
+| Health & Sports Science | Session-RPE and weekly training-load summaries | Current monitoring calculations; no diagnosis or personalized medical prescription; pandas is a future time-series adapter |
+| Arts & Design | WCAG contrast, HSL harmony and palette checks | Current colour mathematics; Pillow/fonttools/svgwrite are future image/font/vector adapters |
+
+### Integration policy
+
+- Use a domain library only where it adds a validated method, data format,
+  domain model or performance advantage over the existing bounded code.
+- Keep optional imports inside the capability function; do not make native,
+  GIS, ML, OCR, audio or GPU packages mandatory for the base API.
+- Every future adapter must declare exact input/output fields, units,
+  assumptions, dependency profile, resource limits and failure behaviour.
+- A package appearing in `library_readiness.py` means discoverability is
+  checked only. It does not mean the package is installed, called by an engine,
+  validated in CI or deployed to Render.
+- The 11 shared-capability engines remain real subject engines, but their
+  current specialist depth is limited. Their next work must add subject-level
+  capabilities where a real domain task justifies them, rather than create
+  chapter/topic engines or rename generic shared calculators.
