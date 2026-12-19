@@ -50,9 +50,9 @@ class PythonStaticAnalysisTests(unittest.TestCase):
         )
         self.assertEqual(aliased["resolved_import_alias_count"], 2)
         shadowed = analyze_python_source({"code": (
-            "import os as operating\\n"
-            "def invoke(operating):\\n"
-            "    operating.system('not-the-imported-module')\\n"
+            "import os as operating\n"
+            "def invoke(operating):\n"
+            "    operating.system('not-the-imported-module')\n"
         )})
         self.assertEqual(shadowed["findings"], [])
         self.assertEqual(shadowed["resolved_import_alias_count"], 0)
