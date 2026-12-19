@@ -27,7 +27,7 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "error": "unsupported_sql_dialect",
                 "supported_dialects": sorted(_ALLOWED_DIALECTS)}
     try:
-        from sqlglot import parse
+        from sqlglot import exp, parse
         expressions = [node for node in parse(sql, read=None if dialect == "generic" else dialect)
                        if node is not None]
     except ImportError:
@@ -76,12 +76,8 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
             elif kind == "Placeholder":
                 placeholders += 1
             # SQLGlot's aggregate-function base class includes COUNT/SUM/AVG/etc.
-            try:
-                from sqlglot import exp
-                if isinstance(node, exp.AggFunc):
-                    aggregations += 1
-            except (ImportError, AttributeError):
-                pass
+            if isinstance(node, exp.AggFunc):
+                aggregations += 1
 
     return {
         "ok": True,
