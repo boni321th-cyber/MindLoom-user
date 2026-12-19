@@ -81,3 +81,12 @@ verify `/api/health` reports `redis_shared`, then enable
 `MINDLOOM_REQUIRE_DISTRIBUTED_LIMITS=true`. The repository's Render blueprint
 adds the environment variable placeholders but does not provision a paid Redis
 service or change the Render plan. Never commit Redis credentials.
+
+
+## Queue observability and recovery signals
+
+GET /api/health includes an aggregate job_queues section. It reports whether Redis-backed queues are disabled, reachable or unavailable; per-queue queued/started/failed counts; worker count; and heartbeat age/staleness. It never returns job payloads, student identifiers, Redis keys, credentials or exception text. A queue with pending/started work but no visible worker, or a worker heartbeat older than 120 seconds, is marked degraded. These are operational signals, not proof that a worker can complete a lesson.
+
+Failed jobs remain in RQ's failed registry for the configured failure TTL (24 hours). The API deliberately does not expose arbitrary requeue/retry controls: retrying a task after an uncertain provider response could duplicate provider usage or database writes. Operators should inspect the failed job in the protected Redis/RQ operations environment, identify whether side effects completed, and only then recover it. Student-facing job status returns a generic failure message and never exposes stack traces.
+
+A Redis outage or expired job record can still make status temporarily unavailable or return not found; no persistent application-level job ledger or dead-letter reconciliation exists yet.
