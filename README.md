@@ -78,6 +78,10 @@ installed during API startup.
 
 Provider-reported prompt/completion token usage and model-operation counts are recorded for lesson and assessment requests. Redis enables shared daily/monthly counters; local fallback is not global. Token counts are not dollar spend. See [docs/SCALING_AND_CAPACITY.md](docs/SCALING_AND_CAPACITY.md).
 
+## Scaling Reliability Updates
+
+Every lesson model attempt now passes through the shared provider RPM/concurrency gate individually, including model fallbacks. Provider admission errors are propagated instead of being swallowed as ordinary model failures. Async queue readiness is checked before quota consumption, owner metadata is attached during job creation, and optional activity-event telemetry cannot invalidate an already persisted lesson session. A Redis outage between preflight and enqueue can still consume a quota unit because Redis and Supabase do not share a transaction.
+
 ## Asynchronous Lesson Jobs
 
 Authenticated clients can submit lessons through `POST /api/jobs/lesson` and poll `GET /api/jobs/{job_id}`. This path requires a configured Redis instance and a separately running `python -m src.job_worker` process. Existing synchronous lesson requests remain supported. See [docs/SCALING_AND_CAPACITY.md](docs/SCALING_AND_CAPACITY.md) for operational requirements.
