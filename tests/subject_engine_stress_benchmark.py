@@ -336,6 +336,44 @@ def main():
         report["automated_findings"].append("Live teaching quality was not measured in this retrieval-only run; use --include-lessons for model output and structure checks.")
     else:
         report["automated_findings"].append("Automated lesson scores measure structure only; they do not certify factual accuracy, pedagogy, natural voice, visual correctness or learning gain.")
+    capability_inventory = {}
+    total_capabilities = 0
+    engines_without_specialist_capabilities = []
+    for subject, engine in sorted(core._instances.items()):
+        manifest_fn = getattr(engine, "capability_manifest", None)
+        declared = manifest_fn() if callable(manifest_fn) else []
+        if not isinstance(declared, list):
+            declared = []
+        rows = [row for row in declared if isinstance(row, dict)]
+        specialist = [
+            row.get("capability_id") for row in rows
+            if row.get("capability_id") not in ("domain_query", "knowledge_search")
+        ]
+        total_capabilities += len(rows)
+        if not specialist:
+            engines_without_specialist_capabilities.append(subject)
+        capability_inventory[subject] = {
+            "engine_version": getattr(engine, "version", None),
+            "declared_capability_count": len(rows),
+            "specialist_capability_count": len(specialist),
+            "retrieval_capabilities_are_aliases": (
+                "domain_query" in {row.get("capability_id") for row in rows}
+                and "knowledge_search" in {row.get("capability_id") for row in rows}
+            ),
+            "specialist_capabilities": specialist,
+            "capabilities": rows,
+        }
+    report["capability_inventory"] = capability_inventory
+    report["summary"]["declared_capabilities"] = total_capabilities
+    report["summary"]["engines_without_specialist_capabilities"] = engines_without_specialist_capabilities
+    if engines_without_specialist_capabilities:
+        report["automated_findings"].append(
+            "Some registered subject engines expose no specialist capability beyond shared retrieval."
+        )
+    report["automated_findings"].append(
+        "The 1,000-prompt route suite exercises domain_query only; deterministic specialist calculators "
+        "still require capability-specific valid-input and independent-reference evaluation."
+    )
     report["engine_health_after"] = core.health()
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
