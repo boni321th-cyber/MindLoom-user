@@ -1943,3 +1943,15 @@ turnout percentages, population z-score standardization and the finite-sample
 Gini coefficient from supplied inputs. These checks verify arithmetic and
 allocation mechanics only; they do not validate election data, survey design,
 population representativeness or policy interpretation.
+
+
+### Additional psychology, finance, design and law output checks
+
+The output validator now recomputes reverse-coded Likert item scores and
+missing-response counts, Cronbach's alpha from the supplied response matrix
+using sample variances, cash-conversion-cycle components, WCAG relative-
+luminance contrast classifications, legal citation field completeness and
+IRAC section/word-count structure. These checks validate the declared
+mechanical calculations or supplied-field structure only. They do not
+establish psychometric validity, legal authority or correctness, accessibility
+of a complete interface, or financial performance.
