@@ -36,6 +36,51 @@ class PythonStaticAnalysisTests(unittest.TestCase):
             {finding["api"] for finding in result["findings"]},
             {"eval", "os.system", "subprocess.run"},
         )
+        aliased = analyze_python_source({"code": (
+            "def invoke(command):\n"
+            "    operating.system(command)\n"
+            "    launch(command)\n"
+            "import os as operating\n"
+            "from subprocess import run as launch\n"
+        )})
+        self.assertTrue(aliased["ok"])
+        self.assertEqual(
+            {finding["api"] for finding in aliased["findings"]},
+            {"os.system", "subprocess.run"},
+        )
+        self.assertEqual(aliased["resolved_import_alias_count"], 2)
+        shadowed = analyze_python_source({"code": (
+            "import os as operating\n"
+            "def invoke(operating):\n"
+            "    operating.system('not-the-imported-module')\n"
+        )})
+        self.assertEqual(shadowed["findings"], [])
+        self.assertEqual(shadowed["resolved_import_alias_count"], 0)
+        self.assertEqual(shadowed["shadowed_import_alias_count"], 1)
+        process_apis = analyze_python_source({"code": (
+            "import os\n"
+            "import asyncio\n"
+            "from subprocess import getoutput as shell_output\n"
+            "os.execv('/bin/tool', ['tool'])\n"
+            "asyncio.create_subprocess_shell('echo test')\n"
+            "shell_output('echo test')\n"
+        )})
+        self.assertEqual(
+            {finding["api"] for finding in process_apis["findings"]},
+            {"os.execv", "asyncio.create_subprocess_shell", "subprocess.getoutput"},
+        )
+        destructive = analyze_python_source({"code": (
+            "import builtins as runtime\n"
+            "import shutil as files\n"
+            "from pathlib import Path as ItemPath\n"
+            "runtime.eval(user_input)\n"
+            "files.rmtree(target)\n"
+            "ItemPath.unlink(path)\n"
+        )})
+        self.assertEqual(
+            {finding["api"] for finding in destructive["findings"]},
+            {"builtins.eval", "shutil.rmtree", "pathlib.Path.unlink"},
+        )
 
     def test_invalid_syntax_is_reported_as_analysis_result(self):
         result = analyze_python_source({"code": "def broken(:\n    pass"})

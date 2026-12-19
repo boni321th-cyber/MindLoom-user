@@ -270,6 +270,34 @@ ADDITIONAL_SUBJECT_CASES = {
     ],
 }
 
+def validate_benchmark_coverage(registered_subjects, case_map):
+    """Fail before model calls if any registered engine lacks a balanced prompt set."""
+    registered = set(registered_subjects)
+    covered = set(case_map)
+    errors = []
+    for subject in sorted(registered - covered):
+        errors.append(f"missing_subject:{subject}")
+    for subject in sorted(covered - registered):
+        errors.append(f"unregistered_subject:{subject}")
+    for subject, questions in case_map.items():
+        if not isinstance(questions, (list, tuple)):
+            errors.append(f"invalid_prompt_collection:{subject}")
+            continue
+        if len(questions) < 6:
+            errors.append(f"insufficient_prompt_coverage:{subject}")
+            continue
+        normalized = [
+            question.strip().casefold()
+            for question in questions
+            if isinstance(question, str) and question.strip() and len(question) <= 1000
+        ]
+        if len(normalized) != len(questions):
+            errors.append(f"invalid_prompt_text:{subject}")
+        if len(set(normalized)) != len(normalized):
+            errors.append(f"duplicate_prompt:{subject}")
+    return errors
+
+
 _LEVEL_STEP_RANGES = {"beginner": (8,11), "intermediate": (6,8), "advanced": (5,7)}
 
 def assess_lesson_structure(lesson, level):
@@ -296,13 +324,33 @@ def assess_lesson_structure(lesson, level):
             "step_count":len(steps)}
 
 def human_review_template():
-    return {"scale":"0=unacceptable, 1=weak, 2=partial, 3=good, 4=excellent",
-      "scores_0_to_4":{k:None for k in (
-       "factual_accuracy","conceptual_completeness","reasoning_validity",
-       "level_appropriateness","examples_and_transfer","misconception_prevention",
-       "active_recall","spoken_language_quality","board_visual_quality",
-       "uncertainty_and_source_honesty")},
-      "critical_error":None,"reviewer_notes":""}
+    dimensions = {
+        "factual_accuracy": "Claims, calculations and terminology are correct; errors are not hidden by fluent wording.",
+        "conceptual_completeness": "The central idea and necessary relationships are explained without major gaps.",
+        "reasoning_validity": "Steps follow logically; assumptions, units and evidence are used correctly.",
+        "level_appropriateness": "Prerequisites, vocabulary, pace and depth fit the declared learner level.",
+        "examples_and_transfer": "Examples are relevant and learners are prompted to apply the idea in a new context.",
+        "misconception_prevention": "Likely misconceptions are anticipated, contrasted and corrected with reasons.",
+        "active_recall": "Learners must retrieve or generate an answer before being shown the answer.",
+        "self_explanation": "Prompts ask learners to explain why a step works or connect the idea to prior knowledge.",
+        "spaced_practice_design": "The lesson gives a realistic cue for revisiting key ideas after a delay; it does not pretend one session proves retention.",
+        "interleaving_and_cumulative_review": "Practice meaningfully mixes related problem types or revisits earlier knowledge when appropriate to the subject.",
+        "feedback_actionability": "Feedback identifies the error or gap and gives a useful next step, not only praise or the final answer.",
+        "cognitive_load_and_clarity": "Information is chunked, notation is introduced before use, and decorative detail does not compete with the concept.",
+        "spoken_language_quality": "Narration is natural, pronounceable, paced and appropriate in the selected language.",
+        "board_visual_quality": "Written/visual content is legible, accurate, labelled and useful for following the explanation.",
+        "multimodal_alignment": "Speech, board text, equations, diagrams and graph steps refer to the same concept and sequence.",
+        "uncertainty_and_source_honesty": "Sources, assumptions, uncertainty and tool limitations are represented honestly; unsupported claims are not presented as verified.",
+    }
+    return {
+        "rubric_version": "2.0-learning-science",
+        "scale": "0=unacceptable, 1=weak, 2=partial, 3=good, 4=excellent",
+        "dimension_guidance": dimensions,
+        "scores_0_to_4": {key: None for key in dimensions},
+        "critical_error": None,
+        "reviewer_notes": "",
+        "review_warning": "Scores require a human reviewer. This rubric is not an automated factuality judge or a measured learning-gain result.",
+    }
 
 
 
@@ -312,29 +360,61 @@ def main() -> int:
     args=parser.parse_args()
     if not os.getenv("GROQ_API_KEY"):
         raise SystemExit("GROQ_API_KEY is required; no live benchmark was run.")
+    core=GlobalCore()
+    if set(TOPIC_CASES) & set(ADDITIONAL_SUBJECT_CASES):
+        raise SystemExit("Benchmark prompt maps contain duplicate subject keys.")
+    all_cases={**TOPIC_CASES,**ADDITIONAL_SUBJECT_CASES}
+    coverage_errors=validate_benchmark_coverage(core.subjects, all_cases)
+    if coverage_errors:
+        raise SystemExit("Benchmark coverage validation failed: " + "; ".join(coverage_errors))
     ai=AIEngine()
     if not ai.client:
         raise SystemExit("Groq client initialization failed; no live benchmark was run.")
-    core=GlobalCore()
-    all_cases={**TOPIC_CASES,**ADDITIONAL_SUBJECT_CASES}
     report={"created_at":datetime.now(timezone.utc).isoformat(),
-      "benchmark_version":"3.0","mode":"lesson_structure_plus_human_review",
+      "benchmark_version":"3.2","mode":"coverage_checked_lesson_structure_plus_learning_science_human_review",
+      "coverage_validation":{"passed":True,"minimum_prompts_per_subject":6,"duplicate_prompts_rejected":True},
       "prompt_count":sum(len(questions) for questions in all_cases.values()),
       "subjects_with_prompt_coverage":sorted(all_cases),
       "subjects_without_prompt_coverage":sorted(set(core.subjects)-set(all_cases)),
       "subject_count":len(all_cases),"registered_engine_count":len(core.subjects),
       "registered_engines":list(core.subjects),"lesson_generator":"AIEngine.generate_lesson",
-      "scope_note":"This measures the shared AI lesson generator. Subject-engine registration is not execution. Automated scores assess structure only. Factual correctness needs independent subject-expert review; actual learning gain needs student pre/post assessment.",
+      "scope_note":"For every ephemeral topic prompt, the benchmark first executes the registered subject engine domain_query capability, then separately measures the shared AI lesson generator. The retrieval result is recorded but is not treated as a citation or injected into the lesson. Automated scores assess structure only. Factual correctness needs independent subject-expert review; actual learning gain needs student pre/post assessment.",
       "test_inputs_persisted_as_knowledge":False,"human_review_rubric":human_review_template(),"cases":[]}
     for subject,questions in all_cases.items():
       for index,question in enumerate(questions,1):
         level=("beginner","intermediate","advanced")[(index-1)%3]
         language="Bengali" if subject=="bangla" else "English"
+        engine_started=time.monotonic()
+        try:
+          engine_query=core.route(subject,"domain_query",{"query":question})
+        except Exception as exc:
+          engine_query={"ok":False,"status":"benchmark_engine_query_exception",
+                        "error":type(exc).__name__}
+        engine_query_elapsed=round(time.monotonic()-engine_started,3)
+        engine_payload=engine_query.get("result") if isinstance(engine_query,dict) else None
+        engine_query_ok=(
+          isinstance(engine_query,dict) and engine_query.get("ok") is True
+          and engine_query.get("status")=="executed"
+          and isinstance(engine_payload,dict) and engine_payload.get("ok") is True
+        )
+        engine_matches=engine_payload.get("matches",[]) if isinstance(engine_payload,dict) else []
+        if not isinstance(engine_matches,list):
+          engine_matches=[]
+        engine_query_record={
+          "executed":bool(engine_query_ok),
+          "capability":"domain_query",
+          "engine_version":engine_query.get("engine_version") if isinstance(engine_query,dict) else None,
+          "execution_status":engine_query.get("status") if isinstance(engine_query,dict) else "invalid_response",
+          "evidence_status":engine_payload.get("status") if isinstance(engine_payload,dict) else None,
+          "approved_matches":len(engine_matches),
+          "shared_rag_status":engine_payload.get("shared_rag_status") if isinstance(engine_payload,dict) else None,
+          "elapsed_seconds":engine_query_elapsed,
+        }
         started=time.monotonic()
         lesson=ai.generate_lesson(subject=subject,topic=question,voice_lang=language,
                                   level=level,reference=None,
                                   intent="analyze" if index%3==0 else "explain")
-        elapsed=round(time.monotonic()-started,3)
+        lesson_elapsed=round(time.monotonic()-started,3)
         usable=isinstance(lesson,dict) and isinstance(lesson.get("steps"),list)
         assessment=assess_lesson_structure(lesson,level) if usable else {
           "checks":{},"score":0,"max_score":5,
@@ -342,16 +422,21 @@ def main() -> int:
         fallback=not usable or lesson.get("_model")=="fallback" or lesson.get("_reason") is not None
         report["cases"].append({"subject":subject,"round":index,"question":question,
           "level":level,"language":language,"registered_subject_engine":subject in core.subjects,
-          "subject_engine_executed_for_lesson":False,"lesson_generated":usable,
+          "subject_engine_executed_for_lesson":False,
+          "subject_engine_query":engine_query_record,
+          "lesson_generated":usable,
           "fallback_or_unavailable":bool(fallback),"model":lesson.get("_model") if usable else None,
           "source_supported":bool(lesson.get("_source_supported",False)) if usable else False,
           "grounded":bool(lesson.get("_grounded",False)) if usable else False,
-          "structure_assessment":assessment,"elapsed_seconds":elapsed,
+          "structure_assessment":assessment,"elapsed_seconds":round(engine_query_elapsed+lesson_elapsed,3),
           "lesson":lesson if usable else None,"human_review":human_review_template()})
-        print(f"[{subject} {index}/{len(questions)}] {'GENERATED' if usable else 'FAILED'}; structure {assessment['score']}/5 ({elapsed}s)",flush=True)
+        print(f"[{subject} {index}/{len(questions)}] engine={'OK' if engine_query_ok else 'FAILED'}; evidence={engine_query_record['evidence_status']}; lesson={'GENERATED' if usable else 'FAILED'}; structure {assessment['score']}/5 ({engine_query_elapsed+lesson_elapsed:.3f}s)",flush=True)
     cases=report["cases"]
     report["summary"]={"total":len(cases),"generated":sum(c["lesson_generated"] for c in cases),
       "failed":sum(not c["lesson_generated"] for c in cases),
+      "subject_engine_queries_executed":sum(c["subject_engine_query"]["executed"] for c in cases),
+      "subject_engine_query_failures":sum(not c["subject_engine_query"]["executed"] for c in cases),
+      "topics_with_approved_evidence":sum(c["subject_engine_query"]["approved_matches"] > 0 for c in cases),
       "fallback_or_unavailable":sum(c["fallback_or_unavailable"] for c in cases),
       "average_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases)/len(cases),3) if cases else 0,
       "structure_score_max":5,"human_review_completed":0,"learning_gain_measured":False,
@@ -359,7 +444,7 @@ def main() -> int:
        "generated":sum(c["subject"]==s and c["lesson_generated"] for c in cases),
        "mean_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases if c["subject"]==s)/max(1,sum(c["subject"]==s for c in cases)),3)}
        for s in all_cases},
-      "pass_semantics":"Generated means a lesson object was returned. Structure score does not certify factual accuracy, expertise, audio quality or learning gain."}
+      "pass_semantics":"Engine query success means the subject engine executed its domain_query capability; approved evidence count is reported separately. Generated means a lesson object was returned. Structure score does not certify factual accuracy, expertise, audio quality or learning gain."}
     Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report["summary"],ensure_ascii=False,indent=2))
     return 0 if report["summary"]["failed"]==0 else 1

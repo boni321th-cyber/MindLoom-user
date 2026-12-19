@@ -9,10 +9,10 @@ class OptionalLibraryManifestPolicyTests(unittest.TestCase):
     EXPECTED_GROUPS = {
         "science-core.txt", "chemistry.txt", "biology.txt",
         "data-analytics.txt", "language-nlp.txt", "documents-ocr.txt",
-        "visualization.txt", "audio-worker.txt", "astronomy.txt",
+        "visualization.txt", "visualization-light.txt", "visualization-heavy.txt", "audio-worker.txt", "astronomy.txt",
         "music.txt", "embedding-worker.txt", "engineering.txt", "geospatial.txt", "computer-vision.txt", "accessible-content.txt",
         "learning-science.txt", "multimodal-models.txt", "animation-rendering.txt",
-        "notebook-sandbox.txt", "readability-accessibility.txt",
+        "notebook-sandbox.txt", "readability-accessibility.txt", "computer-science.txt",
     }
 
     def test_all_optional_groups_exist_and_are_nonempty(self):

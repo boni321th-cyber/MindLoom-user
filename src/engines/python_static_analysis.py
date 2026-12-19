@@ -17,12 +17,42 @@ _DANGEROUS_CALLS = {
     "exec": ("critical", "Dynamic statement execution can execute attacker-controlled input."),
     "compile": ("high", "Runtime compilation creates dynamically executable code."),
     "__import__": ("high", "Dynamic imports can bypass simple dependency review."),
+    "builtins.eval": ("critical", "Dynamic expression evaluation can execute attacker-controlled input."),
+    "builtins.exec": ("critical", "Dynamic statement execution can execute attacker-controlled input."),
+    "builtins.compile": ("high", "Runtime compilation creates dynamically executable code."),
+    "builtins.__import__": ("high", "Dynamic imports can bypass simple dependency review."),
+    "os.remove": ("high", "Filesystem deletion is present; validate path ownership and scope."),
+    "os.unlink": ("high", "Filesystem deletion is present; validate path ownership and scope."),
+    "os.rmdir": ("high", "Directory removal is present; validate path ownership and scope."),
+    "shutil.rmtree": ("high", "Recursive filesystem deletion is present; validate path ownership and scope."),
+    "pathlib.Path.unlink": ("high", "Filesystem deletion is present; validate path ownership and scope."),
+    "pathlib.Path.rmdir": ("high", "Directory removal is present; validate path ownership and scope."),
     "os.system": ("critical", "Shell command execution is present."),
     "os.popen": ("critical", "Shell command execution is present."),
+    "os.execl": ("critical", "Direct process replacement or execution is present."),
+    "os.execlp": ("critical", "Direct process replacement or execution is present."),
+    "os.execle": ("critical", "Direct process replacement or execution is present."),
+    "os.execv": ("critical", "Direct process replacement or execution is present."),
+    "os.execvp": ("critical", "Direct process replacement or execution is present."),
+    "os.execve": ("critical", "Direct process replacement or execution is present."),
+    "os.execvpe": ("critical", "Direct process replacement or execution is present."),
+    "os.spawnl": ("high", "Child process creation is present."),
+    "os.spawnle": ("high", "Child process creation is present."),
+    "os.spawnlp": ("high", "Child process creation is present."),
+    "os.spawnlpe": ("high", "Child process creation is present."),
+    "os.spawnv": ("high", "Child process creation is present."),
+    "os.spawnve": ("high", "Child process creation is present."),
+    "os.spawnvp": ("high", "Child process creation is present."),
+    "os.spawnvpe": ("high", "Child process creation is present."),
     "subprocess.run": ("high", "External process execution is present."),
     "subprocess.Popen": ("high", "External process execution is present."),
     "subprocess.call": ("high", "External process execution is present."),
     "subprocess.check_output": ("high", "External process execution is present."),
+    "subprocess.getoutput": ("high", "Shell command execution is present."),
+    "subprocess.getstatusoutput": ("high", "Shell command execution is present."),
+    "asyncio.create_subprocess_shell": ("critical", "Asynchronous shell command execution is present."),
+    "asyncio.create_subprocess_exec": ("high", "Asynchronous external process execution is present."),
+    "pty.spawn": ("high", "Pseudo-terminal process execution is present."),
     "pickle.load": ("critical", "Deserializing untrusted pickle data can execute code."),
     "pickle.loads": ("critical", "Deserializing untrusted pickle data can execute code."),
     "marshal.loads": ("high", "Deserializing marshal data from untrusted sources is unsafe."),
@@ -81,6 +111,51 @@ def _function_complexity(function: ast.FunctionDef | ast.AsyncFunctionDef) -> in
     return complexity
 
 
+def _shadowed_import_names(tree: ast.AST, aliases: dict[str, str]) -> set[str]:
+    """Conservatively find import names rebound anywhere in the submitted module.
+
+    This intentionally prefers missed alias findings over falsely treating a
+    local parameter/variable as the imported module or function.
+    """
+    bound: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            bound.add(node.id)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound.add(node.name)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                args = node.args
+                bound.update(arg.arg for arg in (
+                    *args.posonlyargs, *args.args, *args.kwonlyargs
+                ))
+                if args.vararg:
+                    bound.add(args.vararg.arg)
+                if args.kwarg:
+                    bound.add(args.kwarg.arg)
+        elif isinstance(node, ast.Lambda):
+            args = node.args
+            bound.update(arg.arg for arg in (
+                *args.posonlyargs, *args.args, *args.kwonlyargs
+            ))
+            if args.vararg:
+                bound.add(args.vararg.arg)
+            if args.kwarg:
+                bound.add(args.kwarg.arg)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            bound.add(node.name)
+    return set(aliases).intersection(bound)
+
+
+def _canonical_call_name(node: ast.AST, aliases: dict[str, str]) -> str | None:
+    """Resolve straightforward, non-shadowed import aliases."""
+    name = _dotted_name(node)
+    if not name:
+        return None
+    head, separator, tail = name.partition(".")
+    canonical = aliases.get(head, head)
+    return canonical + (separator + tail if separator else "")
+
+
 def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
     """Return deterministic syntax, structure, complexity and risk indicators."""
     source = payload.get("code")
@@ -113,6 +188,26 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "error": "source_structure_too_deep"}
 
     imports: set[str] = set()
+    import_aliases: dict[str, str] = {}
+    # Resolve imports before scanning calls so source order cannot hide aliases.
+    for import_node in ast.walk(tree):
+        if isinstance(import_node, ast.Import):
+            for imported in import_node.names:
+                local_name = imported.asname or imported.name.split(".")[0]
+                import_aliases[local_name] = (
+                    imported.name if imported.asname else imported.name.split(".")[0]
+                )
+        elif isinstance(import_node, ast.ImportFrom) and import_node.module:
+            for imported in import_node.names:
+                if imported.name != "*":
+                    import_aliases[imported.asname or imported.name] = (
+                        f"{import_node.module}.{imported.name}"
+                    )
+    shadowed_aliases = _shadowed_import_names(tree, import_aliases)
+    safe_import_aliases = {
+        name: target for name, target in import_aliases.items()
+        if name not in shadowed_aliases
+    }
     functions: list[dict[str, Any]] = []
     classes: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []
@@ -142,7 +237,7 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
         if isinstance(node, _DECISION_NODES):
             decision_points += 1
         if isinstance(node, ast.Call):
-            name = _dotted_name(node.func)
+            name = _canonical_call_name(node.func, safe_import_aliases)
             if name in _DANGEROUS_CALLS:
                 severity, message = _DANGEROUS_CALLS[name]
                 findings.append({
@@ -168,6 +263,8 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
             "decision_point_count": decision_points,
         },
         "imports": sorted(imports),
+        "resolved_import_alias_count": len(safe_import_aliases),
+        "shadowed_import_alias_count": len(shadowed_aliases),
         "functions": functions,
         "functions_truncated": sum(
             isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n, _ in rows
@@ -183,7 +280,7 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
             ),
         },
         "analysis_scope": (
-            "Static AST inspection only. No imports, execution, network access or filesystem access "
+            "Static AST inspection with straightforward import-alias resolution. Aliases rebound or used as parameters anywhere in the module are excluded conservatively, which can miss valid alias calls elsewhere. Indirect calls, dynamic getattr, reflection, monkey-patching and runtime dispatch may evade detection. No imports, execution, network access or filesystem access "
             "were performed. Findings are review indicators, not a safety certification."
         ),
     }

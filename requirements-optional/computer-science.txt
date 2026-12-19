@@ -1,0 +1,3 @@
+# Computer Science static-analysis worker dependencies.
+# SQL parsing only; submitted SQL is never executed or connected to a database.
+sqlglot>=26,<30

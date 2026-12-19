@@ -47,8 +47,8 @@ def financial_ratios(p: dict[str, Any]) -> dict[str, Any]:
         for name in ("current_liabilities", "total_equity", "revenue"):
             if v[name] <= 0:
                 raise ValueError(f"{name}_must_be_positive")
-        if v["cost_of_goods_sold"] > v["revenue"]:
-            raise ValueError("cost_of_goods_sold_exceeds_revenue")
+        # COGS may legitimately exceed revenue; that is a negative gross margin,
+        # not malformed accounting data. Preserve the loss signal in the ratio.
         ratios = {
             "current_ratio": v["current_assets"] / v["current_liabilities"],
             "debt_to_equity": v["total_liabilities"] / v["total_equity"],
@@ -106,8 +106,12 @@ def break_even_analysis(p: dict[str, Any]) -> dict[str, Any]:
         units_exact = fixed / contribution
         units = math.ceil(units_exact)
         revenue = units * price
+        margin_ratio = contribution / price
+        if not all(math.isfinite(value) for value in (
+                contribution, units_exact, revenue, margin_ratio)):
+            raise ValueError("derived_result_not_finite")
         return {"ok": True, "contribution_per_unit": contribution,
-                "contribution_margin_ratio": contribution / price,
+                "contribution_margin_ratio": margin_ratio,
                 "break_even_units_exact": units_exact, "break_even_units_whole": units,
                 "break_even_revenue_at_whole_units": revenue,
                 "assumption": "Constant price and unit variable cost; one product; no capacity, tax, financing or demand constraint.",
@@ -120,6 +124,8 @@ def unit_economics(p: dict[str, Any]) -> dict[str, Any]:
     try:
         spend = _number(p["acquisition_spend"], "acquisition_spend", minimum=0)
         customers = _number(p["new_customers"], "new_customers", minimum=0, strict_minimum=True)
+        if not customers.is_integer():
+            raise ValueError("new_customers_must_be_integer")
         monthly_revenue = _number(p["monthly_revenue_per_customer"], "monthly_revenue_per_customer", minimum=0)
         monthly_variable = _number(p["monthly_variable_cost_per_customer"], "monthly_variable_cost_per_customer", minimum=0)
         churn = _number(p["monthly_customer_churn_rate"], "monthly_customer_churn_rate", minimum=0, maximum=1)
@@ -218,8 +224,8 @@ def chronology_audit(p: dict[str, Any]) -> dict[str, Any]:
             rows.append({"label": label, "date": parsed.isoformat(), "source": source,
                          "_ordinal": index})
         ordered = sorted(rows, key=lambda row: (row["date"], row["_ordinal"]))
-        duplicates = sorted({row["date"] for row in ordered
-                             if sum(other["date"] == row["date"] for other in ordered) > 1})
+        date_counts = Counter(row["date"] for row in ordered)
+        duplicates = sorted(day for day, count in date_counts.items() if count > 1)
         for row in ordered:
             row.pop("_ordinal")
         return {"ok": True, "events": ordered, "event_count": len(ordered),
@@ -387,6 +393,98 @@ def categorical_crosstab(p: dict[str, Any]) -> dict[str, Any]:
 
 
 
+
+def project_critical_path(p: dict[str, Any]) -> dict[str, Any]:
+    """Calculate CPM schedule and float for a bounded activity dependency DAG."""
+    try:
+        activities = p["activities"]
+        if not isinstance(activities, list) or not 1 <= len(activities) <= 500:
+            raise ValueError("activities_must_be_list_of_1_to_500")
+        rows, ids = [], set()
+        for index, item in enumerate(activities):
+            if not isinstance(item, dict):
+                raise ValueError("activity_must_be_object")
+            activity_id = _text(item.get("id"), f"activity_{index}_id", maximum=80)
+            if activity_id in ids:
+                raise ValueError("activity_ids_must_be_unique")
+            ids.add(activity_id)
+            duration = _number(item.get("duration"), f"{activity_id}_duration", minimum=0)
+            raw_predecessors = item.get("predecessors", [])
+            if (not isinstance(raw_predecessors, list) or len(raw_predecessors) > 100
+                    or any(not isinstance(value, str) or not value.strip()
+                           or len(value) > 80 for value in raw_predecessors)):
+                raise ValueError("predecessors_must_be_bounded_activity_id_list")
+            predecessors = [value.strip() for value in raw_predecessors]
+            if len(set(predecessors)) != len(predecessors) or activity_id in predecessors:
+                raise ValueError("predecessors_must_be_unique_and_not_self")
+            rows.append({"id": activity_id, "duration": duration,
+                         "predecessors": predecessors})
+        for row in rows:
+            if any(value not in ids for value in row["predecessors"]):
+                raise ValueError("unknown_predecessor")
+        try:
+            import networkx as nx
+        except ImportError:
+            return {"ok": False, "error": "networkx_unavailable",
+                    "dependency": "requirements-optional/data-analytics.txt"}
+        graph = nx.DiGraph()
+        graph.add_nodes_from(row["id"] for row in rows)
+        for row in rows:
+            graph.add_edges_from((parent, row["id"]) for parent in row["predecessors"])
+        if not nx.is_directed_acyclic_graph(graph):
+            raise ValueError("activity_dependencies_contain_cycle")
+        by_id = {row["id"]: row for row in rows}
+        order = list(nx.topological_sort(graph))
+        earliest_start, earliest_finish = {}, {}
+        for node in order:
+            earliest_start[node] = max(
+                (earliest_finish[parent] for parent in graph.predecessors(node)),
+                default=0.0)
+            earliest_finish[node] = earliest_start[node] + by_id[node]["duration"]
+        project_duration = max(earliest_finish.values(), default=0.0)
+        latest_start, latest_finish = {}, {}
+        for node in reversed(order):
+            latest_finish[node] = min(
+                (latest_start[child] for child in graph.successors(node)),
+                default=project_duration)
+            latest_start[node] = latest_finish[node] - by_id[node]["duration"]
+        schedule = []
+        for node in order:
+            slack = latest_start[node] - earliest_start[node]
+            if abs(slack) < 1e-10:
+                slack = 0.0
+            schedule.append({
+                "id": node, "duration": by_id[node]["duration"],
+                "earliest_start": earliest_start[node],
+                "earliest_finish": earliest_finish[node],
+                "latest_start": latest_start[node],
+                "latest_finish": latest_finish[node],
+                "total_float": slack, "critical": slack == 0.0,
+            })
+        # Derive a duration-weighted critical chain from earliest-start/finish
+        # values; NetworkX's unweighted longest path would ignore durations.
+        terminals = [node for node in order if not list(graph.successors(node))]
+        end = min(terminals, key=lambda node: (-earliest_finish[node], order.index(node)))
+        chain = []
+        cursor = end
+        while True:
+            chain.append(cursor)
+            parents = [node for node in graph.predecessors(cursor)
+                       if abs(earliest_finish[node] - earliest_start[cursor]) <= 1e-9]
+            if not parents:
+                break
+            cursor = min(parents, key=order.index)
+        critical_path = list(reversed(chain))
+        return {
+            "ok": True, "project_duration": project_duration,
+            "critical_path": critical_path, "schedule": schedule,
+            "method": "critical path method (forward/backward pass) using NetworkX DAG validation",
+            "limitations": "Assumes deterministic activity durations, finish-to-start dependencies, unlimited resources and no calendars, leads/lags, costs or uncertainty. Tied critical paths may exist; the returned path is one deterministic representative.",
+        }
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        return _failure(exc)
+
+
 def register_discipline_capabilities(engine: Any) -> None:
     """Register reviewed, deterministic input-driven tools for the eleven engines."""
     from src.engines.demand_driven_subject_engine import CapabilitySpec
@@ -419,6 +517,7 @@ def register_discipline_capabilities(engine: Any) -> None:
             ("discounted_cash_flow", "Calculate NPV for supplied end-of-period cash flows and discount rate",
              discounted_cash_flow, ("initial_investment", "cash_flows", "discount_rate")),
             ("inventory_turnover", "Calculate inventory turnover and days inventory outstanding from supplied balances", inventory_turnover, ("cost_of_goods_sold", "opening_inventory", "closing_inventory")),
+            ("project_critical_path", "Calculate project schedule, activity float and a critical path from supplied dependencies using NetworkX", project_critical_path, ("activities",)),
         ],
         "engineering": [
             ("axial_member_analysis", "Calculate linear-elastic axial stress, strain, extension and yield safety factor",
@@ -509,7 +608,9 @@ def discounted_cash_flow(p: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("cash_flows_must_be_list_of_1_to_200")
         values = [_number(value, f"cash_flow_{i}") for i, value in enumerate(flows)]
         discounted = [value / ((1 + rate) ** (i + 1)) for i, value in enumerate(values)]
-        npv = -initial + sum(discounted)
+        # fsum reduces cancellation error when positive and negative future
+        # cash flows have very different magnitudes.
+        npv = math.fsum([-initial, *discounted])
         if not math.isfinite(npv) or not all(math.isfinite(value) for value in discounted):
             raise ValueError("derived_result_not_finite")
         return {"ok": True, "net_present_value": npv,
@@ -725,35 +826,56 @@ def cronbach_alpha(p: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(matrix, list) or not 2 <= len(matrix) <= 10000:
             raise ValueError("responses_must_have_2_to_10000_rows")
         width = None
-        columns = []
+        clean_rows = []
         for row in matrix:
             if not isinstance(row, list) or not 2 <= len(row) <= 200:
                 raise ValueError("each_response_row_must_have_2_to_200_items")
             if width is None:
                 width = len(row)
-                columns = [[] for _ in range(width)]
             if len(row) != width:
                 raise ValueError("response_matrix_must_be_rectangular")
-            for index, value in enumerate(row):
-                columns[index].append(_number(value, "response"))
-        def sample_variance(values):
-            mean = sum(values) / len(values)
-            return sum((value - mean) ** 2 for value in values) / (len(values) - 1)
-        total_scores = [sum(row) for row in matrix]
-        total_variance = sample_variance(total_scores)
-        if total_variance == 0:
+            clean_rows.append([_number(value, "response") for value in row])
+
+        # Normalize before summation/variance: raw squares of finite values can
+        # overflow, and raw sums can overflow even when their mean is finite.
+        scale = max(abs(value) for row in clean_rows for value in row)
+        if scale == 0:
             raise ValueError("total_score_variance_must_be_positive")
-        item_variances = [sample_variance(column) for column in columns]
-        alpha = width / (width - 1) * (1 - sum(item_variances) / total_variance)
-        if not math.isfinite(alpha):
+        normalized = [[value / scale for value in row] for row in clean_rows]
+
+        def sample_variance(values):
+            mean = math.fsum(values) / len(values)
+            return math.fsum((value - mean) ** 2 for value in values) / (len(values) - 1)
+
+        total_scores = [math.fsum(row) for row in normalized]
+        total_variance_scaled = sample_variance(total_scores)
+        if total_variance_scaled <= 0 or not math.isfinite(total_variance_scaled):
+            raise ValueError("total_score_variance_must_be_positive")
+        item_variances_scaled = [
+            sample_variance([row[index] for row in normalized])
+            for index in range(width)
+        ]
+        alpha = width / (width - 1) * (
+            1 - math.fsum(item_variances_scaled) / total_variance_scaled
+        )
+        # The output contract exposes variances in original units. Reject a
+        # result that cannot be represented rather than leaking Infinity/NaN.
+        scale_squared_root = scale * math.sqrt(total_variance_scaled)
+        total_variance = scale_squared_root * scale_squared_root
+        item_variances = []
+        for variance in item_variances_scaled:
+            standard_deviation = scale * math.sqrt(variance)
+            item_variance = standard_deviation * standard_deviation
+            item_variances.append(item_variance)
+        if (not math.isfinite(alpha) or not math.isfinite(total_variance)
+                or not all(math.isfinite(value) for value in item_variances)):
             raise ValueError("derived_result_not_finite")
-        return {"ok": True, "cronbach_alpha": alpha, "respondent_count": len(matrix),
+        return {"ok": True, "cronbach_alpha": alpha, "respondent_count": len(clean_rows),
                 "item_count": width, "item_variances": item_variances,
                 "total_score_variance": total_variance,
                 "limitations": "Internal-consistency statistic only. Alpha does not prove unidimensionality, validity, test-retest reliability or clinical suitability; interpretation depends on sample and measurement assumptions."}
     except (KeyError, TypeError, ValueError, OverflowError, ZeroDivisionError) as exc:
         return _failure(exc)
-
 
 def shannon_diversity(p: dict[str, Any]) -> dict[str, Any]:
     try:
@@ -787,10 +909,20 @@ def weekly_training_load_summary(p: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("daily_loads_must_contain_exactly_seven_days")
         values = [_number(value, f"day_{i}_load", minimum=0)
                   for i, value in enumerate(loads)]
-        total = sum(values)
+        # Sum with overflow detection, then normalize before squaring. Raw
+        # deviations around 1e154 overflow even when SD is representable.
+        total = math.fsum(values)
         mean = total / 7
-        variance = sum((value - mean) ** 2 for value in values) / 7
-        deviation = math.sqrt(variance)
+        scale = max(values)
+        if scale == 0:
+            deviation = 0.0
+        else:
+            scaled = [value / scale for value in values]
+            scaled_mean = math.fsum(scaled) / 7
+            scaled_variance = math.fsum(
+                (value - scaled_mean) ** 2 for value in scaled
+            ) / 7
+            deviation = scale * math.sqrt(scaled_variance)
         monotony = mean / deviation if deviation > 0 else None
         strain = total * monotony if monotony is not None else None
         if not math.isfinite(total) or not math.isfinite(mean) or not math.isfinite(deviation):
@@ -890,7 +1022,9 @@ def inventory_turnover(p: dict[str, Any]) -> dict[str, Any]:
         opening = _number(p["opening_inventory"], "opening_inventory", minimum=0)
         closing = _number(p["closing_inventory"], "closing_inventory", minimum=0)
         days = _number(p.get("period_days", 365), "period_days", minimum=1, maximum=366)
-        average = (opening + closing) / 2
+        # Divide before adding to avoid overflow when both balances are
+        # large but their arithmetic mean is still representable.
+        average = opening / 2 + closing / 2
         if average <= 0:
             raise ValueError("average_inventory_must_be_positive")
         turnover = cogs / average
@@ -911,12 +1045,13 @@ def thermal_expansion(p: dict[str, Any]) -> dict[str, Any]:
         delta_t = _number(p["temperature_change_c"], "temperature_change_c")
         change = length * coefficient * delta_t
         final = length + change
-        if not math.isfinite(change) or not math.isfinite(final):
+        change_mm = change * 1000
+        if not all(math.isfinite(value) for value in (change, final, change_mm)):
             raise ValueError("derived_result_not_finite")
         if final < 0:
             raise ValueError("linear_model_predicts_negative_final_length")
         return {"ok": True, "length_change_m": change, "final_length_m": final,
-                "length_change_mm": change * 1000,
+                "length_change_mm": change_mm,
                 "model": "one-dimensional linear thermal expansion: ΔL = α L₀ ΔT",
                 "limitations": "Assumes constant coefficient, uniform temperature change and unconstrained linear expansion. Phase changes, anisotropy, restraints and nonlinear material behaviour are excluded."}
     except (KeyError, TypeError, ValueError, OverflowError) as exc:
@@ -988,13 +1123,22 @@ def z_score_standardization(p: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(values, list) or not 2 <= len(values) <= 10000:
             raise ValueError("values_must_be_list_of_2_to_10000")
         numbers = [_number(value, f"value_{i}") for i, value in enumerate(values)]
-        mean = sum(numbers) / len(numbers)
-        variance = sum((value - mean) ** 2 for value in numbers) / len(numbers)
-        deviation = math.sqrt(variance)
-        if deviation == 0:
+        # Scale first so finite extreme inputs do not overflow while squaring
+        # deviations. Standardized scores are invariant under positive scaling.
+        scale = max(abs(value) for value in numbers)
+        if scale == 0:
             raise ValueError("standard_deviation_must_be_positive")
-        scores = [(value - mean) / deviation for value in numbers]
-        if not all(math.isfinite(x) for x in scores):
+        scaled = [value / scale for value in numbers]
+        mean_scaled = math.fsum(scaled) / len(scaled)
+        variance_scaled = math.fsum((value - mean_scaled) ** 2 for value in scaled) / len(scaled)
+        deviation_scaled = math.sqrt(variance_scaled)
+        if deviation_scaled == 0 or not math.isfinite(deviation_scaled):
+            raise ValueError("standard_deviation_must_be_positive_and_finite")
+        mean = mean_scaled * scale
+        deviation = deviation_scaled * scale
+        scores = [(value - mean_scaled) / deviation_scaled for value in scaled]
+        if (not math.isfinite(mean) or not math.isfinite(deviation)
+                or deviation <= 0 or not all(math.isfinite(x) for x in scores)):
             raise ValueError("derived_result_not_finite")
         return {"ok": True, "mean": mean, "population_standard_deviation": deviation,
                 "z_scores": scores, "method": "population-standard-deviation standardization",
@@ -1002,19 +1146,24 @@ def z_score_standardization(p: dict[str, Any]) -> dict[str, Any]:
     except (KeyError, TypeError, ValueError, OverflowError, ZeroDivisionError) as exc:
         return _failure(exc)
 
-
 def gini_coefficient(p: dict[str, Any]) -> dict[str, Any]:
     try:
         values = p["values"]
         if not isinstance(values, list) or not 2 <= len(values) <= 100000:
             raise ValueError("values_must_be_list_of_2_to_100000")
         numbers = sorted(_number(value, f"value_{i}", minimum=0) for i, value in enumerate(values))
-        total = sum(numbers)
-        if total <= 0 or not math.isfinite(total):
+        scale = numbers[-1]
+        if scale <= 0:
             raise ValueError("positive_finite_total_required")
-        n = len(numbers)
-        weighted = sum((index + 1) * value for index, value in enumerate(numbers))
-        coefficient = (2 * weighted) / (n * total) - (n + 1) / n
+        # Gini is scale invariant. Normalize first so a finite population whose
+        # raw sum exceeds float64 does not incorrectly fail or overflow.
+        normalized = [value / scale for value in numbers]
+        total_scaled = math.fsum(normalized)
+        n = len(normalized)
+        weighted_scaled = math.fsum(
+            (index + 1) * value for index, value in enumerate(normalized)
+        )
+        coefficient = (2 * weighted_scaled) / (n * total_scaled) - (n + 1) / n
         if not math.isfinite(coefficient):
             raise ValueError("derived_result_not_finite")
         coefficient = min(1.0, max(0.0, coefficient))

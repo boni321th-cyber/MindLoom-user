@@ -23,6 +23,8 @@ class SubjectTopicQualityTests(unittest.TestCase):
         from tests import subject_topic_benchmark
         source = inspect.getsource(subject_topic_benchmark.main)
         self.assertIn("generate_lesson", source)
+        self.assertIn('core.route(subject,"domain_query"', source)
+        self.assertIn('"subject_engine_query"', source)
         self.assertIn("test_inputs_persisted_as_knowledge", source)
         self.assertNotIn("ingest_document(", source)
 
