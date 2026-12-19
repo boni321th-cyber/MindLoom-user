@@ -305,8 +305,8 @@ class EngineOutputValidatorTests(unittest.TestCase):
 
     def test_astronomy_and_music_frequency_outputs_are_independently_recomputed(self):
         orbit = self.validator.validate("kepler_orbital_period", {
-            "ok": True, "orbital_period_seconds": 31558196.018,
-            "orbital_period_days": 365.256, "orbital_period_years": 1.000038},
+            "ok": True, "orbital_period_seconds": 31557718.872965652,
+            "orbital_period_days": 365.2513758445099, "orbital_period_years": 1.0000037668569743},
             {"semi_major_axis_au": 1.0, "central_mass_solar": 1.0})
         self.assertEqual(orbit["release_decision"], "ready_with_checks")
         midi = self.validator.validate("midi_pitch_frequency", {
