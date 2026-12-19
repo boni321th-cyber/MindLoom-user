@@ -393,6 +393,101 @@ def categorical_crosstab(p: dict[str, Any]) -> dict[str, Any]:
 
 
 
+
+def project_critical_path(p: dict[str, Any]) -> dict[str, Any]:
+    """Calculate CPM schedule and float for a bounded activity dependency DAG."""
+    try:
+        activities = p["activities"]
+        if not isinstance(activities, list) or not 1 <= len(activities) <= 500:
+            raise ValueError("activities_must_be_list_of_1_to_500")
+        rows, ids = [], set()
+        for index, item in enumerate(activities):
+            if not isinstance(item, dict):
+                raise ValueError("activity_must_be_object")
+            activity_id = _text(item.get("id"), f"activity_{index}_id", maximum=80)
+            if activity_id in ids:
+                raise ValueError("activity_ids_must_be_unique")
+            ids.add(activity_id)
+            duration = _number(item.get("duration"), f"{activity_id}_duration", minimum=0)
+            raw_predecessors = item.get("predecessors", [])
+            if (not isinstance(raw_predecessors, list) or len(raw_predecessors) > 100
+                    or any(not isinstance(value, str) or not value.strip()
+                           or len(value) > 80 for value in raw_predecessors)):
+                raise ValueError("predecessors_must_be_bounded_activity_id_list")
+            predecessors = [value.strip() for value in raw_predecessors]
+            if len(set(predecessors)) != len(predecessors) or activity_id in predecessors:
+                raise ValueError("predecessors_must_be_unique_and_not_self")
+            rows.append({"id": activity_id, "duration": duration,
+                         "predecessors": predecessors})
+        for row in rows:
+            if any(value not in ids for value in row["predecessors"]):
+                raise ValueError("unknown_predecessor")
+        try:
+            import networkx as nx
+        except ImportError:
+            return {"ok": False, "error": "networkx_unavailable",
+                    "dependency": "requirements-optional/data-analytics.txt"}
+        graph = nx.DiGraph()
+        graph.add_nodes_from(row["id"] for row in rows)
+        for row in rows:
+            graph.add_edges_from((parent, row["id"]) for parent in row["predecessors"])
+        if not nx.is_directed_acyclic_graph(graph):
+            raise ValueError("activity_dependencies_contain_cycle")
+        by_id = {row["id"]: row for row in rows}
+        order = list(nx.topological_sort(graph))
+        earliest_start, earliest_finish = {}, {}
+        for node in order:
+            earliest_start[node] = max(
+                (earliest_finish[parent] for parent in graph.predecessors(node)),
+                default=0.0)
+            earliest_finish[node] = earliest_start[node] + by_id[node]["duration"]
+        project_duration = max(earliest_finish.values(), default=0.0)
+        latest_start, latest_finish = {}, {}
+        for node in reversed(order):
+            latest_finish[node] = min(
+                (latest_start[child] for child in graph.successors(node)),
+                default=project_duration)
+            latest_start[node] = latest_finish[node] - by_id[node]["duration"]
+        schedule = []
+        for node in order:
+            slack = latest_start[node] - earliest_start[node]
+            if abs(slack) < 1e-10:
+                slack = 0.0
+            schedule.append({
+                "id": node, "duration": by_id[node]["duration"],
+                "earliest_start": earliest_start[node],
+                "earliest_finish": earliest_finish[node],
+                "latest_start": latest_start[node],
+                "latest_finish": latest_finish[node],
+                "total_float": slack, "critical": slack == 0.0,
+            })
+        critical_path = nx.dag_longest_path(
+            graph, weight=None
+        )
+        # NetworkX's unweighted longest path is not a CPM path when activity
+        # durations differ; derive a deterministic predecessor chain from ES/EF.
+        terminals = [node for node in order if not list(graph.successors(node))]
+        end = min(terminals, key=lambda node: (-earliest_finish[node], order.index(node)))
+        chain = []
+        cursor = end
+        while True:
+            chain.append(cursor)
+            parents = [node for node in graph.predecessors(cursor)
+                       if abs(earliest_finish[node] - earliest_start[cursor]) <= 1e-9]
+            if not parents:
+                break
+            cursor = min(parents, key=order.index)
+        critical_path = list(reversed(chain))
+        return {
+            "ok": True, "project_duration": project_duration,
+            "critical_path": critical_path, "schedule": schedule,
+            "method": "critical path method (forward/backward pass) using NetworkX DAG validation",
+            "limitations": "Assumes deterministic activity durations, finish-to-start dependencies, unlimited resources and no calendars, leads/lags, costs or uncertainty. Tied critical paths may exist; the returned path is one deterministic representative.",
+        }
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        return _failure(exc)
+
+
 def register_discipline_capabilities(engine: Any) -> None:
     """Register reviewed, deterministic input-driven tools for the eleven engines."""
     from src.engines.demand_driven_subject_engine import CapabilitySpec
@@ -425,6 +520,7 @@ def register_discipline_capabilities(engine: Any) -> None:
             ("discounted_cash_flow", "Calculate NPV for supplied end-of-period cash flows and discount rate",
              discounted_cash_flow, ("initial_investment", "cash_flows", "discount_rate")),
             ("inventory_turnover", "Calculate inventory turnover and days inventory outstanding from supplied balances", inventory_turnover, ("cost_of_goods_sold", "opening_inventory", "closing_inventory")),
+            ("project_critical_path", "Calculate project schedule, activity float and a critical path from supplied dependencies using NetworkX", project_critical_path, ("activities",)),
         ],
         "engineering": [
             ("axial_member_analysis", "Calculate linear-elastic axial stress, strain, extension and yield safety factor",
