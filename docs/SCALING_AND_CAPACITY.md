@@ -94,6 +94,11 @@ A Redis outage or expired job record can still make status temporarily unavailab
 
 ### Assessment enqueue idempotency
 
-`POST /api/jobs/assessment` accepts the same optional `Idempotency-Key` header contract as lesson enqueue (8–128 safe characters). The mapping is owner-scoped and uses a canonical fingerprint of session ID plus skill key. Repeating the same key and payload returns the original assessment job without consuming quota again; reusing the key with a different payload returns 409; a concurrent pending reservation returns 409; an expired mapped job returns 410. Requests without a key retain the previous at-least-once submission behavior.
+`POST /api/jobs/assessment` accepts the same optional `Idempotency-Key` header contract as lesson enqueue (8–128 safe characters). The mapping is owner-scoped and uses a canonical fingerprint of session ID plus skill key. Repeating the same key and payload returns the original assessment job without consuming quota again; reusing the key with a different payload returns 409; a concurrent pending reservation with the same payload checks the deterministic job ID and returns the existing job if enqueue already completed; a different payload under that pending key returns 409; an expired mapped job returns 410. Requests without a key retain the previous at-least-once submission behavior.
 
 The Redis reservation has a short pending TTL and a 24-hour completed mapping. Assessment job IDs are deterministic for an owner/key pair; when a retry sees a pending reservation it checks that exact job ID and returns the existing job if enqueue had already succeeded. This closes the common lost-response/failed-mapping duplicate window. A crash between quota consumption and enqueue remains outside a cross-system transaction, and a pending reservation can temporarily block a retry when no job exists. Use the same key when retrying an uncertain response. No automatic task retries or public requeue endpoint is enabled.
+
+
+### Fair worker scheduling
+
+The shared RQ worker now uses RQ's `round_robin` dequeue strategy across the lesson and assessment queues. This avoids strict queue-order priority, so a continuously busy lesson queue does not indefinitely starve assessment jobs (and vice versa). Each worker still executes one job at a time; throughput increases by running additional worker processes, subject to Redis, memory and provider concurrency limits. RQ documents this strategy for multi-queue workers; it is not a latency or capacity guarantee.
