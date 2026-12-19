@@ -90,3 +90,10 @@ GET /api/health includes an aggregate job_queues section. It reports whether Red
 Failed jobs remain in RQ's failed registry for the configured failure TTL (24 hours). The API deliberately does not expose arbitrary requeue/retry controls: retrying a task after an uncertain provider response could duplicate provider usage or database writes. Operators should inspect the failed job in the protected Redis/RQ operations environment, identify whether side effects completed, and only then recover it. Student-facing job status returns a generic failure message and never exposes stack traces.
 
 A Redis outage or expired job record can still make status temporarily unavailable or return not found; no persistent application-level job ledger or dead-letter reconciliation exists yet.
+
+
+### Assessment enqueue idempotency
+
+`POST /api/jobs/assessment` accepts the same optional `Idempotency-Key` header contract as lesson enqueue (8–128 safe characters). The mapping is owner-scoped and uses a canonical fingerprint of session ID plus skill key. Repeating the same key and payload returns the original assessment job without consuming quota again; reusing the key with a different payload returns 409; a concurrent pending reservation returns 409; an expired mapped job returns 410. Requests without a key retain the previous at-least-once submission behavior.
+
+The Redis reservation has a short pending TTL and a 24-hour completed mapping. A crash between quota consumption, RQ enqueue and mapping completion is not a cross-system transaction: a pending reservation may temporarily block retries, and an ambiguous enqueue failure can still require operator inspection. Use the same key when retrying an uncertain response. No automatic task retries or public requeue endpoint is enabled.
