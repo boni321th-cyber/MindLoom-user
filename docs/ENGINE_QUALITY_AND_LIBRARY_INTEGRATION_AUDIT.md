@@ -1074,3 +1074,17 @@ The visualization dependency group is now separated into `visualization-light.tx
 Lightweight/moderate versus heavyweight classification is documented in `docs/SCIENTIFIC_LIBRARY_ROADMAP.md`. It is based on native runtime footprint and deployment complexity, not importance. Open3D, FEniCSx/PETSc, Gmsh, vedo, napari, MNE-Python, GemPy and trame remain candidates where they require further use-case and deployment review. They were not installed speculatively. No tests, dummy engines or fabricated datasets were added.
 
 The optional-library readiness inventory now exposes group and per-package deployment weight (`light`, `medium`, `heavy`, or `mixed`) and execution location. It includes discoverability for PyVista/VTK, meshio, trimesh, Dask and Zarr. Package discoverability remains explicitly distinct from adapter integration and runtime validation.
+
+## Additional library integration update (2026-12-19)
+
+- Astronomy now has a lazy Astropy adapter, `celestial_coordinate_transform`,
+  for static ICRS equatorial ↔ Galactic frame conversion.
+- Inputs validate frame names, finite angular coordinates and physical angular
+  ranges before Astropy is imported. API startup remains independent of Astropy;
+  missing optional dependency produces a bounded capability error.
+- The output validator recognizes the new capability and applies the common
+  finite/bounded output-structure contract. This is not an independent
+  astronomical truth check.
+- Skyfield ephemeris calculations remain unintegrated; no claim is made for
+  observation epoch, proper motion, parallax, radial velocity or solar-system
+  position prediction.
