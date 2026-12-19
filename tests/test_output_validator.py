@@ -324,6 +324,44 @@ class EngineOutputValidatorTests(unittest.TestCase):
             "midi_note": 69
         })["release_decision"], "blocked_invalid_output")
 
+    def test_business_management_unit_economics_recomputed(self):
+        breakeven = self.validator.validate("break_even_analysis", {
+            "ok": True, "contribution_per_unit": 40.0,
+            "contribution_margin_ratio": 0.4, "break_even_units_exact": 25.0,
+            "break_even_units_whole": 25,
+            "break_even_revenue_at_whole_units": 2500.0},
+            {"fixed_cost": 1000, "price_per_unit": 100,
+             "variable_cost_per_unit": 60})
+        self.assertEqual(breakeven["release_decision"], "ready_with_checks")
+        economics = self.validator.validate("unit_economics", {
+            "ok": True, "customer_acquisition_cost": 100.0,
+            "monthly_contribution_per_customer": 50.0,
+            "simple_steady_state_ltv": 500.0, "ltv_to_cac_ratio": 5.0,
+            "ltv_status": "finite_under_constant_churn_assumption",
+            "payback_months": 2.0},
+            {"acquisition_spend": 1000, "new_customers": 10,
+             "monthly_revenue_per_customer": 80,
+             "monthly_variable_cost_per_customer": 30,
+             "monthly_customer_churn_rate": 0.1})
+        self.assertEqual(economics["release_decision"], "ready_with_checks")
+        zero_churn = self.validator.validate("unit_economics", {
+            "ok": True, "customer_acquisition_cost": 0.0,
+            "monthly_contribution_per_customer": 50.0,
+            "simple_steady_state_ltv": None, "ltv_to_cac_ratio": None,
+            "ltv_status": "unbounded_when_churn_is_zero", "payback_months": 0.0},
+            {"acquisition_spend": 0, "new_customers": 10,
+             "monthly_revenue_per_customer": 80,
+             "monthly_variable_cost_per_customer": 30,
+             "monthly_customer_churn_rate": 0})
+        self.assertEqual(zero_churn["release_decision"], "ready_with_checks")
+        tampered = dict(economics, customer_acquisition_cost=90.0)
+        self.assertEqual(self.validator.validate("unit_economics", tampered, {
+            "acquisition_spend": 1000, "new_customers": 10,
+            "monthly_revenue_per_customer": 80,
+            "monthly_variable_cost_per_customer": 30,
+            "monthly_customer_churn_rate": 0.1
+        })["release_decision"], "blocked_invalid_output")
+
     def test_history_and_training_capabilities_are_independently_recomputed(self):
         chronology_inputs = {"events": [
             {"label": "Later", "date": "2020-02-01", "source": "Source B"},
