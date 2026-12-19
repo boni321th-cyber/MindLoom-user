@@ -1888,3 +1888,13 @@ This is a measurable coverage/evidence gap, not proof that production Supabase
 contains no approved sources. The run did not generate live lessons; therefore
 it does not establish factual or teaching quality. See the
 [GitHub Actions run and JSON artifact](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/50505485520).
+
+
+### Bangla and English language analysis
+
+Bangla adds Unicode NFC/whitespace normalization and script-aware text
+diagnostics without pretending to correct spelling or morphology. English adds
+a transparent Flesch Reading Ease estimate with heuristic syllable counting;
+it is a rough prose-screening metric, not a grade diagnosis. Optional spaCy
+model selection is restricted to canonical installed English model packages,
+not arbitrary paths. See the engine quality audit for limitations.
