@@ -1552,3 +1552,15 @@ valuation and do not establish operational performance by themselves.
 
 Existing output-validator tests cover one-solar-mass/one-AU and alternate
 concert tuning, plus a tampered frequency rejection.
+
+
+## Business Management: break-even and unit-economics verification
+
+The output validator now recomputes contribution per unit, contribution
+margin, exact/whole break-even units and whole-unit break-even revenue.
+It also recomputes customer acquisition cost, monthly contribution,
+constant-churn simplified LTV, LTV:CAC ratio and payback period, with explicit
+zero-churn and zero-CAC handling. Regression cases include tampered CAC
+rejection. These are simplified operating metrics, not forecasts or
+valuations; actual economics depend on cohorts, discounting, churn variation,
+overhead, taxes, demand and other omitted factors.
