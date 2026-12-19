@@ -193,6 +193,7 @@ def analyze_python_source(payload: dict[str, Any]) -> dict[str, Any]:
             "decision_point_count": decision_points,
         },
         "imports": sorted(imports),
+        "resolved_import_alias_count": len(import_aliases),
         "functions": functions,
         "functions_truncated": sum(
             isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n, _ in rows
