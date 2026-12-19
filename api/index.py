@@ -25,8 +25,12 @@ from src.engines.question_router import QuestionRouter
 from src.engines.task_planner import TaskPlanner
 from src.free_tier import FREE_TIER_POLICY, consume_guest_lesson
 from src.distributed_limits import provider_limit_health, provider_request, record_provider_usage
-from src.job_queue import job_queue_health
-from src.job_queue import (check_assessment_queue, check_lesson_queue, complete_lesson_idempotency, enqueue_assessment_job, enqueue_lesson_job, fetch_assessment_job, fetch_lesson_job, release_lesson_idempotency, reserve_lesson_idempotency)
+from src.job_queue import (
+    check_assessment_queue, check_lesson_queue, complete_lesson_idempotency,
+    enqueue_assessment_job, enqueue_lesson_job, fetch_assessment_job,
+    fetch_lesson_job, job_queue_health, release_lesson_idempotency,
+    reserve_lesson_idempotency,
+)
 
 app = FastAPI(title="MindLoom API", version="1.2.0")
 origins = [v.strip() for v in os.getenv("MINDLOOM_ALLOWED_ORIGINS", "").split(",") if v.strip()]
@@ -227,8 +231,13 @@ async def library_health(subject: str | None = Query(default=None, max_length=64
 async def health() -> dict[str, Any]:
     core = get_global_core()
     engine_health = core.health()
+    queue_health = await run_in_threadpool(job_queue_health)
+    service_degraded = (
+        engine_health.get("status") != "ready"
+        or queue_health.get("status") in {"degraded", "unavailable"}
+    )
     return {
-        "status": "ok" if engine_health.get("status") == "ready" else "degraded",
+        "status": "degraded" if service_degraded else "ok",
         "service": "mindloom-api",
         "version": "1.2.0",
         "ai_provider_configured": bool(os.getenv("GROQ_API_KEY")),
@@ -239,7 +248,7 @@ async def health() -> dict[str, Any]:
         ),
         "admin_data_configured": bool(os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_SECRET_KEY")),
         "provider_capacity": provider_limit_health(),
-        "job_queues": job_queue_health(),
+        "job_queues": queue_health,
         "engine_architecture": engine_health,
         "optional_library_readiness": library_readiness(),
     }
