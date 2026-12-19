@@ -1010,6 +1010,142 @@ class EngineOutputValidator:
                         return self._blocked("Palette contrast audit does not match per-color luminance recomputation.")
                     checks.append("palette_contrast_audit_recomputed")
                     domain_checked = True
+                elif capability == "argument_structure":
+                    premises = input_payload.get("premises")
+                    conclusion = input_payload.get("conclusion")
+                    link = input_payload.get("inferential_link")
+                    if (not isinstance(premises, list) or not 1 <= len(premises) <= 50
+                            or any(not isinstance(value, str) or not value.strip() or len(value.strip()) > 2000
+                                   for value in premises)
+                            or not isinstance(conclusion, str) or not conclusion.strip() or len(conclusion.strip()) > 2000
+                            or not isinstance(link, str) or not link.strip() or len(link.strip()) > 2000):
+                        return self._blocked("Argument-structure inputs are malformed.")
+                    clean = [value.strip() for value in premises]
+                    if (payload.get("premises") != clean or payload.get("conclusion") != conclusion.strip()
+                            or payload.get("inferential_link") != link.strip()
+                            or payload.get("premise_count") != len(clean)
+                            or payload.get("structure_complete") is not True):
+                        return self._blocked("Argument structure does not match supplied premises and conclusion.")
+                    checks.append("argument_structure_recomputed")
+                    domain_checked = True
+                elif capability in {"propositional_truth_table", "propositional_argument_validity"}:
+                    def parse_proposition(expression):
+                        if not isinstance(expression, str) or not expression.strip() or len(expression) > 500:
+                            raise ValueError("invalid_expression")
+                        tokens = re.findall(r"\\s*(<->|->|\\bAND\\b|\\bOR\\b|\\bNOT\\b|\\bXOR\\b|[A-Z]|\\(|\\))", expression.upper())
+                        if "".join(tokens).replace(" ", "") != re.sub(r"\\s+", "", expression.upper()):
+                            raise ValueError("unsupported_token")
+                        variables = sorted({token for token in tokens if re.fullmatch(r"[A-Z]", token)})
+                        if not variables or len(variables) > 8:
+                            raise ValueError("variable_limit")
+                        position = 0
+                        def atom():
+                            nonlocal position
+                            if position >= len(tokens):
+                                raise ValueError("unexpected_end")
+                            token = tokens[position]
+                            if token == "NOT":
+                                position += 1
+                                return ("not", atom())
+                            if token == "(":
+                                position += 1
+                                node = iff()
+                                if position >= len(tokens) or tokens[position] != ")":
+                                    raise ValueError("unclosed_parenthesis")
+                                position += 1
+                                return node
+                            if re.fullmatch(r"[A-Z]", token):
+                                position += 1
+                                return ("var", token)
+                            raise ValueError("expected_atom")
+                        def conjunction():
+                            nonlocal position
+                            node = atom()
+                            while position < len(tokens) and tokens[position] == "AND":
+                                position += 1
+                                node = ("and", node, atom())
+                            return node
+                        def exclusive_or():
+                            nonlocal position
+                            node = conjunction()
+                            while position < len(tokens) and tokens[position] == "XOR":
+                                position += 1
+                                node = ("xor", node, conjunction())
+                            return node
+                        def disjunction():
+                            nonlocal position
+                            node = exclusive_or()
+                            while position < len(tokens) and tokens[position] == "OR":
+                                position += 1
+                                node = ("or", node, exclusive_or())
+                            return node
+                        def implication():
+                            nonlocal position
+                            node = disjunction()
+                            if position < len(tokens) and tokens[position] == "->":
+                                position += 1
+                                node = ("imp", node, implication())
+                            return node
+                        def iff():
+                            nonlocal position
+                            node = implication()
+                            while position < len(tokens) and tokens[position] == "<->":
+                                position += 1
+                                node = ("iff", node, implication())
+                            return node
+                        tree = iff()
+                        if position != len(tokens):
+                            raise ValueError("unexpected_token")
+                        def evaluate(node, environment):
+                            op = node[0]
+                            if op == "var": return environment[node[1]]
+                            if op == "not": return not evaluate(node[1], environment)
+                            left, right = evaluate(node[1], environment), evaluate(node[2], environment)
+                            if op == "and": return left and right
+                            if op == "or": return left or right
+                            if op == "xor": return left != right
+                            if op == "imp": return (not left) or right
+                            return left == right
+                        return variables, tree, evaluate
+                    if capability == "propositional_truth_table":
+                        variables, tree, evaluate = parse_proposition(input_payload.get("expression"))
+                        expected_rows = []
+                        for mask in range(1 << len(variables)):
+                            env = {name: bool((mask >> (len(variables) - index - 1)) & 1)
+                                   for index, name in enumerate(variables)}
+                            expected_rows.append({**env, "result": evaluate(tree, env)})
+                        outcomes = [row["result"] for row in expected_rows]
+                        classification = ("tautology" if all(outcomes) else
+                                          "contradiction" if not any(outcomes) else "contingency")
+                        if (payload.get("variables") != variables or payload.get("rows") != expected_rows
+                                or payload.get("classification") != classification):
+                            return self._blocked("Propositional truth table does not match independent logical evaluation.")
+                        checks.append("propositional_truth_table_recomputed")
+                        domain_checked = True
+                    else:
+                        premises = input_payload.get("premises")
+                        conclusion = input_payload.get("conclusion")
+                        if not isinstance(premises, list) or not 1 <= len(premises) <= 10:
+                            return self._blocked("Propositional argument premises are malformed.")
+                        parsed = [parse_proposition(value) for value in premises + [conclusion]]
+                        variables = sorted({name for names, _, _ in parsed for name in names})
+                        if not 1 <= len(variables) <= 8:
+                            return self._blocked("Propositional argument variable count is invalid.")
+                        counterexamples = []
+                        for mask in range(1 << len(variables)):
+                            env = {name: bool((mask >> (len(variables) - index - 1)) & 1)
+                                   for index, name in enumerate(variables)}
+                            values = [evaluate(tree, env) for _, tree, evaluate in parsed]
+                            if all(values[:-1]) and not values[-1]:
+                                counterexamples.append({**env, "premises": values[:-1],
+                                                        "conclusion": values[-1]})
+                        if (payload.get("valid") is not (not counterexamples)
+                                or payload.get("classification") != ("valid" if not counterexamples else "invalid")
+                                or payload.get("variables") != variables
+                                or payload.get("counterexamples") != counterexamples):
+                            return self._blocked("Propositional argument validity does not match truth-assignment recomputation.")
+                        checks.append("propositional_argument_validity_recomputed")
+                        domain_checked = True
                 elif capability == "linear_kinematics":
                     from fractions import Fraction
                     raw = tuple(input_payload[k] for k in
