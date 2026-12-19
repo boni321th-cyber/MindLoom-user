@@ -1319,3 +1319,27 @@ output validator. Output validation is structural only and remains
 `needs_review`; no independent SQL parser differential or live database
 behavior is claimed. The optional profile must be installed in the relevant
 worker before enabling this capability there.
+
+
+## Bangla and English language capability improvements (2026-12-19)
+
+The Bangla engine adds `text_normalization_profile`: Unicode NFC
+normalization, conservative whitespace normalization, Bengali-script token
+counts, uniqueness, punctuation and control-character diagnostics. It does
+not rewrite spelling, infer morphology, split compounds or claim grammatical
+correction. Original text is represented by the returned normalized value;
+normalization changes are explicitly reported.
+
+The English engine adds `reading_level_estimate`, a transparent Flesch Reading
+Ease calculation using a small heuristic syllable counter. It returns the
+formula inputs and a descriptive reading-ease band, not a school grade or
+learner diagnosis. Heuristic syllable counts are imperfect, and the score is
+not appropriate for non-English prose, lists, poetry or technical notation.
+
+Both capabilities are registered with the question router and bounded output
+validator; their outputs remain structural-review results, not independently
+verified linguistic judgments. Existing optional spaCy loading was also
+hardened: request data may select only canonical installed English model
+package names, never an arbitrary filesystem path or custom model directory.
+No model is downloaded automatically. No new test fixtures or hardcoded
+topic banks were added in this batch.
