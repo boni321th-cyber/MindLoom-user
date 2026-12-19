@@ -340,3 +340,12 @@ dedicated engine. Deterministic engine execution remains separately covered by
 `tests/test_subject_engine_capability_matrix.py`; 11 source-only engines
 remain explicitly build-required for unimplemented capabilities. Human expert
 review and student learning-gain measurement are still outstanding.
+
+### Astronomy: Astropy coordinate-frame adapter
+
+The Astronomy engine exposes `celestial_coordinate_transform` for validated
+ICRS equatorial ↔ Galactic angular coordinates. It imports Astropy only when
+that capability is invoked, reports a clear unavailable-dependency result, and
+returns target-frame longitude/latitude with explicit labels. This is a static
+frame transformation, not an ephemeris or observation-time correction. Install
+the `astronomy` optional group only on the worker that executes this capability.
