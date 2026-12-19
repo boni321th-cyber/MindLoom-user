@@ -135,6 +135,37 @@ class EngineOutputValidatorTests(unittest.TestCase):
         self.assertEqual(self.validator.validate(cases[1][0], wrong, cases[1][2])["release_decision"],
                          "blocked_invalid_output")
 
+    def test_political_and_statistical_capabilities_are_independently_recomputed(self):
+        turnout = self.validator.validate("voter_turnout", {
+            "ok": True, "turnout_percent": 80.0, "valid_ballots": 760,
+            "invalid_ballots": 40, "valid_ballot_percent_of_cast": 95.0},
+            {"eligible_voters": 1000, "ballots_cast": 800, "invalid_ballots": 40})
+        self.assertEqual(turnout["release_decision"], "ready_with_checks")
+        zscores = self.validator.validate("z_score_standardization", {
+            "ok": True, "mean": 2.0, "population_standard_deviation": (2/3)**0.5,
+            "z_scores": [-1.224744871391589, 0.0, 1.224744871391589]},
+            {"values": [1, 2, 3]})
+        self.assertEqual(zscores["release_decision"], "ready_with_checks")
+        gini = self.validator.validate("gini_coefficient", {
+            "ok": True, "gini_coefficient": 1/3, "population_count": 3},
+            {"values": [0, 0, 10]})
+        self.assertEqual(gini["release_decision"], "ready_with_checks")
+        dhondt = self.validator.validate("dhondt_seat_allocation", {
+            "ok": True, "results": [
+                {"name": "A", "votes": 100, "seats": 2},
+                {"name": "B", "votes": 80, "seats": 1}],
+            "allocation_order": [
+                {"seat": 1, "party": "A", "quotient": {"numerator": 100, "denominator": 1}},
+                {"seat": 2, "party": "B", "quotient": {"numerator": 80, "denominator": 1}},
+                {"seat": 3, "party": "A", "quotient": {"numerator": 100, "denominator": 2}}]},
+            {"parties": [{"name": "A", "votes": 100}, {"name": "B", "votes": 80}],
+             "seats": 3})
+        self.assertEqual(dhondt["release_decision"], "ready_with_checks")
+        wrong = dict(turnout, turnout_percent=99.0)
+        self.assertEqual(self.validator.validate("voter_turnout", wrong, {
+            "eligible_voters": 1000, "ballots_cast": 800, "invalid_ballots": 40
+        })["release_decision"], "blocked_invalid_output")
+
     def test_history_and_training_capabilities_are_independently_recomputed(self):
         chronology_inputs = {"events": [
             {"label": "Later", "date": "2020-02-01", "source": "Source B"},
