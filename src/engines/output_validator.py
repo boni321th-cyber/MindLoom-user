@@ -1202,6 +1202,52 @@ class EngineOutputValidator:
                         return self._blocked("Inventory turnover does not match recomputation.")
                     checks.append("inventory_turnover_recomputed")
                     domain_checked = True
+                elif capability == "celestial_coordinate_transform":
+                    source, target = input_payload.get("source_frame"), input_payload.get("target_frame")
+                    longitude, latitude = input_payload.get("longitude_deg"), input_payload.get("latitude_deg")
+                    if (source not in ("icrs", "galactic") or target not in ("icrs", "galactic")
+                            or any(isinstance(value, bool) or not isinstance(value, (int, float))
+                                   or not math.isfinite(float(value)) for value in (longitude, latitude))
+                            or not 0 <= float(longitude) < 360 or not -90 <= float(latitude) <= 90):
+                        return self._blocked("Celestial coordinate inputs are outside the supported static-frame domain.")
+                    angle_lon, angle_lat = math.radians(float(longitude)), math.radians(float(latitude))
+                    vector = [math.cos(angle_lat) * math.cos(angle_lon),
+                              math.cos(angle_lat) * math.sin(angle_lon), math.sin(angle_lat)]
+                    # ICRS -> Galactic rotation; inverse is the transpose.
+                    matrix = ((-0.0548755604162154, -0.8734370902348850, -0.4838350155487132),
+                              (0.4941094278755837, -0.4448296299600112, 0.7469822444972189),
+                              (-0.8676661490190047, -0.1980763734312015, 0.4559837761750669))
+                    if source == "icrs" and target == "galactic":
+                        transformed = [sum(matrix[row][col] * vector[col] for col in range(3))
+                                       for row in range(3)]
+                    elif source == "galactic" and target == "icrs":
+                        transformed = [sum(matrix[row][col] * vector[row] for row in range(3))
+                                       for col in range(3)]
+                    else:
+                        transformed = vector
+                    norm = math.sqrt(sum(value * value for value in transformed))
+                    if not math.isfinite(norm) or norm <= 0:
+                        return self._blocked("Celestial rotation produced an invalid vector.")
+                    transformed = [value / norm for value in transformed]
+                    expected_lon = math.degrees(math.atan2(transformed[1], transformed[0])) % 360.0
+                    expected_lat = math.degrees(math.asin(max(-1.0, min(1.0, transformed[2]))))
+                    actual_lon, actual_lat = payload.get("longitude_deg"), payload.get("latitude_deg")
+                    if (payload.get("source_frame") != source or payload.get("target_frame") != target
+                            or isinstance(actual_lon, bool) or not isinstance(actual_lon, (int, float))
+                            or isinstance(actual_lat, bool) or not isinstance(actual_lat, (int, float))
+                            or not math.isfinite(float(actual_lon)) or not math.isfinite(float(actual_lat))
+                            or not 0 <= float(actual_lon) < 360 or not -90 <= float(actual_lat) <= 90):
+                        return self._blocked("Celestial coordinate output is malformed.")
+                    actual_lon_rad, actual_lat_rad = math.radians(float(actual_lon)), math.radians(float(actual_lat))
+                    actual_vector = [math.cos(actual_lat_rad) * math.cos(actual_lon_rad),
+                                     math.cos(actual_lat_rad) * math.sin(actual_lon_rad),
+                                     math.sin(actual_lat_rad)]
+                    dot = max(-1.0, min(1.0, sum(a * b for a, b in zip(transformed, actual_vector))))
+                    angular_error_deg = math.degrees(math.acos(dot))
+                    if not math.isfinite(angular_error_deg) or angular_error_deg > 1e-5:
+                        return self._blocked("Celestial frame transformation does not match independent ICRS/Galactic rotation.")
+                    checks.append("celestial_coordinate_rotation_recomputed")
+                    domain_checked = True
                 elif capability == "kepler_orbital_period":
                     axis, mass = input_payload.get("semi_major_axis_au"), input_payload.get("central_mass_solar")
                     if (any(isinstance(value, bool) or not isinstance(value, (int, float))
