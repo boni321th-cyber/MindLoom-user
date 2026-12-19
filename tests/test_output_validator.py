@@ -147,7 +147,7 @@ class EngineOutputValidatorTests(unittest.TestCase):
             {"values": [1, 2, 3]})
         self.assertEqual(zscores["release_decision"], "ready_with_checks")
         gini = self.validator.validate("gini_coefficient", {
-            "ok": True, "gini_coefficient": 1/3, "population_count": 3},
+            "ok": True, "gini_coefficient": 2/3, "population_count": 3},
             {"values": [0, 0, 10]})
         self.assertEqual(gini["release_decision"], "ready_with_checks")
         dhondt = self.validator.validate("dhondt_seat_allocation", {
