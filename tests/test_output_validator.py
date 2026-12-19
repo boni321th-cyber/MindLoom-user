@@ -324,6 +324,32 @@ class EngineOutputValidatorTests(unittest.TestCase):
             "midi_note": 69
         })["release_decision"], "blocked_invalid_output")
 
+    def test_astronomy_icrs_galactic_rotation_is_independently_recomputed(self):
+        galactic = self.validator.validate("celestial_coordinate_transform", {
+            "ok": True, "source_frame": "icrs", "target_frame": "galactic",
+            "longitude_deg": 96.33727234341765, "latitude_deg": -60.188553267593726},
+            {"source_frame": "icrs", "target_frame": "galactic",
+             "longitude_deg": 0.0, "latitude_deg": 0.0})
+        self.assertEqual(galactic["release_decision"], "ready_with_checks")
+        icrs = self.validator.validate("celestial_coordinate_transform", {
+            "ok": True, "source_frame": "galactic", "target_frame": "icrs",
+            "longitude_deg": 0.0, "latitude_deg": 0.0},
+            {"source_frame": "galactic", "target_frame": "icrs",
+             "longitude_deg": 96.33727234341765, "latitude_deg": -60.188553267593726})
+        self.assertEqual(icrs["release_decision"], "ready_with_checks")
+        unchanged = self.validator.validate("celestial_coordinate_transform", {
+            "ok": True, "source_frame": "icrs", "target_frame": "icrs",
+            "longitude_deg": 180.0, "latitude_deg": 45.0},
+            {"source_frame": "icrs", "target_frame": "icrs",
+             "longitude_deg": 180.0, "latitude_deg": 45.0})
+        self.assertEqual(unchanged["release_decision"], "ready_with_checks")
+        tampered = self.validator.validate("celestial_coordinate_transform", {
+            "ok": True, "source_frame": "icrs", "target_frame": "galactic",
+            "longitude_deg": 90.0, "latitude_deg": -60.188553267593726},
+            {"source_frame": "icrs", "target_frame": "galactic",
+             "longitude_deg": 0.0, "latitude_deg": 0.0})
+        self.assertEqual(tampered["release_decision"], "blocked_invalid_output")
+
     def test_business_management_unit_economics_recomputed(self):
         breakeven = self.validator.validate("break_even_analysis", {
             "ok": True, "contribution_per_unit": 40.0,
