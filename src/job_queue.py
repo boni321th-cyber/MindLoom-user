@@ -154,6 +154,57 @@ def check_assessment_queue() -> None:
     _connection().close()
 
 
+
+def reserve_assessment_idempotency(owner_id: str, idempotency_key: str, payload_fingerprint: str) -> dict[str, str]:
+    """Reserve an owner-scoped assessment idempotency key or return its prior job."""
+    if not owner_id or not idempotency_key:
+        raise RuntimeError("Invalid idempotency identity.")
+    digest = hashlib.sha256(
+        (owner_id + "\\0" + idempotency_key).encode("utf-8")
+    ).hexdigest()
+    redis_key = f"{os.getenv('MINDLOOM_REDIS_PREFIX', 'mindloom:prod')}:assessment:idempotency:{digest}"
+    if not re.fullmatch(r"[0-9a-f]{64}", payload_fingerprint):
+        raise RuntimeError("Invalid idempotency payload fingerprint.")
+    token = "pending:" + uuid.uuid4().hex
+    client = _connection()
+    if client.set(redis_key, token, nx=True, ex=_IDEMPOTENCY_PENDING_TTL_SECONDS):
+        return {"state": "reserved", "redis_key": redis_key, "token": token,
+                "payload_fingerprint": payload_fingerprint}
+    current = client.get(redis_key)
+    if current is None:
+        raise RuntimeError("Idempotency reservation expired; retry the request.")
+    value = current.decode("utf-8") if isinstance(current, bytes) else str(current)
+    if value.startswith("job:"):
+        parts = value.split(":", 2)
+        if len(parts) != 3 or not re.fullmatch(r"[0-9a-f]{32}", parts[1]):
+            raise RuntimeError("Stored idempotency mapping is malformed.")
+        if parts[2] != payload_fingerprint:
+            return {"state": "conflict"}
+        return {"state": "existing", "job_id": parts[1]}
+    return {"state": "pending"}
+
+
+def complete_assessment_idempotency(reservation: dict[str, str], job_id: str) -> bool:
+    """Atomically map the caller's assessment reservation to its RQ job."""
+    client = _connection()
+    return bool(client.eval(
+        _IDEMPOTENCY_COMPLETE_SCRIPT, 1, reservation["redis_key"],
+        reservation["token"], "job:" + job_id + ":" + reservation["payload_fingerprint"],
+        _IDEMPOTENCY_TTL_SECONDS,
+    ))
+
+
+def release_assessment_idempotency(reservation: dict[str, str]) -> None:
+    """Release only the assessment reservation owned by this request."""
+    try:
+        _connection().eval(
+            _IDEMPOTENCY_RELEASE_SCRIPT, 1,
+            reservation["redis_key"], reservation["token"],
+        )
+    except Exception:
+        # The pending reservation has a short TTL and self-expires.
+        pass
+
 def enqueue_assessment_job(session_id: str, skill_key: str | None, owner_id: str) -> Job:
     """Queue an owner-scoped assessment task without passing access tokens."""
     if not isinstance(session_id, str) or not isinstance(owner_id, str) or not owner_id:
