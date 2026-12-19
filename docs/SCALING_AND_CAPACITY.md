@@ -52,7 +52,7 @@ A Redis-backed RQ queue now provides an optional asynchronous lesson path:
   `MINDLOOM_REDIS_URL`. Run the worker as a separate background service.
 - The synchronous `POST /api/lesson` remains supported for existing clients.
 - Optional `Idempotency-Key` (8-128 safe characters) on enqueue is scoped to the authenticated owner and canonical request payload; repeat submissions with the same payload return the original job without consuming quota again. Reusing a key with a different payload receives HTTP 409. A concurrent in-flight duplicate receives HTTP 409.
-- Completed idempotency mappings are retained for 24 hours. If the RQ job result expires before the mapping, replay returns HTTP 410 rather than silently creating a second job. A crash between enqueue and mapping persistence can leave a short-lived pending reservation (5 minutes); this is deliberately not described as a cross-database transaction.
+- Completed idempotency mappings are retained for 24 hours. If the RQ job result expires before the mapping, replay returns HTTP 410 rather than silently creating a second job. A crash between enqueue and mapping persistence leaves a short-lived pending reservation (5 minutes); both lesson and assessment retries check the deterministic job ID and recover an already-enqueued job when present. Quota consumption and Redis enqueue are still not a cross-database transaction.
 - Queue submission fails with HTTP 503 if Redis is not configured/available;
   it never silently falls back to an in-process queue.
 
@@ -102,3 +102,6 @@ The Redis reservation has a short pending TTL and a 24-hour completed mapping. A
 ### Fair worker scheduling
 
 The shared RQ worker now uses RQ's `round_robin` dequeue strategy across the lesson and assessment queues. This avoids strict queue-order priority, so a continuously busy lesson queue does not indefinitely starve assessment jobs (and vice versa). Each worker still executes one job at a time; throughput increases by running additional worker processes, subject to Redis, memory and provider concurrency limits. RQ documents this strategy for multi-queue workers; it is not a latency or capacity guarantee.
+
+
+Lesson and assessment idempotency now both bind pending reservations to canonical request fingerprints and use deterministic owner/key-derived RQ job IDs. A retry with a matching payload can recover the job if enqueue succeeded but mapping persistence was interrupted; a different payload under the same pending key is rejected with 409.
