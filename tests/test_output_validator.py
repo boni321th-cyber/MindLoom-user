@@ -258,11 +258,9 @@ class EngineOutputValidatorTests(unittest.TestCase):
 
     def test_philosophy_logic_outputs_are_independently_recomputed(self):
         truth = self.validator.validate("propositional_truth_table", {
-            "ok": True, "variables": ["P", "Q"],
-            "rows": [{"P": False, "Q": False, "result": True},
-                     {"P": False, "Q": True, "result": True},
-                     {"P": True, "Q": False, "result": True},
-                     {"P": True, "Q": True, "result": True}],
+            "ok": True, "variables": ["P"],
+            "rows": [{"P": False, "result": True},
+                     {"P": True, "result": True}],
             "classification": "tautology"}, {"expression": "P OR NOT P"})
         self.assertEqual(truth["release_decision"], "ready_with_checks")
         argument_inputs = {"premises": ["P -> Q", "P"], "conclusion": "Q"}
