@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import uuid
 from typing import Any
 
@@ -59,7 +60,7 @@ return 0
 """
 
 
-def reserve_lesson_idempotency(owner_id: str, idempotency_key: str) -> dict[str, str]:
+def reserve_lesson_idempotency(owner_id: str, idempotency_key: str, payload_fingerprint: str) -> dict[str, str]:
     """Reserve a user-scoped idempotency key or return its existing job mapping."""
     if not owner_id or not idempotency_key:
         raise RuntimeError("Invalid idempotency identity.")
@@ -67,16 +68,24 @@ def reserve_lesson_idempotency(owner_id: str, idempotency_key: str) -> dict[str,
         (owner_id + "\\0" + idempotency_key).encode("utf-8")
     ).hexdigest()
     redis_key = f"{os.getenv('MINDLOOM_REDIS_PREFIX', 'mindloom:prod')}:lesson:idempotency:{digest}"
+    if not re.fullmatch(r"[0-9a-f]{64}", payload_fingerprint):
+        raise RuntimeError("Invalid idempotency payload fingerprint.")
     token = "pending:" + uuid.uuid4().hex
     client = _connection()
     if client.set(redis_key, token, nx=True, ex=_IDEMPOTENCY_PENDING_TTL_SECONDS):
-        return {"state": "reserved", "redis_key": redis_key, "token": token}
+        return {"state": "reserved", "redis_key": redis_key, "token": token,
+                "payload_fingerprint": payload_fingerprint}
     current = client.get(redis_key)
     if current is None:
         raise RuntimeError("Idempotency reservation expired; retry the request.")
     value = current.decode("utf-8") if isinstance(current, bytes) else str(current)
     if value.startswith("job:"):
-        return {"state": "existing", "job_id": value[4:]}
+        parts = value.split(":", 2)
+        if len(parts) != 3 or not re.fullmatch(r"[0-9a-f]{32}", parts[1]):
+            raise RuntimeError("Stored idempotency mapping is malformed.")
+        if parts[2] != payload_fingerprint:
+            return {"state": "conflict"}
+        return {"state": "existing", "job_id": parts[1]}
     return {"state": "pending"}
 
 
@@ -85,7 +94,8 @@ def complete_lesson_idempotency(reservation: dict[str, str], job_id: str) -> boo
     client = _connection()
     return bool(client.eval(
         _IDEMPOTENCY_COMPLETE_SCRIPT, 1, reservation["redis_key"],
-        reservation["token"], "job:" + job_id, _IDEMPOTENCY_TTL_SECONDS,
+        reservation["token"], "job:" + job_id + ":" + reservation["payload_fingerprint"],
+        _IDEMPOTENCY_TTL_SECONDS,
     ))
 
 
