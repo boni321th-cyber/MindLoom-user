@@ -69,3 +69,11 @@ def generate_lesson_job(payload: dict[str, Any], owner_id: str) -> dict[str, Any
         raise RuntimeError("The lesson could not be generated reliably.")
     result = _persist_lesson(owner_id, result)
     return {"ok": True, "lesson_result": result}
+
+
+
+def generate_assessment_job(session_id: str, skill_key: str | None, owner_id: str) -> dict[str, Any]:
+    """Generate and persist an assessment without retaining the student's auth token."""
+    from api.index import _generate_assessment_for_owner
+
+    return _generate_assessment_for_owner(owner_id, session_id, skill_key)
