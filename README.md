@@ -2519,3 +2519,12 @@ GitHub Actions run [50656953443](https://github.com/boni321th-cyber/MindLoom-use
 The SSE fixture intentionally contains at least three steps because the production stream rejects a shorter lesson as incomplete. Browser tests run the actual production React page in Chromium and stub the external speech/audio provider boundary to deliver deterministic events; this is not a real-device Bengali voice listening test. Cross-browser Safari/Firefox and physical phone/tablet QA remain outstanding.
 
 The voice test command now references only the existing shared voice-controller test file; a temporary duplicate audio test file was removed after confirming that the shared file already covers audio timeupdate, pause/resume and progress. PR #22 remains open and unmerged; no production deployment was performed.
+
+
+### Capability-by-capability verification inventory and real-device voice QA
+
+The audit utility `scripts/report_subject_capability_coverage.py` instantiates the actual `capability_manifest()` for all 25 subject engines and emits one row per declared capability. It distinguishes four states: independent oracle present, external reference required, needs independent oracle, and source provenance only. The inherited `domain_query` and `knowledge_search` capabilities are deliberately not counted as factual accuracy oracles: reviewed-source attribution and retrieval integrity do not prove source truth. The inventory fails if a mapped capability no longer exists or a mapped oracle test file is missing.
+
+CI generates and uploads `mindloom-subject-capability-verification-matrix` on every unit-test run. The matrix is evidence inventory, not a claim that every capability is accurate. Any row marked external-reference-required or needs-independent-oracle remains open until an independent reference/property test is implemented and run.
+
+Physical-device Bengali voice naturalness cannot be established by mocked Chromium automation. `docs/real-device-bengali-voice-qa.md` now records the Android phone/tablet, SpeechSynthesis and MP3 playback, seeking, pause/resume, background audio focus, caption synchronization, naturalness scoring and acceptance protocol. All device cases remain Not run until a human tester records real-device evidence; no device QA pass is claimed from CI.
