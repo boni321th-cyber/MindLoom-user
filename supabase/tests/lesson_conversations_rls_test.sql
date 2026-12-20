@@ -1,6 +1,6 @@
 begin;
 
-select plan(20);
+select plan(28);
 
 select has_table('public', 'lesson_conversations',
   'lesson conversation table exists');
@@ -105,6 +105,67 @@ select ok(exists (
     and pg_get_functiondef(p.oid) like '%pg_advisory_xact_lock%'
     and pg_get_functiondef(p.oid) like '%consume_mindloom_free_tier_quota%'
 ), 'submission serializes retries and consumes quota inside the database transaction');
+
+
+select has_table('public', 'lesson_generation_claims',
+  'durable generation lease table exists');
+
+select ok(
+  (select c.relrowsecurity from pg_class c
+   join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relname = 'lesson_generation_claims'),
+  'generation lease table has row-level security enabled'
+);
+
+select ok(not has_table_privilege(
+  'authenticated', 'public.lesson_generation_claims', 'SELECT'
+), 'clients cannot inspect private generation lease tokens');
+
+select ok(not has_function_privilege(
+  'anon',
+  'public.claim_lesson_conversation_generation(uuid,integer)',
+  'EXECUTE'
+), 'anonymous role cannot acquire generation leases');
+
+select ok(has_function_privilege(
+  'authenticated',
+  'public.claim_lesson_conversation_generation(uuid,integer)',
+  'EXECUTE'
+), 'authenticated role can acquire its own generation lease');
+
+select ok(exists (
+  select 1 from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname = 'claim_lesson_conversation_generation'
+    and p.prosecdef
+    and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=%'
+    and pg_get_functiondef(p.oid) like '%pg_advisory_xact_lock%'
+    and pg_get_functiondef(p.oid) like '%lease_expires_at%'
+), 'generation claim uses a pinned security-definer function with serialized expiring leases');
+
+select ok(exists (
+  select 1 from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname = 'complete_lesson_conversation_generation'
+    and p.prosecdef
+    and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=%'
+    and pg_get_functiondef(p.oid) like '%claim_token%'
+    and pg_get_functiondef(p.oid) like '%INSERT INTO public.lesson_conversation_messages%'
+), 'completion verifies its fencing token and persists the assistant reply in one transaction');
+
+select ok(has_function_privilege(
+  'authenticated',
+  'public.complete_lesson_conversation_generation(uuid,uuid,text,jsonb)',
+  'EXECUTE'
+), 'authenticated role can complete only through the owner-checked RPC');
+
+select ok(has_function_privilege(
+  'authenticated',
+  'public.release_lesson_conversation_generation(uuid,uuid)',
+  'EXECUTE'
+), 'authenticated role can release its own failed generation claim');
 
 select * from finish();
 rollback;
