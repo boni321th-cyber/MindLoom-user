@@ -96,5 +96,9 @@ jobs:
         run: npm install
       - name: Test browser lesson voice mapping
         run: npm run test:voice
+      - name: Install Chromium for real-browser checks
+        run: npx playwright install --with-deps chromium
+      - name: Run browser rendering, responsive and voice-sync tests
+        run: npm run test:e2e
       - name: Build Next.js frontend
         run: npm run build
