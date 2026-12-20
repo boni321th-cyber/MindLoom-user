@@ -678,7 +678,6 @@ async def get_owned_lesson_session(
     conversation = conversations[0] if conversations else None
     messages = []
     if conversation:
-        safe_conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
         messages = await run_in_threadpool(
             _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
         )
@@ -718,7 +717,6 @@ async def create_lesson_conversation(
     )
     if existing:
         conversation = existing[0]
-        conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
         messages = await run_in_threadpool(
             _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
         )
@@ -761,8 +759,6 @@ async def get_lesson_conversation(
     conversation = await run_in_threadpool(
         _owned_conversation, str(conversation_id), user, token
     )
-    safe_id = urllib.parse.quote(str(conversation_id), safe="")
-    owner_id = urllib.parse.quote(str(user["id"]), safe="")
     messages = await run_in_threadpool(
         _conversation_history, str(conversation_id), str(user["id"]), token, 30
     )
