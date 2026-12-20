@@ -803,6 +803,7 @@ async def send_lesson_conversation_message(
             "reply_to_message_id": user_message["id"],
         },
         prefer="return=representation",
+        service=True,
     )
     if not isinstance(saved_reply, list) or not saved_reply:
         raise HTTPException(status_code=503, detail="শিক্ষকের উত্তর সংরক্ষণ করা যায়নি।")
