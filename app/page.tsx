@@ -166,16 +166,28 @@ export default function Home() {
   // Browser speech can pause/resume the same utterance instead of canceling and replaying it.
   useEffect(() => {
     pausedRef.current = paused;
-    if (!("speechSynthesis" in window)) return;
-    if (paused) window.speechSynthesis.pause();
-    else if (playing) window.speechSynthesis.resume();
+    if ("speechSynthesis" in window) {
+      if (paused) window.speechSynthesis.pause();
+      else if (playing) window.speechSynthesis.resume();
+    }
+    if (paused || !pendingAdvanceRef.current) return;
 
-    if (!paused && pendingAdvanceRef.current) {
+    const formula = current?.draw?.content || current?.draw?.expression || "";
+    const fullLength = (current?.say?.length || 0) + formula.length;
+    const remaining = Math.max(0, fullLength - visibleCharsRef.current);
+    const writingDelay = remaining * Math.max(28, Math.round(58 * (speed / 3.2)));
+    const advance = () => {
+      if (pausedRef.current) return;
       pendingAdvanceRef.current = false;
       if (step >= total - 1) setPlaying(false);
       else setStep(step + 1);
+    };
+    if (writingDelay > 0) {
+      const timer = globalThis.setTimeout(advance, writingDelay);
+      return () => globalThis.clearTimeout(timer);
     }
-  }, [paused, playing, step, total]);
+    advance();
+  }, [paused, playing, step, total, current?.say, current?.draw?.content, current?.draw?.expression, speed, visibleChars]);
 
   useEffect(() => {
     if (!playing || !current?.say) return;
