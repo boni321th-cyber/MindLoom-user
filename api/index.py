@@ -701,13 +701,13 @@ async def create_lesson_stream(
                 except asyncio.TimeoutError:
                     if await request.is_disconnected():
                         break
-                    yield ": keep-alive\\n\\n"
+                    yield ": keep-alive\n\n"
                     continue
                 if event == "end":
                     break
                 yield (
-                    f"event: {event}\\n"
-                    f"data: {json.dumps(data, ensure_ascii=False, separators=(',', ':'))}\\n\\n"
+                    f"event: {event}\n"
+                    f"data: {json.dumps(data, ensure_ascii=False, separators=(',', ':'))}\n\n"
                 )
             await task
         finally:
