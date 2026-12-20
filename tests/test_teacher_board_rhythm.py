@@ -49,7 +49,7 @@ class TeacherBoardRhythmTests(unittest.TestCase):
             "Bengali", "beginner",
         )
         self.assertIn("WORD-BY-WORD LANGUAGE TEACHING", prompt)
-        self.assertIn("Never dump a vocabulary list on the board", prompt)
+        self.assertIn("Do not dump a vocabulary list on the board", prompt)
 
 
 if __name__ == "__main__":
