@@ -32,7 +32,6 @@ test("audio narration advances the paired board caption from audio time and ends
   FakeAudio.instances = [];
   try {
     const progress = [];
-    const states = [];
     let completed = 0;
     const synthesis = { speak() {}, cancel() {}, getVoices() { return []; } };
     const controller = createLessonSpeechController(synthesis, (text) => ({ text }));
