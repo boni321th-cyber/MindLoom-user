@@ -742,7 +742,6 @@ async def create_lesson_conversation(
     if not isinstance(saved, list) or not saved:
         raise HTTPException(status_code=503, detail="Conversation storage returned no record.")
     conversation = saved[0]
-    conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
     messages = await run_in_threadpool(
         _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
     )
