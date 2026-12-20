@@ -9,7 +9,7 @@ class LearnerContextTests(unittest.TestCase):
             {"subject":"mathematics","skill_key":"fractions","mastery_score":40,"attempts_total":4},
             {"subject":"physics","skill_key":"vectors","mastery_score":20,"attempts_total":5},
             {"subject":"mathematics","skill_key":"strong","mastery_score":90,"attempts_total":8},
-            {"subject":"mathematics","skill_key":"single","mastery_score":0.2,"attempts_total":1},
+            {"subject":"mathematics","skill_key":"single","mastery_score":20,"attempts_total":1},
         ], [
             {"subject":"mathematics","skill_key":"fractions","error_code":"concept","occurrences":3},
             {"subject":"physics","skill_key":"vectors","error_code":"unit","occurrences":8},
@@ -31,7 +31,7 @@ class LearnerContextTests(unittest.TestCase):
         self.assertEqual(result["recurring_misconceptions"], [])
 
     def test_bounds_count_and_label_length(self):
-        rows = [{"subject":"math","skill_key":"x"*500,"mastery_score":0.2,"attempts_total":2} for _ in range(30)]
+        rows = [{"subject":"math","skill_key":"x"*500,"mastery_score":20,"attempts_total":2} for _ in range(30)]
         result = json.loads(build_learner_context("math", rows, []))
         self.assertLessEqual(len(result["revisit_gently"]), 5)
         self.assertLessEqual(len(result["revisit_gently"][0]["skill"]), 80)
