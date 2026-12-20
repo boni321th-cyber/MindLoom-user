@@ -155,7 +155,7 @@ class StatisticsIndependentOracleTests(EngineOracleCase):
         output = self.result(self.engine, "one_sample_t_test", {
             "values": [0, 2], "population_mean": 0,
         })
-        expected_t = 1.0 / math.sqrt(2.0)
+        expected_t = 1.0  # sample mean=1; sample SD=sqrt(2); SE=sqrt(2/2)=1
         # For Student-t with one degree of freedom, CDF(t)=1/2+atan(t)/pi.
         expected_two_sided_p = 1.0 - (2.0 / math.pi) * math.atan(abs(expected_t))
         self.assertEqual(output["degrees_of_freedom"], 1)
