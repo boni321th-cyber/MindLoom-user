@@ -619,6 +619,7 @@ class AIEngine:
                 "- If a selected capability execution failed, do not invent, estimate or substitute its result from model memory. State that the operation could not be completed and teach only the general method if useful.\n"
                 "- If library_selection.status is required_dependency_unavailable, state which required package is unavailable; do not pretend the library ran.\n"
                 "- If library_selection.status is selected, use the returned capability result; name the package only when useful and never claim it proves unrelated facts.\n"
+                "- For word_pronunciation, copy the returned IPA exactly onto the pronunciation board line; preserve accent/dialect and dictionary variants. Do not invent IPA or read IPA symbols aloud as if they were ordinary words. If no pronunciation result exists, state the limitation instead of guessing.\n"
                 "- These outputs are not citations or external evidence. Do not invent sources or claim that a computation validates unrelated factual claims.\n"
                 "- If the output is irrelevant, incomplete, ambiguous, or conflicts with the question, do not force it into the lesson; explain the limitation instead.\n"
             )
