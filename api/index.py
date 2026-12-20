@@ -633,6 +633,31 @@ async def create_lesson_conversation(
     lesson_session = await run_in_threadpool(
         _owned_lesson_session, str(session_id), user, token
     )
+    safe_session_id = urllib.parse.quote(str(session_id), safe="")
+    owner_id = urllib.parse.quote(str(user["id"]), safe="")
+    existing = await run_in_threadpool(
+        _rest_rows,
+        "lesson_conversations",
+        f"select=id,student_id,lesson_session_id,created_at"
+        f"&lesson_session_id=eq.{safe_session_id}&student_id=eq.{owner_id}"
+        f"&order=created_at.desc",
+        token, 1,
+    )
+    if existing:
+        conversation = existing[0]
+        conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
+        messages = await run_in_threadpool(
+            _rest_rows,
+            "lesson_conversation_messages",
+            f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
+            f"client_message_id,reply_to_message_id,created_at"
+            f"&conversation_id=eq.{conversation_id}&student_id=eq.{owner_id}"
+            f"&order=created_at.asc,id.asc",
+            token, 30,
+        )
+        return {"ok": True, "conversation": conversation, "messages": messages,
+                "lesson": {"id": lesson_session["id"], "title": lesson_session.get("topic_title")},
+                "existing": True}
     saved, _ = await run_in_threadpool(
         _sb_request,
         "/rest/v1/lesson_conversations",
