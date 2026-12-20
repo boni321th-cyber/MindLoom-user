@@ -218,7 +218,7 @@ export default function Home() {
         visibleBoardCharsRef.current = next;
         setVisibleBoardChars(next);
       }
-    }, Math.max(120, Math.round(320 / speed)));
+    }, Math.max(160, Math.round(520 / speed)));
     return () => globalThis.clearInterval(timer);
   }, [step, playing, paused, current?.say, current?.draw?.content, current?.draw?.expression, speed, voiceFinished]);
 
@@ -234,7 +234,7 @@ export default function Home() {
 
     const boardText = lessonBoardText(current);
     const remaining = remainingBoardUnits(boardText, visibleBoardCharsRef.current);
-    const writeInterval = Math.max(120, Math.round(320 / speed));
+    const writeInterval = Math.max(160, Math.round(520 / speed));
     const writingDelay = remaining > 0 ? (remaining + 1) * writeInterval : 0;
     const advance = () => {
       if (pausedRef.current) return;
@@ -271,7 +271,7 @@ export default function Home() {
       if (cancelled) return;
       const boardText = lessonBoardText(current);
       const remaining = remainingBoardUnits(boardText, visibleBoardCharsRef.current);
-      const writeInterval = Math.max(120, Math.round(320 / speed));
+      const writeInterval = Math.max(160, Math.round(520 / speed));
     const writingDelay = remaining > 0 ? (remaining + 1) * writeInterval : 0;
       if (writingDelay > 0) writingTimer = globalThis.setTimeout(advance, writingDelay);
       else advance();
