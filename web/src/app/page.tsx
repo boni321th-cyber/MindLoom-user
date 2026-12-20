@@ -1,6 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { createLessonSpeechController } from "./lesson-voice.mjs";
+import { createLessonSpeechController, spokenTextProgress } from "./lesson-voice.mjs";
 
 type Step = { say: string; draw?: { type?: string; content?: string; expression?: string } };
 type Result = { ok: boolean; error?: string; detail?: string; lesson?: { title?: string; steps: Step[] }; route?: { subject?: string; level?: string } };
@@ -15,6 +15,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [voiceError, setVoiceError] = useState("");
+  const [spokenChars, setSpokenChars] = useState(0);
   const voiceController = useRef<ReturnType<typeof createLessonSpeechController> | null>(null);
   const current = result?.lesson?.steps?.[step];
   const count = result?.lesson?.steps?.length || 0;
@@ -24,6 +25,7 @@ export default function Home() {
     if (voiceController.current) voiceController.current.stop();
     else if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setVoiceState("idle");
+    setSpokenChars(0);
   }
 
   useEffect(() => () => {
@@ -70,7 +72,11 @@ export default function Home() {
           { onState: setVoiceState, onError: setVoiceError },
         );
       }
-      voiceController.current.speak(current);
+      setSpokenChars(0);
+      voiceController.current.speak(current, {
+        onBoundary: (event) => setSpokenChars((previous) => spokenTextProgress(event, current.say, previous)),
+        onEnd: () => setSpokenChars(current.say.length),
+      });
     } catch (err) {
       setVoiceState("idle");
       setVoiceError(err instanceof Error ? err.message : "Voice playback চালানো যায়নি।");
@@ -84,6 +90,7 @@ export default function Home() {
 
   function changeStep(next: number) {
     stopSpeech();
+    setSpokenChars(0);
     setVoiceError("");
     setStep(next);
   }
@@ -108,7 +115,7 @@ export default function Home() {
       <p className="muted">{result.route?.subject || "general"} · {result.route?.level || "beginner"} · {step + 1}/{count}</p>
       <h2>{result.lesson.title || "তোমার পাঠ"}</h2>
       <div className="step">
-        <p>{current.say}</p>
+        <p data-testid="spoken-caption" aria-label={current.say}><span className="spoken-completed">{current.say.slice(0, spokenChars)}</span><span>{current.say.slice(spokenChars)}</span></p>
         <div className="board">{current.draw?.content || current.draw?.expression || ""}</div>
       </div>
       <div className="stepnav">
