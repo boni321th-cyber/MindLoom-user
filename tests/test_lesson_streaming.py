@@ -3,6 +3,8 @@ import unittest
 from types import SimpleNamespace
 
 from src.ai_engine import AIEngine, _LessonStepStreamParser
+from fastapi.testclient import TestClient
+from api.index import app
 
 
 def _chunk(fragment):
@@ -132,6 +134,51 @@ class LessonStreamingEngineTests(unittest.TestCase):
             )
         self.assertEqual(calls, ["first-model"])
         self.assertEqual(len(emitted), 1)
+
+
+
+class LessonStreamingApiTests(unittest.TestCase):
+    def test_stream_endpoint_emits_meta_steps_then_metadata_only_completion(self):
+        steps = [
+            {"say": "First spoken explanation.", "draw": {"type": "text", "content": "First"}},
+            {"say": "Second spoken explanation.", "draw": {"type": "text", "content": "Second"}},
+            {"say": "Third spoken explanation.", "draw": {"type": "text", "content": "Third"}},
+        ]
+        route = {"subject": "mathematics", "level": "beginner", "language": "Bengali"}
+
+        def fake_generation(payload, token, user, *, on_step=None, on_route=None):
+            on_route(route)
+            for step in steps:
+                on_step(step)
+            return {
+                "ok": True,
+                "route": route,
+                "lesson": {"title": "A streamed lesson", "steps": steps},
+                "session": None,
+            }
+
+        client = TestClient(app)
+        with unittest.mock.patch("api.index._ai", return_value=SimpleNamespace(client=object())), \
+             unittest.mock.patch("api.index._enforce_rate_limits"), \
+             unittest.mock.patch(
+                 "api.index.consume_guest_lesson",
+                 return_value={"allowed": True, "limit": 2, "used": 1, "retry_after": 0},
+             ), \
+             unittest.mock.patch("api.index._create_lesson", side_effect=fake_generation):
+            response = client.post(
+                "/api/lesson/stream",
+                json={"question": "Explain derivatives", "subject": "mathematics"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.headers["content-type"].startswith("text/event-stream"))
+        body = response.text
+        self.assertLess(body.index("event: meta"), body.index("event: step"))
+        self.assertEqual(body.count("event: step"), 3)
+        self.assertLess(body.index("event: step"), body.index("event: done"))
+        done_payload = json.loads(body.split("event: done\\n", 1)[1].split("\\n", 1)[0].removeprefix("data: "))
+        self.assertEqual(done_payload["lesson"]["title"], "A streamed lesson")
+        self.assertNotIn("steps", done_payload["lesson"])
 
 
 if __name__ == "__main__":
