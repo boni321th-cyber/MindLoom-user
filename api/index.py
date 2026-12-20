@@ -615,13 +615,63 @@ def _owned_lesson_session(session_id: str, user: dict[str, Any],
     owner_id = urllib.parse.quote(str(user["id"]), safe="")
     rows = _rest_rows(
         "learning_sessions",
-        f"select=id,student_id,subject,topic_title,level,lesson_content"
+        f"select=id,student_id,subject,topic_title,level,status,started_at,completed_at,lesson_content"
         f"&id=eq.{safe_session_id}&student_id=eq.{owner_id}",
         token, 1,
     )
     if not rows:
         raise HTTPException(status_code=404, detail="Lesson session not found.")
     return rows[0]
+
+
+@app.get("/api/sessions/{session_id}")
+async def get_owned_lesson_session(
+    session_id: UUID,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    user, token = await run_in_threadpool(_authenticated_user, authorization)
+    lesson_session = await run_in_threadpool(
+        _owned_lesson_session, str(session_id), user, token
+    )
+    lesson = lesson_session.get("lesson_content")
+    if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list) or not lesson["steps"]:
+        raise HTTPException(status_code=409, detail="এই পাঠের বোর্ড সংরক্ষিত নেই।")
+    safe_session_id = urllib.parse.quote(str(session_id), safe="")
+    owner_id = urllib.parse.quote(str(user["id"]), safe="")
+    conversations = await run_in_threadpool(
+        _rest_rows,
+        "lesson_conversations",
+        f"select=id,student_id,lesson_session_id,created_at"
+        f"&lesson_session_id=eq.{safe_session_id}&student_id=eq.{owner_id}"
+        f"&order=created_at.desc",
+        token, 1,
+    )
+    conversation = conversations[0] if conversations else None
+    messages = []
+    if conversation:
+        safe_conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
+        messages = await run_in_threadpool(
+            _rest_rows,
+            "lesson_conversation_messages",
+            f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
+            f"client_message_id,reply_to_message_id,created_at"
+            f"&conversation_id=eq.{safe_conversation_id}&student_id=eq.{owner_id}"
+            f"&order=created_at.asc,id.asc",
+            token, 30,
+        )
+    return {
+        "ok": True,
+        "lesson": lesson,
+        "session": {
+            "id": lesson_session["id"],
+            "status": lesson_session.get("status", "started"),
+            "subject": lesson_session.get("subject", "general"),
+            "level": lesson_session.get("level", "beginner"),
+            "topic_title": lesson_session.get("topic_title", ""),
+        },
+        "conversation": conversation,
+        "messages": messages,
+    }
 
 
 @app.post("/api/sessions/{session_id}/conversations")
