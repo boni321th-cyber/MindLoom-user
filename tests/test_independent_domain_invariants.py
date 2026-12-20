@@ -7,6 +7,17 @@ import math
 import unittest
 
 from src.engines.astronomy_engine import AstronomyEngine
+from src.engines.accounting_finance_engine import AccountingFinanceEngine
+from src.engines.arts_design_engine import ArtsDesignEngine
+from src.engines.business_management_engine import BusinessManagementEngine
+from src.engines.engineering_engine import EngineeringEngine
+from src.engines.history_engine import HistoryEngine
+from src.engines.ict_engine import ICTEngine
+from src.engines.law_engine import LawEngine
+from src.engines.music_engine import MusicEngine
+from src.engines.political_science_engine import PoliticalScienceEngine
+from src.engines.psychology_engine import PsychologyEngine
+from src.engines.sociology_anthropology_engine import SociologyAnthropologyEngine
 from src.engines.biology_engine import BiologyEngine
 from src.engines.chemistry_engine import ChemistryEngine
 from src.engines.economics_engine import EconomicsEngine
