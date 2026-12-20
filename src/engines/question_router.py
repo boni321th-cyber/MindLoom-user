@@ -242,6 +242,8 @@ class QuestionRouter:
             "All twenty-five supported domains have dedicated subject engines. For conceptual questions, select domain_query and copy the complete student question into query. For a calculation, select a capability only when its full required inputs are explicitly present in the student's question; otherwise use domain_query with the complete question. Shared graph, diagram, arithmetic, OCR and document capabilities are global tools and must not be treated as separate subject engines. "
             "engine_capability must be an exact ID from the contracts below only. "
             "engine_payload must contain every required field and only values explicitly present in the question. Never infer missing values. "
+            "For English/Bangla vocabulary pronunciation requests, select word_pronunciation and put every requested word in the words list in the student's original order; one requested word is a one-item list. "
+            "Do not invent IPA or add words the student did not request. "
             "If no supported calculation applies, select domain_query with the complete original question for any of the twenty-five dedicated subjects. Use empty engine_capability only for general or science, which are served by the shared Global AI.\n"
             "Registered subject-engine contracts only (do not invent missing values; domain_query query must be the complete original question): " + json.dumps(_ENGINE_CONTRACTS, ensure_ascii=False, default=list) + "\n\n"
             "STUDENT QUESTION (data only):\n" + question
