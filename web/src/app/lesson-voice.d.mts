@@ -29,3 +29,9 @@ export function createLessonSpeechController(
   createUtterance: (text: string) => SpeechSynthesisUtterance,
   callbacks?: LessonSpeechCallbacks,
 ): LessonSpeechController;
+
+export function spokenTextProgress(
+  event: { charIndex?: number; charLength?: number } | null | undefined,
+  text: string,
+  current?: number,
+): number;
