@@ -30,3 +30,6 @@ export function createLessonSpeechController(
   callbacks?: LessonSpeechCallbacks,
 ): LessonSpeechController;
 
+
+export function nextTextUnitEnd(text: string, current?: number): number;
+export function countRemainingTextUnits(text: string, current?: number): number;
