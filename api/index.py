@@ -728,7 +728,19 @@ async def create_lesson_conversation(
         )
     if not isinstance(saved, list) or not saved:
         raise HTTPException(status_code=503, detail="Conversation storage returned no record.")
-    return {"ok": True, "conversation": saved[0],
+    conversation = saved[0]
+    conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
+    messages = await run_in_threadpool(
+        _rest_rows,
+        "lesson_conversation_messages",
+        f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
+        f"client_message_id,reply_to_message_id,created_at"
+        f"&conversation_id=eq.{conversation_id}&student_id=eq.{owner_id}"
+        f"&order=created_at.desc,id.desc",
+        token, 30,
+    )
+    messages.reverse()
+    return {"ok": True, "conversation": conversation, "messages": messages,
             "lesson": {"id": lesson_session["id"], "title": lesson_session.get("topic_title")}}
 
 
