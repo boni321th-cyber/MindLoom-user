@@ -613,6 +613,8 @@ class AIEngine:
                 "- Use a computation only when it directly answers the student's request. Explain the relevant input, formula or method, units, and result in student-friendly steps.\n"
                 "- Preserve numeric values and units exactly; do not silently alter or round a result. If rounding is useful, label it and show the original value.\n"
                 "- If release_status is needs_review, explicitly say the domain result has not been independently verified; do not describe it as proven or teacher-verified.\n"
+                "- If library_selection.status is required_dependency_unavailable, the calculation did not run: do not invent, estimate or substitute a result from model memory. State which required package is unavailable and teach only the general method if useful.\n"
+                "- If library_selection.status is selected, use the returned capability result; name the package only when useful and never claim it proves unrelated facts.\n"
                 "- These outputs are not citations or external evidence. Do not invent sources or claim that a computation validates unrelated factual claims.\n"
                 "- If the output is irrelevant, incomplete, ambiguous, or conflicts with the question, do not force it into the lesson; explain the limitation instead.\n"
             )
