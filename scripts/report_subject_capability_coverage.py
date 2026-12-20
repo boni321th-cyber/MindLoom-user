@@ -14,6 +14,7 @@ from src.engines.global_core import _CORE_ENGINE_FACTORIES
 # Only tests with a separate known value, invariant, or property assertion count.
 ORACLE_TESTS: dict[tuple[str, str], tuple[str, ...]] = {
     ("biology", "dna_sequence_analysis"): ("tests/test_biology_engine.py",),
+    ("english", "word_pronunciation"): ("tests/test_language_pronunciation.py",),
     ("biology", "dna_translation"): ("tests/test_scientific_reference_oracles.py",),
     ("chemistry", "molecule_analysis"): ("tests/test_scientific_reference_oracles.py",),
     ("chemistry", "chemical_equilibrium"): ("tests/test_scientific_reference_oracles.py",),
@@ -78,6 +79,7 @@ ORACLE_TESTS: dict[tuple[str, str], tuple[str, ...]] = {
 }
 EXTERNAL_REFERENCE: dict[tuple[str, str], str] = {
     ("geography", "planar_polygon_topology"): "Shapely/GEOS topology reference cases and independently calculated geometry",
+    ("bangla", "word_pronunciation"): "Independent Bangladesh Standard Bengali IPA reference comparison is still required; Epitran output is a rule-based adapter test, not proof of pronunciation accuracy.",
 }
 REFERENCE_SOURCES: dict[tuple[str, str], str] = {
     ("biology", "dna_translation"): "NCBI Genetic Codes: https://www.ncbi.nlm.nih.gov/datasets/docs/v2/data-processing/taxonomy-processing/genetic-codes/",
@@ -87,6 +89,8 @@ REFERENCE_SOURCES: dict[tuple[str, str], str] = {
     ("astronomy", "tle_satellite_observation"): "Skyfield archived ISS TLE and documented topocentric output: https://github.com/skyfielders/python-skyfield/blob/master/documentation/earth-satellites.rst",
     ("astronomy", "kepler_orbital_period"): "Newtonian SI Kepler equation and T proportional to a^(3/2) invariant",
     ("physics", "unit_conversion"): "Independent SI identity: 1 km = 1000 m; 1 h = 3600 s",
+    ("english", "word_pronunciation"): "CMU Pronouncing Dictionary published reference: https://www.speech.cs.cmu.edu/cgi-bin/cmudict",
+    ("bangla", "word_pronunciation"): "Bangladesh Standard Bengali IPA: https://www.reed.edu/linguistics/khan/assets/Khan%202010%20Bengali%20Bangladeshi%20standard.pdf; official IPA chart: https://ipa.bangla.gov.bd/",
 }
 SOURCE_ONLY_CAPABILITIES = {"domain_query", "knowledge_search"}
 
