@@ -176,6 +176,29 @@ def _provider_chat_completion(client: Any, *, operation: str = "assessment", **k
         raise HTTPException(status_code=503, detail="Shared AI capacity control is unavailable.") from exc
 
 
+def _raise_free_tier_quota_exceeded(data: dict[str, Any]) -> None:
+    reason = data.get("reason") or "usage_limit_reached"
+    reset_field = "daily_resets_at" if reason == "daily_limit_reached" else "monthly_resets_at"
+    retry_after = 3600
+    try:
+        reset_at = datetime.fromisoformat(str(data.get(reset_field)).replace("Z", "+00:00"))
+        retry_after = max(1, int((reset_at - datetime.now(timezone.utc)).total_seconds()))
+    except (TypeError, ValueError):
+        pass
+    raise HTTPException(
+        status_code=429,
+        detail={
+            "code": reason,
+            "message": "আজকের Free Tier সীমা শেষ হয়েছে। নির্ধারিত সময়ে আবার চেষ্টা করো।"
+                if reason == "daily_limit_reached"
+                else "এই মাসের Free Tier সীমা শেষ হয়েছে। পরের মাসে আবার চেষ্টা করো।",
+            "plan": "free",
+            "usage": data,
+        },
+        headers={"Retry-After": str(retry_after)},
+    )
+
+
 def _free_tier_quota(token: str, action: str, *, consume: bool = True) -> dict[str, Any]:
     """Atomically check or consume the authenticated user's UTC Free Tier quota."""
     data, _ = _sb_request(
@@ -187,27 +210,44 @@ def _free_tier_quota(token: str, action: str, *, consume: bool = True) -> dict[s
     if not isinstance(data, dict) or "allowed" not in data:
         raise HTTPException(status_code=503, detail="Free Tier usage service returned an invalid response.")
     if consume and not data.get("allowed"):
-        reason = data.get("reason") or "usage_limit_reached"
-        reset_field = "daily_resets_at" if reason == "daily_limit_reached" else "monthly_resets_at"
-        retry_after = 3600
-        try:
-            reset_at = datetime.fromisoformat(str(data.get(reset_field)).replace("Z", "+00:00"))
-            retry_after = max(1, int((reset_at - datetime.now(timezone.utc)).total_seconds()))
-        except (TypeError, ValueError):
-            pass
-        raise HTTPException(
-            status_code=429,
-            detail={
-                "code": reason,
-                "message": "আজকের Free Tier সীমা শেষ হয়েছে। নির্ধারিত সময়ে আবার চেষ্টা করো।"
-                    if reason == "daily_limit_reached"
-                    else "এই মাসের Free Tier সীমা শেষ হয়েছে। পরের মাসে আবার চেষ্টা করো।",
-                "plan": "free",
-                "usage": data,
-            },
-            headers={"Retry-After": str(retry_after)},
-        )
+        _raise_free_tier_quota_exceeded(data)
     return data
+
+
+def _submit_lesson_conversation_message(
+    conversation_id: str, user: dict[str, Any], token: str,
+    payload: LessonConversationMessageRequest,
+) -> tuple[dict[str, Any], bool]:
+    """Atomically debit quota and insert/replay one learner message in PostgreSQL."""
+    context = {
+        "say": payload.context_say,
+        "draw": payload.context_draw,
+    } if payload.context_say or payload.context_draw else None
+    data, _ = _sb_request(
+        "/rest/v1/rpc/submit_lesson_conversation_message",
+        token,
+        method="POST",
+        body={
+            "p_conversation_id": conversation_id,
+            "p_client_message_id": str(payload.client_message_id),
+            "p_content": payload.message.strip(),
+            "p_context": context,
+        },
+    )
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=503, detail="Message submission returned an invalid response.")
+    status = data.get("status")
+    if status == "conflict":
+        raise HTTPException(status_code=409, detail="This message ID was already used for different content or context.")
+    if status == "quota_denied":
+        quota = data.get("quota")
+        if not isinstance(quota, dict):
+            raise HTTPException(status_code=503, detail="Free Tier usage service returned an invalid response.")
+        _raise_free_tier_quota_exceeded(quota)
+    message = data.get("message")
+    if status not in {"inserted", "replayed"} or not isinstance(message, dict) or not message.get("id"):
+        raise HTTPException(status_code=503, detail="Message submission returned no saved record.")
+    return message, status == "replayed"
 
 
 def _rest_rows(table: str, query: str, token: str, limit: int = 100) -> list[dict[str, Any]]:
@@ -781,48 +821,10 @@ async def send_lesson_conversation_message(
     )
     conversation_filter = urllib.parse.quote(str(conversation_id), safe="")
     owner_filter = urllib.parse.quote(str(user["id"]), safe="")
-    client_id = urllib.parse.quote(str(payload.client_message_id), safe="")
-    existing_user = await run_in_threadpool(
-        _rest_rows,
-        "lesson_conversation_messages",
-        f"select=id,role,content,context,client_message_id"
-        f"&conversation_id=eq.{conversation_filter}&student_id=eq.{owner_filter}"
-        f"&client_message_id=eq.{client_id}",
-        token, 1,
+    user_message, message_replayed = await run_in_threadpool(
+        _submit_lesson_conversation_message,
+        str(conversation_id), user, token, payload,
     )
-    if existing_user:
-        user_message = existing_user[0]
-        expected_context = {
-            "say": payload.context_say,
-            "draw": payload.context_draw,
-        } if payload.context_say or payload.context_draw else None
-        if (user_message.get("content") != payload.message.strip()
-                or user_message.get("context") != expected_context):
-            raise HTTPException(status_code=409, detail="This message ID was already used for different content or context.")
-    else:
-        await run_in_threadpool(_free_tier_quota, token, "lessons")
-        context = {
-            "say": payload.context_say,
-            "draw": payload.context_draw,
-        } if payload.context_say or payload.context_draw else None
-        inserted, _ = await run_in_threadpool(
-            _sb_request,
-            "/rest/v1/lesson_conversation_messages",
-            token,
-            method="POST",
-            body={
-                "conversation_id": str(conversation_id),
-                "student_id": user["id"],
-                "role": "user",
-                "content": payload.message.strip(),
-                "context": context,
-                "client_message_id": str(payload.client_message_id),
-            },
-            prefer="return=representation",
-        )
-        if not isinstance(inserted, list) or not inserted:
-            raise HTTPException(status_code=503, detail="Your message could not be saved.")
-        user_message = inserted[0]
 
     user_message_id = urllib.parse.quote(str(user_message["id"]), safe="")
     existing_reply = await run_in_threadpool(
