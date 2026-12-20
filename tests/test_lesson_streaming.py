@@ -1,5 +1,6 @@
 import json
 import unittest
+import unittest.mock
 from types import SimpleNamespace
 
 from src.ai_engine import AIEngine, _LessonStepStreamParser
