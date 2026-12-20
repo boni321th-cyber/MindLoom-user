@@ -69,6 +69,69 @@ def _reading_level_estimate(p):
     }
 
 
+_ARPABET_TO_IPA = {
+    "AA": "ɑ", "AE": "æ", "AH": "ʌ", "AO": "ɔ", "AW": "aʊ", "AY": "aɪ",
+    "B": "b", "CH": "tʃ", "D": "d", "DH": "ð", "EH": "ɛ", "ER": "ɝ",
+    "EY": "eɪ", "F": "f", "G": "ɡ", "HH": "h", "IH": "ɪ", "IY": "i",
+    "JH": "dʒ", "K": "k", "L": "l", "M": "m", "N": "n", "NG": "ŋ",
+    "OW": "oʊ", "OY": "ɔɪ", "P": "p", "R": "ɹ", "S": "s", "SH": "ʃ",
+    "T": "t", "TH": "θ", "UH": "ʊ", "UW": "u", "V": "v", "W": "w",
+    "Y": "j", "Z": "z", "ZH": "ʒ",
+}
+
+
+def _arpabet_to_ipa(phones):
+    ipa = []
+    for phone in phones:
+        match = re.fullmatch(r"([A-Z]+)([012]?)", phone)
+        if not match:
+            return None
+        symbol, stress = match.groups()
+        phoneme = _ARPABET_TO_IPA.get(symbol)
+        if phoneme is None:
+            return None
+        # Unstressed AH is schwa; stress marks are attached to vowels.
+        if symbol == "AH" and stress == "0":
+            phoneme = "ə"
+        if stress == "1":
+            ipa.append("ˈ")
+        elif stress == "2":
+            ipa.append("ˌ")
+        ipa.append(phoneme)
+    return "".join(ipa)
+
+
+def _word_pronunciation(p):
+    word = p.get("word")
+    if not isinstance(word, str) or not re.fullmatch(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", word.strip()) or len(word) > 64:
+        return {"ok": False, "error": "one_english_word_required"}
+    try:
+        import pronouncing
+    except ImportError:
+        return {"ok": False, "error": "pronouncing_dependency_unavailable",
+                "required_package": "pronouncing"}
+    entries = pronouncing.phones_for_word(word.strip().casefold())
+    if not entries:
+        return {"ok": False, "error": "word_not_found_in_cmudict",
+                "dictionary": "CMU Pronouncing Dictionary", "word": word.strip()}
+    pronunciations = []
+    for entry in entries[:4]:
+        phones = entry.split()
+        ipa = _arpabet_to_ipa(phones)
+        if ipa:
+            pronunciations.append({"arpabet": entry, "ipa": f"/{ipa}/"})
+    if not pronunciations:
+        return {"ok": False, "error": "cmudict_entry_could_not_be_transcribed"}
+    return {
+        "ok": True, "word": word.strip(), "language": "English",
+        "accent": "General American (CMU Pronouncing Dictionary)",
+        "dictionary": "CMU Pronouncing Dictionary",
+        "pronunciations": pronunciations,
+        "method": "CMU ARPAbet dictionary lookup converted to IPA with the documented phoneme inventory",
+        "limitation": "US English dictionary variants only; words absent from CMUdict are not guessed.",
+    }
+
+
 class EnglishEngine(SourceGroundedSubjectEngine):
     def __init__(self):
         super().__init__("english", "English", version="1.0.0")
@@ -79,6 +142,10 @@ class EnglishEngine(SourceGroundedSubjectEngine):
         self.declare_capability(CapabilitySpec(
             "text_profile", "Analyze supplied English text length and lexical structure; optional spaCy model",
             lambda: _text_profile, ("text",), version="1.0.0"))
+        self.declare_capability(CapabilitySpec(
+            "word_pronunciation",
+            "Look up a single English word in CMUdict and return all supported General American pronunciations",
+            lambda: _word_pronunciation, ("word",), version="1.0.0"))
 
 def create_engine():
     return EnglishEngine()
