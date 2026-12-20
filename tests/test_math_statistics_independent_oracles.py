@@ -68,6 +68,11 @@ class MathematicsIndependentOracleTests(EngineOracleCase):
         self.assertAlmostEqual(output["value"][-1], math.e, delta=2e-8)
 
     def test_symbolic_calculus_operations_match_elementary_derivatives_integrals_limits_and_series(self):
+        from src.engines.symbolic_calculus_executor import SymbolicCalculusExecutor
+        direct = SymbolicCalculusExecutor().execute({
+            "operation": "differentiate", "expression": "x^3 + x^2 + 2*x",
+        })
+        self.assertTrue(direct.get("ok"), direct)
         differentiated = self.result(self.engine, "symbolic_calculus", {
             "operation": "differentiate", "expression": "x^3 + x^2 + 2*x",
         })
