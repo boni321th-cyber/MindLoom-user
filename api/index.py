@@ -473,7 +473,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
             engine_context=format_engine_context(execution),
             learner_context=_load_learner_context(token, user, subject),
             provider_call=lambda **kwargs: _provider_chat_completion(
-                ai.client, operation="lesson", **kwargs
+                ai.client, operation="lesson", timeout=120, **kwargs
             ),
         )
     except RuntimeError as exc:
