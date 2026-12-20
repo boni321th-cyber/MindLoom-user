@@ -39,8 +39,10 @@ _LIBRARY_GROUPS: dict[str, dict[str, Any]] = {
     "language-nlp": {
         "subjects": ["english", "bangla", "history", "law", "philosophy_ethics"],
         "packages": {"spacy": "spacy", "nltk": "nltk", "rapidfuzz": "rapidfuzz",
-                     "language-tool-python": "language_tool_python"},
-        "location": "python_worker", "weight": "medium",
+                     "language-tool-python": "language_tool_python",
+                     "pronouncing": "pronouncing", "epitran": "epitran"},
+        "package_weights": {"pronouncing": "light", "epitran": "medium"},
+        "location": "language_worker", "weight": "medium",
     },
     "documents-ocr": {
         "subjects": ["history", "law", "arts_design"],
