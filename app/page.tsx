@@ -206,7 +206,7 @@ export default function Home() {
     setVisibleBoardChars(0);
     setVoiceFinished(false);
     pendingAdvanceRef.current = false;
-  }, [step, current?.say]);
+  }, [step, current?.say, current?.draw?.content, current?.draw?.expression]);
 
   // Reveal board text only while playback is actively running.
   useEffect(() => {
@@ -269,6 +269,9 @@ export default function Home() {
     };
     const finishStep = () => {
       if (cancelled) return;
+      // Captions are a separate transcript; the board itself only contains draw content.
+      visibleCharsRef.current = current.say.length;
+      setVisibleChars(current.say.length);
       const boardText = lessonBoardText(current);
       const remaining = remainingBoardUnits(boardText, visibleBoardCharsRef.current);
       const writeInterval = Math.max(160, Math.round(520 / speed));
