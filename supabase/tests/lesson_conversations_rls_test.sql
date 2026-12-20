@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(20);
 
 select has_table('public', 'lesson_conversations',
   'lesson conversation table exists');
@@ -74,6 +74,37 @@ select ok(exists (
   where conrelid = 'public.lesson_conversations'::regclass
     and conname = 'lesson_conversations_session_student_unique'
 ), 'a lesson owner can have only one persistent clarification thread per lesson');
+
+
+select ok(exists (
+  select 1 from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname = 'submit_lesson_conversation_message'
+    and p.prosecdef
+    and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=%'
+), 'atomic message submission is a pinned security-definer function');
+
+select ok(not has_function_privilege(
+  'anon',
+  'public.submit_lesson_conversation_message(uuid,uuid,text,jsonb)',
+  'EXECUTE'
+), 'anonymous role cannot invoke atomic message submission');
+
+select ok(has_function_privilege(
+  'authenticated',
+  'public.submit_lesson_conversation_message(uuid,uuid,text,jsonb)',
+  'EXECUTE'
+), 'authenticated role can invoke atomic message submission');
+
+select ok(exists (
+  select 1 from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname = 'submit_lesson_conversation_message'
+    and pg_get_functiondef(p.oid) like '%pg_advisory_xact_lock%'
+    and pg_get_functiondef(p.oid) like '%consume_mindloom_free_tier_quota%'
+), 'submission serializes retries and consumes quota inside the database transaction');
 
 select * from finish();
 rollback;
