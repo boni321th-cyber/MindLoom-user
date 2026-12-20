@@ -64,7 +64,7 @@ class ExecutionOrchestrator:
         if engine_capability:
             from src.engines.capability_library_policy import capability_library_selection
             from src.engines.global_core import get_global_core
-            library_selection = capability_library_selection(subject, engine_capability)
+            library_selection = capability_library_selection(subject, engine_capability, engine_payload)
             subject_result = get_global_core().route(subject, engine_capability, engine_payload)
             # Preserve the selected adapter and its runtime availability beside
             # the computation result; package discovery is not accuracy proof.
