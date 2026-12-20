@@ -11,6 +11,8 @@ class TeacherBoardRhythmTests(unittest.TestCase):
         self.assertIn("exactly ONE new target word in each lesson step", guidance)
         self.assertIn("pronounce it slowly and clearly", guidance)
         self.assertIn("IPA only if certain", guidance)
+        self.assertIn("উচ্চারণ:", guidance)
+        self.assertIn("অর্থ:", guidance)
         self.assertIn("next step introduces another word", guidance)
 
     def test_bangla_word_learning_uses_the_same_single_word_sequence(self):
