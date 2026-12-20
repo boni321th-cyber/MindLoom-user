@@ -2560,3 +2560,12 @@ The linear-algebra solution is also independently cross-checked with Z3: the exa
 
 
 The refreshed 25-engine capability matrix (CI run 50659693502) now classifies 125 manifest entries as: 62 with mapped independent oracle evidence, 1 still requiring an external reference, 12 still needing an independent oracle, and 50 source-provenance-only retrieval capabilities. Eight Mathematics/Statistics capability IDs are mapped to the new independent test file; the previous one-sample t-test external-reference gap is now covered by a closed-form df=1 Student-t oracle. Source-only retrieval remains explicitly separate from factual verification.
+
+
+## Capability-driven libraries and teacher-style board sequence (2026-12-20)
+
+The library health endpoint now distinguishes package inventory from actual capability adapters. A reviewed capability-to-library policy maps the verified package imports (for example SymPy for symbolic mathematics, SciPy for numerical ODE/statistics, RDKit/ChemPy/Cantera for Chemistry, Biopython for sequence work, Pint for unit conversion, Astropy/Skyfield for Astronomy, Shapely for planar polygon topology, music21 for chord analysis, and SQLGlot for SQL AST parsing). The execution result records which adapter is selected, whether its dependency is present, why it is used and the intended worker. The mapping intentionally does not force a package into standard-library capabilities, and package discovery is not an accuracy claim. No package is installed automatically.
+
+Lesson prompts now require a teacher-like board rhythm: one meaningful term or calculation move is written and explained before moving on. For English/Bangla vocabulary-pronunciation requests, each step must teach exactly one target word; the board order is word → pronunciation → meaning → optional example, and the voice must say and pronounce that word before the next step. A deterministic validator rejects multiple headwords or missing pronunciation/meaning lines in both streamed and non-streamed lesson generation. IPA must not be invented. Human review is still needed for actual accent and pronunciation quality.
+
+See [docs/CAPABILITY_LIBRARY_SELECTION_AND_TEACHER_BOARD.md](docs/CAPABILITY_LIBRARY_SELECTION_AND_TEACHER_BOARD.md) for the exact mapping, fallback rules, runtime metadata and verification scope.
