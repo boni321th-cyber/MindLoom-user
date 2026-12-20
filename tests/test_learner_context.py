@@ -16,7 +16,9 @@ class LearnerContextTests(unittest.TestCase):
         ]))
         self.assertEqual(result["revisit_gently"], [{"skill":"fractions","mastery_percent":40,"attempts":4}])
         self.assertEqual(result["recurring_misconceptions"], [{"skill":"fractions","pattern":"concept","occurrences":3}])
-        self.assertEqual(result["already_confident"], [])
+        self.assertEqual(result["already_confident"], [
+            {"skill": "strong", "mastery_percent": 90.0, "attempts": 8}
+        ])
 
     def test_empty_history_returns_empty_and_strong_history_is_recognized(self):
         self.assertEqual(build_learner_context("math", [], []), "")
