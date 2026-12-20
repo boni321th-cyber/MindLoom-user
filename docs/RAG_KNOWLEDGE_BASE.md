@@ -20,13 +20,13 @@ By default the database is created at:
 
 `data/knowledge/mindloom_rag.sqlite3`
 
-Set `MINDLOOM_RAG_DB` to a durable writable path before starting Streamlit or the application service. For container hosting, mount a persistent volume and point this variable into that mount. An ephemeral container filesystem is not durable across redeployments.
+Set `MINDLOOM_RAG_DB` to a durable writable path before starting the API service. For container hosting, mount a persistent volume and point this variable into that mount. An ephemeral container filesystem is not durable across redeployments.
 
 Example PowerShell:
 
 ```powershell
 $env:MINDLOOM_RAG_DB = "D:\MindLoomData\mindloom_rag.sqlite3"
-streamlit run app.py
+uvicorn api.index:app --host 0.0.0.0 --port 8000
 ```
 
 ## Upload and review workflow

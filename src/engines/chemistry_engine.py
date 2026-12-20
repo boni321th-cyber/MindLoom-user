@@ -2,7 +2,6 @@
 from __future__ import annotations
 from typing import Any
 import math
-import re
 from src.engines.demand_driven_subject_engine import CapabilitySpec
 from src.engines.source_grounded_subject_engine import SourceGroundedSubjectEngine
 
