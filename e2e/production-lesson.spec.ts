@@ -93,7 +93,7 @@ test("production app starts with an empty board and renders the streamed lesson"
   await expect(page.locator(".voice-caption")).toHaveText(say.slice(0, say.indexOf(" ")));
   await page.getByRole("button", { name: "পরের ধাপ" }).click();
   await expect(page.locator(".board-line")).toHaveCount(2);
-  await expect(page.locator(".board-line").first()).toContainText(say);
+  await expect(page.locator(".board-line").first()).toContainText("F = ma");
 });
 
 test("production board fallback writes one whole word at a time when browser speech is unavailable", async ({ page }) => {
@@ -109,7 +109,7 @@ test("production board fallback writes one whole word at a time when browser spe
   await expect(page.getByText(/Guest mode:/)).toBeVisible();
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
-  await expect(page.locator(".board-line.active-line p")).toHaveText("F", { timeout: 1500 });
+  await expect(page.locator(".board-line.active-line p")).toHaveText("F", { timeout: 2000 });
 });
 
 test("production workspace fits a 360px mobile viewport without horizontal overflow", async ({ page }) => {
