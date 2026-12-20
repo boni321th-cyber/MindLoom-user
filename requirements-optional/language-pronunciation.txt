@@ -1,0 +1,5 @@
+# Optional, isolated language pronunciation worker.
+# English: CMU Pronouncing Dictionary via pronouncing.
+# Bangla: Epitran Bengali orthography-to-IPA mappings.
+pronouncing>=0.3.0,<1
+epitran>=1.36.0,<2
