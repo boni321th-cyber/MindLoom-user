@@ -57,7 +57,7 @@ class LessonQualityGateTests(unittest.TestCase):
     def test_ai_engine_returns_empty_failure_payload_without_provider(self):
         engine = AIEngine.__new__(AIEngine)
         engine.client = None
-        result = engine.generate_lesson("mathematics", "Explain a real question")
+        result = engine.generate_lesson("mathematics", "Explain a real question", reference="")
         self.assertEqual(result["_model"], "fallback")
         self.assertEqual(result["_reason"], "generation_failed")
         self.assertEqual(result["steps"], [])
