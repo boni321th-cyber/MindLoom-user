@@ -2219,3 +2219,22 @@ Evidence from the tracked Supabase files:
 The official Supabase CLI workflow requires a local project configuration and a complete ordered migration set before `supabase start` / `supabase db reset`; `supabase test db` then runs pgTAP against that local database. References: [CLI setup](https://supabase.com/docs/guides/local-development/cli/getting-started), [database reset](https://supabase.com/docs/reference/cli/supabase-db-reset), and [database tests](https://supabase.com/docs/reference/cli/supabase-postgres-config-update).
 
 **Decision:** no fake `learning_sessions` baseline, placeholder seed users, or inert CI job was added. Do not run a reset against the linked/production project. Before database integration tests can be made authoritative, the actual hosted schema (including table definitions, constraints, triggers, grants, RLS policies and required auth setup) must be captured into a reviewed baseline migration, then the local stack can be recreated and two-user isolation tests can run against disposable data. The current conversation migration remains unapplied to production; its database security is not yet integration-verified.
+
+## Atomic lesson-chat quota submission (2026-12-20)
+
+A code review found a race in the original two-request sequence: two simultaneous retries with the same client message ID could both observe no row and both debit the Free Tier quota before one insert won the unique constraint.
+
+The new migration `20261220110000_atomic_lesson_conversation_submission.sql` adds `public.submit_lesson_conversation_message(...)`:
+
+- Verifies the caller using `auth.uid()` and checks ownership of the target conversation inside the database.
+- Acquires a transaction-scoped advisory lock keyed by conversation ID and client message ID, so simultaneous retries serialize.
+- Returns the existing row for an exact replay, and returns a conflict for reuse of the same ID with different text/context.
+- Consumes the existing UTC lesson quota and inserts the learner message in the same PostgreSQL transaction. If the insert fails, the quota debit rolls back with it.
+- Returns a quota-denied result without inserting a message when the account has reached its limit.
+- Revokes execution from `PUBLIC` and `anon`; grants the RPC only to `authenticated`. The function pins an empty search path and schema-qualifies referenced objects.
+
+The API now calls this single RPC rather than performing a separate quota request and learner-message insert. Added unit tests cover RPC payload construction, replay handling, quota-denied handling and conflicting reuse of a message ID. The pgTAP metadata test now also checks the RPC's security attributes, grants and presence of transaction serialization/quota logic.
+
+**Unverified database behavior:** the migration and pgTAP test have not been executed against PostgreSQL/Supabase because the repository still lacks a reproducible baseline schema and local Supabase configuration (see the preceding schema audit). Unit tests mock the RPC response; they do not prove PostgreSQL compilation, lock behavior, transaction rollback or RLS isolation.
+
+**Remaining concurrency limit:** this change prevents duplicate quota debits and duplicate learner-message inserts for a retried client ID. It does not yet claim exactly-once AI generation: two requests can still both pass the post-insert assistant-reply check before either provider response is stored. A separate durable generation-claim/lease protocol is needed before claiming duplicate provider calls are prevented. No live provider or load test was run.
