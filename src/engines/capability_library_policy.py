@@ -46,6 +46,14 @@ _CAPABILITY_LIBRARIES: dict[tuple[str, str], tuple[str, str, bool, str, str]] = 
         "skyfield", "skyfield", True, "TLE propagation and topocentric satellite observation", "astronomy_worker"),
     ("geography", "planar_polygon_topology"): (
         "shapely", "shapely", True, "polygon validity and planar topology", "geospatial_worker"),
+    ("geography", "ellipsoidal_geodesic_distance"): (
+        "geographiclib", "geographiclib", True, "WGS84 ellipsoidal geodesic distance and bearing", "geospatial_worker"),
+    ("geography", "ellipsoidal_polygon_area"): (
+        "geographiclib", "geographiclib", True, "WGS84 ellipsoidal polygon area", "geospatial_worker"),
+    ("electronics", "rc_low_pass_response"): (
+        "scipy", "scipy", True, "ideal RC low-pass frequency response using SciPy signal systems", "electronics_worker"),
+    ("english", "text_profile"): (
+        "spacy", "spacy", False, "optional NLP token/entity analysis only when a supported spaCy model is explicitly requested", "language_worker"),
     ("music", "music_chord_analysis"): (
         "music21", "music21", True, "pitch spelling, pitch classes and chord analysis", "music_worker"),
     ("computer_science", "sql_static_analysis"): (
@@ -53,7 +61,7 @@ _CAPABILITY_LIBRARIES: dict[tuple[str, str], tuple[str, str, bool, str, str]] = 
 }
 
 
-def capability_library_selection(subject: str, capability: str) -> dict[str, Any]:
+def capability_library_selection(subject: str, capability: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
     """Describe the one adapter selected by an explicit capability, without importing it."""
     if not isinstance(subject, str) or not isinstance(capability, str):
         return {"status": "invalid_selection", "selected": False}
@@ -68,14 +76,32 @@ def capability_library_selection(subject: str, capability: str) -> dict[str, Any
             "note": "No external package is declared for this capability; standard-library or internal implementation may be intentional.",
         }
     distribution, module, required, purpose, worker = spec
+    requested_model = None
+    if key == ("english", "text_profile"):
+        allowed_models = {"en_core_web_sm", "en_core_web_md", "en_core_web_lg", "en_core_web_trf"}
+        candidate = payload.get("spacy_model") if isinstance(payload, dict) else None
+        requested_model = candidate if isinstance(candidate, str) and candidate in allowed_models else None
+        if requested_model is None:
+            return {
+                "status": "optional_adapter_not_requested",
+                "selected": False, "subject": key[0], "capability": key[1],
+                "package": distribution, "import_module": module,
+                "required": False, "purpose": purpose,
+                "execution_location": worker, "fallback_allowed": True,
+            }
     try:
         available = find_spec(module) is not None
+        model_available = (
+            find_spec(requested_model) is not None if requested_model else True
+        )
     except (ImportError, ModuleNotFoundError, ValueError):
-        available = False
-    if available:
+        available, model_available = False, False
+    if available and model_available:
         status = "selected"
     elif required:
         status = "required_dependency_unavailable"
+    elif requested_model and available and not model_available:
+        status = "optional_model_unavailable_fallback_allowed"
     else:
         status = "optional_adapter_unavailable_fallback_allowed"
     return {
@@ -89,6 +115,7 @@ def capability_library_selection(subject: str, capability: str) -> dict[str, Any
         "purpose": purpose,
         "execution_location": worker,
         "fallback_allowed": not required,
+        **({"model": requested_model} if requested_model else {}),
     }
 
 
