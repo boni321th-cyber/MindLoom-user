@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
 
@@ -53,6 +53,7 @@ export default function Home() {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [visibleChars, setVisibleChars] = useState(0);
+  const visibleCharsRef = useRef(0);
   const [speed, setSpeed] = useState(3.2);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -139,10 +140,15 @@ export default function Home() {
 
   useEffect(() => {
     if (!current?.say) { setVisibleChars(0); return; }
+    const formula = current.draw?.content || current.draw?.expression || "";
+    const fullLength = current.say.length + formula.length;
+    visibleCharsRef.current = 0;
     setVisibleChars(0);
     if (!playing) return;
     const timer = globalThis.setInterval(() => {
-      setVisibleChars((value) => Math.min(current.say.length, value + 1));
+      const next = Math.min(fullLength, visibleCharsRef.current + 1);
+      visibleCharsRef.current = next;
+      setVisibleChars(next);
     }, Math.max(28, Math.round(58 * (speed / 3.2))));
     return () => globalThis.clearInterval(timer);
   }, [step, playing, current?.say, speed]);
@@ -155,7 +161,8 @@ export default function Home() {
     let cancelled = false;
     const finishStep = () => {
       if (cancelled) return;
-      const remaining = Math.max(0, current.say.length - visibleChars);
+      const formula = current.draw?.content || current.draw?.expression || "";
+      const remaining = Math.max(0, current.say.length + formula.length - visibleCharsRef.current);
       const writingDelay = remaining * Math.max(28, Math.round(58 * (speed / 3.2)));
       const advance = () => {
         if (cancelled) return;
@@ -193,7 +200,7 @@ export default function Home() {
       utterance.onerror = null;
       window.speechSynthesis.cancel();
     };
-  }, [step, playing, current?.say, total, speed, visibleChars]);
+  }, [step, playing, current?.say, total, speed]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
@@ -436,7 +443,7 @@ export default function Home() {
                 const active = index === step;
                 const text = active ? item.say.slice(0, visibleChars) : item.say;
                 const formula = item.draw?.content || item.draw?.expression || "";
-                const formulaVisible = !active || visibleChars >= item.say.length;
+                const formulaVisible = !active || visibleChars > item.say.length;
                 return (
                   <div className={active ? "board-line active-line" : "board-line"} key={index}>
                     <div className="line-body">
