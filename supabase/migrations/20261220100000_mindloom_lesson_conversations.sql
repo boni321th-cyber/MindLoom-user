@@ -10,12 +10,6 @@ CREATE TABLE public.lesson_conversations (
   CONSTRAINT lesson_conversations_session_student_unique UNIQUE (lesson_session_id, student_id)
 );
 
-CREATE INDEX lesson_conversations_student_created_idx
-  ON public.lesson_conversations (student_id, created_at DESC);
-
-CREATE INDEX lesson_conversations_session_owner_idx
-  ON public.lesson_conversations (lesson_session_id, student_id);
-
 CREATE TABLE public.lesson_conversation_messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   conversation_id uuid NOT NULL,
@@ -51,10 +45,7 @@ CREATE TABLE public.lesson_conversation_messages (
 );
 
 CREATE INDEX lesson_conversation_messages_order_idx
-  ON public.lesson_conversation_messages (conversation_id, created_at, id);
-
-CREATE INDEX lesson_conversation_messages_student_idx
-  ON public.lesson_conversation_messages (student_id, created_at DESC);
+  ON public.lesson_conversation_messages (conversation_id, student_id, created_at, id);
 
 CREATE UNIQUE INDEX lesson_conversation_messages_client_id_unique
   ON public.lesson_conversation_messages (conversation_id, client_message_id)
