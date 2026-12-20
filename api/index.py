@@ -1645,13 +1645,23 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
               "p_response_time_ms": payload.response_time_ms},
         service=True,
     )
-    _sb_request("/rest/v1/activity_events", token, method="POST",
-        body={"user_id": user["id"], "event_type": "assessment_submitted",
-              "subject": question["subject"], "resource_key": question["topic_key"],
-              "metadata": {"skill_key": question["skill_key"], "is_correct": is_correct}},
-        prefer="return=minimal")
+    # Grading, attempt history, mastery and weakness tracking are committed by
+    # record_assessment_result. Activity analytics are secondary: an analytics
+    # outage must not turn a successfully graded answer into an apparent failure
+    # (which would otherwise make a retry return "already submitted").
+    activity_recorded = True
+    try:
+        _sb_request("/rest/v1/activity_events", token, method="POST",
+            body={"user_id": user["id"], "event_type": "assessment_submitted",
+                  "subject": question["subject"], "resource_key": question["topic_key"],
+                  "metadata": {"skill_key": question["skill_key"], "is_correct": is_correct}},
+            prefer="return=minimal")
+    except Exception as exc:
+        activity_recorded = False
+        print(f"[assessment-activity] analytics unavailable ({type(exc).__name__}); grade remains saved")
     return {"ok": True, "is_correct": is_correct,
-            "explanation": question["explanation"], "mastery": rpc}
+            "explanation": question["explanation"], "mastery": rpc,
+            "activity_recorded": activity_recorded}
 
 
 @app.get("/api/admin/overview")
