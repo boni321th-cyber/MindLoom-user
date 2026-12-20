@@ -2083,3 +2083,13 @@ This flow does not invent mastery values, misconception labels, learner confiden
 ## Mandatory research-before-change policy
 
 **No implementation work may begin until the relevant existing code, API contracts, data model, tests, dependencies, and current behavior have been inspected.** For changes involving browser APIs, AI providers, external libraries, scientific computation, privacy, security, or deployment, consult the authoritative upstream documentation and applicable standards before selecting an implementation. Record the findings, evidence, decisions, compatibility constraints, and unresolved risks in this README (or a linked document) before or alongside the code change. Then implement the smallest change that fits the existing architecture, add regression tests for real behavior and failure cases, and run the available checks. Never add placeholder engines, fake data, hardcoded teaching topics, simulated success, or tests that merely assert their own implementation. Clearly distinguish verified results from checks that could not be run. Do not merge or deploy without explicit approval.
+
+
+### Voice-to-board synchronization research (2026-12-20)
+
+The browser speech controller now forwards the Web Speech API utterance boundary position to the board player. The board uses that event as a progressive reveal cue while retaining its existing character-timer fallback, because boundary events are not guaranteed to be emitted uniformly by every speech engine. The active utterance ownership check prevents stale/canceled utterances from moving the current board. This follows the MDN Web Speech API guidance that utterances expose boundary events and that voice lists can load asynchronously via `voiceschanged`:
+- [MDN: SpeechSynthesisUtterance events and properties](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance)
+- [MDN: SpeechSynthesis voiceschanged event](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/voiceschanged_event)
+- [MDN: SpeechSynthesis getVoices()](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/getVoices)
+
+The controller still sets the utterance language and prefers a matching installed voice; the browser/OS supplies the actual speech voice. Voice quality and Bengali voice availability vary by device and must be checked on target browsers with real listening tests. The repository does not bundle or claim a premium Bengali TTS voice.
