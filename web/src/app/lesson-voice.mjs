@@ -23,9 +23,10 @@ export function spokenTextProgress(event, text, current = 0) {
   if (typeof text !== "string" || !text.length || !event || typeof event !== "object") {
     return Math.max(0, Number.isFinite(current) ? current : 0);
   }
-  const start = Number.isFinite(event.charIndex)
-    ? Math.max(0, Math.min(text.length, Math.trunc(event.charIndex)))
-    : 0;
+  if (!Number.isFinite(event.charIndex)) {
+    return Math.max(0, Math.min(text.length, Number.isFinite(current) ? Math.trunc(current) : 0));
+  }
+  const start = Math.max(0, Math.min(text.length, Math.trunc(event.charIndex)));
   const reportedLength = Number.isFinite(event.charLength) ? Math.trunc(event.charLength) : 0;
   let end = start + Math.max(0, reportedLength);
   if (reportedLength <= 0) {
