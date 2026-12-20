@@ -282,17 +282,54 @@ def format_engine_context(execution: Any, max_chars: int = 6000) -> str:
     accepted: list[dict[str, Any]] = []
     used_chars = 2  # JSON array brackets
     for item in execution["executions"][:20]:
-        if not isinstance(item, dict) or item.get("ok") is not True:
+        if not isinstance(item, dict):
             continue
+        raw_library = item.get("library_selection")
+        library_selection = None
+        if isinstance(raw_library, dict):
+            library_selection = {}
+            for key in ("status", "package", "purpose", "execution_location", "import_module"):
+                value = raw_library.get(key)
+                if isinstance(value, str):
+                    library_selection[key] = value[:180]
+            for key in ("selected", "required", "fallback_allowed"):
+                value = raw_library.get(key)
+                if type(value) is bool:
+                    library_selection[key] = value
+
+        raw_name = item.get("name", item.get("capability", "subject_engine"))
+        raw_subject = item.get("subject", execution.get("subject", ""))
+        if item.get("ok") is not True:
+            # Keep a failed required-library selection visible to the lesson
+            # model so it cannot silently invent a computation from memory.
+            if (library_selection
+                    and library_selection.get("status") == "required_dependency_unavailable"
+                    and isinstance(raw_name, str) and isinstance(raw_subject, str)):
+                failed_candidate = {
+                    "capability": raw_name[:100],
+                    "subject": raw_subject[:80],
+                    "execution_status": str(item.get("status", "execution_failed"))[:80],
+                    "library_selection": library_selection,
+                }
+                try:
+                    failed_encoded = json.dumps(
+                        failed_candidate, ensure_ascii=False, allow_nan=False,
+                        separators=(",", ":")
+                    )
+                except (TypeError, ValueError, OverflowError, RecursionError):
+                    continue
+                additional = len(failed_encoded) + (1 if accepted else 0)
+                if used_chars + additional <= max_chars:
+                    accepted.append(failed_candidate)
+                    used_chars += additional
+            continue
+
         validation = item.get("validation")
         result = item.get("result")
         if (not isinstance(validation, dict)
                 or validation.get("display_allowed") is not True
                 or not isinstance(result, dict)):
             continue
-
-        raw_name = item.get("name", item.get("capability", "subject_engine"))
-        raw_subject = item.get("subject", execution.get("subject", ""))
         raw_status = item.get("release_status", validation.get("release_decision", "unknown"))
         raw_checks = validation.get("checks", [])
         raw_warning = validation.get("warning", "")
@@ -311,6 +348,8 @@ def format_engine_context(execution: Any, max_chars: int = 6000) -> str:
             "warning": raw_warning[:500],
             "result": result,
         }
+        if library_selection is not None:
+            candidate["library_selection"] = library_selection
         try:
             encoded = json.dumps(
                 candidate, ensure_ascii=False, allow_nan=False, separators=(",", ":")
