@@ -1,0 +1,33 @@
+declare module "lesson-voice" {
+  export type LessonSpeechStep = {
+    say: string;
+    draw?: { content?: string; expression?: string };
+  };
+
+  export type LessonSpeechOptions = {
+    rate?: number;
+    onEnd?: () => void;
+    onError?: (event: { error?: string }) => void;
+  };
+
+  export type LessonSpeechController = {
+    speak(step: LessonSpeechStep, options?: LessonSpeechOptions): {
+      text: string;
+      boardText: string;
+      language: "bn-BD" | "en-US";
+    };
+    pause(): boolean;
+    resume(): boolean;
+    stop(): void;
+    dispose(): void;
+  };
+
+  export function createLessonSpeechController(
+    synthesis: SpeechSynthesis,
+    createUtterance: (text: string) => SpeechSynthesisUtterance,
+    callbacks?: {
+      onState?: (state: "idle" | "speaking" | "paused") => void;
+      onError?: (message: string) => void;
+    },
+  ): LessonSpeechController;
+}
