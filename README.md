@@ -2531,3 +2531,10 @@ Physical-device Bengali voice naturalness cannot be established by mocked Chromi
 
 
 The Electronics accuracy inventory now includes independent closed-form oracles: Ohm's law solves each missing quantity and rechecks V = I × R; the ideal RC low-pass response is compared against its analytic gain and phase at DC-near, cutoff and high-frequency samples. Mathematics polynomial solving is linked to its existing known-root/substitution tests. These entries count only because the referenced test files contain independent expected-value or invariant assertions.
+
+
+### Independent scientific reference verification
+
+The first priority group from the manifest audit now has real-library regression oracles: Biology DNA translation against NCBI standard and vertebrate mitochondrial codon tables; Chemistry ethanol formula/molecular mass and canonical SMILES against NIST/PubChem plus RDKit, and Cantera TP equilibrium checked for elemental conservation and reversible-reaction residuals; Astronomy ICRS/Galactic coordinates against Astropy's published numeric example, a frozen ISS TLE against Skyfield's documented topocentric result, and Kepler SI/scaling invariants; Physics Pint km/h-to-m/s conversion against the SI identity. Detailed source links, fixtures, assumptions and limitations are recorded in `docs/scientific-reference-oracles.md`.
+
+These checks run in a dedicated `scientific-reference-oracles` CI job that installs the actual optional packages (Astropy, Skyfield, Biopython, RDKit, Cantera and Pint). The normal API test environment remains free of these heavy optional astronomy/chemistry packages. The test suite skips an optional check when its library is missing locally; the dedicated CI job is responsible for executing the real adapters. The Cantera check verifies conservation and solver equilibrium residuals for the selected illustrative `h2o2.yaml` mechanism; it does not validate that mechanism against laboratory measurements. TLE checks use an archived published fixture, not a current ISS location.
