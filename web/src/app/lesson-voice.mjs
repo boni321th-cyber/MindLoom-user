@@ -31,8 +31,9 @@ export function createLessonSpeechController(synthesis, createUtterance, callbac
   const onError = typeof callbacks.onError === "function" ? callbacks.onError : () => {};
 
   function stop() {
-    synthesis.cancel();
+    // Clear ownership before cancel(), because browsers may emit a late cancel event.
     activeUtterance = null;
+    synthesis.cancel();
     onState("idle");
   }
 
