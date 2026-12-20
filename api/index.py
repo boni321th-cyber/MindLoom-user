@@ -107,7 +107,6 @@ def _sb_request(path: str, token: str, *, method: str = "GET", body: Any = None,
             content_range = response.headers.get("Content-Range")
             return (json.loads(payload) if payload else None), content_range
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:500]
         if exc.code in (401, 403):
             raise HTTPException(status_code=401, detail="Your session is invalid or no longer authorized.") from exc
         raise HTTPException(status_code=502, detail=f"Supabase request failed ({exc.code}).") from exc

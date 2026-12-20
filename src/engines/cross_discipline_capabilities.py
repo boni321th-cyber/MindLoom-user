@@ -574,7 +574,6 @@ def simply_supported_beam_center_load(p: dict[str, Any]) -> dict[str, Any]:
         reaction = force / 2
         moment_n_mm = force * span_mm / 4
         deflection_mm = force * span_mm ** 3 / (48 * modulus_n_mm2 * inertia)
-        stress_proxy = None
         values = (span_mm, modulus_n_mm2, reaction, moment_n_mm, deflection_mm)
         if not all(math.isfinite(value) for value in values):
             raise ValueError("derived_result_not_finite")
