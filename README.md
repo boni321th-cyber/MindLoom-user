@@ -2093,3 +2093,31 @@ The browser speech controller now forwards the Web Speech API utterance boundary
 - [MDN: SpeechSynthesis getVoices()](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/getVoices)
 
 The controller still sets the utterance language and prefers a matching installed voice; the browser/OS supplies the actual speech voice. Voice quality and Bengali voice availability vary by device and must be checked on target browsers with real listening tests. The repository does not bundle or claim a premium Bengali TTS voice.
+
+## Zero-dummy implementation rule (2026-12-20)
+
+This rule is mandatory for every future MindLoom change and overrides convenience or delivery-speed goals.
+
+1. **No dummy code:** do not add placeholder engines, mock providers in production paths, canned lessons, hardcoded topic/chapter banks, fake learner progress, fabricated scores, simulated API success, decorative controls with no real action, or fallback content that pretends a real operation succeeded.
+2. **No self-validating tests:** tests must exercise production functions or a real adapter contract and assert independently derived outcomes, invariants, failure behavior, and security boundaries. A test that only checks that a mocked function returns the value configured by that same test is not evidence of capability.
+3. **Remove proven dead or misleading code:** when an audit proves that code is unused, unreachable, duplicate, broken, or falsely represents a capability, inspect imports, callers, tests, migrations, and runtime contracts first; then delete it and repair every dependent reference. Do not delete useful code merely because it is not currently called.
+4. **Fail honestly:** if a provider, library, database, browser feature, or engine is unavailable, report the real unavailable/error state. Never silently substitute a canned answer or label an unverified operation as successful.
+5. **Evidence before edits:** inspect the exact implementation, callers, data model, access policies, dependencies, test fixtures, and current runtime behavior. For external APIs and platform behavior, consult primary documentation. Record evidence, chosen design, rejected shortcuts, risks, and validation results in this README or a linked audit.
+6. **Real validation only:** run the relevant tests/builds and inspect the resulting CI run for the exact commit. If a check cannot be run, mark it pending/unverified. Static source inspection is not a runtime test; mocked integration is not a live-provider test; a passing build is not proof of teaching quality.
+7. **Delete dummy work:** if a review discovers that a change violates this rule, stop extending it. Determine its dependants, remove the misleading implementation safely, add regression coverage for the corrected behavior, and document the deletion. Do not preserve it just because it has already been committed.
+8. **No false completion claims:** never describe a feature as complete, persistent, synchronized, adaptive, secure, scalable, or production-ready unless the corresponding behavior has been implemented and verified at the stated level.
+9. **No merge or deployment** without the user's explicit approval.
+
+### Conversation-history architecture audit (2026-12-20)
+
+The current learner clarification flow is a one-shot lesson-generation request, not a persistent chat:
+
+- `app/page.tsx` sends a selected passage and the learner's next question to `POST /api/lesson`. It clears the current lesson before the request and replaces it with the returned lesson.
+- `api/index.py` defines `LessonRequest` with `question`, `subject`, and `level`; there is no conversation identifier, message-history field, or conversation-message endpoint.
+- `_create_lesson()` persists authenticated generated lesson JSON to `learning_sessions.lesson_content`. The existing migrations add that lesson-content JSON column, but do not define a conversation or message-history table.
+- Guest lessons are intentionally not associated with a student profile and are not persisted as learning sessions.
+- The current UI does not retain a multi-turn transcript that is sent back to the model. Therefore it cannot guarantee continuity across multiple follow-up questions or reloads.
+
+**Required implementation contract for the next conversation feature:** keep the original lesson/board available while clarification messages are exchanged; associate each conversation with its authenticated owner and original lesson session; persist ordered user/assistant messages with strict size limits; enforce owner checks and database RLS; treat learner messages and retrieved history as untrusted content; bound history sent to the provider; make guest behavior explicitly session-only unless a secure guest identity/persistence design is separately approved; and allow the learner to close the conversation, skip reflection/practice, return to the board, or start a new topic at any time. A new migration and API contract must be tested before the UI is represented as persistent chat.
+
+No conversation-history implementation is claimed by this audit. The existing clarification feature remains a contextual one-shot reteaching request until the above contract is implemented and verified.
