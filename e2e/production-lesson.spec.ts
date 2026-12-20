@@ -44,7 +44,8 @@ async function installBrowserSpeechMock(page: import("@playwright/test").Page) {
       speaking: false, paused: false,
       cancel() { this.speaking = false; this.paused = false; },
       speak(utterance: SpeechSynthesisUtterance) {
-        (window as unknown as { __mindloomUtterance: SpeechSynthesisUtterance }).__mindloomUtterance = utterance;
+        (window as unknown as { __mindloomUtterance: SpeechSynthesisUtterance; __mindloomSpeakCalls: number }).__mindloomUtterance = utterance;
+        (window as unknown as { __mindloomSpeakCalls: number }).__mindloomSpeakCalls = ((window as unknown as { __mindloomSpeakCalls?: number }).__mindloomSpeakCalls || 0) + 1;
         this.speaking = true; this.paused = false; utterance.onstart?.();
       },
       pause() { this.paused = true; }, resume() { this.paused = false; },
@@ -68,6 +69,7 @@ async function submitQuestion(page: import("@playwright/test").Page) {
 
 test("production app starts with an empty board and renders the streamed lesson", async ({ page }) => {
   await installBrowserSpeechMock(page);
+  page.on("pageerror", (error) => console.log("BROWSER_PAGE_ERROR", error.message));
   await page.route("**/api/lesson/stream", (route) => route.fulfill({
     status: 200,
     contentType: "text/event-stream",
@@ -82,6 +84,14 @@ test("production app starts with an empty board and renders the streamed lesson"
   await expect(page.locator(".chalkboard")).toBeVisible();
   await expect(page.locator(".play-control")).toHaveText("বিরতি");
   await expect(page.locator(".board-line")).toHaveCount(1);
+  await page.waitForTimeout(500);
+  console.log("BROWSER_SPEECH_STATE", await page.evaluate(() => ({
+    stub: (window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled,
+    api: "speechSynthesis" in window,
+    speakType: typeof window.speechSynthesis?.speak,
+    calls: (window as unknown as { __mindloomSpeakCalls?: number }).__mindloomSpeakCalls || 0,
+    utterance: Boolean((window as unknown as { __mindloomUtterance?: unknown }).__mindloomUtterance),
+  })));
   await page.waitForFunction(() => Boolean((window as unknown as { __mindloomUtterance?: unknown }).__mindloomUtterance));
   await page.evaluate((charLength) => {
     const utterance = (window as unknown as { __mindloomUtterance: { onboundary?: (event: { charIndex: number; charLength: number }) => void } }).__mindloomUtterance;
