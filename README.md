@@ -2452,3 +2452,8 @@ The web voice test command now runs both the existing SpeechSynthesis tests and 
 ### Verification boundary
 
 These are deterministic property tests of selected computational capabilities, not full factual validation of all capabilities in all 25 subject engines. Optional scientific paths that require native libraries or external ephemeris/TLE data remain separately gated. CI's Next.js production build checks frontend compilation and packaging; the repository does not currently include Playwright or another real-browser automation runtime, so no actual Chromium/Firefox/WebKit rendering, mobile viewport, device audio, or human Bengali listening test is claimed. Such browser/device checks must be reported separately from unit tests and build results.
+
+
+### Electronics capability-contract defect found by the independent suite
+
+The first CI execution exposed a real execution-path mismatch: `ohms_law` correctly calculates one missing value from the other two inside its handler, but its declared `required_fields` listed all three values. The shared engine rejected the request before the handler could run. The capability declaration now leaves the field list empty and delegates the exact-two-values rule to the existing handler validation. The independent Ohm's-law identity test exercises the public engine path, so it will catch this regression. The first failing CI run is retained as evidence; only a subsequent successful run can validate the correction.
