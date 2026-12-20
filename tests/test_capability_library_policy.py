@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from src.engines.capability_library_policy import capability_library_selection, capability_library_manifest\nfrom src.ai_engine import format_engine_context
+from src.engines.capability_library_policy import capability_library_selection, capability_library_manifest
+from src.ai_engine import format_engine_context
 
 
 class CapabilityLibraryPolicyTests(unittest.TestCase):
