@@ -22,8 +22,8 @@ export function lessonSpeechConfig(step) {
 export function nextTextUnitEnd(text, current = 0) {
   if (typeof text !== "string" || !text.length) return 0;
   let index = Number.isFinite(current) ? Math.max(0, Math.min(text.length, Math.trunc(current))) : 0;
-  while (index < text.length && /\\s/u.test(text[index])) index += 1;
-  while (index < text.length && !/\\s/u.test(text[index])) index += 1;
+  while (index < text.length && /\s/u.test(text[index])) index += 1;
+  while (index < text.length && !/\s/u.test(text[index])) index += 1;
   return index;
 }
 
