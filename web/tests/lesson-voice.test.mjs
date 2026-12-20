@@ -186,3 +186,29 @@ test("speech controller forwards real boundary positions only for the active utt
   utterances[1].onboundary({ charIndex: 8 });
   assert.deepEqual(boundaries, [7, 108]);
 });
+
+
+test("neural audio playback pauses, resumes, and reports approximate spoken text progress", () => {
+  const originalAudio = globalThis.Audio;
+  const instances = [];
+  class FakeAudio {
+    constructor(source) { this.src = source; this.duration = 10; this.currentTime = 0; this.paused = true; instances.push(this); }
+    play() { this.paused = false; this.onplay?.(); return Promise.resolve(); }
+    pause() { this.paused = true; }
+  }
+  globalThis.Audio = FakeAudio;
+  try {
+    const { synthesis, utterances } = fakeSpeechEnvironment();
+    const positions = []; let completed = 0;
+    const controller = createLessonSpeechController(synthesis, (text) => ({ text }));
+    controller.speak({ say: "প্রথমে সূত্রটি বুঝি", audio: "bXAz", audio_mime: "audio/mpeg" }, {
+      rate: 1.1, onBoundary: (event) => positions.push(event.charIndex), onEnd: () => { completed += 1; },
+    });
+    assert.equal(utterances.length, 0); assert.equal(instances.length, 1);
+    assert.match(instances[0].src, /^data:audio\/mpeg;base64,/); assert.equal(instances[0].playbackRate, 1.1);
+    instances[0].currentTime = 5; instances[0].ontimeupdate(); assert.ok(positions[0] > 0);
+    assert.equal(controller.pause(), true); assert.equal(instances[0].paused, true);
+    assert.equal(controller.resume(), true); assert.equal(instances[0].paused, false);
+    instances[0].onended(); assert.equal(completed, 1); controller.dispose();
+  } finally { if (originalAudio === undefined) delete globalThis.Audio; else globalThis.Audio = originalAudio; }
+});
