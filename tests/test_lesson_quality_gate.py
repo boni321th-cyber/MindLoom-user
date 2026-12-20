@@ -1,4 +1,4 @@
-"""Regression tests preventing fallback/status payloads from becoming lessons."""
+"""Regression tests for fail-closed lesson and board-content validation."""
 import unittest
 
 from src.engines.lesson_quality_gate import is_usable_generated_lesson
@@ -46,9 +46,36 @@ class LessonQualityGateTests(unittest.TestCase):
         lesson["steps"][1]["draw"] = "not a board object"
         self.assertFalse(is_usable_generated_lesson(lesson))
 
+    def test_rejects_empty_or_missing_board_content(self):
+        for content in ("", "   ", "\n\t", None):
+            with self.subTest(content=content):
+                lesson = valid_lesson()
+                lesson["steps"][1]["draw"]["content"] = content
+                self.assertFalse(is_usable_generated_lesson(lesson))
+        lesson = valid_lesson()
+        del lesson["steps"][1]["draw"]["content"]
+        self.assertFalse(is_usable_generated_lesson(lesson))
+
+    def test_rejects_board_content_outside_four_short_lines(self):
+        lesson = valid_lesson()
+        lesson["steps"][0]["draw"]["content"] = "one\ntwo\nthree\nfour\nfive"
+        self.assertFalse(is_usable_generated_lesson(lesson))
+        lesson = valid_lesson()
+        lesson["steps"][0]["draw"]["content"] = "x" * 241
+        self.assertFalse(is_usable_generated_lesson(lesson))
+
+    def test_accepts_a_graph_only_with_expression_and_caption(self):
+        lesson = valid_lesson()
+        lesson["steps"][0]["draw"] = {
+            "type": "graph", "expression": "x**2", "content": "পরাবৃত্তের গ্রাফ"
+        }
+        self.assertTrue(is_usable_generated_lesson(lesson))
+        lesson["steps"][0]["draw"]["content"] = ""
+        self.assertFalse(is_usable_generated_lesson(lesson))
+
     def test_rejects_invalid_graph_expression_and_unsupported_board_type(self):
         lesson = valid_lesson()
-        lesson["steps"][0]["draw"] = {"type": "graph", "content": "", "expression": ""}
+        lesson["steps"][0]["draw"] = {"type": "graph", "content": "caption", "expression": ""}
         self.assertFalse(is_usable_generated_lesson(lesson))
         lesson = valid_lesson()
         lesson["steps"][0]["draw"] = {"type": "html", "content": "script"}
@@ -67,6 +94,29 @@ class LessonQualityGateTests(unittest.TestCase):
         lesson = valid_lesson()
         lesson["steps"][0]["draw"]["type"] = {"unexpected": "object"}
         self.assertFalse(is_usable_generated_lesson(lesson))
+
+    def test_ai_normalization_drops_steps_without_meaningful_board_content(self):
+        lesson = {
+            "title": "Board contract",
+            "steps": [
+                {"say": "Explain first.", "draw": {"type": "text", "content": "First"}},
+                {"say": "Explain second.", "draw": {"type": "text", "content": "   "}},
+                {"say": "Explain third.", "draw": {"type": "text", "content": "Third"}},
+            ],
+        }
+        self.assertIsNone(AIEngine._normalize(lesson))
+
+    def test_ai_normalization_rejects_board_content_over_four_lines(self):
+        lesson = {
+            "title": "Board contract",
+            "steps": [
+                {"say": "Explain this.", "draw": {
+                    "type": "text", "content": "one\ntwo\nthree\nfour\nfive"
+                }}
+                for _ in range(3)
+            ],
+        }
+        self.assertIsNone(AIEngine._normalize(lesson))
 
 
 if __name__ == "__main__":
