@@ -50,7 +50,7 @@ class LessonConversationApiTests(unittest.TestCase):
         too_long_message = self.client.post(
             f"/api/conversations/{self.conversation_id}/messages",
             headers=headers,
-            json={"message": "x" * 6001, "client_message_id": str(uuid4())},
+            json={"message": "x" * 3001, "client_message_id": str(uuid4())},
         )
         too_long_context = self.client.post(
             f"/api/conversations/{self.conversation_id}/messages",
