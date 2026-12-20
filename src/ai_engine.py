@@ -72,27 +72,53 @@ _DISCIPLINARY_PRACTICE_GUIDES = {
 }
 
 
-def _board_rhythm_guidance(subject: str, topic: str) -> str:
-    """Give the lesson model an explicit teacher-like word/term-to-voice sequence."""
+def _is_vocabulary_pronunciation_task(subject: str, topic: str) -> bool:
     subject_key = subject.strip().lower().replace("-", "_").replace(" ", "_")
     request = topic.casefold()
-    vocabulary_markers = (
+    markers = (
         "vocabulary", "vocab", "pronunciation", "pronounce", "word meaning",
         "word list", "learn words", "new words", "উচ্চারণ", "শব্দার্থ",
         "শব্দের অর্থ", "শব্দ শেখা", "শব্দভান্ডার", "কোনো শব্দের",
     )
-    if subject_key in {"english", "bangla"} and any(
-        marker in request for marker in vocabulary_markers
-    ):
+    return subject_key in {"english", "bangla"} and any(
+        marker in request for marker in markers
+    )
+
+
+def _valid_vocabulary_step(step: dict) -> bool:
+    draw = step.get("draw") if isinstance(step, dict) else None
+    content = draw.get("content") if isinstance(draw, dict) else None
+    say = step.get("say") if isinstance(step, dict) else None
+    if not isinstance(content, str) or not isinstance(say, str):
+        return False
+    lines = [line.strip() for line in content.splitlines() if line.strip()]
+    if len(lines) < 3:
+        return False
+    word = lines[0]
+    # The first board line is exactly one target word, not a heading or a list.
+    if not re.fullmatch(r"[A-Za-z]+(?:['’\\-][A-Za-z]+)*|[\\u0980-\\u09FF]+", word):
+        return False
+    pronunciation = re.compile(r"^(?:উচ্চারণ|pronunciation|ipa|phonetic)\\s*[:：]", re.I)
+    meaning = re.compile(r"^(?:অর্থ|meaning)\\s*[:：]", re.I)
+    if not any(pronunciation.search(line) for line in lines[1:]):
+        return False
+    if not any(meaning.search(line) for line in lines[1:]):
+        return False
+    return word.casefold() in say.casefold()
+
+
+def _board_rhythm_guidance(subject: str, topic: str) -> str:
+    """Give the lesson model an explicit teacher-like word/term-to-voice sequence."""
+    if _is_vocabulary_pronunciation_task(subject, topic):
         return (
             "WORD-BY-WORD LANGUAGE TEACHING (mandatory for this request): "
             "Teach exactly ONE new target word in each lesson step. Never put two new target words in the same step. "
-            "On the board write that one word first, then its pronunciation (IPA only if certain; otherwise a clearly "
-            "labelled syllable breakdown / approximate Bengali pronunciation), then its meaning. "
+            "On the board write exactly three or four short lines in this order: the target word alone on line one; "
+            "its pronunciation on line two; its meaning on line three; optionally one short example on line four. "
             "In the spoken say, say the target word naturally, pronounce it slowly and clearly, then explain its meaning "
-            "and give one short natural example. The voice must complete that word and pronunciation before the next "
-            "step introduces another word. Do not dump a vocabulary list on the board. If the exact pronunciation is "
-            "uncertain, say so instead of inventing IPA or phonetics."
+            "and give one short natural example. Complete that word and pronunciation before the next step introduces "
+            "another word. Do not dump a vocabulary list on the board. Use IPA only if certain; otherwise give a clearly "
+            "labelled syllable breakdown or approximate Bengali pronunciation. Never invent phonetics."
         )
     return (
         "TEACHER'S BOARD RHYTHM (mandatory): Write one small meaningful unit at a time, as a real teacher would. "
@@ -957,6 +983,8 @@ Return strictly valid JSON matching this schema:
                                 if normalized is None:
                                     raise ValueError("invalid_streamed_lesson_step")
                                 clean_step, graph_count = normalized
+                                if _is_vocabulary_pronunciation_task(subject, topic) and not _valid_vocabulary_step(clean_step):
+                                    raise ValueError("vocabulary_step_missing_single_word_pronunciation_or_meaning")
                                 if reference:
                                     problems = self._verify_grounded({"steps": [clean_step]}, reference)
                                     if problems:
@@ -996,6 +1024,10 @@ Return strictly valid JSON matching this schema:
                         print(f"[AIEngine {model_name}] output was cut off at {budget} tokens, trying next model")
                         continue
                     lesson = self._normalize(self._parse_json(choice.message.content))
+                    if (lesson and _is_vocabulary_pronunciation_task(subject, topic)
+                            and not all(_valid_vocabulary_step(step) for step in lesson["steps"])):
+                        print(f"[AIEngine {model_name}] vocabulary lesson rejected: each step must pair one word, pronunciation and meaning")
+                        continue
                     if lesson and reference:
                         problems = self._verify_grounded(lesson, reference)
                         if problems:
