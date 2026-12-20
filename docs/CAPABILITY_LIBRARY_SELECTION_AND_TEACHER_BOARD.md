@@ -169,3 +169,7 @@ The original vocabulary validator checked that the board contained a headword, a
 The validator now enforces this exact board order: (1) one headword alone, (2) its `উচ্চারণ:` / `Pronunciation:` line, (3) its `অর্থ:` / `Meaning:` line, and optionally (4) one example. The spoken narration must mention the same headword and contain explicit pronunciation and meaning cues. Malformed streamed steps are rejected before being sent to the player; non-streamed lessons are rejected before display. Regression tests cover missing spoken pronunciation, missing spoken meaning and reversed board order.
 
 This remains a structural contract, not proof that the IPA or actual spoken audio is phonetically correct. CMUdict/Epitran results must still be supplied by the selected language capability, and human listening QA is required for naturalness and exact sound.
+
+## Pronunciation stress correction found by the real-library CI job
+
+The CMUdict adapter was importing real dictionary entries, but its ARPAbet-to-IPA conversion placed primary/secondary stress immediately before the stressed vowel. IPA stress belongs before the stressed syllable, including its onset consonants. The converter now buffers consonants between vowels and emits the stress marker before that onset. The independent fixture `HH AH0 L OW1` therefore yields `həˈloʊ`, and `P ER1 M IH0 T` yields `ˈpɝmɪt`. This is a real pronunciation-quality correction; package discovery alone would not have caught it.
