@@ -37,7 +37,7 @@ def _expression(source: str) -> sp.Expr:
     value = source.strip().replace("^", "**").replace("×", "*").replace("÷", "/")
     if not value or len(value) > _MAX_EXPRESSION_CHARS:
         raise ValueError("invalid_expression_length")
-    if re.fullmatch(r"[0-9a-zA-Z_+*/().,-\s*]+", value) is None:
+    if re.fullmatch(r"[0-9a-zA-Z_+*/().,\s\-]+", value) is None:
         raise ValueError("unsupported_expression_characters")
     tree = ast.parse(value, mode="eval")
     if sum(1 for _ in ast.walk(tree)) > _MAX_AST_NODES:
