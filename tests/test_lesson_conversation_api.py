@@ -203,5 +203,32 @@ class LessonConversationApiTests(unittest.TestCase):
         })
 
 
+    def test_busy_generation_claim_returns_processing_without_calling_ai(self):
+        user_message = {
+            "id": str(uuid4()), "role": "user", "content": "Explain once more",
+            "context": None,
+        }
+        headers = {"Authorization": "Bearer verified-jwt"}
+        body = {"message": "Explain once more", "client_message_id": str(uuid4())}
+        with patch("api.index._authenticated_user", return_value=({"id": "student-a"}, "verified-jwt")), \
+             patch("api.index._owned_conversation", return_value={"lesson_session_id": self.session_id}), \
+             patch("api.index._owned_lesson_session", return_value={"lesson_content": {}, "subject": "general", "level": "beginner"}), \
+             patch("api.index._submit_lesson_conversation_message", return_value=(user_message, True)), \
+             patch("api.index._rest_rows", return_value=[]), \
+             patch("api.index._claim_lesson_conversation_generation", return_value={
+                 "status": "busy", "retry_after_seconds": 2
+             }), \
+             patch("api.index._create_lesson") as generate:
+            response = self.client.post(
+                f"/api/conversations/{self.conversation_id}/messages",
+                headers=headers,
+                json=body,
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "processing")
+        self.assertEqual(response.json()["retry_after_seconds"], 2)
+        generate.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
