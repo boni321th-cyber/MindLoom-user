@@ -367,7 +367,7 @@ export default function Home() {
                   <span className="line-number">{String(index + 1).padStart(2, "0")}</span>
                   <div className="line-body">
                     <p>{displayText(item.say)}</p>
-                    {(item.draw?.content || item.draw?.expression) && <pre>{displayText(item.draw.content || item.draw.expression)}</pre>}
+                    {displayText(item.draw?.content || item.draw?.expression) ? <pre>{displayText(item.draw?.content || item.draw?.expression)}</pre> : null}
                   </div>
                 </article>
               ))}
