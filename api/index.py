@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from src.ai_engine import AIEngine, format_engine_context
+from src.learner_context import build_learner_context
 from src.engines.execution_orchestrator import ExecutionOrchestrator
 from src.engines.global_core import get_global_core
 from src.engines.library_readiness import library_readiness
@@ -255,6 +256,35 @@ async def health() -> dict[str, Any]:
     }
 
 
+def _load_learner_context(token: str | None, user: dict[str, Any] | None,
+                          subject: str) -> str:
+    """Load a small, owner-scoped learning signal; failure never blocks a lesson."""
+    if not token or not user or subject not in get_global_core().subjects:
+        return ""
+    uid = urllib.parse.quote(str(user.get("id") or ""), safe="")
+    if not uid:
+        return ""
+    try:
+        safe_subject = urllib.parse.quote(subject, safe="")
+        mastery = _rest_rows(
+            "skill_mastery",
+            f"select=subject,skill_key,attempts_total,mastery_score&student_id=eq.{uid}"
+            f"&subject=eq.{safe_subject}&order=mastery_score.asc",
+            token, 30,
+        )
+        errors = _rest_rows(
+            "error_patterns",
+            f"select=subject,skill_key,error_code,occurrences&student_id=eq.{uid}"
+            f"&subject=eq.{safe_subject}&order=occurrences.desc",
+            token, 30,
+        )
+        return build_learner_context(subject, mastery, errors)
+    except Exception as exc:
+        # Personalization is optional; a progress-service outage must not prevent teaching.
+        print(f"[learner-context] unavailable ({type(exc).__name__}); using a general lesson")
+        return ""
+
+
 def _create_lesson(payload: LessonRequest, token: str | None = None,
                    user: dict[str, Any] | None = None) -> dict[str, Any]:
     ai = _ai()
@@ -304,6 +334,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
             payload.question, route.get("language") or "Bengali", level,
             intent=route.get("intent", "explain"),
             engine_context=format_engine_context(execution),
+            learner_context=_load_learner_context(token, user, subject),
             provider_call=lambda **kwargs: _provider_chat_completion(
                 ai.client, operation="lesson", **kwargs
             ),
