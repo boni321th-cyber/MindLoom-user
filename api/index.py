@@ -665,7 +665,7 @@ async def get_lesson_conversation(
         f"client_message_id,reply_to_message_id,created_at"
         f"&conversation_id=eq.{safe_id}&student_id=eq.{owner_id}"
         f"&order=created_at.asc,id.asc",
-        token, 100,
+        token, 30,
     )
     return {"ok": True, "conversation": conversation, "messages": messages}
 
@@ -696,6 +696,8 @@ async def send_lesson_conversation_message(
     )
     if existing_user:
         user_message = existing_user[0]
+        if user_message.get("content") != payload.message.strip():
+            raise HTTPException(status_code=409, detail="This message ID was already used for different content.")
     else:
         await run_in_threadpool(_free_tier_quota, token, "lessons")
         context = {
