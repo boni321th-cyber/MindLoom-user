@@ -1,11 +1,14 @@
 """Fail-closed validation for generated lesson payloads.
 
-A provider failure marker must never be mistaken for a successful lesson,
-even when its human-readable status text has the same shape as lesson steps.
+A lesson is usable only when every spoken step has meaningful, bounded board
+content. This keeps narration and the visible teaching surface in sync.
 """
 from __future__ import annotations
 
 from typing import Any
+
+_MAX_BOARD_LINES = 4
+_MAX_BOARD_LINE_CHARS = 240
 
 
 def is_usable_generated_lesson(value: Any) -> bool:
@@ -29,7 +32,12 @@ def is_usable_generated_lesson(value: Any) -> bool:
         kind = draw.get("type", "text")
         if not isinstance(kind, str) or kind not in {"text", "graph"}:
             return False
-        if not isinstance(draw.get("content", ""), str):
+        content = draw.get("content")
+        if not isinstance(content, str) or not content.strip():
+            return False
+        lines = [line.strip() for line in content.splitlines() if line.strip()]
+        if (not lines or len(lines) > _MAX_BOARD_LINES
+                or any(len(line) > _MAX_BOARD_LINE_CHARS for line in lines)):
             return False
         if kind == "graph" and (
             not isinstance(draw.get("expression"), str)
