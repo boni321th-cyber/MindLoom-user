@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from src.engines.capability_library_policy import capability_library_selection, capability_library_manifest
+from src.engines.capability_library_policy import capability_library_selection, capability_library_manifest\nfrom src.ai_engine import format_engine_context
 
 
 class CapabilityLibraryPolicyTests(unittest.TestCase):
@@ -35,6 +35,42 @@ class CapabilityLibraryPolicyTests(unittest.TestCase):
             result = capability_library_selection("computer_science", "sql_static_analysis")
         self.assertEqual(result["package"], "sqlglot")
         self.assertEqual(result["purpose"], "SQL dialect parsing and structural AST inspection")
+
+    def test_selected_library_metadata_reaches_the_lesson_context(self):
+        execution = {
+            "subject": "mathematics",
+            "executions": [{
+                "ok": True,
+                "capability": "linear_algebra",
+                "subject": "mathematics",
+                "release_status": "verified",
+                "validation": {"display_allowed": True, "release_decision": "verified",
+                               "checks": [], "warning": ""},
+                "result": {"ok": True, "result": "2", "tool": "SymPy"},
+                "library_selection": {"status": "selected", "selected": True,
+                                      "package": "sympy", "required": True},
+            }],
+        }
+        context = format_engine_context(execution)
+        self.assertIn('"package":"sympy"', context)
+        self.assertIn('"tool":"SymPy"', context)
+
+    def test_required_missing_library_failure_is_not_dropped_from_lesson_context(self):
+        execution = {
+            "subject": "mathematics",
+            "executions": [{
+                "ok": False,
+                "status": "execution_failed",
+                "capability": "numerical_ode",
+                "subject": "mathematics",
+                "library_selection": {"status": "required_dependency_unavailable",
+                                      "package": "scipy", "required": True,
+                                      "selected": False},
+            }],
+        }
+        context = format_engine_context(execution)
+        self.assertIn("required_dependency_unavailable", context)
+        self.assertIn('"package":"scipy"', context)
 
     def test_manifest_contains_only_capability_scoped_adapters(self):
         manifest = capability_library_manifest()
