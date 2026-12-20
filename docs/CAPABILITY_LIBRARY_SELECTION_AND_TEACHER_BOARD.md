@@ -108,3 +108,20 @@ metadata, including the package and a bounded error name. The lesson prompt
 explicitly forbids inventing a numerical result when the selected capability
 failed, when a required package is unavailable, or when an installed package
 cannot be imported at runtime.
+
+## Board and narration are now separate channels
+
+The production board previously rendered `say` (the spoken narration) as its
+main paragraph and treated `draw.content` as a secondary formula block. That
+made the board behave like subtitles rather than a teacher's writing surface.
+The production UI now writes `draw.content` / `draw.expression` on the board
+and keeps `say` in a separate optional voice-caption area.
+
+Browser speech word-boundary events are mapped monotonically onto the board's
+whitespace-delimited writing units. When browser speech is unavailable, the
+fallback writes one complete board word/token at a time; it no longer types
+one character at a time. For a vocabulary step, the board therefore writes
+the target word, pronunciation and meaning while the corresponding spoken
+explanation progresses. Neural MP3 time updates provide approximate timing,
+not phoneme-level alignment; human listening QA remains necessary for exact
+pronunciation timing and accent quality.
