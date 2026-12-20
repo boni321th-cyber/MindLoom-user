@@ -1,6 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createLessonSpeechController, lessonSpeechConfig } from "../src/app/lesson-voice.mjs";
+import { createLessonSpeechController, lessonSpeechConfig, spokenTextProgress } from "../src/app/lesson-voice.mjs";
+
+test("speech boundary reveals the complete word currently being spoken", () => {
+  const text = "প্রথমে সূত্রটি বুঝি";
+  assert.equal(spokenTextProgress({ charIndex: 0, charLength: 6 }, text), 6);
+  assert.equal(spokenTextProgress({ charIndex: 7 }, text), 13);
+});
+
+test("speech progress is monotonic, bounded, and safe when browser metadata is missing", () => {
+  const text = "Explain the derivative";
+  assert.equal(spokenTextProgress({ charIndex: 8, charLength: 3 }, text, 12), 12);
+  assert.equal(spokenTextProgress({ charIndex: 100, charLength: 20 }, text), text.length);
+  assert.equal(spokenTextProgress({}, text, 4), 4);
+  assert.equal(spokenTextProgress(null, text, 4), 4);
+});
 
 test("Bengali narration and board content remain paired", () => {
   assert.deepEqual(lessonSpeechConfig({
