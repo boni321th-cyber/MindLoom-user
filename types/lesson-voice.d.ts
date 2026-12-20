@@ -2,6 +2,8 @@ declare module "lesson-voice" {
   export type LessonSpeechStep = {
     say: string;
     draw?: { content?: string; expression?: string };
+    audio?: string;
+    audio_mime?: "audio/mpeg";
   };
 
   export type LessonSpeechOptions = {
@@ -17,6 +19,7 @@ declare module "lesson-voice" {
       boardText: string;
       language: "bn-BD" | "en-US";
     };
+    setRate(rate: number): void;
     pause(): boolean;
     resume(): boolean;
     stop(): void;
