@@ -6,12 +6,11 @@ CREATE TABLE public.lesson_conversations (
   student_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   lesson_session_id uuid NOT NULL REFERENCES public.learning_sessions(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT lesson_conversations_id_student_unique UNIQUE (id, student_id)
 );
 
 CREATE INDEX lesson_conversations_student_updated_idx
-  ON public.lesson_conversations (student_id, updated_at DESC);
+  ON public.lesson_conversations (student_id, created_at DESC);
 
 CREATE INDEX lesson_conversations_session_owner_idx
   ON public.lesson_conversations (lesson_session_id, student_id);
@@ -30,6 +29,11 @@ CREATE TABLE public.lesson_conversation_messages (
   CONSTRAINT lesson_conversation_messages_owner_fk
     FOREIGN KEY (conversation_id, student_id)
     REFERENCES public.lesson_conversations(id, student_id) ON DELETE CASCADE,
+  CONSTRAINT lesson_conversation_messages_scope_unique
+    UNIQUE (id, conversation_id, student_id),
+  CONSTRAINT lesson_conversation_messages_reply_scope_fk
+    FOREIGN KEY (reply_to_message_id, conversation_id, student_id)
+    REFERENCES public.lesson_conversation_messages(id, conversation_id, student_id) ON DELETE CASCADE,
   CONSTRAINT lesson_conversation_messages_context_size_check
     CHECK (context IS NULL OR pg_column_size(context) <= 12000),
   CONSTRAINT lesson_conversation_messages_lesson_size_check
@@ -100,16 +104,7 @@ CREATE POLICY lesson_messages_insert_own
       SELECT 1 FROM public.lesson_conversations c
       WHERE c.id = conversation_id AND c.student_id = (SELECT auth.uid())
     )
-    AND (
-      reply_to_message_id IS NULL
-      OR EXISTS (
-        SELECT 1 FROM public.lesson_conversation_messages parent
-        WHERE parent.id = reply_to_message_id
-          AND parent.conversation_id = conversation_id
-          AND parent.student_id = (SELECT auth.uid())
-          AND parent.role = 'user'
-      )
-    )
+    AND (reply_to_message_id IS NULL OR role = 'assistant')
   );
 
 COMMENT ON TABLE public.lesson_conversations IS
