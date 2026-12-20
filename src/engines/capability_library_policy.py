@@ -50,8 +50,6 @@ _CAPABILITY_LIBRARIES: dict[tuple[str, str], tuple[str, str, bool, str, str]] = 
         "music21", "music21", True, "pitch spelling, pitch classes and chord analysis", "music_worker"),
     ("computer_science", "sql_static_analysis"): (
         "sqlglot", "sqlglot", True, "SQL dialect parsing and structural AST inspection", "analysis_worker"),
-    ("english", "text_profile"): (
-        "spacy", "spacy", False, "optional named-entity and token analysis when a supported model is installed", "language_worker"),
 }
 
 
