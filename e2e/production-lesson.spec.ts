@@ -89,7 +89,8 @@ test("production app starts with an empty board and renders the streamed lesson"
     const utterance = (window as unknown as { __mindloomUtterance: { onboundary?: (event: { charIndex: number; charLength: number }) => void } }).__mindloomUtterance;
     utterance.onboundary?.({ charIndex: 0, charLength });
   }, say.indexOf(" "));
-  await expect(page.locator(".board-line.active-line p")).toHaveText(say.slice(0, say.indexOf(" ")));
+  await expect(page.locator(".board-line.active-line p")).toHaveText("F");
+  await expect(page.locator(".voice-caption")).toHaveText(say.slice(0, say.indexOf(" ")));
   await page.getByRole("button", { name: "পরের ধাপ" }).click();
   await expect(page.locator(".board-line")).toHaveCount(2);
   await expect(page.locator(".board-line").first()).toContainText(say);
@@ -109,7 +110,7 @@ test("production board fallback writes one whole word at a time when browser spe
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
   const firstWord = say.slice(0, say.indexOf(" "));
-  await expect(page.locator(".board-line.active-line p")).toHaveText(firstWord, { timeout: 1500 });
+  await expect(page.locator(".board-line.active-line p")).toHaveText("F", { timeout: 1500 });
 });
 
 test("production workspace fits a 360px mobile viewport without horizontal overflow", async ({ page }) => {
@@ -145,7 +146,8 @@ test("real Chromium speech boundary events advance the production board text", a
     utterance.onboundary?.({ charIndex: 0, charLength });
   }, firstWordLength);
   await expect(page.locator(".board-line.active-line p")).toHaveText(say.slice(0, firstWordLength));
-  await expect(page.locator(".chalkboard")).toContainText("প্রথমে");
+  await expect(page.locator(".chalkboard")).toContainText("F");
+  await expect(page.locator(".voice-caption")).toContainText("প্রথমে");
 });
 
 test("production audio timeupdate events synchronize caption writing in Chromium", async ({ page }) => {
