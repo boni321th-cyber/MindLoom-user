@@ -1172,11 +1172,11 @@ def _generate_assessment_for_owner(owner_id: str, session_id: str, token: str, s
         assessment_limits(),
         _ASSESSMENT_LIMIT_MESSAGES,
     )
-    usage = _free_tier_quota(token, "assessments")
-    source = json.dumps(lesson, ensure_ascii=False)[:10000]
     client = _ai().client
     if not client:
         raise HTTPException(status_code=503, detail="AI assessment provider is not configured.")
+    usage = _free_tier_quota(token, "assessments")
+    source = json.dumps(lesson, ensure_ascii=False)[:10000]
     prompt = (
         "Create exactly 5 fair multiple-choice questions based ONLY on the supplied lesson JSON. "
         "Do not introduce facts absent from the lesson. Each item must have one unambiguously correct answer, "
