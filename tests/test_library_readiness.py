@@ -16,6 +16,13 @@ class LibraryReadinessTests(unittest.TestCase):
             and item["package"] == "rdkit"
             for item in result["capability_integrations"]
         ))
+        self.assertIn("pronouncing", result["groups"]["language-nlp"]["packages"])
+        self.assertIn("epitran", result["groups"]["language-nlp"]["packages"])
+        self.assertTrue(any(
+            item["subject"] == "bangla" and item["capability"] == "word_pronunciation"
+            and item["package"] == "epitran"
+            for item in result["capability_integrations"]
+        ))
 
     def test_subject_filter_returns_matching_groups(self):
         result = library_readiness("chemistry")
