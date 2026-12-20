@@ -52,6 +52,9 @@ export default function Home() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  const pendingAdvanceRef = useRef(false);
   const [visibleChars, setVisibleChars] = useState(0);
   const visibleCharsRef = useRef(0);
   const [speed, setSpeed] = useState(4.2);
@@ -138,38 +141,60 @@ export default function Home() {
     return () => { active = false; subscription.unsubscribe(); };
   }, [sb]);
 
+  // Reset the writing position only when the lesson step changes, never on pause/resume.
   useEffect(() => {
-    if (!current?.say) { setVisibleChars(0); return; }
-    const formula = current.draw?.content || current.draw?.expression || "";
-    const fullLength = current.say.length + formula.length;
     visibleCharsRef.current = 0;
     setVisibleChars(0);
-    if (!playing) return;
+    pendingAdvanceRef.current = false;
+  }, [step, current?.say]);
+
+  // Reveal board text only while playback is actively running.
+  useEffect(() => {
+    if (!playing || paused || !current?.say) return;
+    const formula = current.draw?.content || current.draw?.expression || "";
+    const fullLength = current.say.length + formula.length;
     const timer = globalThis.setInterval(() => {
       const next = Math.min(fullLength, visibleCharsRef.current + 1);
       visibleCharsRef.current = next;
       setVisibleChars(next);
     }, Math.max(28, Math.round(58 * (speed / 3.2))));
     return () => globalThis.clearInterval(timer);
-  }, [step, playing, current?.say, speed]);
+  }, [step, playing, paused, current?.say, speed]);
+
+  // Browser speech can pause/resume the same utterance instead of canceling and replaying it.
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!("speechSynthesis" in window)) return;
+    if (paused) window.speechSynthesis.pause();
+    else if (playing) window.speechSynthesis.resume();
+
+    if (!paused && pendingAdvanceRef.current) {
+      pendingAdvanceRef.current = false;
+      if (step >= total - 1) setPlaying(false);
+      else setStep(step + 1);
+    }
+  }, [paused, playing, step, total]);
 
   useEffect(() => {
     if (!playing || !current?.say) return;
 
-    // Advance only after the current narration finishes. A fixed timer used to
-    // cancel long utterances and desynchronize speech from the visible board.
     let cancelled = false;
+    let writingTimer: ReturnType<typeof globalThis.setTimeout> | undefined;
+    const advance = () => {
+      if (cancelled) return;
+      if (pausedRef.current) {
+        pendingAdvanceRef.current = true;
+        return;
+      }
+      if (step >= total - 1) setPlaying(false);
+      else setStep(step + 1);
+    };
     const finishStep = () => {
       if (cancelled) return;
       const formula = current.draw?.content || current.draw?.expression || "";
       const remaining = Math.max(0, current.say.length + formula.length - visibleCharsRef.current);
       const writingDelay = remaining * Math.max(28, Math.round(58 * (speed / 3.2)));
-      const advance = () => {
-        if (cancelled) return;
-        if (step >= total - 1) setPlaying(false);
-        else setStep(step + 1);
-      };
-      if (writingDelay > 0) globalThis.setTimeout(advance, writingDelay);
+      if (writingDelay > 0) writingTimer = globalThis.setTimeout(advance, writingDelay);
       else advance();
     };
 
@@ -180,6 +205,7 @@ export default function Home() {
       return () => {
         cancelled = true;
         globalThis.clearTimeout(timer);
+        if (writingTimer) globalThis.clearTimeout(writingTimer);
       };
     }
 
@@ -198,6 +224,7 @@ export default function Home() {
       cancelled = true;
       utterance.onend = null;
       utterance.onerror = null;
+      if (writingTimer) globalThis.clearTimeout(writingTimer);
       window.speechSynthesis.cancel();
     };
   }, [step, playing, current?.say, total, speed]);
@@ -239,7 +266,7 @@ export default function Home() {
     if (!question.trim()) return;
     // Guest lessons are public and are not attached to a student profile.
     setChatOpen(false);
-    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false);
+    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false);
     setQuiz([]); setFeedback(null);
     try {
       const token = session?.access_token;
@@ -253,7 +280,7 @@ export default function Home() {
         const detail = typeof data.detail === "string" ? data.detail : data.detail?.message;
         throw new Error(detail || data.error || "পাঠ তৈরি করা যায়নি");
       }
-      setLesson(data); setPlaying(true);
+      setLesson(data); setPaused(false); setPlaying(true);
       if (token) await load(token);
     } catch (e) {
       setError(e instanceof Error ? e.message : "সংযোগ সমস্যা");
@@ -310,8 +337,13 @@ export default function Home() {
   }
 
   function togglePlayback() {
-    if (playing) { setPlaying(false); window.speechSynthesis?.cancel(); }
-    else { if (step >= total - 1) setStep(0); setPlaying(true); }
+    if (playing && !paused) setPaused(true);
+    else if (playing && paused) setPaused(false);
+    else {
+      if (step >= total - 1) setStep(0);
+      setPaused(false);
+      setPlaying(true);
+    }
   }
 
   const boardLines = useMemo(() => steps.slice(0, step + 1), [steps, step]);
@@ -451,9 +483,9 @@ export default function Home() {
             </div>
             <div className="board-controls">
               <div className="playback-controls">
-                <button className="control-button play-control" onClick={togglePlayback}>{playing ? "বিরতি" : step >= total - 1 ? "আবার চালাও" : "চালু করো"}</button>
-                <button className="control-button" disabled={step === 0} onClick={() => { setPlaying(false); setStep((v) => Math.max(0, v - 1)); }}>আগের ধাপ</button>
-                <button className="control-button" disabled={step >= total - 1} onClick={() => { setPlaying(false); setStep((v) => Math.min(total - 1, v + 1)); }}>পরের ধাপ</button>
+                <button className="control-button play-control" onClick={togglePlayback}>{playing ? (paused ? "চালিয়ে যাও" : "বিরতি") : step >= total - 1 ? "আবার চালাও" : "চালু করো"}</button>
+                <button className="control-button" disabled={step === 0} onClick={() => { setPlaying(false); setPaused(false); setStep((v) => Math.max(0, v - 1)); }}>আগের ধাপ</button>
+                <button className="control-button" disabled={step >= total - 1} onClick={() => { setPlaying(false); setPaused(false); setStep((v) => Math.min(total - 1, v + 1)); }}>পরের ধাপ</button>
                 <label className="speed-control">পড়ানো ও লেখার গতি
                   <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
                     <option value={5.2}>খুব ধীর</option><option value={4.2}>ধীর</option><option value={3.2}>স্বাভাবিক</option>
