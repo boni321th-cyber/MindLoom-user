@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -285,6 +286,42 @@ def _complete_lesson_conversation_generation(
     if data.get("status") == "completed" and not isinstance(data.get("assistant_message"), dict):
         raise HTTPException(status_code=503, detail="Saved teacher response was not returned.")
     return data
+
+
+def _renew_lesson_conversation_generation(
+    user_message_id: str, claim_token: str, token: str,
+) -> bool:
+    """Extend a live claim only while this worker still owns its fencing token."""
+    data, _ = _sb_request(
+        "/rest/v1/rpc/renew_lesson_conversation_generation",
+        token,
+        method="POST",
+        body={
+            "p_user_message_id": user_message_id,
+            "p_claim_token": claim_token,
+            "p_lease_seconds": 180,
+        },
+    )
+    if not isinstance(data, dict) or "renewed" not in data:
+        raise HTTPException(status_code=503, detail="Generation lease renewal could not be confirmed.")
+    return bool(data["renewed"])
+
+
+async def _keep_lesson_generation_lease(
+    user_message_id: str, claim_token: str, token: str,
+) -> None:
+    """Heartbeat the lease while model selection or provider retries are running."""
+    while True:
+        await asyncio.sleep(30)
+        try:
+            renewed = await run_in_threadpool(
+                _renew_lesson_conversation_generation,
+                user_message_id, claim_token, token,
+            )
+        except Exception:
+            return
+        if not renewed:
+            return
 
 
 def _release_lesson_conversation_generation(
@@ -915,6 +952,9 @@ async def send_lesson_conversation_message(
         raise HTTPException(status_code=503, detail="Generation was marked complete but its reply is unavailable.")
 
     claim_token = str(claim["claim_token"])
+    heartbeat = asyncio.create_task(
+        _keep_lesson_generation_lease(str(user_message["id"]), claim_token, token)
+    )
     try:
         recent = await run_in_threadpool(
             _rest_rows,
@@ -1013,6 +1053,12 @@ async def send_lesson_conversation_message(
         except Exception:
             pass
         raise
+    finally:
+        heartbeat.cancel()
+        try:
+            await heartbeat
+        except asyncio.CancelledError:
+            pass
 
 
 def _generate_assessment_for_owner(owner_id: str, session_id: str, skill_key_input: str | None = None) -> dict[str, Any]:
