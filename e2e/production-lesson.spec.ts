@@ -145,7 +145,11 @@ test("production audio timeupdate events synchronize caption writing in Chromium
       play() { this.paused = false; this.onplay?.(); return Promise.resolve(); }
       pause() { this.paused = true; }
     }
-    Object.defineProperty(window, "Audio", { configurable: true, value: FakeAudio });
+    try {
+      Object.defineProperty(window, "Audio", { configurable: true, value: FakeAudio });
+    } catch {
+      Object.defineProperty(Object.getPrototypeOf(window), "Audio", { configurable: true, value: FakeAudio });
+    }
   });
   await page.route("**/api/lesson/stream", (route) => route.fulfill({
     status: 200,
