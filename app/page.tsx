@@ -434,7 +434,7 @@ export default function Home() {
       });
       let response = await sendMessageRequest();
       let data = await response.json();
-      const generationDeadline = Date.now() + 180_000;
+      const generationDeadline = Date.now() + 600_000;
       while (response.ok && data.ok && data.status === "processing" && Date.now() < generationDeadline) {
         const waitSeconds = Math.min(10, Math.max(1, Number(data.retry_after_seconds) || 2));
         await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
