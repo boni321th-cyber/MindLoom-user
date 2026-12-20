@@ -2433,3 +2433,22 @@ The submit path now treats activity analytics as best-effort after the authorita
 Regression coverage: `tests/test_assessment_submission_feedback.py` simulates a successful grading RPC followed by an analytics outage and verifies that the learner still receives the saved result, explanation, and mastery score.
 
 Scope and limitation: this change does not claim to improve generated question correctness or prove learning gains. Question-generation quality, misconception-specific feedback, and frontend assessment presentation remain separate audit areas.
+
+
+## Independent subject-domain invariants and audio-board regression (2026-12-20)
+
+The new `tests/test_independent_domain_invariants.py` checks deterministic engine outputs against independent mathematical/domain relationships without adding preset production topics or seeded subject facts:
+
+- Biology: reverse-complement involution and base-count/sequence-length conservation across IUPAC ambiguity symbols.
+- Chemistry: ethane combustion stoichiometry checked against a separate test-side atom ledger for C, H and O, including lowest-integer coefficient normalization.
+- Economics: demand and supply quantities independently evaluated at the reported equilibrium; midpoint arc elasticity is invariant when the initial/final observations are reversed.
+- Geography: great-circle distance symmetry and invariance under a common longitude rotation.
+- Physics: constant-acceleration time-composition property (one interval equals two consecutive intervals).
+- Electronics: solved Ohm's-law values satisfy the independent voltage-current-resistance identity.
+- Astronomy: Kepler period scales as the semi-major axis to the 3/2 power and central mass to the -1/2 power.
+
+The web voice test command now runs both the existing SpeechSynthesis tests and new audio-element tests for MP3 caption progress, completion, pause/resume, rate changes and stop behavior.
+
+### Verification boundary
+
+These are deterministic property tests of selected computational capabilities, not full factual validation of all capabilities in all 25 subject engines. Optional scientific paths that require native libraries or external ephemeris/TLE data remain separately gated. CI's Next.js production build checks frontend compilation and packaging; the repository does not currently include Playwright or another real-browser automation runtime, so no actual Chromium/Firefox/WebKit rendering, mobile viewport, device audio, or human Bengali listening test is claimed. Such browser/device checks must be reported separately from unit tests and build results.
