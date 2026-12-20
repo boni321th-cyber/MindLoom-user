@@ -136,3 +136,26 @@ test("late events from a canceled step cannot change the newer step state", () =
   assert.equal(errors.at(-1), "");
 });
 
+test("speech controller applies a safe requested rate and calls the step completion handler", () => {
+  const { synthesis, utterances } = fakeSpeechEnvironment();
+  let completed = 0;
+  const controller = createLessonSpeechController(synthesis, (text) => ({ text }));
+  controller.speak({ say: "A slow step." }, { rate: 0.6, onEnd: () => { completed += 1; } });
+  assert.equal(utterances[0].rate, 0.6);
+  utterances[0].onend();
+  assert.equal(completed, 1);
+});
+
+test("speech controller clamps invalidly fast rates and ignores completion from stale utterances", () => {
+  const { synthesis, utterances } = fakeSpeechEnvironment();
+  let completed = 0;
+  const controller = createLessonSpeechController(synthesis, (text) => ({ text }));
+  controller.speak({ say: "Old step." }, { rate: 9, onEnd: () => { completed += 1; } });
+  controller.speak({ say: "Current step." }, { rate: 0.9, onEnd: () => { completed += 10; } });
+  assert.equal(utterances[0].rate, 1.15);
+  assert.equal(utterances[1].rate, 0.9);
+  utterances[0].onend();
+  assert.equal(completed, 0);
+  utterances[1].onend();
+  assert.equal(completed, 10);
+});
