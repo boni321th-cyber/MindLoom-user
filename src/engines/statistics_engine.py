@@ -650,7 +650,7 @@ def _ordinary_least_squares(payload: dict[str, Any]) -> dict[str, Any]:
         values = coefficients + standard_errors + p_values + [
             value for interval in intervals for value in interval
         ] + [value for value in metrics.values() if value is not None]
-        if not all(math.isfinite(value) for value in values):
+        if not all(isfinite(value) for value in values):
             raise ValueError("model_output_not_finite")
         labels = (["intercept"] if include_intercept else []) + names
         return {
