@@ -4,12 +4,12 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
 
-type LessonStep = { say: string; draw?: { content?: string; expression?: string } };
+type LessonStep = { say: unknown; draw?: { content?: unknown; expression?: unknown } };
 type Lesson = {
   ok: boolean;
   error?: string;
   detail?: string;
-  lesson?: { title?: string; steps: LessonStep[] };
+  lesson?: { title?: unknown; steps: LessonStep[] };
   route?: { subject?: string; level?: string; language?: string };
   session?: { id: string; status: string };
   saved?: boolean;
@@ -23,6 +23,37 @@ type Progress = {
 };
 type QuizQuestion = { id: string; question: string; options: string[] };
 type QuizFeedback = { is_correct: boolean; explanation: string; mastery?: { mastery_score: number } };
+
+function displayText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) return value.map(displayText).filter(Boolean).join("\n");
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    for (const key of ["text", "content", "say", "message", "explanation", "value"]) {
+      if (record[key] !== undefined && record[key] !== null) return displayText(record[key]);
+    }
+    try { return JSON.stringify(value); } catch { return ""; }
+  }
+  return "";
+}
+
+function apiErrorMessage(payload: unknown, fallback: string): string {
+  if (!payload || typeof payload !== "object") return fallback;
+  const record = payload as Record<string, unknown>;
+  const detail = record.detail ?? record.error ?? record.message;
+  if (Array.isArray(detail)) {
+    const messages = detail.map((entry) => {
+      if (!entry || typeof entry !== "object") return displayText(entry);
+      const item = entry as Record<string, unknown>;
+      const message = displayText(item.msg ?? item.message ?? item.error);
+      const location = Array.isArray(item.loc) ? item.loc.slice(1).map(displayText).join(".") : "";
+      return location && message ? `${location}: ${message}` : message || displayText(entry);
+    }).filter(Boolean);
+    return messages.join(" · ") || fallback;
+  }
+  return displayText(detail) || fallback;
+}
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/+$/, "");
 function apiUrl(path: string) {
@@ -57,6 +88,7 @@ export default function Home() {
 
   const steps = lesson?.lesson?.steps ?? [];
   const current = steps[step];
+  const currentSay = displayText(current?.say);
   const total = steps.length;
   const progressPercent = total ? Math.round(((step + 1) / total) * 100) : 0;
   const supabaseReady = Boolean(sb);
@@ -67,7 +99,7 @@ export default function Home() {
       cache: "no-store",
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "অগ্রগতি লোড করা যায়নি");
+    if (!response.ok) throw new Error(apiErrorMessage(data, "অগ্রগতি লোড করা যায়নি"));
     setProgress(data);
   }
 
@@ -98,14 +130,14 @@ export default function Home() {
   }, [playing, step, total, speed]);
 
   useEffect(() => {
-    if (!playing || !current?.say || !("speechSynthesis" in window)) return;
+    if (!playing || !currentSay || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(current.say);
-    utterance.lang = /[\u0980-\u09FF]/.test(current.say) ? "bn-BD" : "en-US";
+    const utterance = new SpeechSynthesisUtterance(currentSay);
+    utterance.lang = /[\u0980-\u09FF]/.test(currentSay) ? "bn-BD" : "en-US";
     utterance.rate = 0.82;
     window.speechSynthesis.speak(utterance);
     return () => window.speechSynthesis.cancel();
-  }, [step, playing, current?.say]);
+  }, [step, playing, currentSay]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
@@ -153,13 +185,15 @@ export default function Home() {
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ question: question.trim(), subject: selectedSubject }),
       });
-      const data: Lesson = await response.json();
-      if (!response.ok || !data.ok || !data.lesson?.steps?.length)
-        throw new Error(data.detail || data.error || "পাঠ তৈরি করা যায়নি");
-      setLesson(data); setPlaying(true);
+      const raw: unknown = await response.json().catch(() => null);
+      const data = raw as Lesson | null;
+      if (!response.ok) throw new Error(apiErrorMessage(raw, "পাঠ তৈরি করা যায়নি"));
+      if (!data?.ok || !data.lesson?.steps?.length)
+        throw new Error(apiErrorMessage(raw, "পাঠ তৈরি করা যায়নি"));
+      setLesson({ ...data, lesson: { ...data.lesson, title: displayText(data.lesson.title), steps: data.lesson.steps.map((item) => ({ ...item, say: displayText(item.say), draw: item.draw ? { content: displayText(item.draw.content), expression: displayText(item.draw.expression) } : undefined })) } }); setPlaying(true);
       if (token) await load(token);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "সংযোগ সমস্যা");
+      setError(e instanceof Error ? e.message : displayText(e) || "সংযোগ সমস্যা");
     } finally { setBusy(false); }
   }
 
@@ -169,7 +203,7 @@ export default function Home() {
       method: "PATCH", headers: { Authorization: `Bearer ${session.access_token}` },
     });
     const data = await response.json();
-    if (!response.ok) { setError(data.detail || "আপডেট ব্যর্থ"); return; }
+    if (!response.ok) { setError(apiErrorMessage(data, "আপডেট ব্যর্থ")); return; }
     await load(session.access_token);
     setLesson({ ...lesson, session: { ...lesson.session, status: "completed" } });
   }
@@ -184,7 +218,7 @@ export default function Home() {
         body: JSON.stringify({ session_id: lesson.session.id }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || "অনুশীলনী তৈরি হয়নি");
+      if (!response.ok) throw new Error(apiErrorMessage(data, "অনুশীলনী তৈরি হয়নি"));
       setQuiz(data.questions); setQuizIndex(0); setSelected(""); setQuizScore(0);
     } catch (e) { setQuizError(e instanceof Error ? e.message : "অনুশীলনী তৈরি হয়নি"); }
     finally { setQuizBusy(false); }
@@ -201,7 +235,7 @@ export default function Home() {
         body: JSON.stringify({ question_id: item.id, selected_option: selected }),
       });
       const data: QuizFeedback = await response.json();
-      if (!response.ok) throw new Error((data as unknown as { detail?: string }).detail || "উত্তর জমা হয়নি");
+      if (!response.ok) throw new Error(apiErrorMessage(data, "উত্তর জমা হয়নি"));
       setFeedback(data);
       if (data.is_correct) setQuizScore((value) => value + 1);
       await load(session.access_token);
@@ -324,7 +358,7 @@ export default function Home() {
           <div className="board-content">
             <div className="lesson-heading">
               <p className="eyebrow">{lesson.route?.subject || "LESSON"} · {lesson.route?.level || "BEGINNER"}</p>
-              <h2>{lesson.lesson.title || "তোমার পাঠ"}</h2>
+              <h2>{displayText(lesson.lesson.title) || "তোমার পাঠ"}</h2>
               <div className="lesson-progress"><i style={{ width: `${progressPercent}%` }} /></div>
             </div>
             <div className="chalkboard" aria-live="polite">
@@ -332,8 +366,8 @@ export default function Home() {
                 <article className={index === step ? "board-line active-line" : "board-line"} key={index}>
                   <span className="line-number">{String(index + 1).padStart(2, "0")}</span>
                   <div className="line-body">
-                    <p>{item.say}</p>
-                    {(item.draw?.content || item.draw?.expression) && <pre>{item.draw.content || item.draw.expression}</pre>}
+                    <p>{displayText(item.say)}</p>
+                    {displayText(item.draw?.content || item.draw?.expression) ? <pre>{displayText(item.draw?.content || item.draw?.expression)}</pre> : null}
                   </div>
                 </article>
               ))}
