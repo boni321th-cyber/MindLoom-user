@@ -2023,7 +2023,16 @@ This arithmetic does not apply legal thresholds, district rules or
 jurisdiction-specific electoral law.
 
 
-### Continuous bilingual Teaching Board (2026-12-20)
+#### Playback synchronization follow-up (2026-12-20)
+
+- Pause now pauses the active browser speech utterance instead of canceling it, and Resume continues that same utterance.
+- The board's character reveal pauses with narration and retains its current character position; it resets only when the lesson step changes.
+- If narration finishes while the board is still writing, step advancement waits until writing is complete. Pausing during that final writing interval defers advancement until Resume.
+- The delayed step-advance timer is cleaned up when a step is interrupted or the component effect is replaced.
+- Changing the board writing speed during an active utterance no longer cancels and restarts that utterance. The new speed is applied to the next narration step.
+- Validation is pending: this repository update has not yet been confirmed by a successful GitHub Actions run or browser/device playback test.
+
+## Continuous bilingual Teaching Board (2026-12-20)
 
 - Removed the separate Teaching Board toolbar and lesson-heading strip from the lesson presentation; the generated lesson body is rendered as one continuous, full-width board rather than stacked lesson cards or metadata panels.
 - Kept the board's sequential reveal: only completed/current teaching steps appear, and the next step waits for the current narration and writing reveal to finish.
