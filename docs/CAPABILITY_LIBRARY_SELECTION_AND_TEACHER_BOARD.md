@@ -101,3 +101,10 @@ This is a focused improvement, not a claim that every library or every lesson
 is now fully integrated. The next audit should expand the verified mapping
 across the remaining subject engines and test each actual handler against
 independent domain references.
+
+A selected package's status is propagated into the bounded lesson computation
+context. Failed package-backed executions are retained there as failure
+metadata, including the package and a bounded error name. The lesson prompt
+explicitly forbids inventing a numerical result when the selected capability
+failed, when a required package is unavailable, or when an installed package
+cannot be imported at runtime.
