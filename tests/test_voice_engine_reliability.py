@@ -26,6 +26,25 @@ class VoiceEngineTests(unittest.TestCase):
         self.assertIn("সমান", self.engine.prepare_text("x = 2"))
         self.assertEqual(self.engine.prepare_text("  বিয়োগ  "), "বিয়োগ")
 
+    def test_bengali_math_notation_is_spoken_naturally_without_changing_board_content(self):
+        spoken = self.engine.prepare_text("x^2 + y^2 = 25")
+        self.assertEqual(spoken, "এক্স এর বর্গ যোগ ওয়াই এর বর্গ সমান ২৫")
+
+    def test_bengali_inverse_trigonometry_and_radicals_are_verbalized(self):
+        spoken = self.engine.prepare_text("y = tan⁻¹(√(1+x²))")
+        self.assertIn("ট্যান ইনভার্স", spoken)
+        self.assertIn("বর্গমূল", spoken)
+        self.assertIn("ওয়াই", spoken)
+        self.assertIn("এক্স এর বর্গ", spoken)
+        self.assertIn("সমান", spoken)
+
+    def test_plain_bengali_prose_is_not_rewritten_as_formula(self):
+        sentence = "প্রথমে x এবং y অক্ষের ধারণাটি বুঝে নিই।"
+        self.assertEqual(self.engine.prepare_text(sentence), sentence)
+
+    def test_english_math_narration_keeps_english_normalization(self):
+        self.assertEqual(self.engine.prepare_text("x = 2", "english"), "x  equals  2")
+
     def test_cache_key_uses_sha256_and_returns_cached_audio(self):
         fake = Path(self.temp.name) / "fake.mp3"
         fake.write_bytes(b"ID3-fake-audio")
