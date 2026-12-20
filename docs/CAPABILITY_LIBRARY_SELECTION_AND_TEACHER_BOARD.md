@@ -1,0 +1,103 @@
+# Capability-level library selection and teacher board rhythm
+
+## Why this change was needed
+
+The old `/api/health/libraries` response was a package inventory only. It could say
+that a distribution was discoverable, but it could not tell which real engine
+capability imports it. The task planner also described a selected capability,
+but did not expose the adapter package selected by that capability.
+
+The lesson player already reveals complete spoken words on browser speech
+boundary events. However, the lesson prompt did not strictly require one
+vocabulary word, its pronunciation and its meaning to be completed before the
+next word appeared. A general prompt asking for a natural teacher voice was
+not enough.
+
+## Capability-to-library policy
+
+`src/engines/capability_library_policy.py` maps only packages that are actually
+used by the named capability implementation. It uses `find_spec` for
+lightweight discoverability checks and never imports, downloads or installs a
+package. The subject engine remains responsible for lazy importing the adapter
+only when its capability executes.
+
+Current mapped adapters include:
+
+| Subject capability | Package | Why it is selected |
+|---|---|---|
+| Mathematics: `linear_algebra`, `symbolic_calculus` | SymPy | Exact matrix and symbolic operations |
+| Mathematics: `numerical_ode` | SciPy | Numerical initial-value ODE solving |
+| Chemistry: `molecule_analysis` | RDKit | Molecular graph and descriptors |
+| Chemistry: `reaction_balance` | ChemPy | Stoichiometric reaction balancing |
+| Chemistry: `chemical_equilibrium` | Cantera | Gas-phase thermochemical equilibrium |
+| Biology: `dna_translation`, `dna_sequence_analysis` | Biopython | Genetic-code translation and sequence operations |
+| Physics: `unit_conversion` | Pint | Unit conversion and dimensionality |
+| Statistics: `one_sample_t_test`, `hypothesis_test`, `probability_distribution` | SciPy | Statistical tests and distribution functions |
+| Statistics: `ordinary_least_squares` | statsmodels | OLS inference and diagnostics |
+| Astronomy: `celestial_coordinate_transform` | Astropy | Coordinate-frame transformations |
+| Astronomy: `tle_satellite_observation` | Skyfield | TLE propagation and topocentric observation |
+| Geography: `planar_polygon_topology` | Shapely | Planar polygon topology |
+| Music: `music_chord_analysis` | music21 | Note spelling and chord analysis |
+| Computer Science: `sql_static_analysis` | SQLGlot | SQL dialect parsing and AST inspection |
+
+The DNA sequence-analysis adapter has a bounded standard-library fallback;
+its policy therefore marks Biopython optional. DNA translation requires
+Biopython. SQL static analysis parses SQL only and never executes it. A
+capability without a mapped external package is not automatically missing a
+library: standard-library algorithms can be the correct implementation
+(e.g. Python AST analysis, number-base conversion, MIDI equal-temperament
+frequency calculation and basic descriptive statistics).
+
+The policy deliberately does not claim that all 25 subject engines use all
+libraries in the catalogue. Only verified capability-to-import relationships
+are listed. New mappings require inspection of the actual handler and tests.
+
+## Runtime reporting and execution
+
+- `library_readiness(subject)` now reports both package inventory and
+  `capability_integrations`, including the package, purpose, worker location,
+  whether it is required, and whether it is discoverable in this runtime.
+- `ExecutionOrchestrator` attaches `library_selection` to the exact subject
+  capability execution. The lesson context therefore carries the selected
+  adapter status alongside the computation result.
+- A missing required package is reported as unavailable by the capability
+  handler; no silent substitution with an unrelated library is allowed.
+- Optional fallback status is explicit. Package discoverability and successful
+  execution are not accuracy certification.
+- No automatic package installation occurs. Optional packages belong in the
+  appropriate isolated worker dependency profile.
+
+## Teacher-style board sequence
+
+`AIEngine` now adds an explicit board-rhythm instruction to every lesson:
+write one small concept or calculation transformation, say it, explain why it
+matters, then move to the next item.
+
+For English/Bangla vocabulary and pronunciation requests, the lesson contract
+is stricter: every step contains exactly one target word. The board must show
+the word alone on line one, pronunciation on line two, meaning on line three,
+and may add one example on line four. The spoken explanation says the word,
+pronounces it slowly, then explains its meaning before the next step starts.
+IPA is used only when the model is confident; otherwise it must label an
+approximate pronunciation rather than invent phonetics.
+
+A deterministic validator rejects a vocabulary step if it contains multiple
+headwords, lacks a pronunciation or meaning line, or does not say the target
+word. This check runs in both streamed and non-streamed lesson generation.
+It does not attempt to judge accent quality or phonetic correctness; those
+still need human listening review.
+
+## Verification
+
+- `tests/test_capability_library_policy.py` checks selected, missing,
+  optional-fallback and unmapped capability cases.
+- `tests/test_library_readiness.py` checks the capability integration report.
+- `tests/test_teacher_board_rhythm.py` checks the prompt instructions and
+  rejects malformed word/pronunciation board entries.
+- Browser speech boundary behavior remains covered by
+  `e2e/production-lesson.spec.ts` and `web/tests/lesson-voice.test.mjs`.
+
+This is a focused improvement, not a claim that every library or every lesson
+is now fully integrated. The next audit should expand the verified mapping
+across the remaining subject engines and test each actual handler against
+independent domain references.
