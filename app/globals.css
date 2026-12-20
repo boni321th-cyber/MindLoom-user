@@ -158,6 +158,6 @@ button:disabled{opacity:.48;cursor:not-allowed}
 body{font-family:"Inter","Noto Sans Bengali","Hind Siliguri",Arial,sans-serif;font-optical-sizing:auto}
 :lang(bn),[lang="bn"]{font-family:"Noto Sans Bengali","Hind Siliguri","Inter",sans-serif}
 .line-body p{font-family:"Inter","Noto Sans Bengali","Hind Siliguri",sans-serif;font-weight:400;line-height:2.05;letter-spacing:0}
-.line-body pre{font-family:"Inter","Noto Sans Bengali","Hind Siliguri",ui-monospace,monospace;font-variant-numeric:lining-nums tabular-nums}
+.line-body pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Noto Sans Bengali","Hind Siliguri",monospace;font-variant-numeric:lining-nums tabular-nums}
 .stage-chat-toggle{position:absolute;top:14px;left:14px;z-index:20;background:rgba(255,255,255,.92);box-shadow:0 2px 12px rgba(25,45,32,.08)}
 .teaching-stage{position:relative}
