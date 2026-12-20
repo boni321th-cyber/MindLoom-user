@@ -100,11 +100,12 @@ CREATE POLICY lesson_messages_insert_own
   ON public.lesson_conversation_messages FOR INSERT TO authenticated
   WITH CHECK (
     (SELECT auth.uid()) = student_id
+    AND role = 'user'
+    AND reply_to_message_id IS NULL
     AND EXISTS (
       SELECT 1 FROM public.lesson_conversations c
       WHERE c.id = conversation_id AND c.student_id = (SELECT auth.uid())
     )
-    AND (reply_to_message_id IS NULL OR role = 'assistant')
   );
 
 COMMENT ON TABLE public.lesson_conversations IS
