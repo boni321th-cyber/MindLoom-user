@@ -3,7 +3,8 @@ from importlib.util import find_spec
 
 from src.engines.english_engine import _arpabet_to_ipa, _word_pronunciation as english_pronunciation
 from src.engines.bangla_engine import _word_pronunciation as bangla_pronunciation
-from src.engines.global_core import GlobalCore\nfrom src.engines.output_validator import EngineOutputValidator
+from src.engines.global_core import GlobalCore
+from src.engines.output_validator import EngineOutputValidator
 
 
 class EnglishPronunciationTests(unittest.TestCase):
