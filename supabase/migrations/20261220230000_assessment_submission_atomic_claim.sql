@@ -18,8 +18,7 @@ BEGIN
   SET submitted_at = now()
   WHERE id = p_question_id
     AND student_id = p_student_id
-    AND submitted_at IS NULL
-;
+    AND submitted_at IS NULL;
 
   IF NOT FOUND THEN
     RETURN jsonb_build_object('already_submitted', true);
