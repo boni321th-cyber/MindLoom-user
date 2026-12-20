@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
+import { createLessonSpeechController } from "../web/src/app/lesson-voice.mjs";
 
 type LessonStep = { say: string; draw?: { content?: string; expression?: string } };
 type Lesson = {
@@ -60,6 +61,7 @@ export default function Home() {
   const [speed, setSpeed] = useState(4.2);
   const speedRef = useRef(speed);
   speedRef.current = speed;
+  const speechControllerRef = useRef<ReturnType<typeof createLessonSpeechController> | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -143,6 +145,21 @@ export default function Home() {
     return () => { active = false; subscription.unsubscribe(); };
   }, [sb]);
 
+  // One speech controller owns voice selection, utterance lifecycle, and pause/resume.
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) return;
+    const controller = createLessonSpeechController(
+      window.speechSynthesis,
+      (text) => new SpeechSynthesisUtterance(text),
+      { onError: (message) => setError(message) },
+    );
+    speechControllerRef.current = controller;
+    return () => {
+      controller.dispose();
+      speechControllerRef.current = null;
+    };
+  }, []);
+
   // Reset the writing position only when the lesson step changes, never on pause/resume.
   useEffect(() => {
     visibleCharsRef.current = 0;
@@ -166,10 +183,8 @@ export default function Home() {
   // Browser speech can pause/resume the same utterance instead of canceling and replaying it.
   useEffect(() => {
     pausedRef.current = paused;
-    if ("speechSynthesis" in window) {
-      if (paused) window.speechSynthesis.pause();
-      else if (playing) window.speechSynthesis.resume();
-    }
+    if (paused) speechControllerRef.current?.pause();
+    else if (playing) speechControllerRef.current?.resume();
     if (paused || !pendingAdvanceRef.current) return;
 
     const formula = current?.draw?.content || current?.draw?.expression || "";
@@ -212,7 +227,8 @@ export default function Home() {
       else advance();
     };
 
-    if (!("speechSynthesis" in window)) {
+    const controller = speechControllerRef.current;
+    if (!controller) {
       const words = current.say.trim().split(/\s+/).filter(Boolean).length;
       const duration = Math.min(15000, Math.max(1800, words * 420 * (speed / 2.2)));
       const timer = globalThis.setTimeout(finishStep, duration);
@@ -223,23 +239,18 @@ export default function Home() {
       };
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(current.say);
-    utterance.lang = /[\u0980-\u09FF]/.test(current.say) ? "bn-BD" : "en-US";
-    utterance.rate = Math.max(0.55, Math.min(1.15, 0.88 * Math.sqrt(2.2 / speedRef.current)));
-    utterance.onend = finishStep;
-    utterance.onerror = (event) => {
-      if (cancelled || event.error === "canceled" || event.error === "interrupted") return;
-      setError("ভয়েস চালানো যায়নি। আবার চেষ্টা করো।");
-      setPlaying(false);
-    };
-    window.speechSynthesis.speak(utterance);
+    controller.speak(current, {
+      rate: Math.max(0.55, Math.min(1.15, 0.88 * Math.sqrt(2.2 / speedRef.current))),
+      onEnd: finishStep,
+      onError: () => {
+        if (cancelled) return;
+        setPlaying(false);
+      },
+    });
     return () => {
       cancelled = true;
-      utterance.onend = null;
-      utterance.onerror = null;
       if (writingTimer) globalThis.clearTimeout(writingTimer);
-      window.speechSynthesis.cancel();
+      controller.stop();
     };
   }, [step, playing, current?.say, total]);
 
