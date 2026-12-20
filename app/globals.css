@@ -173,3 +173,16 @@ body{font-family:"Inter","Noto Sans Bengali","Hind Siliguri",Arial,sans-serif;fo
 
 .context-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin:0 0 8px;border-radius:8px;background:#eef4ee;color:#42624a;font-size:11px;line-height:1.5}
 .context-chip button{border:0;background:transparent;color:#42624a;text-decoration:underline;cursor:pointer;font:inherit;white-space:nowrap}
+
+/* Persistent class clarification: readable transcript without card-heavy layout. */
+.conversation-history{margin:18px 14px 22px;padding-top:14px;border-top:1px solid var(--line)}
+.conversation-history .section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.conversation-message{max-width:96%;margin:10px 0;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+.conversation-message>span{display:block;margin-bottom:4px;font-size:10px;font-weight:700;color:#65756a}
+.conversation-message p{margin:0;white-space:pre-wrap}
+.learner-message{margin-left:auto;background:#edf3ee;color:#23392a}
+.teacher-message{margin-right:auto;background:#f6f7f5;color:#243128}
+.conversation-pending{font-size:11px;color:var(--muted);padding:6px 10px}
+.return-board-button{position:absolute;top:14px;right:18px;z-index:20;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.94);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.return-board-button:hover{background:#f2f5f1}
+@media(max-width:680px){.conversation-history{margin:12px 10px 18px}.conversation-message{font-size:11px;padding:9px 10px}.return-board-button{top:12px;right:12px;font-size:11px;padding:7px 9px}}
