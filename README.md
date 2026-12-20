@@ -2238,3 +2238,7 @@ The API now calls this single RPC rather than performing a separate quota reques
 **Unverified database behavior:** the migration and pgTAP test have not been executed against PostgreSQL/Supabase because the repository still lacks a reproducible baseline schema and local Supabase configuration (see the preceding schema audit). Unit tests mock the RPC response; they do not prove PostgreSQL compilation, lock behavior, transaction rollback or RLS isolation.
 
 **Remaining concurrency limit:** this change prevents duplicate quota debits and duplicate learner-message inserts for a retried client ID. It does not yet claim exactly-once AI generation: two requests can still both pass the post-insert assistant-reply check before either provider response is stored. A separate durable generation-claim/lease protocol is needed before claiming duplicate provider calls are prevented. No live provider or load test was run.
+
+### Follow-up CI correction (2026-12-20)
+
+The first CI run after the atomic-RPC test addition failed because two tests still called `_submit_lesson_conversation_message` with the previous four-argument signature. Both test calls were corrected to the current three-argument helper contract. The subsequent GitHub Actions run `50647045459` completed successfully: unit tests and the Next.js production build passed. The optional topic benchmark remained skipped. This validates the Python/frontend changes only; it does not execute the PostgreSQL migration or establish database-level concurrency guarantees.
