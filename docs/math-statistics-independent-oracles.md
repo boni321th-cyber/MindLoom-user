@@ -40,3 +40,5 @@ manifest capabilities, inputs, numerical edge cases, or model assumptions.
 - The OLS implementation referenced an undefined `_number` helper while converting predictor values. It now reuses the existing finite numeric-list validator for each predictor row, preserving the same finite-number and boolean rejection contract. The independent normal-equation fixture exercises the production capability and would fail on the previous NameError.
 
 - The first OLS oracle run then exposed a second undefined name in the residual-standard-error diagnostic (`math.sqrt` was used although only `sqrt` was imported). The implementation now calls the imported function. The independent OLS test checks this diagnostic against (√(10/3)), so this path cannot silently remain untested.
+
+- The OLS output finite-value guard also referenced `math.isfinite` without importing the `math` module. It now uses the already imported `isfinite` function. Together, the OLS oracle caught three separate undefined-name defects in one previously unverified path.
