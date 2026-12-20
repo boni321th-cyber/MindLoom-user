@@ -125,3 +125,7 @@ the target word, pronunciation and meaning while the corresponding spoken
 explanation progresses. Neural MP3 time updates provide approximate timing,
 not phoneme-level alignment; human listening QA remains necessary for exact
 pronunciation timing and accent quality.
+
+The vocabulary board validator expects explicit `উচ্চারণ:` / `Pronunciation:`
+and `অর্থ:` / `Meaning:` labels. The prompt now states these exact labels
+so the generated board contract and deterministic validator agree.
