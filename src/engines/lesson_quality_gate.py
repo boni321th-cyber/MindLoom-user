@@ -26,11 +26,12 @@ def is_usable_generated_lesson(value: Any) -> bool:
             return False
         if not isinstance(draw, dict):
             return False
-        if draw.get("type", "text") not in {"text", "graph"}:
+        kind = draw.get("type", "text")
+        if not isinstance(kind, str) or kind not in {"text", "graph"}:
             return False
         if not isinstance(draw.get("content", ""), str):
             return False
-        if draw.get("type") == "graph" and (
+        if kind == "graph" and (
             not isinstance(draw.get("expression"), str)
             or not draw["expression"].strip()
         ):
