@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
-import { createLessonSpeechController } from "../web/src/app/lesson-voice.mjs";
+import { createLessonSpeechController } from "lesson-voice";
 
 type LessonStep = { say: string; draw?: { content?: string; expression?: string } };
 type Lesson = {
