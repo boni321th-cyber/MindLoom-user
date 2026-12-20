@@ -20,4 +20,7 @@ declare module "lesson-voice" {
     text: string,
     current?: number,
   ): number;
+
+  export function nextTextUnitEnd(text: string, current?: number): number;
+  export function countRemainingTextUnits(text: string, current?: number): number;
 }
