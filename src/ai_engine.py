@@ -354,7 +354,7 @@ class AIEngine:
       5. a warning about the common mistake
       6. a one-line recap
       7. one practice question
-    Every step still has exactly one 'say' (1-2 spoken sentences) and one 'draw'.
+    Every step still has exactly one 'say' (2-3 short spoken sentences) and one 'draw'.
     """
     def __init__(self):
         self.api_key = os.getenv("GROQ_API_KEY", "")
@@ -376,8 +376,9 @@ class AIEngine:
     def _level_rules(self, level: str) -> str:
         lo, hi = _STEP_RANGE.get(level, _STEP_RANGE["beginner"])
         common = (
-            "TEACHING RULES FOR EVERY STEP: before any calculation or action, say WHY you are doing it, "
-            "not only what you do. Name the idea in plain words. The last step must give the student one "
+            "TEACHING RULES FOR EVERY STEP: explain WHY before HOW; before any calculation or action, say why you are doing it, "
+            "not only what you do. Name the idea in plain words, then explain the cause or reasoning in a patient, unhurried way. "
+            "Keep one small connected idea in each step; never rush through a chain of reasoning. The last step must give the student one "
             "practice question to try (still exactly one say and one draw) and must NOT reveal its answer. "
         )
         levels = {
@@ -436,7 +437,7 @@ class AIEngine:
             system = (
                 "You are a rigorous subject-matter expert and educator. Adapt depth and terminology to the "
                 "student's stated level and actual subject; do not assume a country, curriculum, grade, or exam board. "
-                "Explain clearly so beginners can understand. Write every say value in Bengali script, in a warm conversational spoken style like a "
+                "Explain clearly so beginners can understand. Teach patiently and unhurriedly, pausing conceptually between ideas. Write every say value in Bengali script, in a warm conversational spoken style like a "
                 "teacher talking to one student (short sentences, small connecting words such as আচ্ছা, দেখো, তাহলে), "
                 "using Bengali digits, and phrase maths the way a teacher says it aloud so a text-to-speech voice reads "
                 "it correctly. The draw content is the text written on the board. Output strictly valid JSON "
@@ -446,7 +447,7 @@ class AIEngine:
             system = (
                 "You are a rigorous subject-matter expert and educator. Adapt depth and terminology to the "
                 "student's stated level and actual subject; do not assume a country, curriculum, grade, or exam board. "
-                "Explain clearly so beginners can understand. Write every say value in clear, warm, spoken English, like a teacher talking to one student, and phrase maths the "
+                "Explain clearly so beginners can understand. Teach patiently and unhurriedly, pausing conceptually between ideas. Write every say value in clear, warm, spoken English, like a teacher talking to one student, and phrase maths the "
                 "way a teacher says it aloud so a text-to-speech voice reads it correctly. The draw content is the text "
                 "written on the board. Output strictly valid JSON following the exact rules."
             )
@@ -504,9 +505,9 @@ LEARNING-SCIENCE RULES (apply when the requested task is teaching or explanation
 
 STRICT RULES:
 1. Each step MUST contain exactly one "say" and one "draw".
-2. "say" MUST be maximum 1-2 sentences, written for natural spoken delivery rather than formal written prose. Use a warm, calm, confident teacher voice with conversational Bangladeshi Bengali phrasing when the language is Bengali; use natural sentence rhythm, clear clauses and ordinary punctuation. Avoid robotic announcements, repeated transition fillers, slash-heavy wording, long parenthetical phrases, semicolon chains, and reading symbols aloud when a spoken mathematical phrase is clearer. Keep textbook terminology accurate, but explain it as a real teacher would say it aloud. Never mention step numbers.
+2. "say" MUST contain 2-3 short, complete sentences for each teaching step (the final practice question may be one sentence), written for natural spoken delivery rather than formal written prose. Use a warm, calm, confident teacher voice with conversational Bangladeshi Bengali phrasing when the language is Bengali; use natural sentence rhythm, clear clauses and ordinary punctuation. The first sentence introduces the single idea or states WHY it matters; the next sentence explains WHY it works or HOW it follows; use a third sentence only for a concrete example, check or necessary nuance. Do not merely name a concept and move on. Avoid robotic announcements, repeated transition fillers, slash-heavy wording, long parenthetical phrases, semicolon chains, and reading symbols aloud when a spoken mathematical phrase is clearer. Keep textbook terminology accurate, but explain it as a real teacher would say it aloud. Never mention step numbers.
 3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on blackboard".
-   The board text is what the teacher writes: formulas, key words, a small table, one worked line. Use at most 4
+   The board text is what the teacher writes: formulas, key words, a small table, one worked line. Reveal only the current step at a time in the player; keep each board entry concise but meaningful. For derivations, show the intermediate line and do not skip the reason for a transformation. Use at most 4
    short lines separated by \n, and do not copy the "say" sentence onto the board.
    ONLY for a step that shows the graph of a function of x, use "type": "graph" with "expression" (Python syntax,
    variable x, for example x**2 - 3*x + 2), numbers "xmin" and "xmax", and a short "content" caption. Use at most 2
