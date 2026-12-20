@@ -81,7 +81,13 @@ _ARPABET_TO_IPA = {
 
 
 def _arpabet_to_ipa(phones):
+    """Convert CMU ARPAbet to IPA, placing stress before the stressed syllable onset."""
     ipa = []
+    pending_onset = []
+    vowel_symbols = {
+        "AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER",
+        "EY", "IH", "IY", "OW", "OY", "UH", "UW",
+    }
     for phone in phones:
         match = re.fullmatch(r"([A-Z]+)([012]?)", phone)
         if not match:
@@ -90,16 +96,25 @@ def _arpabet_to_ipa(phones):
         phoneme = _ARPABET_TO_IPA.get(symbol)
         if phoneme is None:
             return None
-        # Unstressed AH is schwa; stress marks are attached to vowels.
-        if symbol == "AH" and stress == "0":
-            phoneme = "ə"
+        if symbol not in vowel_symbols:
+            pending_onset.append(phoneme)
+            continue
+
+        # Stress is a syllable-level feature. Buffer consonants since the
+        # previous vowel so the marker appears before the onset (e.g.
+        # HH AH0 L OW1 -> həˈloʊ, not həlˈoʊ).
         if stress == "1":
             ipa.append("ˈ")
         elif stress == "2":
             ipa.append("ˌ")
+        ipa.extend(pending_onset)
+        pending_onset.clear()
+        if symbol == "AH" and stress == "0":
+            phoneme = "ə"
         ipa.append(phoneme)
-    return "".join(ipa)
 
+    ipa.extend(pending_onset)
+    return "".join(ipa)
 
 def _word_pronunciation(p):
     raw_words = p.get("words")
