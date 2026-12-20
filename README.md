@@ -2169,3 +2169,10 @@ The lesson composer no longer clears the active lesson before requesting a clari
 - The workspace's recent-lessons list now opens saved lessons. If a conversation exists, the board restores the most recent assistant teaching board while keeping the original lesson available through the return-to-original-board action.
 - Conversation history endpoints now request the newest 30 messages in descending database order and reverse them before returning, avoiding an oldest-30 truncation bug.
 - The core GitHub Actions workflow now listens to pushes on `quality/**` branches and its FastAPI route smoke check includes the new conversation and lesson-restore endpoints. A run for the current commit has not yet appeared in GitHub Actions; no test/build result is claimed.
+
+### Conversation creation and replay safeguards (2026-12-20)
+
+- A database uniqueness constraint now permits only one persistent clarification thread per `(lesson_session_id, student_id)`. Conversation creation uses PostgREST conflict-ignore and reloads the existing thread, preventing ordinary duplicate clicks from creating parallel threads for the same lesson.
+- User message IDs are unique per conversation; assistant replies have a unique `reply_to_message_id`. The API compares a replay's message text and selected context before treating it as the same request.
+- The API restores only the latest 30 messages and sends at most 12 recent messages through a bounded prompt. This is a bounded context window, not unlimited memory.
+- Concurrent provider-generation races for the same message have not yet been load-tested; database uniqueness prevents duplicate persisted replies, but it does not prove duplicate provider calls cannot occur under simultaneous requests.
