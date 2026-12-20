@@ -75,6 +75,7 @@ test("production app starts with an empty board and renders the streamed lesson"
   await expect(page.locator(".chalkboard")).toHaveCount(0);
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
+  await expect(page.locator(".play-control")).toHaveText("বিরতি");
   await expect(page.locator(".board-line")).toHaveCount(1);
   await page.waitForFunction(() => Boolean((window as unknown as { __mindloomUtterance?: unknown }).__mindloomUtterance));
   await page.evaluate((charLength) => {
@@ -109,6 +110,7 @@ test("real Chromium speech boundary events advance the production board text", a
   await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled))).toBe(true);
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
+  await expect(page.locator(".play-control")).toHaveText("বিরতি");
   await page.waitForFunction(() => Boolean((window as unknown as { __mindloomUtterance?: unknown }).__mindloomUtterance));
   const firstWordLength = say.indexOf(" ");
   await page.evaluate((charLength) => {
@@ -147,6 +149,7 @@ test("production audio timeupdate events synchronize caption writing in Chromium
   await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled))).toBe(true);
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
+  await expect(page.locator(".play-control")).toHaveText("বিরতি");
   await page.waitForFunction(() => Boolean((window as unknown as { __mindloomAudio?: unknown }).__mindloomAudio));
   await page.evaluate(() => {
     const audio = (window as unknown as { __mindloomAudio: { currentTime: number; ontimeupdate?: () => void } }).__mindloomAudio;
