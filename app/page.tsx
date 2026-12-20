@@ -310,7 +310,7 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ question: context
-          ? `শিক্ষার্থীর বর্তমান পাঠের নির্দিষ্ট অংশ:\n${context.say.slice(0, 3500)}\n${context.draw ? `বোর্ডে লেখা:\n${context.draw.slice(0, 1200)}\n` : ""}শিক্ষার্থীর নতুন প্রশ্ন/অনুরোধ:\n${questionText.trim().slice(0, 2500)}\n\nশুধু এই নির্দিষ্ট ধারণাটির উত্তর দাও। আগের পুরো ক্লাস আবার শুরু করবে না। প্রয়োজন হলে একেবারে সহজ ভিত্তি থেকে বোঝাও, তারপর নতুন একটি ছোট উদাহরণ দাও।` : questionText.trim(), subject: selectedSubject }),
+          ? `শিক্ষার্থীর বর্তমান পাঠের নির্দিষ্ট অংশ:\n${context.say.slice(0, 2200)}\n${context.draw ? `বোর্ডে লেখা:\n${context.draw.slice(0, 700)}\n` : ""}শিক্ষার্থীর নতুন প্রশ্ন/অনুরোধ:\n${questionText.trim().slice(0, 1800)}\n\nশুধু এই নির্দিষ্ট ধারণাটির উত্তর দাও। আগের পুরো ক্লাস আবার শুরু করবে না। প্রয়োজন হলে একেবারে সহজ ভিত্তি থেকে বোঝাও, তারপর নতুন একটি ছোট উদাহরণ দাও।` : questionText.trim(), subject: selectedSubject }),
       });
       const data: Lesson = await response.json();
       if (!response.ok || !data.ok || !data.lesson?.steps?.length) {
@@ -483,6 +483,7 @@ export default function Home() {
 
         <footer className="chat-footer">
           <form className="composer" onSubmit={ask}>
+            {followUpContext && <div className="context-chip"><span>বর্তমান ক্লাসের নির্বাচিত অংশ নিয়ে প্রশ্ন</span><button type="button" onClick={() => setFollowUpContext(null)}>প্রসঙ্গ বাদ দাও</button></div>}
             <textarea id="question" maxLength={6000} value={question}
               onChange={(event) => setQuestion(event.target.value)}
               placeholder="এখানে বার্তা লিখুন…"
@@ -565,7 +566,7 @@ export default function Home() {
               </div>
               <div className="lesson-actions">
                 {lesson.session?.status !== "completed" && lesson.session && <button className="control-button finish-control" onClick={() => void complete()}>পাঠ সম্পন্ন</button>}
-                {lesson.session && session && <button className="control-button" disabled={quizBusy} onClick={() => void generateQuiz()}>{quizBusy ? "তৈরি হচ্ছে…" : "অনুশীলনী"}</button>}
+                {lesson.session && session && <button className="control-button" disabled={quizBusy} onClick={() => void generateQuiz()}>{quizBusy ? "তৈরি হচ্ছে…" : "ইচ্ছা হলে অনুশীলন"}</button>}
                 <button type="button" className="control-button" onClick={() => setReflectionOpen((value) => !value)}>নিজের ভাষায় বলি · ঐচ্ছিক</button>
               </div>
             </div>
