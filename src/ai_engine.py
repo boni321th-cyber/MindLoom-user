@@ -117,8 +117,10 @@ def _board_rhythm_guidance(subject: str, topic: str) -> str:
             "its pronunciation on line two; its meaning on line three; optionally one short example on line four. "
             "In the spoken say, say the target word naturally, pronounce it slowly and clearly, then explain its meaning "
             "and give one short natural example. Complete that word and pronunciation before the next step introduces "
-            "another word. Do not dump a vocabulary list on the board. Use IPA only if certain; otherwise give a clearly "
-            "labelled syllable breakdown or approximate Bengali pronunciation. Never invent phonetics."
+            "another word. The final practice step must keep one previously taught word with its pronunciation and "
+            "meaning on the board, then ask one short question about that word without revealing the answer. "
+            "Do not dump a vocabulary list on the board. Use IPA only if certain; otherwise give a clearly labelled "
+            "syllable breakdown or approximate Bengali pronunciation. Never invent phonetics."
         )
     return (
         "TEACHER'S BOARD RHYTHM (mandatory): Write one small meaningful unit at a time, as a real teacher would. "
