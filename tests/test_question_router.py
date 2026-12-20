@@ -119,7 +119,7 @@ class QuestionRouterTests(unittest.TestCase):
             '"engine_capability":"word_pronunciation",'
             '"engine_payload":{"word":"ভালো","dialect":"ben-Beng-east"}}'
         )
-        result = QuestionRouter(ai).understand("বাংলা শব্দ ভালো-এর উচ্চারণ কী?")
+        result = QuestionRouter(ai).understand("বাংলা শব্দ ভালো-এর উচ্চারণ কী? Use ben-Beng-east dialect.")
         self.assertTrue(result["ok"])
         self.assertEqual(result["engine_capability"], "word_pronunciation")
         self.assertEqual(result["engine_payload"]["word"], "ভালো")
