@@ -1,6 +1,6 @@
 begin;
 
-select plan(14);
+select plan(15);
 
 select has_table('public', 'lesson_conversations',
   'lesson conversation table exists');
@@ -46,8 +46,16 @@ select ok(exists (
   where schemaname = 'public'
     and tablename = 'lesson_conversations'
     and policyname = 'lesson_conversations_insert_own'
-    and position('auth.uid()' in coalesce(with_check, '')) > 0
-), 'conversation creation policy checks the authenticated owner');
+    and position('owns_lesson_session' in coalesce(with_check, '')) > 0
+), 'conversation creation policy delegates to the owner-check function');
+
+select ok(exists (
+  select 1 from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'private' and p.proname = 'owns_lesson_session'
+    and p.prosecdef
+    and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=%'
+), 'cross-table owner check is a pinned security-definer function');
 
 select ok(exists (
   select 1 from pg_indexes
