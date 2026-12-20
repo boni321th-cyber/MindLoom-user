@@ -41,6 +41,26 @@ export function countRemainingTextUnits(text, current = 0) {
 }
 
 
+export function boardTextProgressFromSpeech(speechText, boardText, speechProgress, current = 0) {
+  if (typeof speechText !== "string" || typeof boardText !== "string" || !boardText.length) {
+    return Number.isFinite(current) ? Math.max(0, Math.trunc(current)) : 0;
+  }
+  const speechUnits = countRemainingTextUnits(speechText, 0);
+  const remainingSpeechUnits = countRemainingTextUnits(speechText, speechProgress);
+  const spokenUnits = Math.max(0, speechUnits - remainingSpeechUnits);
+  const boardUnits = countRemainingTextUnits(boardText, 0);
+  if (!speechUnits || !boardUnits || !spokenUnits) return Math.max(0, Math.trunc(current || 0));
+  const targetUnits = Math.min(boardUnits, Math.ceil(spokenUnits * boardUnits / speechUnits));
+  let position = 0;
+  for (let index = 0; index < targetUnits; index += 1) {
+    const next = nextTextUnitEnd(boardText, position);
+    if (next <= position) break;
+    position = next;
+  }
+  return Math.max(Number.isFinite(current) ? Math.max(0, Math.trunc(current)) : 0, position);
+}
+
+
 export function spokenTextProgress(event, text, current = 0) {
   if (typeof text !== "string" || !text.length || !event || typeof event !== "object") {
     return Math.max(0, Number.isFinite(current) ? current : 0);
