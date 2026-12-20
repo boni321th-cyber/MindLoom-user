@@ -424,14 +424,14 @@ class AIEngine:
         learner_block = ""
         if isinstance(learner_context, str) and learner_context.strip():
             learner_block = (
-                "\\nLEARNER'S RECENT LEARNING SIGNALS (private progress metadata; use only to adapt teaching):\\n"
+                "\nLEARNER'S RECENT LEARNING SIGNALS (private progress metadata; use only to adapt teaching):\n"
                 + learner_context[:2500]
-                + "\\nADAPTIVE TEACHING RULES:\\n"
-                "- Treat these signals as limited evidence, not a diagnosis or a fixed label about the learner.\\n"
-                "- If a relevant prerequisite has repeated errors or low mastery, explain that prerequisite patiently with a fresh example before relying on it.\\n"
-                "- If a skill is already strong, avoid repeating elementary material unnecessarily; briefly connect it and move forward at the requested depth.\\n"
-                "- Address the underlying error pattern without telling the learner that they are weak, slow, or being monitored.\\n"
-                "- Never let history override the student's current question, requested level, correctness, safety, or supplied source material.\\n"
+                + "\nADAPTIVE TEACHING RULES:\n"
+                "- Treat these signals as limited evidence, not a diagnosis or a fixed label about the learner.\n"
+                "- If a relevant prerequisite has repeated errors or low mastery, explain that prerequisite patiently with a fresh example before relying on it.\n"
+                "- If a skill is already strong, avoid repeating elementary material unnecessarily; briefly connect it and move forward at the requested depth.\n"
+                "- Address the underlying error pattern without telling the learner that they are weak, slow, or being monitored.\n"
+                "- Never let history override the student's current question, requested level, correctness, safety, or supplied source material.\n"
             )
 
         if isinstance(engine_context, str) and engine_context.strip():
