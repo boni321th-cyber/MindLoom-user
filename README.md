@@ -2287,3 +2287,27 @@ The feature branch was found to be five commits behind `main`. Before treating t
 - Added regression tests for guest and authenticated buckets, spoofed X-Forwarded-For handling, fail-closed behavior, and assessment-question reuse. Existing guest/student access tests now mock the rate-limit gate explicitly.
 
 **Deployment prerequisite:** apply the rate-limit migration before enabling the default `enforce` mode in a live environment. The feature branch's Supabase migration set is still not independently reproducible from a clean checkout, and no live database migration was applied as part of this work.
+
+
+## Incremental lesson generation, board writing and voice (2026-12-20)
+
+### Root cause
+
+The previous `POST /api/lesson` path waited for `AIEngine.generate_lesson()` to return the complete JSON lesson before the browser could begin playback. The board player then revealed those already-generated steps. That was progressive *playback*, not progressive *generation*.
+
+### Implemented path
+
+- Added `POST /api/lesson/stream` using Server-Sent Events (SSE). The existing JSON endpoint remains available for backward compatibility.
+- The Groq chat-completion request now uses its supported `stream=True` mode and JSON-object output. A streaming parser identifies each complete JSON step object as soon as the provider emits it; it does not split partial sentences or expose malformed JSON fragments.
+- Each step passes the same field normalization and optional source-note verification as the complete lesson before it is sent to the browser.
+- The API emits `meta`, then one `step` event per validated step, and finally `done` with lesson/session metadata. The full validated lesson is persisted once after generation completes; the final event does not resend the complete step array.
+- The provider concurrency lease is held for the entire streamed response, not merely until the HTTP stream object is created. Provider-reported usage is recorded from the final usage chunk.
+- The Next.js lesson player consumes the stream. It starts after the first complete step arrives, writes only the active step progressively, and speaks that same step through the lesson speech controller. It waits at the end of an available step if the next step has not arrived yet, then resumes when the next validated step is received. It stops after the final step.
+- If the browser disconnects, the stream stops accepting/persisting further generated steps when the worker reaches its next step boundary. Already completed provider work cannot be forcibly recalled.
+
+### Validation and limitations
+
+- Added tests for JSON step parsing across arbitrary token boundaries, braces/quotes inside narration strings, step delivery before the provider stream finishes, no fallback duplication after a visible step, SSE event ordering, and provider-capacity/usage accounting.
+- CI must still run against this commit. These tests use controlled mock provider chunks; they do not claim a live Groq request or real-device audio test.
+- This changes the initial lesson-generation route. Saved conversation follow-up replies still use the existing complete-response endpoint and have not yet been converted to incremental SSE delivery.
+- The provider generates one structured JSON stream; the application releases complete validated teaching steps progressively. It does not generate a new model request for every step, which avoids multiplying provider calls and quota consumption.
