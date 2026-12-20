@@ -390,7 +390,7 @@ class _LessonStepStreamParser:
                 if in_string:
                     if escaped:
                         escaped = False
-                    elif char == "\\\\":
+                    elif char == "\\":
                         escaped = True
                     elif char == '"':
                         in_string = False
@@ -878,6 +878,7 @@ Return strictly valid JSON matching this schema:
             system, prompt = self._build_prompt(subject, topic, voice_lang, level, reference, intent, engine_context, learner_context)
             budget = _TOKEN_BUDGET[level]
             for model_name in self.models:
+                streamed_steps = 0
                 try:
                     call = provider_call if callable(provider_call) else self.client.chat.completions.create
                     if callable(on_step):
@@ -970,6 +971,8 @@ Return strictly valid JSON matching this schema:
                     if e.__class__.__name__ == "HTTPException":
                         raise
                     print(f"[AIEngine Groq Attempt with {model_name} failed]: {e}")
+                    if callable(on_step) and streamed_steps:
+                        raise RuntimeError("streamed_lesson_generation_failed") from e
                     continue
 
         # Return an explicit failure marker, never a lesson-shaped placeholder.
