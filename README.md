@@ -158,6 +158,10 @@ A cross-layer audit found two fail-open behaviors and one orchestration boundary
 - Diagram review exceptions were treated as an empty problem list. The diagram could therefore look review-clean even when the automatic reviewer had not run. Reviewer failures now produce an explicit Bengali verification warning.
 - Cached diagram specs were revalidated but their original warnings were discarded. Cache reads now preserve only bounded, sanitized warning strings, so a review warning remains visible on later requests.
 - A subject engine exception or malformed return value could escape `GlobalCore.route` and fail the whole request. The core now returns a structured execution failure, validates the engine result contract, and keeps core-owned subject/version identity fields authoritative.
+- Graph generation previously replaced reversed, zero-width or excessively wide requested axes with default axes. It now rejects those invalid windows rather than silently plotting a different range; new properties check sampled quadratic values, roots and requested bounds.
+- Statistical domain properties now check that a Binomial(20, 0.3) PMF sums to one, its CDF is monotonic and bounded, and fractional discrete CDF inputs follow floor-event semantics.
+
+The repository's existing 200-case regression suite is concentrated in a subset of deterministic capabilities; the separate subject capability matrix checks representative execution across all 25 subject engines. These are complementary checks, not proof that every capability in every subject is factually correct.
 
 Regression tests cover warning persistence through the diagram cache and core behavior for exceptions, malformed outputs and attempted identity overrides. Structural checks and deterministic calculations still do not establish general factual accuracy; capabilities without an independent domain oracle remain marked `needs_review` by the output validator.
 
