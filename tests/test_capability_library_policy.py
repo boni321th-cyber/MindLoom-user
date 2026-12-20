@@ -121,6 +121,19 @@ class CapabilityLibraryPolicyTests(unittest.TestCase):
         self.assertEqual(geodesic["package"], "geographiclib")
         self.assertEqual(response["package"], "scipy")
 
+    def test_language_pronunciation_selects_dictionary_and_ipa_libraries(self):
+        with patch("src.engines.capability_library_policy.find_spec", return_value=object()):
+            english = capability_library_selection(
+                "english", "word_pronunciation", {"word": "hello"}
+            )
+            bangla = capability_library_selection(
+                "bangla", "word_pronunciation", {"word": "বাংলা"}
+            )
+        self.assertEqual(english["package"], "pronouncing")
+        self.assertEqual(bangla["package"], "epitran")
+        self.assertTrue(english["required"])
+        self.assertTrue(bangla["required"])
+
     def test_manifest_contains_only_capability_scoped_adapters(self):
         manifest = capability_library_manifest()
         self.assertGreaterEqual(len(manifest), 15)
