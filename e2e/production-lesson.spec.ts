@@ -13,6 +13,7 @@ const lessonEvents = (audio = false) => {
     `event: meta\ndata: ${JSON.stringify({ route })}\n\n`,
     `event: step\ndata: ${JSON.stringify({ step: first })}\n\n`,
     `event: step\ndata: ${JSON.stringify({ step: { say: secondSay, draw: { content: "F = 2 × 3 = 6 N" } } })}\n\n`,
+    `event: step\ndata: ${JSON.stringify({ step: { say: "শেষে ফলাফল যাচাই করি।", draw: { content: "একক: নিউটন (N)" } } })}\n\n`,
     `event: done\ndata: ${JSON.stringify({ lesson: { title: "বল ও ত্বরণ" }, route })}\n\n`,
   ].join("");
 };
@@ -69,7 +70,6 @@ async function submitQuestion(page: import("@playwright/test").Page) {
 
 test("production app starts with an empty board and renders the streamed lesson", async ({ page }) => {
   await installBrowserSpeechMock(page);
-  page.on("pageerror", (error) => console.log("BROWSER_PAGE_ERROR", error.message));
   await page.route("**/api/lesson/stream", (route) => route.fulfill({
     status: 200,
     contentType: "text/event-stream",
@@ -82,24 +82,8 @@ test("production app starts with an empty board and renders the streamed lesson"
   await expect(page.locator(".chalkboard")).toHaveCount(0);
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
-  console.log("BROWSER_RUNTIME", await page.evaluate(() => ({
-    stub: (window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled,
-    hasSpeech: "speechSynthesis" in window,
-    speechType: typeof window.speechSynthesis,
-    speakType: typeof window.speechSynthesis?.speak,
-    utteranceType: typeof window.SpeechSynthesisUtterance,
-    playingLabel: document.querySelector(".play-control")?.textContent,
-  })));
   await expect(page.locator(".play-control")).toHaveText("বিরতি");
   await expect(page.locator(".board-line")).toHaveCount(1);
-  await page.waitForTimeout(500);
-  console.log("BROWSER_SPEECH_STATE", await page.evaluate(() => ({
-    stub: (window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled,
-    api: "speechSynthesis" in window,
-    speakType: typeof window.speechSynthesis?.speak,
-    calls: (window as unknown as { __mindloomSpeakCalls?: number }).__mindloomSpeakCalls || 0,
-    utterance: Boolean((window as unknown as { __mindloomUtterance?: unknown }).__mindloomUtterance),
-  })));
   await page.waitForFunction(() => Boolean((window as unknown as { __mindloomUtterance?: unknown }).__mindloomUtterance));
   await page.evaluate((charLength) => {
     const utterance = (window as unknown as { __mindloomUtterance: { onboundary?: (event: { charIndex: number; charLength: number }) => void } }).__mindloomUtterance;
