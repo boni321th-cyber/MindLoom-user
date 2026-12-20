@@ -65,6 +65,8 @@ export default function Home() {
   const [streaming, setStreaming] = useState(false);
   const pausedRef = useRef(false);
   const pendingAdvanceRef = useRef(false);
+  const totalRef = useRef(0);
+  const streamingRef = useRef(false);
   const [visibleChars, setVisibleChars] = useState(0);
   const visibleCharsRef = useRef(0);
   const [speed, setSpeed] = useState(4.2);
@@ -92,6 +94,8 @@ export default function Home() {
   const steps = lesson?.lesson?.steps ?? [];
   const current = steps[step];
   const total = steps.length;
+  totalRef.current = total;
+  streamingRef.current = streaming;
   const progressPercent = total ? Math.round(((step + 1) / total) * 100) : 0;
   const supabaseReady = Boolean(sb);
 
@@ -239,8 +243,8 @@ export default function Home() {
         pendingAdvanceRef.current = true;
         return;
       }
-      if (step >= total - 1) {
-        if (streaming) pendingAdvanceRef.current = true;
+      if (step >= totalRef.current - 1) {
+        if (streamingRef.current) pendingAdvanceRef.current = true;
         else setPlaying(false);
       } else setStep(step + 1);
     };
@@ -287,7 +291,7 @@ export default function Home() {
       if (writingTimer) globalThis.clearTimeout(writingTimer);
       controller.stop();
     };
-  }, [step, playing, current?.say, total]);
+  }, [step, playing, current?.say]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
