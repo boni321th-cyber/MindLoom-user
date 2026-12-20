@@ -2325,3 +2325,17 @@ Workflow run [#1976](https://github.com/boni321th-cyber/MindLoom-user/actions/ru
 - The optional live-provider lesson benchmark was skipped; no live Groq generation or human listening test is claimed.
 
 A playback review also removed the streamed-step count from the speech effect's restart dependencies. The active voice now continues uninterrupted as later steps arrive; the current step/stream state is read through refs, and the waiting/advance effect handles the next step.
+
+## Voice-led board writing synchronization (2026-12-20)
+
+The lesson player now uses the browser speech utterance's word-boundary events as the primary writing clock while narration is active:
+
+- Board narration text advances through the word currently being spoken, using the browser-reported character index and length. When a browser omits the word length, the player safely reveals through the next whitespace boundary.
+- A separate character timer no longer races ahead while speech is active. This prevents the board from completing its narration text before the teacher has spoken it.
+- After the utterance ends, any remaining board text and the associated formula are revealed gradually before the player advances to the next teaching step.
+- Pause/resume continues to control the same active utterance; the writing fallback pauses with playback and resumes from its current character position.
+- Browsers without Speech Synthesis retain the existing timed writing fallback.
+
+The helper `spokenTextProgress` clamps progress to the utterance, never moves backwards, and has unit coverage for Bengali and English boundary metadata, omitted character lengths, invalid positions, and missing events.
+
+This improves synchronization within each validated lesson step. It does not yet provide phoneme-perfect timing, guarantee identical voices across browsers/devices, or convert saved conversation follow-up generation to incremental SSE. Browser word-boundary support and available Bengali voices remain platform-dependent; real-device listening QA is still required.
