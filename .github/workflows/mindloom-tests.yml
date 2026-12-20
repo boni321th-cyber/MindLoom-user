@@ -46,6 +46,14 @@ jobs:
           PY
       - name: Run standard-library unit tests
         run: python -m unittest discover -s tests -v
+      - name: Generate full subject capability verification matrix
+        run: python scripts/report_subject_capability_coverage.py --output subject-capability-verification-matrix.md
+      - name: Upload subject capability verification matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: mindloom-subject-capability-verification-matrix
+          path: subject-capability-verification-matrix.md
+          if-no-files-found: error
       - name: Execute 1,000 ephemeral subject-engine topic prompts
         run: python tests/subject_engine_stress_benchmark.py --output subject-engine-stress-1000.json
       - name: Upload subject-engine stress report
