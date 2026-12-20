@@ -2502,3 +2502,20 @@ The first run of the expanded invariant module reported 12 NameError failures be
 Additional independent checks now cover Health & Sports Science weekly-load arithmetic, Philosophy's propositional tautology classification, Bangla Unicode-normalization idempotence/token preservation, English Flesch calculation for a controlled monosyllabic reference sentence, and Computer Science static-AST function counts. The Python static-analysis test submits source containing a runtime exception statement and verifies analysis returns without executing the source.
 
 The React page now has an explicit TypeScript declaration for the spoken-progress helper and types the optional MP3 lesson fields. This keeps the browser caption feature aligned with the controller's actual module contract.
+
+
+### Latest cross-domain and production-browser CI verification (2026-12-20)
+
+GitHub Actions run [50656953443](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/50656953443) passed on application/test commit 8d741af0d9ffe6afacc2fda74af2b7d9014ea664:
+
+- **12,760 Python tests passed; 1 optional native Cantera test skipped.**
+- FastAPI entrypoint and required-route checks passed.
+- The 1,000 ephemeral subject-engine prompt stress run passed and its report was uploaded as a workflow artifact. This is routing/execution stress evidence, not a live lesson-quality or learning-gain benchmark.
+- All **4 Playwright Chromium tests passed** against the production root app: empty-board/SSE lesson rendering and step navigation, 360px responsive layout, SpeechSynthesis boundary-to-board writing, and audio timeupdate-to-board writing.
+- Existing browser voice unit tests passed.
+- Next.js 15.5.29 production build compiled successfully.
+- The separate live topic benchmark was skipped because it is a manual workflow requiring the live provider secret/quota.
+
+The SSE fixture intentionally contains at least three steps because the production stream rejects a shorter lesson as incomplete. Browser tests run the actual production React page in Chromium and stub the external speech/audio provider boundary to deliver deterministic events; this is not a real-device Bengali voice listening test. Cross-browser Safari/Firefox and physical phone/tablet QA remain outstanding.
+
+The voice test command now references only the existing shared voice-controller test file; a temporary duplicate audio test file was removed after confirming that the shared file already covers audio timeupdate, pause/resume and progress. PR #22 remains open and unmerged; no production deployment was performed.
