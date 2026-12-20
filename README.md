@@ -2125,3 +2125,28 @@ No conversation-history implementation is claimed by this audit. The existing cl
 ### Preserve the active board during lesson requests (2026-12-20)
 
 The lesson composer no longer clears the active lesson before requesting a clarification or a new lesson. The current board remains visible and playback is stopped while the request is pending. The previous board is replaced, and its step/optional assessment state is reset, only after the API returns a usable lesson. If the request fails, the learner keeps the board they were studying and can retry without losing their place. This is a UI resilience fix; it does not add persistent conversation history or claim that the old and new explanations form a multi-turn chat. Browser interaction and production build validation remain pending for this commit.
+
+## Persistent lesson-conversation backend (2026-12-20)
+
+### Research and design evidence
+
+- Supabase's current Row Level Security guide requires RLS on exposed tables and explicitly warns that grants and policies are separate controls. It recommends least-privilege grants, per-operation policies, and database policy tests: https://supabase.com/docs/guides/database/postgres/row-level-security
+- Supabase's production checklist reiterates that tables exposed through the Data API need RLS and appropriate policies: https://supabase.com/docs/guides/security/production-checklist
+- Existing MindLoom evidence: `learning_sessions` is already owner-scoped by `student_id`, generated lesson JSON is persisted in `lesson_content`, the API validates Supabase bearer tokens through `/auth/v1/user`, and `_sb_request` already supports server-only service credentials. The existing authenticated table policy grants did not include any conversation/message tables.
+
+### Implemented backend contract
+
+- Added `supabase/migrations/20261220100000_mindloom_lesson_conversations.sql` with `lesson_conversations` and `lesson_conversation_messages`, both linked to the authenticated owner and the original learning session.
+- Both tables enable RLS. Anonymous access is revoked. Authenticated users can read their own rows and insert learner messages only. They cannot update/delete message history or forge assistant messages. Assistant turns are inserted server-side using the existing service credential path; that key is never sent to the browser.
+- Composite foreign keys keep each message and reply inside the same conversation and owner scope. Database constraints bound message/context/lesson payload sizes. Client message IDs and reply IDs have unique indexes to support safe retry/replay handling.
+- Added `POST /api/sessions/{session_id}/conversations`, `GET /api/conversations/{conversation_id}`, and `POST /api/conversations/{conversation_id}/messages`. Every route validates the bearer identity and filters both conversation/session IDs and owner ID. Guest users cannot call these persistent endpoints.
+- A follow-up uses the original lesson content, selected passage context, and a bounded recent transcript (up to 12 messages / bounded prompt text) as data for the existing subject-engine lesson path. It does not create a second learning session for each assistant reply. Follow-up messages consume the existing authenticated lesson quota.
+- User messages accept a client-generated UUID. Replaying the same ID with different content/context returns HTTP 409; an already-saved assistant reply is returned rather than generated again. If generation fails after the learner message was saved, retrying that same message ID can resume generation without inserting another learner message.
+- Conversation retrieval is capped at the latest 30 messages. Provider output is saved as both readable assistant text and the structured lesson JSON used by the teaching board.
+
+### Validation added and remaining
+
+- Added `tests/test_lesson_conversation_api.py` for authentication boundaries, input limits, and owner-scoped lookup behavior. The owner-query tests mock only the PostgREST adapter; they do not claim to prove live database isolation.
+- Added `supabase/tests/lesson_conversations_rls_test.sql` with pgTAP checks for table existence, RLS flags, grants, key policies, and required indexes. These are database metadata/policy-definition checks, not a substitute for cross-user live CRUD tests.
+- Not yet verified in a live Supabase project: migration application, cross-user read/write denial, concurrent duplicate message submission, service-role assistant persistence, and end-to-end provider generation. Run `supabase test db` and authenticated integration tests against a disposable Supabase project before enabling the frontend flow.
+- The frontend has not yet been switched to these endpoints. Until that integration and browser validation are complete, this is a backend capability under development, not a user-visible completed chat feature. Guest clarification remains non-persistent.
