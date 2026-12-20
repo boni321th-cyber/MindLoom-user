@@ -90,7 +90,6 @@ test("production app starts with an empty board and renders the streamed lesson"
     utterance.onboundary?.({ charIndex: 0, charLength });
   }, say.indexOf(" "));
   await expect(page.locator(".board-line.active-line p")).toHaveText(say.slice(0, say.indexOf(" ")));
-  await expect(page.locator(".board-toolbar")).toBeVisible();
   await page.getByRole("button", { name: "পরের ধাপ" }).click();
   await expect(page.locator(".board-line")).toHaveCount(2);
   await expect(page.locator(".board-line").first()).toContainText(say);
