@@ -2404,3 +2404,14 @@ Research:
   principles: https://www.nationalacademies.org/read/24783/chapter/10
 - Education Endowment Foundation, Feedback evidence summary:
   https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/Feedback
+
+
+## Assessment grading and feedback reliability (2026-12-20)
+
+A focused audit of `POST /api/assessment/submit` found that the server first committed the graded attempt, mastery score, error-pattern update, recommendation update, and question submission through the database function `record_assessment_result`, then wrote a separate `activity_events` analytics record. If that second, non-essential write failed, the API returned an error even though grading was already committed. A learner retry then encountered the already-submitted guard, making a successful grade appear to have failed.
+
+The submit path now treats activity analytics as best-effort after the authoritative grading transaction. A successful grade and its explanation/mastery feedback are still returned if analytics logging is temporarily unavailable; the response exposes `activity_recorded: false` in that case. The grading transaction remains authoritative and unchanged.
+
+Regression coverage: `tests/test_assessment_submission_feedback.py` simulates a successful grading RPC followed by an analytics outage and verifies that the learner still receives the saved result, explanation, and mastery score.
+
+Scope and limitation: this change does not claim to improve generated question correctness or prove learning gains. Question-generation quality, misconception-specific feedback, and frontend assessment presentation remain separate audit areas.
