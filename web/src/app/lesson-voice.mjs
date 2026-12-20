@@ -19,6 +19,28 @@ export function lessonSpeechConfig(step) {
 }
 
 
+export function nextTextUnitEnd(text, current = 0) {
+  if (typeof text !== "string" || !text.length) return 0;
+  let index = Number.isFinite(current) ? Math.max(0, Math.min(text.length, Math.trunc(current))) : 0;
+  while (index < text.length && /\\s/u.test(text[index])) index += 1;
+  while (index < text.length && !/\\s/u.test(text[index])) index += 1;
+  return index;
+}
+
+export function countRemainingTextUnits(text, current = 0) {
+  if (typeof text !== "string" || !text.length) return 0;
+  let position = Number.isFinite(current) ? Math.max(0, Math.min(text.length, Math.trunc(current))) : 0;
+  let count = 0;
+  while (position < text.length) {
+    const next = nextTextUnitEnd(text, position);
+    if (next <= position) break;
+    position = next;
+    count += 1;
+  }
+  return count;
+}
+
+
 export function spokenTextProgress(event, text, current = 0) {
   if (typeof text !== "string" || !text.length || !event || typeof event !== "object") {
     return Math.max(0, Number.isFinite(current) ? current : 0);
