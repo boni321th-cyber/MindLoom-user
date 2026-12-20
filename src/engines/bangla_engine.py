@@ -44,12 +44,11 @@ def _epitran_engine(code: str):
 
 
 def _word_pronunciation(p):
-    word = p.get("word")
-    if not isinstance(word, str):
-        return {"ok": False, "error": "one_bangla_word_required"}
-    word = unicodedata.normalize("NFC", word.strip())
-    if len(word) > 64 or not re.fullmatch(r"[\u0980-\u09FF]+", word):
-        return {"ok": False, "error": "one_bangla_word_required"}
+    raw_words = p.get("words")
+    if raw_words is None and isinstance(p.get("word"), str):
+        raw_words = [p["word"]]
+    if not isinstance(raw_words, list) or not 1 <= len(raw_words) <= 12:
+        return {"ok": False, "error": "one_to_twelve_bangla_words_required"}
     dialect = p.get("dialect", "ben-Beng-east")
     allowed_dialects = {
         "ben-Beng-east": "Eastern Bengali (Bangladesh-oriented)",
@@ -58,19 +57,27 @@ def _word_pronunciation(p):
     }
     if not isinstance(dialect, str) or dialect not in allowed_dialects:
         return {"ok": False, "error": "unsupported_bangla_pronunciation_dialect"}
-    try:
-        ipa = _epitran_engine(dialect).transliterate(word).strip()
-    except ImportError:
-        return {"ok": False, "error": "epitran_dependency_unavailable",
-                "required_package": "epitran"}
-    except (OSError, ValueError, KeyError):
-        return {"ok": False, "error": "epitran_transcription_failed"}
-    if not ipa:
-        return {"ok": False, "error": "no_ipa_transcription_returned"}
+    words = []
+    for raw_word in raw_words:
+        if not isinstance(raw_word, str):
+            return {"ok": False, "error": "each_entry_must_be_one_bangla_word"}
+        word = unicodedata.normalize("NFC", raw_word.strip())
+        if len(word) > 64 or not re.fullmatch(r"[\u0980-\u09FF]+", word):
+            return {"ok": False, "error": "each_entry_must_be_one_bangla_word"}
+        try:
+            ipa = _epitran_engine(dialect).transliterate(word).strip()
+        except ImportError:
+            return {"ok": False, "error": "epitran_dependency_unavailable",
+                    "required_package": "epitran"}
+        except (OSError, ValueError, KeyError):
+            return {"ok": False, "error": "epitran_transcription_failed", "word": word}
+        if not ipa:
+            return {"ok": False, "error": "no_ipa_transcription_returned", "word": word}
+        words.append({"word": word, "ipa": f"/{ipa}/"})
     return {
-        "ok": True, "word": word, "language": "Bangla",
+        "ok": True, "language": "Bangla",
         "dialect": allowed_dialects[dialect], "dialect_code": dialect,
-        "ipa": f"/{ipa}/", "transcriber": "Epitran",
+        "transcriber": "Epitran", "words": words,
         "method": "orthography-to-IPA transcription using the selected Bengali script mapping",
         "limitation": "Rule-based IPA transcription; regional, lexical and connected-speech variation may differ. Not an audio-verified pronunciation.",
     }
@@ -88,8 +95,8 @@ class BanglaEngine(SourceGroundedSubjectEngine):
             lambda: _text_profile, ("text",), version="1.0.0"))
         self.declare_capability(CapabilitySpec(
             "word_pronunciation",
-            "Transcribe one Bangla word into IPA with an explicit Bengali dialect mapping",
-            lambda: _word_pronunciation, ("word",), version="1.0.0"))
+            "Transcribe one or more Bangla words into IPA with an explicit Bengali dialect mapping",
+            lambda: _word_pronunciation, ("words",), version="1.0.0"))
 
 def create_engine():
     return BanglaEngine()
