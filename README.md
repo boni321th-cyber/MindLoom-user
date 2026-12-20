@@ -1010,3 +1010,8 @@ connectivity or user permissions.
 ## Guest access (no sign-in)
 
 MindLoom allows visitors to generate AI lessons without creating an account or signing in. Guest lessons are processed through the public lesson endpoint and are not associated with a student profile. Student-specific progress, mastery tracking, saved learning history, and authenticated assessment submission remain available only after sign-in. Do not enter personal or sensitive information into guest prompts; guest lesson history is not guaranteed to persist.
+
+
+## API error and lesson output rendering
+
+The workspace treats API error details as structured data: validation-error arrays are converted into readable field messages instead of JavaScript's `[object Object]`. Lesson step narration and drawing fields are normalized to displayable text before rendering and speech synthesis, preventing structured model output from leaking into the UI as an object string.
