@@ -215,8 +215,7 @@ def _free_tier_quota(token: str, action: str, *, consume: bool = True) -> dict[s
 
 
 def _submit_lesson_conversation_message(
-    conversation_id: str, user: dict[str, Any], token: str,
-    payload: LessonConversationMessageRequest,
+    conversation_id: str, token: str, payload: LessonConversationMessageRequest,
 ) -> tuple[dict[str, Any], bool]:
     """Atomically debit quota and insert/replay one learner message in PostgreSQL."""
     context = {
@@ -821,9 +820,9 @@ async def send_lesson_conversation_message(
     )
     conversation_filter = urllib.parse.quote(str(conversation_id), safe="")
     owner_filter = urllib.parse.quote(str(user["id"]), safe="")
-    user_message, message_replayed = await run_in_threadpool(
+    user_message, _message_replayed = await run_in_threadpool(
         _submit_lesson_conversation_message,
-        str(conversation_id), user, token, payload,
+        str(conversation_id), token, payload,
     )
 
     user_message_id = urllib.parse.quote(str(user_message["id"]), safe="")
