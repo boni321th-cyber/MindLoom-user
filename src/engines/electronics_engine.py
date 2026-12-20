@@ -93,7 +93,7 @@ class ElectronicsEngine(SourceGroundedSubjectEngine):
             ("resistance_ohm", "capacitance_f", "frequencies_hz"), version="1.0.0"))
         self.declare_capability(CapabilitySpec(
             "ohms_law", "Solve one missing voltage, current or resistance using Ohm's law",
-            lambda: _ohms_law, ("voltage_v", "current_a", "resistance_ohm"), version="1.0.0"))
+            lambda: _ohms_law, (), version="1.0.0"))
 
 def create_engine():
     return ElectronicsEngine()
