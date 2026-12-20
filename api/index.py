@@ -711,10 +711,9 @@ async def create_lesson_stream(
                 )
             await task
         finally:
-            if not task.done():
-                # The provider call is not force-killed; its active request lease remains
-                # held until the stream iterator exits.
-                task.cancel()
+            # A disconnected browser does not cancel the synchronous provider worker;
+            # it finishes its bounded request and persists the complete lesson.
+            pass
 
     return StreamingResponse(
         event_stream(),
