@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 from functools import lru_cache
 from typing import Any
+from threading import Event
 from uuid import UUID
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
@@ -659,16 +660,22 @@ async def create_lesson_stream(
 
     loop = asyncio.get_running_loop()
     events: asyncio.Queue = asyncio.Queue()
+    disconnected = Event()
 
     def publish(event: str, data: dict[str, Any]) -> None:
         loop.call_soon_threadsafe(events.put_nowait, (event, data))
+
+    def publish_step(step: dict[str, Any]) -> None:
+        if disconnected.is_set():
+            raise RuntimeError("lesson_stream_client_disconnected")
+        publish("step", {"step": step})
 
     def run_generation() -> None:
         try:
             result = _create_lesson(
                 payload, token, user,
                 on_route=lambda route: publish("meta", {"route": route}),
-                on_step=lambda step: publish("step", {"step": step}),
+                on_step=publish_step,
             )
             if not result.get("ok"):
                 publish("error", {
@@ -711,9 +718,8 @@ async def create_lesson_stream(
                 )
             await task
         finally:
-            # A disconnected browser does not cancel the synchronous provider worker;
-            # it finishes its bounded request and persists the complete lesson.
-            pass
+            if not task.done():
+                disconnected.set()
 
     return StreamingResponse(
         event_stream(),
