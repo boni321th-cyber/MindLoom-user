@@ -8,6 +8,7 @@ declare module "lesson-voice" {
     rate?: number;
     onEnd?: () => void;
     onError?: (event: { error?: string }) => void;
+    onBoundary?: (event: { charIndex: number; charLength?: number; name?: string }) => void;
   };
 
   export type LessonSpeechController = {
