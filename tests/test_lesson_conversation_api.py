@@ -20,6 +20,10 @@ class LessonConversationApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 401)
 
+    def test_restore_lesson_requires_authenticated_owner(self):
+        response = self.client.get(f"/api/sessions/{self.session_id}")
+        self.assertEqual(response.status_code, 401)
+
     def test_read_conversation_requires_authenticated_owner(self):
         response = self.client.get(
             f"/api/conversations/{self.conversation_id}"
