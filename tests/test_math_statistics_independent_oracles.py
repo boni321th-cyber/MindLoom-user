@@ -53,6 +53,17 @@ class MathematicsIndependentOracleTests(EngineOracleCase):
         self.assertEqual(4*x1 + 7*x2, 18)
         self.assertEqual(2*x1 + 6*x2, 14)
 
+        # Independent SMT uniqueness check over the reals (not a SymPy solve).
+        import z3
+        zx, zy = z3.Reals("zx zy")
+        solver = z3.Solver()
+        solver.add(4*zx + 7*zy == 18, 2*zx + 6*zy == 14)
+        self.assertEqual(solver.check(), z3.sat)
+        model = solver.model()
+        self.assertEqual((model[zx].as_fraction(), model[zy].as_fraction()), (1, 2))
+        solver.add(z3.Or(zx != 1, zy != 2))
+        self.assertEqual(solver.check(), z3.unsat)
+
         eigen = self.result(self.engine, "linear_algebra", {
             "operation": "eigenvalues", "matrix": [[2, 0], [0, 5]],
         })
