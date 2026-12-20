@@ -21,7 +21,7 @@ test("board progression treats formula tokens as separate writing units", () => 
 
 test("spoken word boundaries reveal the matching teacher board text, not narration", () => {
   const speech = "First say the target word slowly, then explain its meaning.";
-  const board = "apple\\nউচ্চারণ: অ্যাপল\\nঅর্থ: আপেল";
+  const board = "apple\nউচ্চারণ: অ্যাপল\nঅর্থ: আপেল";
   const first = boardTextProgressFromSpeech(speech, board, 5);
   const middle = boardTextProgressFromSpeech(speech, board, speech.indexOf("slowly"), first);
   const complete = boardTextProgressFromSpeech(speech, board, speech.length, middle);
