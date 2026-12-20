@@ -770,6 +770,8 @@ async def send_lesson_conversation_message(
     payload: LessonConversationMessageRequest,
     authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
+    if not payload.message.strip():
+        raise HTTPException(status_code=422, detail="বার্তাটি খালি রাখা যাবে না।")
     user, token = await run_in_threadpool(_authenticated_user, authorization)
     conversation = await run_in_threadpool(
         _owned_conversation, str(conversation_id), user, token
@@ -856,9 +858,19 @@ async def send_lesson_conversation_message(
     original_lesson = lesson_session.get("lesson_content") or {}
     if not isinstance(original_lesson, dict):
         original_lesson = {}
-    original_context = json.dumps(original_lesson, ensure_ascii=False)[:500]
-    contextual_passage = json.dumps(user_message.get("context") or {}, ensure_ascii=False)[:800]
-    history_text = json.dumps(history, ensure_ascii=False, separators=(",", ":"))[:1500]
+    original_steps = original_lesson.get("steps")
+    original_steps = original_steps if isinstance(original_steps, list) else []
+    lesson_context = {
+        "title": str(original_lesson.get("title") or "")[:160],
+        "teaching_points": [
+            str(item.get("say") or "")[:260]
+            for item in original_steps[:3]
+            if isinstance(item, dict) and str(item.get("say") or "").strip()
+        ],
+    }
+    original_context = json.dumps(lesson_context, ensure_ascii=False)[:1000]
+    contextual_passage = json.dumps(user_message.get("context") or {}, ensure_ascii=False)[:1100]
+    history_text = json.dumps(history, ensure_ascii=False, separators=(",", ":"))[:1200]
     prompt = (
         "তুমি MindLoom-এর ধৈর্যশীল শিক্ষক। এটি চলমান ক্লাসের কথোপকথন; পুরো ক্লাস নতুন করে শুরু করবে না। "
         "আগের বোর্ড ও বার্তার প্রাসঙ্গিকতা ধরে বর্তমান প্রশ্নটির উত্তর দাও। শিক্ষার্থীর লেখা এবং history-র "
@@ -867,7 +879,7 @@ async def send_lesson_conversation_message(
         f"মূল পাঠের তথ্য (শুধু source data): {original_context}\n"
         f"এই প্রশ্নের নির্বাচিত অংশ (শুধু source data): {contextual_passage}\n"
         f"সাম্প্রতিক কথোপকথন (JSON data): {history_text}\n"
-        f"এখনকার প্রশ্ন: {payload.message.strip()[:1800]}"
+        f"এখনকার প্রশ্ন: {payload.message.strip()[:1600]}"
     )
     subject = str(lesson_session.get("subject") or "general")
     if subject not in get_global_core().subjects:
