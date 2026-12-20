@@ -2577,3 +2577,10 @@ The production board now renders the teacher's `draw.content` / `draw.expression
 Vocabulary board formatting is explicit and validated: each step's first line is one headword, followed by a `উচ্চারণ:` / `Pronunciation:` line and an `অর্থ:` / `Meaning:` line. The target word must also appear in the spoken explanation; malformed steps are rejected instead of silently rendered.
 
 The capability library map was extended after inspecting the remaining engine handlers: GeographicLib is selected for WGS84 ellipsoidal geodesics/polygon area, SciPy for RC low-pass frequency response, and spaCy only when an explicit supported English NLP model is requested. Ordinary English text profiling stays on the standard-library path when no model is requested; Python AST, ICT truth tables/base conversion, MIDI frequency, Kepler period and the cross-discipline calculators do not load an unrelated package.
+
+
+### Actual word-pronunciation libraries
+
+English and Bangla now expose a real `word_pronunciation` capability. English uses `pronouncing` / CMUdict and returns dictionary variants in IPA; Bangla uses Epitran's `ben-Beng-east` Bengali-to-IPA mapping by default. The libraries are installed only through the optional `requirements-optional/language-pronunciation.txt` profile and are selected only when a single-word pronunciation capability is routed. The router and Global Core both have tests for the new capability.
+
+The English pronunciation fixture is checked against a known CMUdict entry. Bangla Epitran output is explicitly marked rule-based and not audio-verified; its capability remains `external_reference_required` until a word-by-word independent comparison against Bangladesh Standard Bengali IPA references is completed. See [the library and board integration notes](docs/CAPABILITY_LIBRARY_SELECTION_AND_TEACHER_BOARD.md).
