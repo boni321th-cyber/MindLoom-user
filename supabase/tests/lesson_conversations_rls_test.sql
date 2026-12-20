@@ -1,6 +1,6 @@
 begin;
 
-select plan(15);
+select plan(16);
 
 select has_table('public', 'lesson_conversations',
   'lesson conversation table exists');
@@ -68,6 +68,12 @@ select ok(exists (
   where schemaname = 'public'
     and indexname = 'lesson_conversation_messages_client_id_unique'
 ), 'client message IDs have a unique replay guard');
+
+select ok(exists (
+  select 1 from pg_constraint
+  where conrelid = 'public.lesson_conversations'::regclass
+    and conname = 'lesson_conversations_session_student_unique'
+), 'a lesson owner can have only one persistent clarification thread per lesson');
 
 select * from finish();
 rollback;
