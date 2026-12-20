@@ -48,7 +48,7 @@ def _word_pronunciation(p):
     if not isinstance(word, str):
         return {"ok": False, "error": "one_bangla_word_required"}
     word = unicodedata.normalize("NFC", word.strip())
-    if len(word) > 64 or not re.fullmatch(r"[\\u0980-\\u09FF]+", word):
+    if len(word) > 64 or not re.fullmatch(r"[\u0980-\u09FF]+", word):
         return {"ok": False, "error": "one_bangla_word_required"}
     dialect = p.get("dialect", "ben-Beng-east")
     allowed_dialects = {
