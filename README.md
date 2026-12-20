@@ -2162,3 +2162,10 @@ The lesson composer no longer clears the active lesson before requesting a clari
 - The RLS migration uses a narrowly scoped `private.owns_lesson_session(uuid)` security-definer function with an empty `search_path` to verify cross-table ownership without relying on recursive RLS or a client-supplied owner ID. Client roles cannot insert assistant-role rows; the backend writes those rows using the server-only service credential after validating the authenticated owner.
 
 **Still unverified:** Next.js build/type-check, browser/mobile interaction, live Supabase migration and pgTAP run, real two-user isolation, service-role assistant writes, provider response generation, retry races, and voice/board listening quality. The frontend and API changes are committed source changes, not a claim of production verification. No deployment or merge was performed.
+
+### Reopen saved lessons and their conversations (2026-12-20)
+
+- Added authenticated `GET /api/sessions/{session_id}`. It returns only an owner-scoped saved lesson, its session metadata, the associated conversation if present, and a bounded transcript.
+- The workspace's recent-lessons list now opens saved lessons. If a conversation exists, the board restores the most recent assistant teaching board while keeping the original lesson available through the return-to-original-board action.
+- Conversation history endpoints now request the newest 30 messages in descending database order and reverse them before returning, avoiding an oldest-30 truncation bug.
+- The core GitHub Actions workflow now listens to pushes on `quality/**` branches and its FastAPI route smoke check includes the new conversation and lesson-restore endpoints. A run for the current commit has not yet appeared in GitHub Actions; no test/build result is claimed.
