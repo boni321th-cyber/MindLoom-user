@@ -131,8 +131,18 @@ class GlobalCore:
                 except Exception as exc:
                     return {"ok": False, "status": "engine_load_failed",
                             "subject": key, "error": type(exc).__name__}
-        result = engine.execute(capability_key, payload)
-        return {"subject": key, "engine_version": engine.version, **result}
+        try:
+            result = engine.execute(capability_key, payload)
+        except Exception as exc:
+            return {"ok": False, "status": "engine_execution_failed",
+                    "subject": key, "engine_version": getattr(engine, "version", None),
+                    "error": type(exc).__name__}
+        if not isinstance(result, dict) or type(result.get("ok")) is not bool:
+            return {"ok": False, "status": "invalid_engine_output",
+                    "subject": key, "engine_version": getattr(engine, "version", None),
+                    "error": "subject_engine_returned_invalid_result"}
+        # Core-owned identity fields must not be overwritten by engine output.
+        return {**result, "subject": key, "engine_version": engine.version}
 
     def health(self) -> dict[str, Any]:
         # Verify the production package tree without importing optional scientific
