@@ -161,3 +161,11 @@ Bengali IPA reference; package execution alone does not certify correctness.
 The dedicated `language-pronunciation` CI job installs both real packages and
 tests their actual engine dispatch. The standard API worker does not install
 these optional packages by default.
+
+## Stronger word → pronunciation → meaning contract
+
+The original vocabulary validator checked that the board contained a headword, a pronunciation-labelled line and a meaning-labelled line, and that the headword appeared somewhere in narration. That was not enough to prove the teacher actually spoke the pronunciation and meaning.
+
+The validator now enforces this exact board order: (1) one headword alone, (2) its `উচ্চারণ:` / `Pronunciation:` line, (3) its `অর্থ:` / `Meaning:` line, and optionally (4) one example. The spoken narration must mention the same headword and contain explicit pronunciation and meaning cues. Malformed streamed steps are rejected before being sent to the player; non-streamed lessons are rejected before display. Regression tests cover missing spoken pronunciation, missing spoken meaning and reversed board order.
+
+This remains a structural contract, not proof that the IPA or actual spoken audio is phonetically correct. CMUdict/Epitran results must still be supplied by the selected language capability, and human listening QA is required for naturalness and exact sound.
