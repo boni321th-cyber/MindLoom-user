@@ -54,6 +54,10 @@ _CAPABILITY_LIBRARIES: dict[tuple[str, str], tuple[str, str, bool, str, str]] = 
         "scipy", "scipy", True, "ideal RC low-pass frequency response using SciPy signal systems", "electronics_worker"),
     ("english", "text_profile"): (
         "spacy", "spacy", False, "optional NLP token/entity analysis only when a supported spaCy model is explicitly requested", "language_worker"),
+    ("english", "word_pronunciation"): (
+        "pronouncing", "pronouncing", True, "CMU Pronouncing Dictionary lookup and ARPAbet-to-IPA conversion", "language_worker"),
+    ("bangla", "word_pronunciation"): (
+        "epitran", "epitran", True, "Bengali-script orthography-to-IPA transcription", "language_worker"),
     ("music", "music_chord_analysis"): (
         "music21", "music21", True, "pitch spelling, pitch classes and chord analysis", "music_worker"),
     ("computer_science", "sql_static_analysis"): (
