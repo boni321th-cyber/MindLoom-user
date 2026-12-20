@@ -2021,3 +2021,13 @@ integer vote counts and seat totals, including exact quota remainders and
 deterministic input-order tie breaking. Tampered allocations are rejected.
 This arithmetic does not apply legal thresholds, district rules or
 jurisdiction-specific electoral law.
+
+
+### Continuous bilingual Teaching Board (2026-12-20)
+
+- Removed the separate Teaching Board toolbar and lesson-heading strip from the lesson presentation; the generated lesson body is rendered as one continuous, full-width board rather than stacked lesson cards or metadata panels.
+- Kept the board's sequential reveal: only completed/current teaching steps appear, and the next step waits for the current narration and writing reveal to finish.
+- Made the default delivery slower, added a very-slow option, and lowered the browser speech-rate floor so the selected slow pace affects both spoken delivery and board writing.
+- Added Inter for English and Noto Sans Bengali with Hind Siliguri fallback for Bengali glyphs; equations retain a readable monospaced/numeric presentation.
+- Strengthened the shared Bengali/English lesson prompt: each teaching step develops one connected idea, explains why before how, and uses patient, complete spoken sentences rather than rushed concept labels. This changes generation guidance, not the subject or topic catalogue.
+- Validation status for this batch: pending fresh GitHub Actions run; no live device/browser visual or human voice-listening QA is claimed.
