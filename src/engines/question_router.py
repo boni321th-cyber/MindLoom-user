@@ -454,7 +454,7 @@ class QuestionRouter:
                             if subject == "bangla":
                                 return all(
                                     isinstance(item, str) and len(item) <= 64
-                                    and re.fullmatch(r"[\\u0980-\\u09FF]+", item) is not None
+                                    and re.fullmatch(r"[\u0980-\u09FF]+", item) is not None
                                     for item in value
                                 )
                             return False
