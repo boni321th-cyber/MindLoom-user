@@ -33,6 +33,23 @@ class TeacherBoardRhythmTests(unittest.TestCase):
         }
         self.assertTrue(_valid_vocabulary_step(valid))
 
+    def test_vocabulary_step_requires_spoken_pronunciation_and_meaning(self):
+        pronunciation_not_spoken = {
+            "say": "The word apple is useful. It means আপেল.",
+            "draw": {"type": "text", "content": "apple\nউচ্চারণ: অ্যাপল\nঅর্থ: আপেল"},
+        }
+        meaning_not_spoken = {
+            "say": "The word apple is pronounced অ্যাপল. Remember that sound.",
+            "draw": {"type": "text", "content": "apple\nউচ্চারণ: অ্যাপল\nঅর্থ: আপেল"},
+        }
+        wrong_board_order = {
+            "say": "The word apple is pronounced অ্যাপল. It means আপেল.",
+            "draw": {"type": "text", "content": "apple\nঅর্থ: আপেল\nউচ্চারণ: অ্যাপল"},
+        }
+        self.assertFalse(_valid_vocabulary_step(pronunciation_not_spoken))
+        self.assertFalse(_valid_vocabulary_step(meaning_not_spoken))
+        self.assertFalse(_valid_vocabulary_step(wrong_board_order))
+
     def test_vocabulary_step_rejects_multiple_words_or_missing_pronunciation(self):
         multiple_words = {
             "say": "Apple and book are two words.",
