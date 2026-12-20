@@ -234,7 +234,8 @@ export default function Home() {
 
     const boardText = lessonBoardText(current);
     const remaining = remainingBoardUnits(boardText, visibleBoardCharsRef.current);
-    const writingDelay = remaining * Math.max(120, Math.round(320 / speed));
+    const writeInterval = Math.max(120, Math.round(320 / speed));
+    const writingDelay = remaining > 0 ? (remaining + 1) * writeInterval : 0;
     const advance = () => {
       if (pausedRef.current) return;
       pendingAdvanceRef.current = false;
@@ -270,7 +271,8 @@ export default function Home() {
       if (cancelled) return;
       const boardText = lessonBoardText(current);
       const remaining = remainingBoardUnits(boardText, visibleBoardCharsRef.current);
-      const writingDelay = remaining * Math.max(120, Math.round(320 / speed));
+      const writeInterval = Math.max(120, Math.round(320 / speed));
+    const writingDelay = remaining > 0 ? (remaining + 1) * writeInterval : 0;
       if (writingDelay > 0) writingTimer = globalThis.setTimeout(advance, writingDelay);
       else advance();
     };
