@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 from src.ai_engine import AIEngine, format_engine_context
 from src.learner_context import build_learner_context
+from src.teaching_adaptation import build_assessment_teaching_adaptation
 from src.engines.execution_orchestrator import ExecutionOrchestrator
 from src.engines.global_core import get_global_core
 from src.engines.library_readiness import library_readiness
@@ -877,8 +878,13 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
               "subject": question["subject"], "resource_key": question["topic_key"],
               "metadata": {"skill_key": question["skill_key"], "is_correct": is_correct}},
         prefer="return=minimal")
+    teaching_adaptation = build_assessment_teaching_adaptation(
+        is_correct=is_correct,
+        explanation=question.get("explanation"),
+    )
     return {"ok": True, "is_correct": is_correct,
-            "explanation": question["explanation"], "mastery": rpc}
+            "explanation": question["explanation"], "mastery": rpc,
+            "teaching_adaptation": teaching_adaptation}
 
 
 @app.get("/api/admin/overview")
