@@ -164,8 +164,6 @@ body{font-family:"Inter","Noto Sans Bengali","Hind Siliguri",Arial,sans-serif;fo
 
 
 /* Optional learner controls: quiet, inline and never blocking the next lesson. */
-.understand-button{display:inline-flex;margin:10px 0 0;padding:6px 0;border:0;background:transparent;color:#55745e;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.understand-button:hover{color:#244b32}
 .reflection-panel{width:100%;max-width:1180px;margin:22px auto 0;padding:16px 0;border:0;background:transparent}
 .reflection-panel p{font-size:13px;line-height:1.7;color:var(--muted);margin:8px 0 12px}
 .reflection-panel textarea{display:block;width:100%;min-height:90px;resize:vertical;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;line-height:1.7;margin:10px 0}
