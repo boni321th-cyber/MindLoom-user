@@ -17,6 +17,13 @@ class EnglishPronunciationTests(unittest.TestCase):
         self.assertEqual(result["words"][0]["pronunciations"][0]["arpabet"], "HH AH0 L OW1")
         self.assertEqual(result["words"][0]["pronunciations"][0]["ipa"], "/həˈloʊ/")
 
+    @unittest.skipUnless(find_spec("pronouncing"), "optional pronouncing package not installed")
+    def test_english_batch_preserves_the_requested_word_order(self):
+        result = english_pronunciation({"words": ["hello", "world"]})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual([item["word"] for item in result["words"]], ["hello", "world"])
+
+
     def test_arpabet_stress_is_preserved_in_ipa_output(self):
         self.assertEqual(
             _arpabet_to_ipa(["HH", "AH0", "L", "OW1"]),
@@ -70,6 +77,13 @@ class BanglaPronunciationTests(unittest.TestCase):
         )
         self.assertTrue(validation["display_allowed"], validation)
         self.assertEqual(validation["release_decision"], "needs_review")
+
+
+    @unittest.skipUnless(find_spec("epitran"), "optional epitran package not installed")
+    def test_bangla_batch_preserves_the_requested_word_order(self):
+        result = bangla_pronunciation({"words": ["বাংলা", "ভালো"]})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual([item["word"] for item in result["words"]], ["বাংলা", "ভালো"])
 
 
     def test_bangla_pronunciation_rejects_phrases_and_non_bangla_input(self):
