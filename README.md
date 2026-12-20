@@ -2490,3 +2490,8 @@ Added Playwright Chromium tests under web/e2e/lesson-board.spec.ts for:
 - pause/resume state in the browser UI.
 
 CI now installs Chromium and runs npm run test:e2e before the Next.js production build. The speech engine is stubbed at the browser boundary in the synchronization test, so this verifies browser event wiring and UI behavior, not the availability or naturalness of a physical device's Bengali voice. Human listening, real provider MP3 playback, tablet/phone hardware, and broader cross-browser coverage remain separate QA.
+
+
+### CI fixture correction
+
+The first run of the expanded invariant module reported 12 NameError failures because the new subject classes had not been imported into the test module. This was a test-module wiring error, not a domain-engine failure. The missing imports are now explicit; the next CI run must rerun the full suite before these added oracle checks are counted as passing.
