@@ -2555,3 +2555,5 @@ Independent Mathematics/Statistics oracle development also exposed and fixed two
 The independent OLS fixture also found a second runtime defect in the residual-standard-error diagnostic: it called `math.sqrt` although the module had imported `sqrt` directly. This was corrected to use the existing import and is covered by the hand-derived (√(10/3)) reference.
 
 The same OLS oracle further identified an undefined `math.isfinite` reference in output validation; it now uses the existing `isfinite` import. Thus the OLS path's independent verification found three distinct undefined-name failures before the capability passed its reference test.
+
+The linear-algebra solution is also independently cross-checked with Z3: the exact real solution is found, then the solver proves that excluding that solution makes the constraints unsatisfiable. Z3 is used only where SMT adds independent value; other math/statistics capabilities use closed-form identities and distribution references rather than forcing an unrelated solver into the path.
