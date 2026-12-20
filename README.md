@@ -151,6 +151,10 @@ the student's explicit subject selection matches it. It uses the text-only
 capability payload is unusable, so a valid calculation is not silently
 downgraded to a generic domain query.
 
+## Assessment submission concurrency safety (2026-12-20)
+
+Assessment grading is now claimed atomically inside the database RPC before an attempt, mastery update, or error-pattern write. The claim is an `UPDATE ... WHERE submitted_at IS NULL`; PostgreSQL serializes concurrent updates to the same row and rechecks the predicate after waiting. A losing duplicate receives an explicit already-submitted result, which the API maps to HTTP 409 and does not record as a second attempt. This closes the race left by the API's earlier read-before-write check. The migration is `supabase/migrations/20261220230000_assessment_submission_atomic_claim.sql`. This change requires applying the migration before deploying the matching API code. See the [PostgreSQL concurrency-control documentation](https://www.postgresql.org/docs/current/transaction-iso.html).
+
 ## Student data and security
 
 Student data is stored in Supabase with Row Level Security. Use only publishable
