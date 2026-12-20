@@ -2311,3 +2311,17 @@ The previous `POST /api/lesson` path waited for `AIEngine.generate_lesson()` to 
 - CI must still run against this commit. These tests use controlled mock provider chunks; they do not claim a live Groq request or real-device audio test.
 - This changes the initial lesson-generation route. Saved conversation follow-up replies still use the existing complete-response endpoint and have not yet been converted to incremental SSE delivery.
 - The provider generates one structured JSON stream; the application releases complete validated teaching steps progressively. It does not generate a new model request for every step, which avoids multiplying provider calls and quota consumption.
+
+
+### CI result for incremental generation
+
+Workflow run [#1976](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/50649277265), on code commit `542ee422fc7d`, completed successfully:
+
+- Python unit tests: **12,712 passed, 1 skipped**.
+- Incremental parser, SSE event ordering, provider-lease and stream-failure tests passed.
+- Browser voice mapping tests passed.
+- Next.js production build passed.
+- The 1,000 ephemeral subject-engine prompt benchmark passed.
+- The optional live-provider lesson benchmark was skipped; no live Groq generation or human listening test is claimed.
+
+A playback review also removed the streamed-step count from the speech effect's restart dependencies. The active voice now continues uninterrupted as later steps arrive; the current step/stream state is read through refs, and the waiting/advance effect handles the next step.
