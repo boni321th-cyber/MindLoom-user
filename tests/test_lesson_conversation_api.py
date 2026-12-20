@@ -6,8 +6,9 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from api.index import (
-    LessonConversationMessageRequest, _owned_conversation, _owned_lesson_session,
-    _submit_lesson_conversation_message, app,
+    LessonConversationMessageRequest, _claim_lesson_conversation_generation,
+    _complete_lesson_conversation_generation, _release_lesson_conversation_generation,
+    _owned_conversation, _owned_lesson_session, _submit_lesson_conversation_message, app,
 )
 
 
@@ -135,6 +136,56 @@ class LessonConversationApiTests(unittest.TestCase):
                     self.conversation_id, "verified-jwt", payload
                 )
         self.assertEqual(raised.exception.status_code, 409)
+
+
+    def test_generation_claim_returns_fencing_token_and_uses_bounded_lease(self):
+        token = str(uuid4())
+        with patch("api.index._sb_request", return_value=({
+            "status": "acquired", "claim_token": token, "lease_seconds": 180, "attempt": 1
+        }, None)) as request:
+            result = _claim_lesson_conversation_generation("user-message-1", "verified-jwt")
+        self.assertEqual(result["status"], "acquired")
+        self.assertEqual(result["claim_token"], token)
+        self.assertEqual(request.call_args.args[0], "/rest/v1/rpc/claim_lesson_conversation_generation")
+        self.assertEqual(request.call_args.kwargs["body"]["p_lease_seconds"], 180)
+
+    def test_generation_claim_reports_busy_without_starting_another_worker(self):
+        with patch("api.index._sb_request", return_value=({
+            "status": "busy", "retry_after_seconds": 3
+        }, None)):
+            result = _claim_lesson_conversation_generation("user-message-1", "verified-jwt")
+        self.assertEqual(result["status"], "busy")
+        self.assertEqual(result["retry_after_seconds"], 3)
+
+    def test_generation_completion_uses_claim_token_and_persists_board_in_rpc(self):
+        assistant = {"id": "assistant-1", "role": "assistant", "lesson_content": {"steps": [{"say": "Explanation"}]}}
+        lesson = {"title": "A lesson", "steps": [{"say": "Explanation"}]}
+        with patch("api.index._sb_request", return_value=({
+            "status": "completed", "assistant_message": assistant
+        }, None)) as request:
+            result = _complete_lesson_conversation_generation(
+                "user-message-1", "claim-token-1", "verified-jwt", "Explanation", lesson
+            )
+        self.assertEqual(result["assistant_message"]["id"], "assistant-1")
+        self.assertEqual(request.call_args.args[0], "/rest/v1/rpc/complete_lesson_conversation_generation")
+        self.assertEqual(request.call_args.kwargs["body"]["p_claim_token"], "claim-token-1")
+        self.assertEqual(request.call_args.kwargs["body"]["p_lesson_content"], lesson)
+
+    def test_stale_generation_worker_cannot_persist_its_result(self):
+        with patch("api.index._sb_request", return_value=({"status": "stale_claim"}, None)):
+            result = _complete_lesson_conversation_generation(
+                "user-message-1", "old-claim-token", "verified-jwt",
+                "Stale answer", {"steps": [{"say": "Stale answer"}]},
+            )
+        self.assertEqual(result["status"], "stale_claim")
+
+    def test_generation_release_is_scoped_to_its_fencing_token(self):
+        with patch("api.index._sb_request", return_value=({"released": True}, None)) as request:
+            _release_lesson_conversation_generation("user-message-1", "claim-token-1", "verified-jwt")
+        self.assertEqual(request.call_args.args[0], "/rest/v1/rpc/release_lesson_conversation_generation")
+        self.assertEqual(request.call_args.kwargs["body"], {
+            "p_user_message_id": "user-message-1", "p_claim_token": "claim-token-1"
+        })
 
 
 if __name__ == "__main__":
