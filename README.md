@@ -298,6 +298,14 @@ publishable key remains configured using the existing
 `NEXT_PUBLIC_*` variable.
 
 
+## API rate limiting and assessment generation caps
+
+`POST /api/lesson` is public for guests, so every call is rate-limited before any AI request: guests by client IP (the address is SHA-256 hashed before storage; IPv6 clients are grouped by /64), signed-in students by user id. Counters are stored in Supabase through `public.consume_rate_limit` (migration `20261220000000_mindloom_api_rate_limits.sql`), not in process memory, so limits hold across Vercel/Render instances. The table and function are reachable only with the server-side service-role key; RLS is enabled. Over-limit requests receive HTTP 429 with a Bengali message and a `Retry-After` header. Defaults: guests 3/minute and 20/day, students 6/minute and 100/day.
+
+`POST /api/assessment/generate` first returns the student's existing unexpired, unsubmitted questions for the same `session_id` and `skill_key` (`"reused": true`; no AI call, no new rows, correct answers never included). Only when there are none does it apply a per-user cooldown (default 30 seconds) and daily cap (default 20 generations), then generate. Existing protections are unchanged: answers stay in the server-only table, questions expire, one submission per question.
+
+Set `MINDLOOM_TRUSTED_PROXY_HOPS` to the number of trusted proxies in front of the API (default 1; use 0 with no proxy). The Nth `X-Forwarded-For` entry from the right is used; entries to its left are client-controlled and ignored. `MINDLOOM_RATE_LIMIT_MODE` is `enforce` (default, fails closed with 503 if the store is unreachable), `fail_open`, or `off` (local development). Rate limiting requires `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) on the API host; apply the migration before deploying. See `.env.example` for all variables.
+
 ## API authentication boundary hardening
 
 The `/api/lesson` endpoint allows requests with no Authorization header as guest lessons; these are never saved to student records. If an Authorization header is supplied, the API validates the Supabase Auth bearer token and rejects malformed or invalid credentials rather than falling back to guest mode. Bearer scheme matching is case-insensitive, and token values containing whitespace or exceeding the configured length bound are rejected. Empty questions continue to fail request validation.

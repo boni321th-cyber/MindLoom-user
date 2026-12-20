@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
@@ -7,6 +8,10 @@ from api.index import app
 
 class StudentAccessBoundaryTests(unittest.TestCase):
     def setUp(self):
+        # These tests cover authentication boundaries; rate limiting has its own tests.
+        env = patch.dict(os.environ, {"MINDLOOM_RATE_LIMIT_MODE": "off"})
+        env.start()
+        self.addCleanup(env.stop)
         self.client = TestClient(app)
 
     def test_guest_lesson_generation_is_allowed_without_a_bearer_session(self):
