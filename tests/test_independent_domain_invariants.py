@@ -126,5 +126,134 @@ class IndependentDomainInvariantTests(unittest.TestCase):
                                2 ** -0.5, places=10)
 
 
+    def test_accounting_straight_line_depreciation_conserves_depreciable_amount(self):
+        value = result(AccountingFinanceEngine(), "straight_line_depreciation", {
+            "asset_cost": 125000, "salvage_value": 5000, "useful_life_years": 10,
+        })
+        self.assertAlmostEqual(value["annual_depreciation"] * 10, 120000, places=9)
+        self.assertAlmostEqual(value["monthly_depreciation"] * 120, 120000, places=9)
+
+    def test_arts_wcag_contrast_is_symmetric_and_black_white_is_twenty_one(self):
+        engine = ArtsDesignEngine()
+        black_white = result(engine, "color_contrast", {
+            "foreground": "#000000", "background": "#FFFFFF",
+        })
+        reverse = result(engine, "color_contrast", {
+            "foreground": "#FFFFFF", "background": "#000000",
+        })
+        same = result(engine, "color_contrast", {
+            "foreground": "#777777", "background": "#777777",
+        })
+        self.assertAlmostEqual(black_white["contrast_ratio"], 21.0, places=4)
+        self.assertAlmostEqual(black_white["contrast_ratio"], reverse["contrast_ratio"], places=4)
+        self.assertAlmostEqual(same["contrast_ratio"], 1.0, places=4)
+
+    def test_business_discounted_cash_flow_matches_independent_period_sum(self):
+        value = result(BusinessManagementEngine(), "discounted_cash_flow", {
+            "initial_investment": 1000, "cash_flows": [600, 600], "discount_rate": 0.1,
+        })
+        expected_periods = [600 / 1.1, 600 / (1.1 ** 2)]
+        self.assertAlmostEqual(value["present_value_by_period"][0], expected_periods[0], places=10)
+        self.assertAlmostEqual(value["present_value_by_period"][1], expected_periods[1], places=10)
+        self.assertAlmostEqual(value["net_present_value"], sum(expected_periods) - 1000, places=10)
+
+    def test_engineering_beam_reactions_balance_load_and_deflection_scales_linearly(self):
+        engine = EngineeringEngine()
+        inputs = {"point_load_n": 1000, "span_m": 2, "youngs_modulus_gpa": 200, "second_moment_mm4": 1e6}
+        base = result(engine, "simply_supported_beam_center_load", inputs)
+        doubled = result(engine, "simply_supported_beam_center_load", {**inputs, "point_load_n": 2000})
+        self.assertAlmostEqual(2 * base["support_reaction_each_n"], inputs["point_load_n"], places=10)
+        self.assertAlmostEqual(base["maximum_bending_moment_n_m"], inputs["point_load_n"] * inputs["span_m"] / 4, places=10)
+        self.assertAlmostEqual(doubled["maximum_midspan_deflection_mm"], 2 * base["maximum_midspan_deflection_mm"], places=10)
+
+    def test_engineering_thermal_expansion_is_linear_in_temperature_change(self):
+        engine = EngineeringEngine()
+        inputs = {"original_length_m": 12, "linear_expansion_per_c": 1.2e-5, "temperature_change_c": 25}
+        base = result(engine, "thermal_expansion", inputs)
+        doubled = result(engine, "thermal_expansion", {**inputs, "temperature_change_c": 50})
+        self.assertAlmostEqual(base["length_change_m"], 12 * 1.2e-5 * 25, places=14)
+        self.assertAlmostEqual(doubled["length_change_m"], 2 * base["length_change_m"], places=14)
+        self.assertAlmostEqual(base["final_length_m"], 12 + base["length_change_m"], places=14)
+
+    def test_history_timeline_elapsed_and_inclusive_days_obey_calendar_identity(self):
+        value = result(HistoryEngine(), "timeline_interval_analysis", {
+            "start_date": "2024-02-28", "end_date": "2024-03-01",
+        })
+        self.assertEqual(value["elapsed_days"], 2)
+        self.assertEqual(value["inclusive_calendar_days"], 3)
+        self.assertAlmostEqual(value["elapsed_weeks"], 2 / 7, places=14)
+
+    def test_political_allocations_conserve_total_seats(self):
+        parties = [
+            {"name": "A", "votes": 1000},
+            {"name": "B", "votes": 700},
+            {"name": "C", "votes": 300},
+        ]
+        engine = PoliticalScienceEngine()
+        dhondt = result(engine, "dhondt_seat_allocation", {"parties": parties, "seats": 17})
+        hamilton = result(engine, "largest_remainder_allocation", {"parties": parties, "seats": 17})
+        self.assertEqual(sum(row["seats"] for row in dhondt["results"]), 17)
+        self.assertEqual(sum(row["seats"] for row in hamilton["results"]), 17)
+        self.assertEqual(sum(row["votes"] for row in hamilton["results"]), 2000)
+
+    def test_psychology_z_scores_have_zero_mean_unit_population_variance_and_scale_invariance(self):
+        engine = PsychologyEngine()
+        values = [2, 4, 4, 4, 5, 5, 7, 9]
+        base = result(engine, "z_score_standardization", {"values": values})
+        shifted_scaled = result(engine, "z_score_standardization", {
+            "values": [7 + 3 * value for value in values],
+        })
+        scores = base["z_scores"]
+        self.assertAlmostEqual(sum(scores) / len(scores), 0.0, places=12)
+        self.assertAlmostEqual(sum(score * score for score in scores) / len(scores), 1.0, places=12)
+        for left, right in zip(scores, shifted_scaled["z_scores"]):
+            self.assertAlmostEqual(left, right, places=12)
+
+    def test_sociology_shannon_entropy_and_gini_obey_known_bounds_and_scale_invariance(self):
+        engine = SociologyAnthropologyEngine()
+        uniform = result(engine, "shannon_diversity", {"counts": {"A": 10, "B": 10, "C": 10, "D": 10}})
+        concentrated = result(engine, "shannon_diversity", {"counts": {"A": 40, "B": 0, "C": 0, "D": 0}})
+        gini = result(engine, "gini_coefficient", {"values": [0, 0, 10, 10]})
+        scaled_gini = result(engine, "gini_coefficient", {"values": [0, 0, 1000, 1000]})
+        self.assertAlmostEqual(uniform["shannon_entropy_nats"], math.log(4), places=12)
+        self.assertAlmostEqual(uniform["effective_number_of_categories"], 4.0, places=12)
+        self.assertAlmostEqual(concentrated["shannon_entropy_nats"], 0.0, places=12)
+        self.assertAlmostEqual(gini["gini_coefficient"], 0.5, places=12)
+        self.assertAlmostEqual(gini["gini_coefficient"], scaled_gini["gini_coefficient"], places=12)
+
+    def test_ict_base_conversion_round_trip_preserves_integer_value(self):
+        engine = ICTEngine()
+        binary = result(engine, "base_conversion", {
+            "value": "110101101", "source_base": 2, "target_base": 16,
+        })
+        back = result(engine, "base_conversion", {
+            "value": binary["result"], "source_base": 16, "target_base": 2,
+        })
+        self.assertEqual(int(binary["result"], 16), int("110101101", 2))
+        self.assertEqual(back["result"], "110101101")
+
+    def test_music_midi_frequency_doubles_for_each_twelve_semitones(self):
+        engine = MusicEngine()
+        lower = result(engine, "midi_pitch_frequency", {"midi_note": 69})
+        upper = result(engine, "midi_pitch_frequency", {"midi_note": 81})
+        self.assertEqual(lower["note_name"], "A4")
+        self.assertEqual(upper["note_name"], "A5")
+        self.assertAlmostEqual(upper["frequency_hz"] / lower["frequency_hz"], 2.0, places=12)
+
+    def test_law_citation_completeness_requires_identifier_without_claiming_validity(self):
+        engine = LawEngine()
+        valid_shape = result(engine, "legal_citation_completeness", {
+            "jurisdiction": "Example jurisdiction", "court": "Example court",
+            "year": "2020", "case_name": "Example v Example", "reporter": "Example Reports",
+        })
+        self.assertEqual(valid_shape["completeness"], "minimum_fields_present")
+        missing_identifier = engine.execute("legal_citation_completeness", {
+            "jurisdiction": "Example jurisdiction", "court": "Example court",
+            "year": "2020", "case_name": "Example v Example",
+        })["result"]
+        self.assertFalse(missing_identifier["ok"])
+        self.assertEqual(missing_identifier["error"], "at_least_one_citation_identifier_required")
+
+
 if __name__ == "__main__":
     unittest.main()
