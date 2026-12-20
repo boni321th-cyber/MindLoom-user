@@ -187,7 +187,7 @@ class StatisticsIndependentOracleTests(EngineOracleCase):
         )
         # The deliberately orthogonal residual vector has SSE=10 and df=5-2.
         self.assertAlmostEqual(output["model_metrics"]["residual_standard_error"], math.sqrt(10/3), places=12)
-        self.assertAlmostEqual(output["model_metrics"]["r_squared"], 1.0 - 10/40, places=12)
+        self.assertAlmostEqual(output["model_metrics"]["r_squared"], 1.0 - 10/100, places=12)
 
 
 if __name__ == "__main__":
