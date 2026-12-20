@@ -2382,7 +2382,9 @@ themselves prove that a particular generated lesson is factually correct or
 improves learning.
 
 The shared lesson normalizer and API quality gate now reject a teaching step
-when its board content is missing or whitespace-only. Board content is limited
+when its board content is missing or whitespace-only. The normalizer also rejects
+the complete lesson when any narration/board pair is malformed instead of silently
+dropping that step and allowing the remaining steps to pass. Board content is limited
 to four non-empty lines, with at most 240 characters per line, matching the
 existing prompt's four-short-line instruction. Graph steps must include both a
 validated expression and a visible caption. The same contract applies across
