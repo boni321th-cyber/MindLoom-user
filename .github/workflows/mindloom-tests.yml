@@ -31,6 +31,7 @@ jobs:
           required = {
               "/api/health",
               "/api/lesson",
+              "/api/lesson/stream",
               "/api/progress",
               "/api/sessions/{session_id}",
               "/api/sessions/{session_id}/conversations",
