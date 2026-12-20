@@ -41,6 +41,20 @@ class SubjectTeachingGuideTests(unittest.TestCase):
                         self.assertIn("SCIENCE AND ENGINEERING PRACTICE", prompt)
                         self.assertIn("crosscutting lenses", prompt)
 
+    def test_teacher_delivery_is_patient_and_explains_why_before_how(self):
+        engine = AIEngine()
+        for language in ("Bengali", "English"):
+            with self.subTest(language=language):
+                system, prompt = engine._build_prompt(
+                    "mathematics", "temporary test concept", language, "beginner"
+                )
+                self.assertIn("patiently and unhurriedly", system)
+                self.assertIn("explain WHY before HOW", prompt)
+                self.assertIn("2-3 short, complete sentences", prompt)
+                self.assertIn("The first sentence introduces the single idea or states WHY it matters", prompt)
+                self.assertIn("Reveal only the current step at a time in the player", prompt)
+                self.assertIn("do not skip the reason for a transformation", prompt)
+
     def test_guides_include_domain_safety_or_method_constraints(self):
         expected_phrases = {
             "electronics": "component-rating",
