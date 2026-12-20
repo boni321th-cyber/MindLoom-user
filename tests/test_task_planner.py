@@ -127,7 +127,8 @@ class TaskPlannerTests(unittest.TestCase):
         result = engine.generate_lesson("general", "Explain the water cycle", "Bengali", "beginner")
         self.assertEqual(result.get("_reason"), "generation_failed")
         self.assertFalse(result.get("_grounded"))
-        self.assertIn("নির্ভরযোগ্য", result["steps"][0]["say"])
+        self.assertEqual(result.get("title"), "")
+        self.assertEqual(result.get("steps"), [])
 
     def test_unknown_intent_is_safely_normalized(self):
         result = self.planner.plan({
