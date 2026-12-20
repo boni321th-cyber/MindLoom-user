@@ -2242,3 +2242,34 @@ The API now calls this single RPC rather than performing a separate quota reques
 ### Follow-up CI correction (2026-12-20)
 
 The first CI run after the atomic-RPC test addition failed because two tests still called `_submit_lesson_conversation_message` with the previous four-argument signature. Both test calls were corrected to the current three-argument helper contract. The subsequent GitHub Actions run `50647045459` completed successfully: unit tests and the Next.js production build passed. The optional topic benchmark remained skipped. This validates the Python/frontend changes only; it does not execute the PostgreSQL migration or establish database-level concurrency guarantees.
+
+
+## Fenced lesson-generation leases (2026-12-20)
+
+A follow-up concurrency review found that an idempotent learner-message insert alone does not serialize the AI generation that follows it. The API previously checked for an assistant reply and then called the provider; two concurrent requests could both pass that check.
+
+### Database protocol
+
+Migration `20261220120000_lesson_generation_leases.sql` adds the private `lesson_generation_claims` table and owner-checked RPCs:
+
+- `claim_lesson_conversation_generation`: serializes claims by learner-message ID with a transaction-scoped advisory lock. A new or expired claim receives a random fencing token and a 180-second lease; a live claim returns `busy`; a completed claim returns `completed`.
+- `renew_lesson_conversation_generation`: extends only the still-live claim with the exact current token. It cannot revive an expired or superseded claim.
+- `complete_lesson_conversation_generation`: verifies owner, current token and unexpired lease, then inserts the assistant text plus structured board and marks the claim completed in the same transaction. A stale worker receives `stale_claim` and cannot persist its response.
+- `release_lesson_conversation_generation`: expires only the caller's own active claim after a failed attempt; the next retry can acquire a new token.
+
+The claim table has RLS enabled and no direct client table privileges. The four RPCs use `SECURITY DEFINER`, an empty pinned search path, explicit object qualification, and authenticated-only execute grants. The assistant reply is no longer written through a separate PostgREST insert; its persistence and claim completion are atomic.
+
+### API and browser behavior
+
+- The API returns a processing status rather than starting a second provider call when another request owns the live lease.
+- An async heartbeat renews the 180-second lease every 30 seconds while the lesson engine selects/falls back between models. Each lesson provider attempt has a 120-second request timeout.
+- On provider/validation/storage failure, the API attempts to release the matching claim. If the process disappears, the lease naturally expires and a later retry can take over.
+- The browser retries the exact same message ID and payload while processing, so retries do not debit quota again or create another learner-message row. The UI waits up to 10 minutes before asking the learner to retry.
+- Added unit tests cover claim acquisition, busy responses, fenced completion, stale-worker rejection, renewal, release, and the API's no-provider-call path when another worker owns the lease.
+- The pgTAP metadata/security suite now has 31 planned assertions for the lease table, RLS/privileges, function grants, pinned security-definer functions, advisory locking, fencing and renewal.
+
+### Validation boundaries
+
+The latest completed CI run before this change passed the Python suite and Next.js production build. A new CI run is required for this lease implementation. The new Python tests mock PostgREST RPC responses; they do not execute the SQL functions. The migration and pgTAP suite remain unexecuted against PostgreSQL because the repository still lacks a complete reproducible baseline schema and local Supabase configuration (see the schema reproducibility audit above).
+
+This is a **database-backed single-active-lease protocol**, not a guarantee that the external provider receives exactly one HTTP request under every network partition or provider retry scenario. A worker whose lease is lost cannot commit a stale reply, but a provider request already in flight may continue after the database becomes unreachable. The lesson engine may also try more than one configured model sequentially within the same valid claim. No live-provider or distributed load test is claimed.
