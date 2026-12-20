@@ -51,14 +51,16 @@ async function installBrowserSpeechMock(page: import("@playwright/test").Page) {
       Object.defineProperty(window, "speechSynthesis", { configurable: true, value: fallback });
       synthesis = window.speechSynthesis;
     }
-    Object.defineProperty(synthesis, "speak", { configurable: true, value: (utterance: SpeechSynthesisUtterance) => {
+    const target = Object.isExtensible(synthesis) ? synthesis : Object.getPrototypeOf(synthesis);
+    Object.defineProperty(target, "speak", { configurable: true, value: (utterance: SpeechSynthesisUtterance) => {
       (window as unknown as { __mindloomUtterance: SpeechSynthesisUtterance }).__mindloomUtterance = utterance;
       utterance.onstart?.();
     } });
-    Object.defineProperty(synthesis, "cancel", { configurable: true, value: () => {} });
-    Object.defineProperty(synthesis, "pause", { configurable: true, value: () => {} });
-    Object.defineProperty(synthesis, "resume", { configurable: true, value: () => {} });
-    Object.defineProperty(synthesis, "getVoices", { configurable: true, value: () => [{ name: "Test Bangla", lang: "bn-BD" }] });
+    Object.defineProperty(target, "cancel", { configurable: true, value: () => {} });
+    Object.defineProperty(target, "pause", { configurable: true, value: () => {} });
+    Object.defineProperty(target, "resume", { configurable: true, value: () => {} });
+    Object.defineProperty(target, "getVoices", { configurable: true, value: () => [{ name: "Test Bangla", lang: "bn-BD" }] });
+    (window as unknown as { __mindloomSpeechStubInstalled: boolean }).__mindloomSpeechStubInstalled = true;
   });
 }
 
