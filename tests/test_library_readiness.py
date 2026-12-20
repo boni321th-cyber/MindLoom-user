@@ -7,9 +7,15 @@ from src.engines.library_readiness import library_readiness
 class LibraryReadinessTests(unittest.TestCase):
     def test_inventory_is_non_empty_and_explicitly_not_integration_proof(self):
         result = library_readiness()
-        self.assertEqual(result["status"], "inventory_only")
+        self.assertEqual(result["status"], "inventory_and_capability_integration_map")
         self.assertGreater(result["total_packages"], 20)
         self.assertIn("does not prove adapter integration", result["important_limit"])
+        self.assertIsInstance(result["capability_integrations"], list)
+        self.assertTrue(any(
+            item["subject"] == "chemistry" and item["capability"] == "molecule_analysis"
+            and item["package"] == "rdkit"
+            for item in result["capability_integrations"]
+        ))
 
     def test_subject_filter_returns_matching_groups(self):
         result = library_readiness("chemistry")
