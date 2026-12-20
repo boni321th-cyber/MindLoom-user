@@ -79,7 +79,7 @@ ORACLE_TESTS: dict[tuple[str, str], tuple[str, ...]] = {
 }
 EXTERNAL_REFERENCE: dict[tuple[str, str], str] = {
     ("geography", "planar_polygon_topology"): "Shapely/GEOS topology reference cases and independently calculated geometry",
-    ("bangla", "word_pronunciation"): "Independent Bangladesh Standard Bengali IPA reference comparison is still required; Epitran output is a rule-based adapter test, not proof of pronunciation accuracy.",
+    ("bangla", "word_pronunciation"): "Independent Bangladesh Standard Bengali IPA comparison is still required; Epitran is a rule-based adapter, not accuracy proof. Compare against https://www.reed.edu/linguistics/khan/assets/Khan%202010%20Bengali%20Bangladeshi%20standard.pdf and https://ipa.bangla.gov.bd/.",
 }
 REFERENCE_SOURCES: dict[tuple[str, str], str] = {
     ("biology", "dna_translation"): "NCBI Genetic Codes: https://www.ncbi.nlm.nih.gov/datasets/docs/v2/data-processing/taxonomy-processing/genetic-codes/",
