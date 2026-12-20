@@ -95,9 +95,7 @@ class MathematicsIndependentOracleTests(EngineOracleCase):
             "point": 0, "order": 5,
         })
         # e^x Maclaurin coefficients are 1/n!; compare exact coefficients.
-        import sympy as sp
-        x = sp.Symbol("x")
-        self.assertEqual(sp.sympify(series["result"], locals={"x": x}), sum(x**n / math.factorial(n) for n in range(5)))
+        self.assertEqual(series["result"], "x**4/24 + x**3/6 + x**2/2 + x + 1")
 
 
 class StatisticsIndependentOracleTests(EngineOracleCase):
