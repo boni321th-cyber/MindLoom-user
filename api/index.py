@@ -82,6 +82,19 @@ def _prepare_stream_step_voice(step: dict[str, Any], language: str = "Bengali") 
     return step
 
 
+def _prepare_lesson_voice(lesson: dict[str, Any] | None, language: str = "Bengali") -> dict[str, Any] | None:
+    """Attach transient neural audio to a follow-up lesson without storing audio in chat history."""
+    if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
+        return lesson
+    steps = []
+    for step in lesson["steps"]:
+        if isinstance(step, dict):
+            steps.append(_prepare_stream_step_voice(step, language))
+        else:
+            steps.append(step)
+    return {**lesson, "steps": steps}
+
+
 @lru_cache(maxsize=1)
 def _orchestrator() -> ExecutionOrchestrator:
     return ExecutionOrchestrator()
@@ -1170,9 +1183,12 @@ async def send_lesson_conversation_message(
         token, 1,
     )
     if existing_reply:
+        replay_lesson = await run_in_threadpool(
+            _prepare_lesson_voice, existing_reply[0].get("lesson_content"), "Bengali"
+        )
         return {"ok": True, "user_message": user_message,
                 "assistant_message": existing_reply[0],
-                "lesson": existing_reply[0].get("lesson_content"), "replayed": True}
+                "lesson": replay_lesson, "replayed": True}
 
     claim = await run_in_threadpool(
         _claim_lesson_conversation_generation, str(user_message["id"]), token
@@ -1192,9 +1208,12 @@ async def send_lesson_conversation_message(
             token, 1,
         )
         if completed_reply:
+            replay_lesson = await run_in_threadpool(
+                _prepare_lesson_voice, completed_reply[0].get("lesson_content"), "Bengali"
+            )
             return {"ok": True, "user_message": user_message,
                     "assistant_message": completed_reply[0],
-                    "lesson": completed_reply[0].get("lesson_content"), "replayed": True}
+                    "lesson": replay_lesson, "replayed": True}
         raise HTTPException(status_code=503, detail="Generation was marked complete but its reply is unavailable.")
 
     claim_token = str(claim["claim_token"])
@@ -1281,15 +1300,24 @@ async def send_lesson_conversation_message(
                 token, 1,
             )
             if latest_reply:
+                replay_lesson = await run_in_threadpool(
+                    _prepare_lesson_voice, latest_reply[0].get("lesson_content"), "Bengali"
+                )
                 return {"ok": True, "user_message": user_message,
                         "assistant_message": latest_reply[0],
-                        "lesson": latest_reply[0].get("lesson_content"), "replayed": True}
+                        "lesson": replay_lesson, "replayed": True}
             raise HTTPException(status_code=409, detail="এই উত্তরের generation lease বদলে গেছে। একই বার্তা আবার পাঠিয়ে চেষ্টা করো।")
 
         assistant_message = completion["assistant_message"]
+        route = generated.get("route") if isinstance(generated.get("route"), dict) else {}
+        response_lesson = await run_in_threadpool(
+            _prepare_lesson_voice,
+            assistant_message.get("lesson_content") or lesson,
+            str(route.get("language") or "Bengali"),
+        )
         return {"ok": True, "user_message": user_message,
                 "assistant_message": assistant_message,
-                "lesson": assistant_message.get("lesson_content"), "replayed": False}
+                "lesson": response_lesson, "replayed": False}
     except Exception:
         try:
             await run_in_threadpool(
