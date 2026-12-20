@@ -40,6 +40,8 @@ Current mapped adapters include:
 | Geography: `ellipsoidal_geodesic_distance`, `ellipsoidal_polygon_area` | GeographicLib | WGS84 ellipsoidal geodesics and polygon area |
 | Electronics: `rc_low_pass_response` | SciPy | Ideal RC low-pass frequency response |
 | English: `text_profile` (only with explicit supported model) | spaCy | Optional NLP tokens/entities; standard-library fallback otherwise |
+| English: `word_pronunciation` | pronouncing / CMUdict | General American dictionary variants; ARPAbet converted to IPA |
+| Bangla: `word_pronunciation` | Epitran | Bengali orthography-to-IPA; defaults to `ben-Beng-east` |
 | Music: `music_chord_analysis` | music21 | Note spelling and chord analysis |
 | Computer Science: `sql_static_analysis` | SQLGlot | SQL dialect parsing and AST inspection |
 
@@ -132,3 +134,29 @@ pronunciation timing and accent quality.
 The vocabulary board validator expects explicit `উচ্চারণ:` / `Pronunciation:`
 and `অর্থ:` / `Meaning:` labels. The prompt now states these exact labels
 so the generated board contract and deterministic validator agree.
+
+## Real pronunciation adapters
+
+A separate optional profile, `requirements-optional/language-pronunciation.txt`,
+installs the pronunciation packages only in the language worker:
+
+- English `word_pronunciation` uses `pronouncing` backed by the CMU
+  Pronouncing Dictionary. It preserves multiple dictionary variants and
+  converts the CMU ARPAbet phonemes and stress markers to IPA. This is
+  General American, not a claim about every English accent or an audio
+  pronunciation assessment.
+- Bangla `word_pronunciation` uses Epitran's `ben-Beng-east` mapping by
+  default, with explicit `ben-Beng` and `ben-Beng-red` alternatives. It
+  produces rule-based IPA from Bengali orthography. It is not a speech
+  recording, dialect recognizer, or human-verified pronunciation.
+
+The router now has a single-word `word_pronunciation` contract for both
+English and Bangla. The language board lesson uses the returned IPA from the
+engine context rather than inventing an IPA string. English has a known CMUdict
+fixture oracle. Bangla remains `external_reference_required` until Epitran
+outputs are compared word-by-word against an independent Bangladesh Standard
+Bengali IPA reference; package execution alone does not certify correctness.
+
+The dedicated `language-pronunciation` CI job installs both real packages and
+tests their actual engine dispatch. The standard API worker does not install
+these optional packages by default.
