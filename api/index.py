@@ -656,9 +656,10 @@ async def get_owned_lesson_session(
             f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
             f"client_message_id,reply_to_message_id,created_at"
             f"&conversation_id=eq.{safe_conversation_id}&student_id=eq.{owner_id}"
-            f"&order=created_at.asc,id.asc",
+            f"&order=created_at.desc,id.desc",
             token, 30,
         )
+    messages.reverse()
     return {
         "ok": True,
         "lesson": lesson,
@@ -702,9 +703,10 @@ async def create_lesson_conversation(
             f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
             f"client_message_id,reply_to_message_id,created_at"
             f"&conversation_id=eq.{conversation_id}&student_id=eq.{owner_id}"
-            f"&order=created_at.asc,id.asc",
+            f"&order=created_at.desc,id.desc",
             token, 30,
         )
+        messages.reverse()
         return {"ok": True, "conversation": conversation, "messages": messages,
                 "lesson": {"id": lesson_session["id"], "title": lesson_session.get("topic_title")},
                 "existing": True}
@@ -739,9 +741,10 @@ async def get_lesson_conversation(
         f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
         f"client_message_id,reply_to_message_id,created_at"
         f"&conversation_id=eq.{safe_id}&student_id=eq.{owner_id}"
-        f"&order=created_at.asc,id.asc",
+        f"&order=created_at.desc,id.desc",
         token, 30,
     )
+    messages.reverse()
     return {"ok": True, "conversation": conversation, "messages": messages}
 
 
