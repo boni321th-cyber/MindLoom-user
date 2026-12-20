@@ -357,6 +357,8 @@ class _LessonStepStreamParser:
         if not isinstance(fragment, str) or not fragment:
             return []
         self.buffer += fragment
+        if self.finished:
+            return []
         if not self.started:
             marker = self.buffer.find('"steps"')
             if marker < 0:
