@@ -125,6 +125,36 @@ class QuestionRouterTests(unittest.TestCase):
         self.assertEqual(result["engine_payload"]["words"], ["ভালো"])
         self.assertEqual(result["engine_payload"]["dialect"], "ben-Beng-east")
 
+    def test_routes_topic_vocabulary_to_dictionary_backed_word_batch(self):
+        ai = FakeAI(
+            '{"subject":"english","intent":"explain","topic":"Weather vocabulary",'
+            '"language":"Bengali","level":"beginner","clarification_needed":false,'
+            '"clarification":"","expression":"","equation":"","graph_expression":"",'
+            '"engine_capability":"word_pronunciation",'
+            '"engine_payload":{"words":["rain","cloud","wind","storm","forecast"]}}'
+        )
+        result = QuestionRouter(ai).understand(
+            "Teach me five English weather vocabulary words with pronunciation."
+        )
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["engine_capability"], "word_pronunciation")
+        self.assertEqual(
+            result["engine_payload"]["words"],
+            ["rain", "cloud", "wind", "storm", "forecast"],
+        )
+
+    def test_rejects_non_bangla_script_in_bangla_pronunciation_batch(self):
+        ai = FakeAI(
+            '{"subject":"bangla","intent":"explain","topic":"বাংলা শব্দের উচ্চারণ",'
+            '"language":"Bengali","level":"beginner","clarification_needed":false,'
+            '"clarification":"","expression":"","equation":"","graph_expression":"",'
+            '"engine_capability":"word_pronunciation","engine_payload":{"words":["hello"]}}'
+        )
+        result = QuestionRouter(ai).understand("আমাকে বাংলা শব্দের উচ্চারণ শেখাও।")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["engine_capability"], "domain_query")
+        self.assertEqual(result["engine_payload"], {"query": "আমাকে বাংলা শব্দের উচ্চারণ শেখাও।"})
+
     def test_general_subject_uses_shared_global_ai_without_dedicated_engine(self):
         question = "Explain how cells regulate energy under changing environmental conditions."
         ai = FakeAI(
