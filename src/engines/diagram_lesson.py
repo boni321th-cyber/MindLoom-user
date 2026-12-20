@@ -260,8 +260,14 @@ def generate_spec(topic, level, ai, use_cache=True):
             with path.open("rb") as cache_file:
                 cached_bytes = cache_file.read(128 * 1024 + 1)
             if cached_bytes and len(cached_bytes) <= 128 * 1024:
-                cached = validate(json.loads(cached_bytes.decode("utf-8")))
-                cached["warnings"] = []
+                cached_raw = json.loads(cached_bytes.decode("utf-8"))
+                cached = validate(cached_raw)
+                raw_warnings = cached_raw.get("warnings", []) if isinstance(cached_raw, dict) else []
+                cached["warnings"] = [
+                    re.sub(r"\\s+", " ", warning).strip()[:160]
+                    for warning in raw_warnings[:4]
+                    if isinstance(warning, str) and warning.strip()
+                ] if isinstance(raw_warnings, list) else []
                 return cached
         except (OSError, UnicodeError, ValueError, TypeError, json.JSONDecodeError):
             pass
@@ -286,8 +292,14 @@ def generate_spec(topic, level, ai, use_cache=True):
             continue
         try:
             problems = _review(ai, models[0], topic, spec)
-        except Exception:
-            problems = []
+        except Exception as exc:
+            # A failed reviewer is not evidence that the diagram has no problems.
+            spec["warnings"] = [
+                "স্বয়ংক্রিয় তথ্য-পর্যালোচনা সম্পন্ন হয়নি; তথ্য যাচাই করা বাকি।"
+            ]
+            best = spec
+            last = f"review unavailable: {type(exc).__name__}"
+            break
         spec["warnings"] = problems
         best = spec
         if not problems:
@@ -334,8 +346,8 @@ def diagram_lesson(topic, level="beginner", ai=None):
         S.append(_step(st["say"], diagram=did, focus=st["step"]))
     S.append(_step(spec["summary"]["say"], spec["summary"]["lines"], "মূল কথা"))
     if warn:
-        S.append(_step("এই পাঠের কিছু জায়গা স্বয়ংক্রিয় পর্যালোচনায় সন্দেহজনক পাওয়া গেছে। নিজে নিশ্চিত হতে শিক্ষকের সঙ্গে মিলিয়ে নিয়ো।",
-                       ["⚠️ সন্দেহজনক জায়গা:"] + ["• " + w for w in warn[:3]], "স্বয়ংক্রিয় পর্যালোচনা"))
+        S.append(_step("এই চিত্রের তথ্য স্বয়ংক্রিয় পর্যালোচনায় পুরোপুরি যাচাই করা যায়নি। শিক্ষক বা নির্ভরযোগ্য পাঠ্যসূত্রের সঙ্গে মিলিয়ে নাও।",
+                       ["⚠️ যাচাই বাকি:"] + ["• " + w for w in warn[:3]], "তথ্য যাচাই"))
     diag = {"title": spec["title"], "layout": spec["layout"], "nodes": spec["nodes"], "edges": spec["edges"]}
     return {"title": spec["title"], "steps": S,
             "_model": "AI-র ছাঁচ 🟡 অযাচাইকৃত" + (" (⚠️ সতর্কতা আছে)" if warn else ""),
