@@ -48,12 +48,12 @@ class SubjectTeachingGuideTests(unittest.TestCase):
                 system, prompt = engine._build_prompt(
                     "mathematics", "temporary test concept", language, "beginner"
                 )
-                self.assertIn("patiently and unhurriedly", system)
+                self.assertIn("thoughtful human teacher", system)
                 self.assertIn("explain WHY before HOW", prompt)
                 self.assertIn("2-3 short, complete sentences", prompt)
-                self.assertIn("The first sentence introduces the single idea or states WHY it matters", prompt)
+                self.assertIn("The first sentence introduces the single idea or gives a natural bridge", prompt)
                 self.assertIn("Reveal only the current step at a time in the player", prompt)
-                self.assertIn("do not skip the reason for a transformation", prompt)
+                self.assertIn("the teacher explains aloud why the transformation is valid", prompt)
 
     def test_teacher_voice_explains_instead_of_reading_the_board(self):
         engine = AIEngine()
