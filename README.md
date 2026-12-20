@@ -2528,3 +2528,6 @@ The audit utility `scripts/report_subject_capability_coverage.py` instantiates t
 CI generates and uploads `mindloom-subject-capability-verification-matrix` on every unit-test run. The matrix is evidence inventory, not a claim that every capability is accurate. Any row marked external-reference-required or needs-independent-oracle remains open until an independent reference/property test is implemented and run.
 
 Physical-device Bengali voice naturalness cannot be established by mocked Chromium automation. `docs/real-device-bengali-voice-qa.md` now records the Android phone/tablet, SpeechSynthesis and MP3 playback, seeking, pause/resume, background audio focus, caption synchronization, naturalness scoring and acceptance protocol. All device cases remain Not run until a human tester records real-device evidence; no device QA pass is claimed from CI.
+
+
+The Electronics accuracy inventory now includes independent closed-form oracles: Ohm's law solves each missing quantity and rechecks V = I × R; the ideal RC low-pass response is compared against its analytic gain and phase at DC-near, cutoff and high-frequency samples. Mathematics polynomial solving is linked to its existing known-root/substitution tests. These entries count only because the referenced test files contain independent expected-value or invariant assertions.
