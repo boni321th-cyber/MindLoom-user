@@ -624,6 +624,35 @@ def _owned_lesson_session(session_id: str, user: dict[str, Any],
     return rows[0]
 
 
+def _conversation_history(conversation_id: str, owner_id: str,
+                         token: str, limit: int = 30) -> list[dict[str, Any]]:
+    safe_conversation_id = urllib.parse.quote(conversation_id, safe="")
+    safe_owner_id = urllib.parse.quote(owner_id, safe="")
+    messages = _rest_rows(
+        "lesson_conversation_messages",
+        f"select=id,conversation_id,student_id,role,content,context,"
+        f"client_message_id,reply_to_message_id,created_at"
+        f"&conversation_id=eq.{safe_conversation_id}&student_id=eq.{safe_owner_id}"
+        f"&order=created_at.desc,id.desc",
+        token, limit,
+    )
+    messages.reverse()
+    latest_assistant = _rest_rows(
+        "lesson_conversation_messages",
+        f"select=id,lesson_content&conversation_id=eq.{safe_conversation_id}"
+        f"&student_id=eq.{safe_owner_id}&role=eq.assistant"
+        f"&order=created_at.desc,id.desc",
+        token, 1,
+    )
+    if latest_assistant:
+        latest_id = latest_assistant[0].get("id")
+        for message in messages:
+            if message.get("id") == latest_id:
+                message["lesson_content"] = latest_assistant[0].get("lesson_content")
+                break
+    return messages
+
+
 @app.get("/api/sessions/{session_id}")
 async def get_owned_lesson_session(
     session_id: UUID,
@@ -651,13 +680,7 @@ async def get_owned_lesson_session(
     if conversation:
         safe_conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
         messages = await run_in_threadpool(
-            _rest_rows,
-            "lesson_conversation_messages",
-            f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
-            f"client_message_id,reply_to_message_id,created_at"
-            f"&conversation_id=eq.{safe_conversation_id}&student_id=eq.{owner_id}"
-            f"&order=created_at.desc,id.desc",
-            token, 30,
+            _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
         )
     messages.reverse()
     return {
@@ -698,13 +721,7 @@ async def create_lesson_conversation(
         conversation = existing[0]
         conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
         messages = await run_in_threadpool(
-            _rest_rows,
-            "lesson_conversation_messages",
-            f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
-            f"client_message_id,reply_to_message_id,created_at"
-            f"&conversation_id=eq.{conversation_id}&student_id=eq.{owner_id}"
-            f"&order=created_at.desc,id.desc",
-            token, 30,
+            _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
         )
         messages.reverse()
         return {"ok": True, "conversation": conversation, "messages": messages,
@@ -731,13 +748,7 @@ async def create_lesson_conversation(
     conversation = saved[0]
     conversation_id = urllib.parse.quote(str(conversation["id"]), safe="")
     messages = await run_in_threadpool(
-        _rest_rows,
-        "lesson_conversation_messages",
-        f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
-        f"client_message_id,reply_to_message_id,created_at"
-        f"&conversation_id=eq.{conversation_id}&student_id=eq.{owner_id}"
-        f"&order=created_at.desc,id.desc",
-        token, 30,
+        _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
     )
     messages.reverse()
     return {"ok": True, "conversation": conversation, "messages": messages,
@@ -756,13 +767,7 @@ async def get_lesson_conversation(
     safe_id = urllib.parse.quote(str(conversation_id), safe="")
     owner_id = urllib.parse.quote(str(user["id"]), safe="")
     messages = await run_in_threadpool(
-        _rest_rows,
-        "lesson_conversation_messages",
-        f"select=id,conversation_id,student_id,role,content,context,lesson_content,"
-        f"client_message_id,reply_to_message_id,created_at"
-        f"&conversation_id=eq.{safe_id}&student_id=eq.{owner_id}"
-        f"&order=created_at.desc,id.desc",
-        token, 30,
+        _conversation_history, str(conversation_id), str(user["id"]), token, 30
     )
     messages.reverse()
     return {"ok": True, "conversation": conversation, "messages": messages}
