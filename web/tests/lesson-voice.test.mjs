@@ -159,3 +159,16 @@ test("speech controller clamps invalidly fast rates and ignores completion from 
   utterances[1].onend();
   assert.equal(completed, 10);
 });
+
+
+test("speech controller forwards real boundary positions only for the active utterance", () => {
+  const { synthesis, utterances } = fakeSpeechEnvironment();
+  const boundaries = [];
+  const controller = createLessonSpeechController(synthesis, (text) => ({ text }));
+  controller.speak({ say: "First sentence." }, { onBoundary: (event) => boundaries.push(event.charIndex) });
+  utterances[0].onboundary({ charIndex: 7 });
+  controller.speak({ say: "Second sentence." }, { onBoundary: (event) => boundaries.push(event.charIndex + 100) });
+  utterances[0].onboundary({ charIndex: 12 });
+  utterances[1].onboundary({ charIndex: 8 });
+  assert.deepEqual(boundaries, [7, 108]);
+});
