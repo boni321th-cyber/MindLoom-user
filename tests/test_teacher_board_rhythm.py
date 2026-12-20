@@ -27,18 +27,18 @@ class TeacherBoardRhythmTests(unittest.TestCase):
     def test_vocabulary_step_pairs_one_word_with_pronunciation_and_meaning(self):
         valid = {
             "say": "The word apple is pronounced slowly as অ্যাপল. It means আপেল.",
-            "draw": {"type": "text", "content": "apple\\nউচ্চারণ: অ্যাপল\\nঅর্থ: আপেল"},
+            "draw": {"type": "text", "content": "apple\nউচ্চারণ: অ্যাপল\nঅর্থ: আপেল"},
         }
         self.assertTrue(_valid_vocabulary_step(valid))
 
     def test_vocabulary_step_rejects_multiple_words_or_missing_pronunciation(self):
         multiple_words = {
             "say": "Apple and book are two words.",
-            "draw": {"type": "text", "content": "apple book\\nউচ্চারণ: অ্যাপল\\nঅর্থ: আপেল"},
+            "draw": {"type": "text", "content": "apple book\nউচ্চারণ: অ্যাপল\nঅর্থ: আপেল"},
         }
         missing_pronunciation = {
             "say": "Apple means আপেল.",
-            "draw": {"type": "text", "content": "apple\\nঅর্থ: আপেল\\nExample: I eat an apple."},
+            "draw": {"type": "text", "content": "apple\nঅর্থ: আপেল\nExample: I eat an apple."},
         }
         self.assertFalse(_valid_vocabulary_step(multiple_words))
         self.assertFalse(_valid_vocabulary_step(missing_pronunciation))
