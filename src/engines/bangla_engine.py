@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 import unicodedata
+from functools import lru_cache
 from src.engines.demand_driven_subject_engine import CapabilitySpec
 from src.engines.source_grounded_subject_engine import SourceGroundedSubjectEngine
 
@@ -36,6 +37,45 @@ def _text_normalization_profile(p):
     }
 
 
+@lru_cache(maxsize=2)
+def _epitran_engine(code: str):
+    import epitran
+    return epitran.Epitran(code)
+
+
+def _word_pronunciation(p):
+    word = p.get("word")
+    if not isinstance(word, str):
+        return {"ok": False, "error": "one_bangla_word_required"}
+    word = unicodedata.normalize("NFC", word.strip())
+    if len(word) > 64 or not re.fullmatch(r"[\\u0980-\\u09FF]+", word):
+        return {"ok": False, "error": "one_bangla_word_required"}
+    dialect = p.get("dialect", "ben-Beng-east")
+    allowed_dialects = {
+        "ben-Beng-east": "Eastern Bengali (Bangladesh-oriented)",
+        "ben-Beng": "Bengali (general)",
+        "ben-Beng-red": "Bengali (reduced transcription)",
+    }
+    if not isinstance(dialect, str) or dialect not in allowed_dialects:
+        return {"ok": False, "error": "unsupported_bangla_pronunciation_dialect"}
+    try:
+        ipa = _epitran_engine(dialect).transliterate(word).strip()
+    except ImportError:
+        return {"ok": False, "error": "epitran_dependency_unavailable",
+                "required_package": "epitran"}
+    except (OSError, ValueError, KeyError):
+        return {"ok": False, "error": "epitran_transcription_failed"}
+    if not ipa:
+        return {"ok": False, "error": "no_ipa_transcription_returned"}
+    return {
+        "ok": True, "word": word, "language": "Bangla",
+        "dialect": allowed_dialects[dialect], "dialect_code": dialect,
+        "ipa": f"/{ipa}/", "transcriber": "Epitran",
+        "method": "orthography-to-IPA transcription using the selected Bengali script mapping",
+        "limitation": "Rule-based IPA transcription; regional, lexical and connected-speech variation may differ. Not an audio-verified pronunciation.",
+    }
+
+
 class BanglaEngine(SourceGroundedSubjectEngine):
     def __init__(self):
         super().__init__("bangla", "Bangla", version="1.0.0")
@@ -46,6 +86,10 @@ class BanglaEngine(SourceGroundedSubjectEngine):
         self.declare_capability(CapabilitySpec(
             "text_profile", "Analyze supplied Bangla-script text without inventing linguistic labels",
             lambda: _text_profile, ("text",), version="1.0.0"))
+        self.declare_capability(CapabilitySpec(
+            "word_pronunciation",
+            "Transcribe one Bangla word into IPA with an explicit Bengali dialect mapping",
+            lambda: _word_pronunciation, ("word",), version="1.0.0"))
 
 def create_engine():
     return BanglaEngine()
