@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class OptionalLibraryManifestPolicyTests(unittest.TestCase):
     EXPECTED_GROUPS = {
         "science-core.txt", "chemistry.txt", "biology.txt",
-        "data-analytics.txt", "language-nlp.txt", "documents-ocr.txt",
+        "data-analytics.txt", "language-nlp.txt", "language-pronunciation.txt", "documents-ocr.txt",
         "visualization.txt", "visualization-light.txt", "visualization-heavy.txt", "audio-worker.txt", "astronomy.txt",
         "music.txt", "embedding-worker.txt", "engineering.txt", "geospatial.txt", "computer-vision.txt", "accessible-content.txt",
         "learning-science.txt", "multimodal-models.txt", "animation-rendering.txt",
