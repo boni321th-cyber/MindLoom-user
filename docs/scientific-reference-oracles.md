@@ -34,3 +34,7 @@ assumption has been validated.
 - Optional dependencies are installed in a dedicated CI job. The core API job remains free of heavy native astronomy/chemistry dependencies.
 - If an optional library is absent locally, its corresponding test is skipped rather than replaced by a mock or fabricated result. CI's dedicated job must install the real package and run the test.
 - A passing adapter test is evidence for the stated input fixture and invariants only. It is not blanket validation of all possible inputs, scientific models, datasets, or real-world predictions.
+
+### Cantera result preservation note
+
+The adapter now retains every strictly positive species mole fraction in its returned composition instead of dropping values at or below an arbitrary 1e-10 cutoff. Trace species can participate in elemental accounting and equilibrium rate balances; truncating them can make a reported composition differ from the solver's actual equilibrium state. The regression test reconstructs the returned composition with Cantera's mole-fraction setter (`TPX`), then checks the H:O elemental atom ratio and reversible net-rate residuals. Zero-valued species remain omitted.
