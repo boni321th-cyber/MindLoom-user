@@ -14,6 +14,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
@@ -165,7 +166,31 @@ def _authenticated_user(authorization: str | None) -> tuple[dict[str, Any], str]
 
 
 def _provider_chat_completion(client: Any, *, operation: str = "assessment", **kwargs: Any) -> Any:
-    """Run exactly one provider request under shared admission and record its usage."""
+    """Run a provider request under shared admission; hold the lease for the full stream."""
+    if kwargs.get("stream"):
+        def stream_chunks():
+            try:
+                with provider_request():
+                    response = client.chat.completions.create(**kwargs)
+                    usage_chunk = None
+                    for chunk in response:
+                        if getattr(chunk, "usage", None) is not None:
+                            usage_chunk = chunk
+                        yield chunk
+                    if usage_chunk is not None:
+                        record_provider_usage(
+                            usage_chunk, str(kwargs.get("model") or "unknown"), operation
+                        )
+            except RuntimeError as exc:
+                reason = str(exc)
+                if reason in {"provider_rate_limited", "provider_busy"}:
+                    raise HTTPException(status_code=429, detail={
+                        "code": reason,
+                        "message": "এই মুহূর্তে AI service ব্যস্ত। কিছুক্ষণ পরে আবার চেষ্টা করো।",
+                    }) from exc
+                raise HTTPException(status_code=503, detail="Shared AI capacity control is unavailable.") from exc
+        return stream_chunks()
+
     try:
         with provider_request():
             response = client.chat.completions.create(**kwargs)
@@ -481,7 +506,7 @@ def _load_learner_context(token: str | None, user: dict[str, Any] | None,
 
 def _create_lesson(payload: LessonRequest, token: str | None = None,
                    user: dict[str, Any] | None = None, *,
-                   persist_session: bool = True) -> dict[str, Any]:
+                   persist_session: bool = True, on_step=None, on_route=None) -> dict[str, Any]:
     ai = _ai()
     route = QuestionRouter(ai).understand(payload.question)
     if not route.get("ok"):
@@ -518,6 +543,12 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
     subject = str(route.get("subject") or "general").strip().lower()
     if subject == "math":
         subject = "mathematics"
+    if callable(on_route):
+        on_route({
+            "subject": subject,
+            "level": level,
+            "language": route.get("language") or "Bengali",
+        })
 
     if execution.get("status") == "no_matching_capability":
         execution = {"ok": True, "status": "handled_by_global_ai_engine",
@@ -533,6 +564,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
             provider_call=lambda **kwargs: _provider_chat_completion(
                 ai.client, operation="lesson", timeout=120, **kwargs
             ),
+            on_step=on_step,
         )
     except RuntimeError as exc:
         reason = str(exc)
@@ -579,6 +611,116 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
         )
         result["saved"] = bool(result.get("session"))
     return result
+
+
+@app.post("/api/lesson/stream")
+async def create_lesson_stream(
+    payload: LessonRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+):
+    """Stream each validated lesson step as soon as the model completes it."""
+    if not payload.question.strip():
+        raise HTTPException(status_code=422, detail="প্রশ্নটি খালি রাখা যাবে না।")
+    if authorization is None:
+        user, token = None, None
+    else:
+        user, token = await run_in_threadpool(_authenticated_user, authorization)
+    if not _ai().client:
+        raise HTTPException(status_code=503, detail="AI lesson provider is not configured.")
+
+    if user:
+        bucket = user_bucket("lesson", str(user["id"]))
+        limit_messages = _LESSON_LIMIT_MESSAGES
+    else:
+        peer = request.client.host if request.client else None
+        bucket = guest_bucket(client_ip(request.headers.get("x-forwarded-for"), peer))
+        limit_messages = _GUEST_LESSON_LIMIT_MESSAGES
+    await run_in_threadpool(
+        _enforce_rate_limits, bucket, lesson_limits(bool(user)), limit_messages
+    )
+    if authorization is None:
+        remote_identity = request.client.host if request.client else "unknown"
+        guest_usage = consume_guest_lesson(remote_identity)
+        if not guest_usage["allowed"]:
+            raise HTTPException(
+                status_code=429,
+                detail={
+                    "code": "guest_hourly_limit_reached",
+                    "message": "Guest হিসেবে প্রতি ঘণ্টায় ২টি পাঠ তৈরি করা যায়। Free account খুললে বেশি পাঠ ও progress save করতে পারবে।",
+                    "retry_after": guest_usage["retry_after"],
+                    "plan": "guest",
+                },
+                headers={"Retry-After": str(guest_usage["retry_after"])},
+            )
+        quota = {"plan": "guest", "lessons": guest_usage}
+    else:
+        quota = await run_in_threadpool(_free_tier_quota, token, "lessons")
+
+    loop = asyncio.get_running_loop()
+    events: asyncio.Queue = asyncio.Queue()
+
+    def publish(event: str, data: dict[str, Any]) -> None:
+        loop.call_soon_threadsafe(events.put_nowait, (event, data))
+
+    def run_generation() -> None:
+        try:
+            result = _create_lesson(
+                payload, token, user,
+                on_route=lambda route: publish("meta", {"route": route}),
+                on_step=lambda step: publish("step", {"step": step}),
+            )
+            if not result.get("ok"):
+                publish("error", {
+                    "detail": result.get("error") or "পাঠ তৈরি করা যায়নি।",
+                    "stage": result.get("stage"),
+                })
+                return
+            result["usage"] = quota
+            lesson_meta = dict(result.get("lesson") or {})
+            lesson_meta.pop("steps", None)
+            result["lesson"] = lesson_meta
+            publish("done", result)
+        except HTTPException as exc:
+            publish("error", {"detail": exc.detail, "status_code": exc.status_code})
+        except Exception as exc:
+            publish("error", {
+                "detail": "পাঠ তৈরি করার সময় সংযোগে সমস্যা হয়েছে।",
+                "error_type": type(exc).__name__,
+            })
+        finally:
+            publish("end", {})
+
+    task = asyncio.create_task(asyncio.to_thread(run_generation))
+
+    async def event_stream():
+        try:
+            while True:
+                try:
+                    event, data = await asyncio.wait_for(events.get(), timeout=15)
+                except asyncio.TimeoutError:
+                    if await request.is_disconnected():
+                        break
+                    yield ": keep-alive\\n\\n"
+                    continue
+                if event == "end":
+                    break
+                yield (
+                    f"event: {event}\\n"
+                    f"data: {json.dumps(data, ensure_ascii=False, separators=(',', ':'))}\\n\\n"
+                )
+            await task
+        finally:
+            if not task.done():
+                # The provider call is not force-killed; its active request lease remains
+                # held until the stream iterator exits.
+                task.cancel()
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.post("/api/lesson")
