@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
 import { createLessonSpeechController, spokenTextProgress } from "lesson-voice";
 
-type LessonStep = { say: string; draw?: { content?: string; expression?: string } };
+type LessonStep = { say: string; draw?: { content?: string; expression?: string }; audio?: string; audio_mime?: string };
 type Lesson = {
   ok: boolean;
   error?: string;
@@ -70,7 +70,8 @@ export default function Home() {
   const [visibleChars, setVisibleChars] = useState(0);
   const [voiceFinished, setVoiceFinished] = useState(false);
   const visibleCharsRef = useRef(0);
-  const [speed, setSpeed] = useState(4.2);
+  const [speed, setSpeed] = useState(1);
+  const [showCaptions, setShowCaptions] = useState(true);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const speechControllerRef = useRef<ReturnType<typeof createLessonSpeechController> | null>(null);
@@ -204,9 +205,12 @@ export default function Home() {
       const next = Math.min(fullLength, visibleCharsRef.current + 1);
       visibleCharsRef.current = next;
       setVisibleChars(next);
-    }, Math.max(28, Math.round(58 * (speed / 3.2))));
+    }, Math.max(28, Math.round(58 / speed)));
     return () => globalThis.clearInterval(timer);
   }, [step, playing, paused, current?.say, speed, voiceFinished]);
+
+  // Apply speed changes to active neural audio and the next browser utterance.
+  useEffect(() => { speechControllerRef.current?.setRate(speed); }, [speed]);
 
   // Browser speech can pause/resume the same utterance instead of canceling and replaying it.
   useEffect(() => {
@@ -218,7 +222,7 @@ export default function Home() {
     const formula = current?.draw?.content || current?.draw?.expression || "";
     const fullLength = (current?.say?.length || 0) + formula.length;
     const remaining = Math.max(0, fullLength - visibleCharsRef.current);
-    const writingDelay = remaining * Math.max(28, Math.round(58 * (speed / 3.2)));
+    const writingDelay = remaining * Math.max(28, Math.round(58 / speed));
     const advance = () => {
       if (pausedRef.current) return;
       pendingAdvanceRef.current = false;
@@ -254,7 +258,7 @@ export default function Home() {
       if (cancelled) return;
       const formula = current.draw?.content || current.draw?.expression || "";
       const remaining = Math.max(0, current.say.length + formula.length - visibleCharsRef.current);
-      const writingDelay = remaining * Math.max(28, Math.round(58 * (speed / 3.2)));
+      const writingDelay = remaining * Math.max(28, Math.round(58 / speed));
       if (writingDelay > 0) writingTimer = globalThis.setTimeout(advance, writingDelay);
       else advance();
     };
@@ -262,7 +266,7 @@ export default function Home() {
     const controller = speechControllerRef.current;
     if (!controller) {
       const words = current.say.trim().split(/\s+/).filter(Boolean).length;
-      const duration = Math.min(15000, Math.max(1800, words * 420 * (speed / 2.2)));
+      const duration = Math.min(15000, Math.max(1800, words * 420 / speed));
       const timer = globalThis.setTimeout(finishStep, duration);
       return () => {
         cancelled = true;
@@ -272,7 +276,7 @@ export default function Home() {
     }
 
     controller.speak(current, {
-      rate: Math.max(0.55, Math.min(1.15, 0.88 * Math.sqrt(2.2 / speedRef.current))),
+      rate: Math.max(0.55, Math.min(1.15, speedRef.current)),
       onEnd: () => {
         // After narration ends, reveal any remaining board text/formula at the same writing pace.
         setVoiceFinished(true);
@@ -845,9 +849,8 @@ export default function Home() {
                 return (
                   <div className={active ? "board-line active-line" : "board-line"} key={index}>
                     <div className="line-body">
-                      <p>{text}</p>
+                      {showCaptions && <p>{text}</p>}
                       {formula && formulaVisible && <pre>{active ? formula.slice(0, Math.max(0, visibleChars - item.say.length)) : formula}</pre>}
-                      {(!playing || !active || visibleChars >= item.say.length + formula.length) && <button type="button" className="understand-button" onClick={() => askAboutStep(item)}>এই অংশটা বুঝিনি · আবার বুঝিয়ে দাও</button>}
                     </div>
                   </div>
                 );
@@ -859,9 +862,10 @@ export default function Home() {
                 <button className="control-button play-control" onClick={togglePlayback}>{playing ? (paused ? "চালিয়ে যাও" : "বিরতি") : step >= total - 1 ? "আবার চালাও" : "চালু করো"}</button>
                 <button className="control-button" disabled={step === 0} onClick={() => { setPlaying(false); setPaused(false); setStep((v) => Math.max(0, v - 1)); }}>আগের ধাপ</button>
                 <button className="control-button" disabled={step >= total - 1} onClick={() => { setPlaying(false); setPaused(false); setStep((v) => Math.min(total - 1, v + 1)); }}>পরের ধাপ</button>
-                <label className="speed-control">পড়ানো ও লেখার গতি
+                <button type="button" className="control-button" aria-pressed={showCaptions} onClick={() => setShowCaptions((value) => !value)}>Caption: {showCaptions ? "On" : "Off"}</button>
+                <label className="speed-control">পড়ানোর গতি
                   <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-                    <option value={5.2}>খুব ধীর</option><option value={4.2}>ধীর</option><option value={3.2}>স্বাভাবিক</option>
+                    <option value={0.8}>খুব ধীর</option><option value={0.9}>ধীর</option><option value={1}>স্বাভাবিক</option><option value={1.1}>দ্রুত</option>
                   </select>
                 </label>
               </div>
