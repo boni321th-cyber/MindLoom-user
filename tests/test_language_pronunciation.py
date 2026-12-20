@@ -14,8 +14,8 @@ class EnglishPronunciationTests(unittest.TestCase):
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["dictionary"], "CMU Pronouncing Dictionary")
         self.assertEqual(result["accent"], "General American (CMU Pronouncing Dictionary)")
-        self.assertEqual(result["pronunciations"][0]["arpabet"], "HH AH0 L OW1")
-        self.assertEqual(result["pronunciations"][0]["ipa"], "/həˈloʊ/")
+        self.assertEqual(result["words"][0]["pronunciations"][0]["arpabet"], "HH AH0 L OW1")
+        self.assertEqual(result["words"][0]["pronunciations"][0]["ipa"], "/həˈloʊ/")
 
     def test_arpabet_stress_is_preserved_in_ipa_output(self):
         self.assertEqual(
@@ -33,7 +33,7 @@ class EnglishPronunciationTests(unittest.TestCase):
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["result"]["words"][0]["pronunciations"][0]["ipa"], "/həˈloʊ/")
         validation = EngineOutputValidator().validate(
-            "word_pronunciation", result["result"], {"word": "hello"}
+            "word_pronunciation", result["result"], {"words": ["hello"]}
         )
         self.assertTrue(validation["display_allowed"], validation)
         self.assertEqual(validation["release_decision"], "needs_review")
@@ -42,7 +42,7 @@ class EnglishPronunciationTests(unittest.TestCase):
     def test_dictionary_lookup_rejects_phrases_and_unknown_words_without_guessing(self):
         self.assertEqual(
             english_pronunciation({"words": ["hello world"]})["error"],
-            "one_english_word_required",
+            "each_entry_must_be_one_english_word",
         )
         if find_spec("pronouncing"):
             result = english_pronunciation({"words": ["zzqvwordnotindictionary"]})
@@ -56,8 +56,8 @@ class BanglaPronunciationTests(unittest.TestCase):
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["dialect_code"], "ben-Beng-east")
         self.assertEqual(result["transcriber"], "Epitran")
-        self.assertTrue(result["ipa"].startswith("/") and result["ipa"].endswith("/"))
-        self.assertNotEqual(result["ipa"].strip("/"), "বাংলা")
+        self.assertTrue(result["words"][0]["ipa"].startswith("/") and result["words"][0]["ipa"].endswith("/"))
+        self.assertNotEqual(result["words"][0]["ipa"].strip("/"), "বাংলা")
         self.assertIn("Not an audio-verified pronunciation", result["limitation"])
 
     @unittest.skipUnless(find_spec("epitran"), "optional epitran package not installed")
@@ -66,7 +66,7 @@ class BanglaPronunciationTests(unittest.TestCase):
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["result"]["dialect_code"], "ben-Beng-east")
         validation = EngineOutputValidator().validate(
-            "word_pronunciation", result["result"], {"word": "বাংলা"}
+            "word_pronunciation", result["result"], {"words": ["বাংলা"]}
         )
         self.assertTrue(validation["display_allowed"], validation)
         self.assertEqual(validation["release_decision"], "needs_review")
@@ -75,7 +75,7 @@ class BanglaPronunciationTests(unittest.TestCase):
     def test_bangla_pronunciation_rejects_phrases_and_non_bangla_input(self):
         self.assertEqual(
             bangla_pronunciation({"words": ["বাংলা ভাষা"]})["error"],
-            "one_bangla_word_required",
+            "each_entry_must_be_one_bangla_word",
         )
         self.assertEqual(
             bangla_pronunciation({"words": ["Bangla"]})["error"],
