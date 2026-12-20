@@ -125,3 +125,30 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .auth-config-notice strong{display:block;font-size:14px;margin-bottom:6px;color:#59420f}
 .auth-config-notice p{margin:5px 0}
 .auth-config-notice .subtle{color:#81704b}
+
+
+/* Full-width continuous teaching surface: no stacked cards or decorative rules. */
+.board-toolbar{display:none!important}
+.board-content{width:100%;max-width:none;padding:clamp(24px,4vh,48px) clamp(20px,6vw,96px) 48px}
+.lesson-heading{max-width:1180px;margin:0 auto 28px}
+.lesson-heading .eyebrow,.lesson-heading .lesson-progress{display:none!important}
+.lesson-heading h2{font-size:clamp(25px,3vw,38px);line-height:1.45;font-weight:700;margin:0 0 18px}
+.chalkboard{width:100%;max-width:1180px;min-height:calc(100% - 100px);margin:0 auto;padding:clamp(12px,2vw,28px) clamp(4px,1vw,16px);background:transparent;border:0;border-radius:0;box-shadow:none}
+.board-line,.board-line:last-of-type{display:block;padding:18px 0;border:0;border-bottom:0;animation:none}
+.line-number{display:none!important}
+.line-body{width:100%;max-width:1080px;margin:0 auto}
+.line-body p{font-size:clamp(18px,1.8vw,24px);line-height:2.05;letter-spacing:.005em;color:#1d2922}
+.line-body pre{margin:18px 0 8px;padding:16px 20px;background:#f2f5f1;border:0;border-radius:8px;color:#17291e;font-size:clamp(15px,1.35vw,19px);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.active-line .line-body p{color:#14231a}
+.writing-cursor{margin:10px auto 0;width:2px;height:25px}
+.board-controls{width:100%;max-width:1180px;margin:22px auto 0}
+.board-status{display:none}
+@media(max-width:680px){
+ .board-content{padding:20px 16px 30px}
+ .lesson-heading{margin-bottom:16px}
+ .lesson-heading h2{font-size:24px;line-height:1.5}
+ .chalkboard{padding:6px 0;min-height:260px}
+ .board-line{padding:13px 0}
+ .line-body p{font-size:17px;line-height:1.95}
+ .line-body pre{font-size:14px;padding:12px;line-height:1.8}
+}
