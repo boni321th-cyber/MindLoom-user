@@ -422,6 +422,8 @@ export default function Home() {
             lesson: { title: "", steps: receivedSteps },
           });
           if (receivedSteps.length === 1) {
+            visibleCharsRef.current = 0; setVisibleChars(0);
+            pendingAdvanceRef.current = false;
             setStep(0); setPaused(false); setPlaying(true);
             setFollowUpContext(null); setReflectionOpen(false); setReflectionText("");
             setConversationId(null); setConversationMessages([]);
