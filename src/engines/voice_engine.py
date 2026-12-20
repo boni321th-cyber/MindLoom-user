@@ -116,6 +116,7 @@ class VoiceEngine:
             clean = self._normalise_bengali_math(clean)
         for symbol, spoken in self.SYMBOLS[language].items():
             clean = clean.replace(symbol, spoken)
+        clean = re.sub(r" {2,}", " ", clean).strip()
         if language == "bengali":
             for old, new in self.PRONUNCIATION.items():
                 clean = clean.replace(old, new)
