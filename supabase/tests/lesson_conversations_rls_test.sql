@@ -1,0 +1,65 @@
+begin;
+
+select plan(14);
+
+select has_table('public', 'lesson_conversations',
+  'lesson conversation table exists');
+select has_table('public', 'lesson_conversation_messages',
+  'lesson conversation message table exists');
+
+select ok(
+  (select c.relrowsecurity from pg_class c
+   join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relname = 'lesson_conversations'),
+  'conversation table has row-level security enabled'
+);
+select ok(
+  (select c.relrowsecurity from pg_class c
+   join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relname = 'lesson_conversation_messages'),
+  'message table has row-level security enabled'
+);
+
+select ok(not has_table_privilege('anon', 'public.lesson_conversations', 'SELECT'),
+  'anonymous role cannot read conversations');
+select ok(not has_table_privilege('anon', 'public.lesson_conversation_messages', 'INSERT'),
+  'anonymous role cannot insert messages');
+select ok(has_table_privilege('authenticated', 'public.lesson_conversation_messages', 'SELECT'),
+  'authenticated role can read its RLS-filtered messages');
+select ok(has_table_privilege('authenticated', 'public.lesson_conversation_messages', 'INSERT'),
+  'authenticated role can submit learner messages');
+select ok(not has_table_privilege('authenticated', 'public.lesson_conversation_messages', 'UPDATE'),
+  'authenticated role cannot rewrite conversation messages');
+select ok(not has_table_privilege('authenticated', 'public.lesson_conversation_messages', 'DELETE'),
+  'authenticated role cannot delete conversation messages');
+
+select ok(exists (
+  select 1 from pg_policies
+  where schemaname = 'public'
+    and tablename = 'lesson_conversation_messages'
+    and policyname = 'lesson_messages_insert_own'
+    and position('role = ''user''' in coalesce(with_check, '')) > 0
+), 'client insert policy permits learner messages only');
+
+select ok(exists (
+  select 1 from pg_policies
+  where schemaname = 'public'
+    and tablename = 'lesson_conversations'
+    and policyname = 'lesson_conversations_insert_own'
+    and position('auth.uid()' in coalesce(with_check, '')) > 0
+), 'conversation creation policy checks the authenticated owner');
+
+select ok(exists (
+  select 1 from pg_indexes
+  where schemaname = 'public'
+    and indexname = 'lesson_conversation_messages_order_idx'
+), 'messages have a stable conversation-order index');
+
+select ok(exists (
+  select 1 from pg_indexes
+  where schemaname = 'public'
+    and indexname = 'lesson_conversation_messages_client_id_unique'
+), 'client message IDs have a unique replay guard');
+
+select * from finish();
+rollback;
