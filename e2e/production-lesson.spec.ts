@@ -17,39 +17,58 @@ const lessonEvents = (audio = false) => {
   ].join("");
 };
 
+
+async function installBrowserSpeechMock(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    class FakeUtterance {
+      text: string;
+      lang = "";
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: unknown = null;
+      onstart?: () => void;
+      onboundary?: (event: { charIndex: number; charLength: number }) => void;
+      onend?: () => void;
+      onerror?: (event: { error: string }) => void;
+      constructor(text: string) { this.text = text; }
+    }
+    if (typeof window.SpeechSynthesisUtterance !== "function") {
+      Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, value: FakeUtterance });
+    }
+    let synthesis = window.speechSynthesis;
+    if (!synthesis) {
+      const fallback = {
+        speaking: false, paused: false,
+        cancel() { this.speaking = false; this.paused = false; },
+        speak(utterance: SpeechSynthesisUtterance) {
+          (window as unknown as { __mindloomUtterance: SpeechSynthesisUtterance }).__mindloomUtterance = utterance;
+          this.speaking = true; this.paused = false; utterance.onstart?.();
+        },
+        pause() { this.paused = true; }, resume() { this.paused = false; },
+        getVoices() { return [{ name: "Test Bangla", lang: "bn-BD" }]; },
+      };
+      Object.defineProperty(window, "speechSynthesis", { configurable: true, value: fallback });
+      synthesis = window.speechSynthesis;
+    }
+    Object.defineProperty(synthesis, "speak", { configurable: true, value: (utterance: SpeechSynthesisUtterance) => {
+      (window as unknown as { __mindloomUtterance: SpeechSynthesisUtterance }).__mindloomUtterance = utterance;
+      utterance.onstart?.();
+    } });
+    Object.defineProperty(synthesis, "cancel", { configurable: true, value: () => {} });
+    Object.defineProperty(synthesis, "pause", { configurable: true, value: () => {} });
+    Object.defineProperty(synthesis, "resume", { configurable: true, value: () => {} });
+    Object.defineProperty(synthesis, "getVoices", { configurable: true, value: () => [{ name: "Test Bangla", lang: "bn-BD" }] });
+  });
+}
+
 async function submitQuestion(page: import("@playwright/test").Page) {
   await page.getByLabel("বার্তা লিখুন").fill("বল ও ত্বরণ কীভাবে কাজ করে?");
   await page.getByRole("button", { name: "পাঠান" }).click();
 }
 
 test("production app starts with an empty board and renders the streamed lesson", async ({ page }) => {
-  await page.addInitScript(() => {
-    class FakeUtterance {
-      text: string;
-      onstart?: () => void;
-      onboundary?: (event: { charIndex: number; charLength: number }) => void;
-      onend?: () => void;
-      onerror?: (event: { error: string }) => void;
-      lang = "";
-      rate = 1;
-      pitch = 1;
-      volume = 1;
-      voice: unknown = null;
-      constructor(text: string) {
-        this.text = text;
-        (window as unknown as { __mindloomUtterance: FakeUtterance }).__mindloomUtterance = this;
-      }
-    }
-    const synthesis = {
-      speaking: false, paused: false,
-      cancel() { this.speaking = false; this.paused = false; },
-      speak(utterance: FakeUtterance) { this.speaking = true; this.paused = false; utterance.onstart?.(); },
-      pause() { this.paused = true; }, resume() { this.paused = false; },
-      getVoices() { return [{ name: "Test Bangla", lang: "bn-BD" }]; },
-    };
-    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: synthesis });
-    Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, value: FakeUtterance });
-  });
+  await installBrowserSpeechMock(page);
   await page.route("**/api/lesson/stream", (route) => route.fulfill({
     status: 200,
     contentType: "text/event-stream",
@@ -84,35 +103,7 @@ test("production workspace fits a 360px mobile viewport without horizontal overf
 });
 
 test("real Chromium speech boundary events advance the production board text", async ({ page }) => {
-  await page.addInitScript(() => {
-    class FakeUtterance {
-      text: string;
-      lang = "";
-      rate = 1;
-      pitch = 1;
-      volume = 1;
-      voice: unknown = null;
-      onstart?: () => void;
-      onboundary?: (event: { charIndex: number; charLength: number }) => void;
-      onend?: () => void;
-      onerror?: (event: { error: string }) => void;
-      constructor(text: string) {
-        this.text = text;
-        (window as unknown as { __mindloomUtterance: FakeUtterance }).__mindloomUtterance = this;
-      }
-    }
-    const synthesis = {
-      speaking: false,
-      paused: false,
-      cancel() { this.speaking = false; this.paused = false; },
-      speak(utterance: FakeUtterance) { this.speaking = true; this.paused = false; utterance.onstart?.(); },
-      pause() { this.paused = true; },
-      resume() { this.paused = false; },
-      getVoices() { return [{ name: "Test Bangla", lang: "bn-BD" }]; },
-    };
-    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: synthesis });
-    Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, value: FakeUtterance });
-  });
+  await installBrowserSpeechMock(page);
   await page.route("**/api/lesson/stream", (route) => route.fulfill({
     status: 200,
     contentType: "text/event-stream",
@@ -132,17 +123,11 @@ test("real Chromium speech boundary events advance the production board text", a
 });
 
 test("production audio timeupdate events synchronize caption writing in Chromium", async ({ page }) => {
+  await installBrowserSpeechMock(page);
   await page.addInitScript(() => {
     class FakeAudio {
-      src: string;
-      duration = 10;
-      currentTime = 0;
-      paused = true;
-      playbackRate = 1;
-      onplay?: () => void;
-      ontimeupdate?: () => void;
-      onended?: () => void;
-      onerror?: () => void;
+      src: string; duration = 10; currentTime = 0; paused = true; playbackRate = 1;
+      onplay?: () => void; ontimeupdate?: () => void; onended?: () => void; onerror?: () => void;
       constructor(src: string) {
         this.src = src;
         (window as unknown as { __mindloomAudio: FakeAudio }).__mindloomAudio = this;
