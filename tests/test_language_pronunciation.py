@@ -1,0 +1,67 @@
+import unittest
+from importlib.util import find_spec
+
+from src.engines.english_engine import _arpabet_to_ipa, _word_pronunciation as english_pronunciation
+from src.engines.bangla_engine import _word_pronunciation as bangla_pronunciation
+
+
+class EnglishPronunciationTests(unittest.TestCase):
+    @unittest.skipUnless(find_spec("pronouncing"), "optional pronouncing package not installed")
+    def test_hello_matches_the_cmu_pronouncing_dictionary_reference(self):
+        result = english_pronunciation({"word": "hello"})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["dictionary"], "CMU Pronouncing Dictionary")
+        self.assertEqual(result["accent"], "General American (CMU Pronouncing Dictionary)")
+        self.assertEqual(result["pronunciations"][0]["arpabet"], "HH AH0 L OW1")
+        self.assertEqual(result["pronunciations"][0]["ipa"], "/həˈloʊ/")
+
+    def test_arpabet_stress_is_preserved_in_ipa_output(self):
+        self.assertEqual(
+            _arpabet_to_ipa(["HH", "AH0", "L", "OW1"]),
+            "həˈloʊ",
+        )
+        self.assertEqual(
+            _arpabet_to_ipa(["P", "ER1", "M", "IH0", "T"]),
+            "pˈɝmɪt",
+        )
+
+    def test_dictionary_lookup_rejects_phrases_and_unknown_words_without_guessing(self):
+        self.assertEqual(
+            english_pronunciation({"word": "hello world"})["error"],
+            "one_english_word_required",
+        )
+        if find_spec("pronouncing"):
+            result = english_pronunciation({"word": "zzqvwordnotindictionary"})
+            self.assertEqual(result["error"], "word_not_found_in_cmudict")
+
+
+class BanglaPronunciationTests(unittest.TestCase):
+    @unittest.skipUnless(find_spec("epitran"), "optional epitran package not installed")
+    def test_bangla_word_uses_the_eastern_bengali_ipa_mapping(self):
+        result = bangla_pronunciation({"word": "বাংলা"})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["dialect_code"], "ben-Beng-east")
+        self.assertEqual(result["transcriber"], "Epitran")
+        self.assertTrue(result["ipa"].startswith("/") and result["ipa"].endswith("/"))
+        self.assertNotEqual(result["ipa"].strip("/"), "বাংলা")
+        self.assertIn("Not an audio-verified pronunciation", result["limitation"])
+
+    def test_bangla_pronunciation_rejects_phrases_and_non_bangla_input(self):
+        self.assertEqual(
+            bangla_pronunciation({"word": "বাংলা ভাষা"})["error"],
+            "one_bangla_word_required",
+        )
+        self.assertEqual(
+            bangla_pronunciation({"word": "Bangla"})["error"],
+            "one_bangla_word_required",
+        )
+
+    @unittest.skipUnless(find_spec("epitran"), "optional epitran package not installed")
+    def test_supported_general_bengali_dialect_can_be_requested_explicitly(self):
+        result = bangla_pronunciation({"word": "বাংলা", "dialect": "ben-Beng"})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["dialect_code"], "ben-Beng")
+
+
+if __name__ == "__main__":
+    unittest.main()
