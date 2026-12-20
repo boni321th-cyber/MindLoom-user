@@ -8,6 +8,9 @@ from src.engines.global_core import _CORE_ENGINE_FACTORIES
 # Only tests with a separate known value, invariant, or property assertion count.
 ORACLE_TESTS: dict[tuple[str, str], tuple[str, ...]] = {
     ("biology", "dna_sequence_analysis"): ("tests/test_biology_engine.py",),
+    ("mathematics", "linear_equation"): ("tests/test_symbolic_math_executor.py",),
+    ("electronics", "ohms_law"): ("tests/test_electronics_engine_oracles.py",),
+    ("electronics", "rc_low_pass_response"): ("tests/test_electronics_engine_oracles.py",),
     ("chemistry", "reaction_balance"): ("tests/test_chemistry_formula_validation.py",),
     ("economics", "market_equilibrium"): ("tests/test_economics_engine.py", "tests/test_subject_engine_capability_matrix.py"),
     ("economics", "price_elasticity"): ("tests/test_economics_engine.py",),
@@ -58,7 +61,6 @@ EXTERNAL_REFERENCE: dict[tuple[str, str], str] = {
     ("biology", "dna_translation"): "NCBI genetic-code tables and independently curated translation fixtures",
     ("chemistry", "molecule_analysis"): "RDKit canonicalization, formula and descriptor reference fixtures",
     ("chemistry", "chemical_equilibrium"): "Versioned Cantera mechanism and independently checked equilibrium reference",
-    ("electronics", "rc_low_pass_response"): "Independent circuit-analysis reference or ngspice AC sweep",
     ("geography", "planar_polygon_topology"): "Shapely/GEOS topology reference cases and independently calculated geometry",
     ("physics", "unit_conversion"): "Pint unit definitions plus independent dimensional-analysis fixtures",
     ("statistics", "one_sample_t_test"): "SciPy reference distribution values and independently calculated t-statistic/CI fixtures",
