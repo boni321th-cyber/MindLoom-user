@@ -100,9 +100,23 @@ def _valid_vocabulary_step(step: dict) -> bool:
         return False
     pronunciation = re.compile(r"^(?:উচ্চারণ|pronunciation|ipa|phonetic)\s*[:：]", re.I)
     meaning = re.compile(r"^(?:অর্থ|meaning)\s*[:：]", re.I)
-    if not any(pronunciation.search(line) for line in lines[1:]):
+    # Board order is part of the teaching contract, not a cosmetic preference:
+    # write the target first, its sound second, and its meaning third.
+    if len(lines) not in (3, 4):
         return False
-    if not any(meaning.search(line) for line in lines[1:]):
+    if not pronunciation.search(lines[1]) or not meaning.search(lines[2]):
+        return False
+    # The spoken teacher must teach the same sequence, not merely mention the
+    # headword somewhere while leaving pronunciation/meaning silent.
+    pronunciation_spoken = re.search(
+        r"(?:উচ্চারণ|উচ্চারিত|বলতে হয়|pronounc(?:e|ed|iation)|say it|sounds? like|phonetic)",
+        say, re.I,
+    )
+    meaning_spoken = re.search(
+        r"(?:অর্থ|মানে|বোঝায়|অর্থ হলো|means|meaning|refers to)",
+        say, re.I,
+    )
+    if not pronunciation_spoken or not meaning_spoken:
         return False
     return word.casefold() in say.casefold()
 
