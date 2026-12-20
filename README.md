@@ -2176,3 +2176,18 @@ The lesson composer no longer clears the active lesson before requesting a clari
 - User message IDs are unique per conversation; assistant replies have a unique `reply_to_message_id`. The API compares a replay's message text and selected context before treating it as the same request.
 - The API restores only the latest 30 messages and sends at most 12 recent messages through a bounded prompt. This is a bounded context window, not unlimited memory.
 - Concurrent provider-generation races for the same message have not yet been load-tested; database uniqueness prevents duplicate persisted replies, but it does not prove duplicate provider calls cannot occur under simultaneous requests.
+
+### CI findings and invalid-test corrections (2026-12-20)
+
+- The first CI attempt exposed a missing closing bracket in the lesson persistence guard. It was fixed; the next run's FastAPI import/route smoke check passed.
+- The Next.js production build, TypeScript validation, and browser voice unit tests completed successfully on commit `68a5056298a511d57d6526e22138324e3731cd0b`.
+- The Python suite executed 12,683 tests and reported three failures. Inspection showed all three were invalid/stale assertions rather than a regression in the changed conversation code: (1) a task-planner test expected a canned fallback lesson even though the current engine intentionally returns an explicit empty failure marker; (2) a learner-context test expected no confident skill despite a 90% mastery / 8-attempt row and a separate test already requiring confident skills to be recognized; (3) a Hamilton allocation test changed a seat count from 3 to 3, so its supposed tampering did not change the payload.
+- Corrected those tests to assert the actual no-placeholder failure contract, the existing high-mastery threshold, and a genuinely incorrect seat count (4 instead of 3). The new conversation API tests themselves all passed in the same 12,683-test run.
+- A fresh CI run for these corrected tests is pending. The pgTAP migration test still requires execution against a disposable Supabase database; CI does not yet provision that database. No production database migration has been applied.
+
+### Conversation payload and retrieval bounds
+
+- Clarification messages are limited to 3,000 characters at both the API and active-chat composer. Guest one-shot lesson requests retain their separate 6,000-character limit.
+- The generation prompt retains a compact original lesson outline, the selected passage, bounded recent chat history, and the complete allowed current message. It stays within the existing 6,000-character lesson-question contract.
+- Conversation history responses contain at most 30 recent messages and fetch the structured board JSON only for the latest assistant reply, avoiding repeated transfer of every historical board.
+- The conversation message ordering index covers `(conversation_id, student_id, created_at, id)`. Redundant indexes duplicating the lesson-owner unique constraint or unused student-only scans were removed after reviewing the actual API query predicates.
