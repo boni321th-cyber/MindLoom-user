@@ -2023,7 +2023,16 @@ This arithmetic does not apply legal thresholds, district rules or
 jurisdiction-specific electoral law.
 
 
-#### Playback synchronization follow-up (2026-12-20)
+#### Shared browser speech controller (2026-12-20)
+
+- The teaching workspace now uses the shared `createLessonSpeechController` module instead of duplicating browser SpeechSynthesis setup inside the page.
+- Bengali/English locale detection, preferred installed voice selection, safe speech-rate clamping, utterance lifecycle, pause/resume, cancellation filtering, and late-event protection are centralized in that module.
+- Step completion is passed as a per-utterance callback, so the board scheduler still controls when the next teaching step begins.
+- Added strict TypeScript declarations and module alias wiring while retaining the Node.js testable `.mjs` implementation.
+- Added regression tests for rate bounds, step completion, and stale utterance callbacks. The existing pause/resume tests remain.
+- CI/browser validation is still pending; source changes and unit-test definitions are not evidence that the production browser behaves correctly.
+
+### Playback synchronization follow-up (2026-12-20)
 
 - Pause now pauses the active browser speech utterance instead of canceling it, and Resume continues that same utterance.
 - The board's character reveal pauses with narration and retains its current character position; it resets only when the lesson step changes.
