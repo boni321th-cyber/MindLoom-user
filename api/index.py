@@ -883,7 +883,7 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
         explanation=question.get("explanation"),
     )
     return {"ok": True, "is_correct": is_correct,
-            "explanation": question["explanation"], "mastery": rpc,
+            "explanation": teaching_adaptation["explanation"], "mastery": rpc,
             "teaching_adaptation": teaching_adaptation}
 
 
