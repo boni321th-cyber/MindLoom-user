@@ -151,6 +151,16 @@ the student's explicit subject selection matches it. It uses the text-only
 capability payload is unusable, so a valid calculation is not silently
 downgraded to a generic domain query.
 
+## Subject accuracy, visual review and core resilience (2026-12-20)
+
+A cross-layer audit found two fail-open behaviors and one orchestration boundary defect:
+
+- Diagram review exceptions were treated as an empty problem list. The diagram could therefore look review-clean even when the automatic reviewer had not run. Reviewer failures now produce an explicit Bengali verification warning.
+- Cached diagram specs were revalidated but their original warnings were discarded. Cache reads now preserve only bounded, sanitized warning strings, so a review warning remains visible on later requests.
+- A subject engine exception or malformed return value could escape `GlobalCore.route` and fail the whole request. The core now returns a structured execution failure, validates the engine result contract, and keeps core-owned subject/version identity fields authoritative.
+
+Regression tests cover warning persistence through the diagram cache and core behavior for exceptions, malformed outputs and attempted identity overrides. Structural checks and deterministic calculations still do not establish general factual accuracy; capabilities without an independent domain oracle remain marked `needs_review` by the output validator.
+
 ## Assessment submission concurrency safety (2026-12-20)
 
 Assessment grading is now claimed atomically inside the database RPC before an attempt, mastery update, or error-pattern write. The claim is an `UPDATE ... WHERE submitted_at IS NULL`; PostgreSQL serializes concurrent updates to the same row and rechecks the predicate after waiting. A losing duplicate receives an explicit already-submitted result, which the API maps to HTTP 409 and does not record as a second attempt. This closes the race left by the API's earlier read-before-write check. The migration is `supabase/migrations/20261220230000_assessment_submission_atomic_claim.sql`. This change requires applying the migration before deploying the matching API code. See the [PostgreSQL concurrency-control documentation](https://www.postgresql.org/docs/current/transaction-iso.html).
