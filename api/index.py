@@ -26,6 +26,8 @@ from src.api_rate_limit import (
     rate_limit_mode, user_bucket,
 )
 from src.engines.lesson_quality_gate import is_usable_generated_lesson
+from src.engines.lesson_pipeline import prepare_lesson_step
+from src.engines.voice_engine import VoiceEngine
 from src.learner_context import build_learner_context
 from src.engines.execution_orchestrator import ExecutionOrchestrator
 from src.engines.global_core import get_global_core
@@ -56,6 +58,28 @@ app.add_middleware(
 @lru_cache(maxsize=1)
 def _ai() -> AIEngine:
     return AIEngine()
+
+
+@lru_cache(maxsize=1)
+def _voice_engine() -> VoiceEngine:
+    return VoiceEngine()
+
+
+def _prepare_stream_step_voice(step: dict[str, Any], language: str = "Bengali") -> dict[str, Any]:
+    """Attach neural narration when available; keep the lesson usable without TTS."""
+    try:
+        draw = step.get("draw") if isinstance(step.get("draw"), dict) else {}
+        board_text = draw.get("content") or draw.get("expression") or ""
+        voice_language = step.get("voice_language") or step.get("language") or language
+        prepared = prepare_lesson_step(
+            {"say": step.get("say"), "text": board_text, "voice_language": voice_language},
+            _voice_engine(),
+        )
+        if prepared.get("audio") and prepared.get("audio_mime") == "audio/mpeg":
+            return {**step, "audio": prepared["audio"], "audio_mime": "audio/mpeg"}
+    except Exception as exc:
+        print(f"[lesson-voice] neural narration unavailable ({type(exc).__name__}); using browser speech")
+    return step
 
 
 @lru_cache(maxsize=1)
@@ -665,16 +689,23 @@ async def create_lesson_stream(
     def publish(event: str, data: dict[str, Any]) -> None:
         loop.call_soon_threadsafe(events.put_nowait, (event, data))
 
+    voice_language = {"value": "Bengali"}
+
+    def publish_route(route: dict[str, Any]) -> None:
+        voice_language["value"] = str(route.get("language") or "Bengali")
+        publish("meta", {"route": route})
+
     def publish_step(step: dict[str, Any]) -> None:
         if disconnected.is_set():
             raise RuntimeError("lesson_stream_client_disconnected")
-        publish("step", {"step": step})
+        voiced_step = _prepare_stream_step_voice(step, voice_language["value"])
+        publish("step", {"step": voiced_step})
 
     def run_generation() -> None:
         try:
             result = _create_lesson(
                 payload, token, user,
-                on_route=lambda route: publish("meta", {"route": route}),
+                on_route=publish_route,
                 on_step=publish_step,
             )
             if not result.get("ok"):
