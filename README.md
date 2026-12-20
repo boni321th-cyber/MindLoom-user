@@ -2571,3 +2571,5 @@ Lesson prompts now require a teacher-like board rhythm: one meaningful term or c
 See [docs/CAPABILITY_LIBRARY_SELECTION_AND_TEACHER_BOARD.md](docs/CAPABILITY_LIBRARY_SELECTION_AND_TEACHER_BOARD.md) for the exact mapping, fallback rules, runtime metadata and verification scope.
 
 Package selection metadata and failed adapter status now pass through to the bounded lesson context. If a required library is absent or an installed adapter fails to import/execute, the lesson prompt is explicitly told not to invent a numerical result or substitute model memory for the failed computation.
+
+The production board now renders the teacher's `draw.content` / `draw.expression` separately from the spoken `say` narration. Optional voice captions appear outside the writing surface. Speech word-boundary events progressively reveal matching board tokens; when browser speech is unavailable, fallback handwriting advances complete words/tokens rather than individual characters. MP3 timing is approximate and is not represented as phoneme-level alignment.
