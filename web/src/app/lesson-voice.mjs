@@ -38,86 +38,63 @@ export function spokenTextProgress(event, text, current = 0) {
 }
 
 export function createLessonSpeechController(synthesis, createUtterance, callbacks = {}) {
-  if (!synthesis || typeof synthesis.speak !== "function" || typeof synthesis.cancel !== "function") {
-    throw new TypeError("A speech synthesis controller is required.");
-  }
-  if (typeof createUtterance !== "function") {
-    throw new TypeError("An utterance factory is required.");
-  }
-  let activeUtterance = null;
+  if (!synthesis || typeof synthesis.speak !== "function" || typeof synthesis.cancel !== "function") throw new TypeError("A speech synthesis controller is required.");
+  if (typeof createUtterance !== "function") throw new TypeError("An utterance factory is required.");
+  let activeUtterance = null, activeAudio = null;
   const onState = typeof callbacks.onState === "function" ? callbacks.onState : () => {};
   const onError = typeof callbacks.onError === "function" ? callbacks.onError : () => {};
-
   function stop() {
-    // Clear ownership before cancel(), because browsers may emit a late cancel event.
     activeUtterance = null;
-    synthesis.cancel();
-    onState("idle");
+    if (activeAudio) { const audio = activeAudio; activeAudio = null; audio.onplay = audio.ontimeupdate = audio.onended = audio.onerror = null; audio.pause(); audio.src = ""; }
+    synthesis.cancel(); onState("idle");
   }
-
   function speak(step, options = {}) {
     const config = lessonSpeechConfig(step);
     const onEnd = typeof options.onEnd === "function" ? options.onEnd : () => {};
     const onUtteranceError = typeof options.onError === "function" ? options.onError : () => {};
     const onBoundary = typeof options.onBoundary === "function" ? options.onBoundary : () => {};
-    stop();
-    onError("");
-    const utterance = createUtterance(config.text);
-    utterance.lang = config.language;
-    // Let the selected natural voice use its native speaking rhythm.
-    // A forced 0.88 rate made explanations sound unnaturally slow.
     const requestedRate = Number(options.rate);
-    utterance.rate = Number.isFinite(requestedRate) ? Math.max(0.55, Math.min(1.15, requestedRate)) : 1.0;
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
-    const voices = typeof synthesis.getVoices === "function" ? synthesis.getVoices() : [];
-    const locale = config.language.toLowerCase();
-    const preferred = voices.find((voice) =>
-      typeof voice.lang === "string" && voice.lang.toLowerCase() === locale
-    ) || voices.find((voice) =>
-      typeof voice.lang === "string" &&
-      voice.lang.toLowerCase().startsWith(config.language.slice(0, 2))
-    );
-    if (preferred) utterance.voice = preferred;
-    utterance.onstart = () => onState("speaking");
-    // Word/sentence boundary events let the board catch up with the actual spoken position.
-    utterance.onboundary = (event = {}) => {
-      if (activeUtterance !== utterance) return;
-      if (Number.isFinite(event.charIndex) && event.charIndex >= 0) onBoundary(event);
+    const rate = Number.isFinite(requestedRate) ? Math.max(0.55, Math.min(1.15, requestedRate)) : 1;
+    stop(); onError("");
+    const startBrowserVoice = () => {
+      const utterance = createUtterance(config.text);
+      utterance.lang = config.language; utterance.rate = rate; utterance.pitch = 1; utterance.volume = 1;
+      const voices = typeof synthesis.getVoices === "function" ? synthesis.getVoices() : [];
+      const locale = config.language.toLowerCase();
+      const preferred = voices.find((voice) => typeof voice.lang === "string" && voice.lang.toLowerCase() === locale)
+        || voices.find((voice) => typeof voice.lang === "string" && voice.lang.toLowerCase().startsWith(config.language.slice(0, 2)));
+      if (preferred) utterance.voice = preferred;
+      utterance.onstart = () => onState("speaking");
+      utterance.onboundary = (event = {}) => { if (activeUtterance === utterance && Number.isFinite(event.charIndex) && event.charIndex >= 0) onBoundary(event); };
+      utterance.onend = () => { if (activeUtterance !== utterance) return; activeUtterance = null; onState("idle"); onEnd(); };
+      utterance.onerror = (event = {}) => { if (activeUtterance !== utterance) return; activeUtterance = null; onState("idle"); if (event.error !== "canceled" && event.error !== "interrupted") { onError("Voice playback চালানো যায়নি। আবার চেষ্টা করো।"); onUtteranceError(event); } };
+      activeUtterance = utterance; synthesis.speak(utterance);
     };
-    utterance.onend = () => {
-      if (activeUtterance !== utterance) return;
-      activeUtterance = null;
-      onState("idle");
-      onEnd();
-    };
-    utterance.onerror = (event = {}) => {
-      if (activeUtterance !== utterance) return;
-      activeUtterance = null;
-      onState("idle");
-      if (event.error !== "canceled" && event.error !== "interrupted") {
-        onError("Voice playback চালানো যায়নি। আবার চেষ্টা করো।");
-        onUtteranceError(event);
-      }
-    };
-    activeUtterance = utterance;
-    synthesis.speak(utterance);
-    return config;
+    if (step && typeof step.audio === "string" && step.audio && step.audio_mime === "audio/mpeg" && typeof Audio !== "undefined") {
+      try {
+        const audio = new Audio(`data:audio/mpeg;base64,${step.audio}`);
+        audio.playbackRate = rate; activeAudio = audio;
+        audio.onplay = () => { if (activeAudio === audio) onState("speaking"); };
+        audio.ontimeupdate = () => { if (activeAudio === audio && Number.isFinite(audio.duration) && audio.duration > 0) onBoundary({ charIndex: Math.min(config.text.length, Math.floor(audio.currentTime / audio.duration * config.text.length)), charLength: 0 }); };
+        audio.onended = () => { if (activeAudio !== audio) return; activeAudio = null; onState("idle"); onEnd(); };
+        const fallback = () => { if (activeAudio !== audio) return; activeAudio = null; audio.onplay = audio.ontimeupdate = audio.onended = audio.onerror = null; audio.pause(); startBrowserVoice(); };
+        audio.onerror = fallback;
+        const playResult = audio.play(); if (playResult && typeof playResult.catch === "function") playResult.catch(fallback);
+        return config;
+      } catch { activeAudio = null; }
+    }
+    startBrowserVoice(); return config;
   }
-
+  function setRate(value) { const rate = Number.isFinite(Number(value)) ? Math.max(0.55, Math.min(1.15, Number(value))) : 1; if (activeAudio) activeAudio.playbackRate = rate; if (activeUtterance) activeUtterance.rate = rate; }
   function pause() {
+    if (activeAudio && !activeAudio.paused) { activeAudio.pause(); onState("paused"); return true; }
     if (!activeUtterance || !synthesis.speaking) return false;
-    synthesis.pause();
-    onState("paused");
-    return true;
+    synthesis.pause(); onState("paused"); return true;
   }
-
   function resume() {
+    if (activeAudio && activeAudio.paused) { const result = activeAudio.play(); if (result && typeof result.then === "function") result.then(() => onState("speaking")).catch(() => {}); return true; }
     if (!activeUtterance || !synthesis.paused) return false;
-    synthesis.resume();
-    onState("speaking");
-    return true;
+    synthesis.resume(); onState("speaking"); return true;
   }
-
-  return Object.freeze({ speak, pause, resume, stop, dispose: stop });
+  return Object.freeze({ speak, pause, resume, setRate, stop, dispose: stop });
 }
