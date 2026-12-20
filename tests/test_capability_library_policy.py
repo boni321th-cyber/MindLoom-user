@@ -73,6 +73,24 @@ class CapabilityLibraryPolicyTests(unittest.TestCase):
         self.assertIn("required_dependency_unavailable", context)
         self.assertIn('"package":"scipy"', context)
 
+    def test_runtime_failure_after_package_discovery_reaches_lesson_context(self):
+        execution = {
+            "subject": "mathematics",
+            "executions": [{
+                "ok": False,
+                "status": "execution_error",
+                "error": "ImportError",
+                "capability": "linear_algebra",
+                "subject": "mathematics",
+                "library_selection": {"status": "selected", "package": "sympy",
+                                      "required": True, "selected": True},
+            }],
+        }
+        context = format_engine_context(execution)
+        self.assertIn("execution_error", context)
+        self.assertIn("ImportError", context)
+        self.assertIn('"package":"sympy"', context)
+
     def test_manifest_contains_only_capability_scoped_adapters(self):
         manifest = capability_library_manifest()
         self.assertGreaterEqual(len(manifest), 15)
