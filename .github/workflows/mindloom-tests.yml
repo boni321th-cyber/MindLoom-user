@@ -73,7 +73,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install real optional scientific libraries
-        run: python -m pip install 'astropy>=6.1,<8' 'skyfield>=1.49,<2' 'biopython>=1.84,<2' 'rdkit>=2024.3' 'cantera>=3.0,<4' 'pint>=0.24,<1'
+        run: python -m pip install -r requirements-optional/science-core.txt 'astropy>=6.1,<8' 'skyfield>=1.49,<2' 'biopython>=1.84,<2' 'rdkit>=2024.3' 'cantera>=3.0,<4' 'pint>=0.24,<1' 'statsmodels>=0.14,<1'
       - name: Run external scientific reference oracles
         run: python -m unittest discover -s tests -p test_scientific_reference_oracles.py -v
 
