@@ -3,6 +3,7 @@
 These tests use supplied inputs only; they do not seed production topic knowledge.
 Expected relationships are calculated independently from the engine outputs.
 """
+import ast
 import math
 import unittest
 
@@ -19,11 +20,16 @@ from src.engines.political_science_engine import PoliticalScienceEngine
 from src.engines.psychology_engine import PsychologyEngine
 from src.engines.sociology_anthropology_engine import SociologyAnthropologyEngine
 from src.engines.biology_engine import BiologyEngine
+from src.engines.bangla_engine import BanglaEngine
+from src.engines.computer_science_engine import ComputerScienceEngine
+from src.engines.english_engine import EnglishEngine
 from src.engines.chemistry_engine import ChemistryEngine
 from src.engines.economics_engine import EconomicsEngine
 from src.engines.electronics_engine import ElectronicsEngine
 from src.engines.geography_engine import GeographyEngine
+from src.engines.health_sports_science_engine import HealthSportsScienceEngine
 from src.engines.physics_engine import PhysicsEngine
+from src.engines.philosophy_ethics_engine import PhilosophyEthicsEngine
 
 
 def result(engine, capability, payload):
@@ -264,6 +270,56 @@ class IndependentDomainInvariantTests(unittest.TestCase):
         })["result"]
         self.assertFalse(missing_identifier["ok"])
         self.assertEqual(missing_identifier["error"], "at_least_one_citation_identifier_required")
+
+
+    def test_health_training_load_summary_matches_independent_weekly_formula(self):
+        daily = [100, 120, 80, 0, 150, 90, 60]
+        value = result(HealthSportsScienceEngine(), "weekly_training_load_summary", {
+            "daily_loads": daily,
+        })
+        mean = sum(daily) / 7
+        deviation = math.sqrt(sum((item - mean) ** 2 for item in daily) / 7)
+        expected_monotony = mean / deviation
+        self.assertAlmostEqual(value["weekly_load"], sum(daily), places=12)
+        self.assertAlmostEqual(value["mean_daily_load"], mean, places=12)
+        self.assertAlmostEqual(value["training_monotony"], expected_monotony, places=12)
+        self.assertAlmostEqual(value["training_strain"], sum(daily) * expected_monotony, places=10)
+
+    def test_philosophy_tautology_truth_table_is_true_for_every_assignment(self):
+        value = result(PhilosophyEthicsEngine(), "propositional_truth_table", {
+            "expression": "A OR NOT A",
+        })
+        self.assertEqual(value["classification"], "tautology")
+        self.assertEqual(len(value["rows"]), 2)
+        self.assertTrue(all(row["result"] is True for row in value["rows"]))
+
+    def test_bangla_unicode_normalization_is_idempotent_and_preserves_tokens(self):
+        engine = BanglaEngine()
+        raw = "  বাংলা   ভাষা\nশিখি।  "
+        first = result(engine, "text_normalization_profile", {"text": raw})
+        second = result(engine, "text_normalization_profile", {"text": first["normalized_text"]})
+        self.assertEqual(second["normalized_text"], first["normalized_text"])
+        self.assertFalse(second["changed"])
+        self.assertEqual(first["bangla_token_count"], 3)
+        self.assertEqual(first["unique_bangla_token_count"], 3)
+
+    def test_english_flesch_score_matches_independent_monosyllable_reference(self):
+        value = result(EnglishEngine(), "reading_level_estimate", {
+            "text": "Cat sat. Dog ran.",
+        })
+        expected = 206.835 - 1.015 * (4 / 2) - 84.6 * (4 / 4)
+        self.assertEqual(value["estimated_syllable_count"], 4)
+        self.assertAlmostEqual(value["flesch_reading_ease"], round(expected, 2), places=2)
+        self.assertEqual(value["reading_ease_band"], "very_easy")
+
+    def test_computer_science_static_analysis_matches_independent_ast_counts_without_execution(self):
+        code = "def add(a, b):\n    if a > 0:\n        return a + b\n    raise RuntimeError('analysis must not execute source')\n"
+        expected_tree = ast.parse(code)
+        expected_functions = sum(isinstance(node, ast.FunctionDef) for node in ast.walk(expected_tree))
+        value = result(ComputerScienceEngine(), "python_static_analysis", {"code": code})
+        self.assertEqual(value["metrics"]["function_count"], expected_functions)
+        self.assertTrue(value["valid_syntax"])
+        self.assertEqual(value["risk_summary"]["finding_count"], 0)
 
 
 if __name__ == "__main__":
