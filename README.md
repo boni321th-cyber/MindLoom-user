@@ -2191,3 +2191,16 @@ The lesson composer no longer clears the active lesson before requesting a clari
 - The generation prompt retains a compact original lesson outline, the selected passage, bounded recent chat history, and the complete allowed current message. It stays within the existing 6,000-character lesson-question contract.
 - Conversation history responses contain at most 30 recent messages and fetch the structured board JSON only for the latest assistant reply, avoiding repeated transfer of every historical board.
 - The conversation message ordering index covers `(conversation_id, student_id, created_at, id)`. Redundant indexes duplicating the lesson-owner unique constraint or unused student-only scans were removed after reviewing the actual API query predicates.
+
+### Verified CI result for persistent lesson conversations (2026-12-20)
+
+For code commit `98849ad8cac5e7d892eabeb100f8a6d75e819004`:
+
+- FastAPI entrypoint import and required conversation/session routes: passed.
+- Python standard-library suite: **12,683 tests passed, 1 skipped** (`python -m unittest discover -s tests -v`).
+- Browser lesson voice mapping tests: passed.
+- Next.js production build and TypeScript validation: passed.
+- Optional 1,000-prompt topic benchmark: skipped by workflow configuration; no benchmark result is claimed for this run.
+- Supabase pgTAP test and real two-account RLS checks: not run; migration remains unapplied to production.
+
+The first CI attempt caught a Python syntax error and a later run exposed three stale/invalid tests. Those were corrected based on the actual failure contract and independently checked behavior; the successful run above is the evidence for the current code commit. This CI result does not verify a live Supabase deployment, live Groq generation, mobile browser interaction, or human voice/teaching quality.
