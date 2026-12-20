@@ -96,10 +96,10 @@ def _valid_vocabulary_step(step: dict) -> bool:
         return False
     word = lines[0]
     # The first board line is exactly one target word, not a heading or a list.
-    if not re.fullmatch(r"[A-Za-z]+(?:['’\\-][A-Za-z]+)*|[\\u0980-\\u09FF]+", word):
+    if not re.fullmatch(r"[A-Za-z]+(?:[-'’][A-Za-z]+)*|[\u0980-\u09FF]+", word):
         return False
-    pronunciation = re.compile(r"^(?:উচ্চারণ|pronunciation|ipa|phonetic)\\s*[:：]", re.I)
-    meaning = re.compile(r"^(?:অর্থ|meaning)\\s*[:：]", re.I)
+    pronunciation = re.compile(r"^(?:উচ্চারণ|pronunciation|ipa|phonetic)\s*[:：]", re.I)
+    meaning = re.compile(r"^(?:অর্থ|meaning)\s*[:：]", re.I)
     if not any(pronunciation.search(line) for line in lines[1:]):
         return False
     if not any(meaning.search(line) for line in lines[1:]):
