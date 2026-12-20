@@ -41,7 +41,7 @@ class LessonRequest(BaseModel):
     level: str | None = Field(default=None, pattern="^(beginner|intermediate|advanced)$")
     subject: str | None = Field(
         default=None,
-        pattern="^(mathematics|math|physics|chemistry|biology|geography|geo|ict|statistics|economics|bangla|bengali|english|electronics|electronic|astronomy|music|song)$",
+        pattern="^(general|science|mathematics|math|physics|chemistry|biology|geography|geo|ict|statistics|economics|bangla|bengali|english|electronics|electronic|astronomy|music|song)$",
     )
 
 @app.get("/api/health")
@@ -143,7 +143,7 @@ def _create_lesson(payload: LessonRequest) -> dict[str, Any]:
         if routed_subject != subject:
             route["engine_capability"] = ""
             route["engine_payload"] = {}
-    supported_subjects = {"mathematics", "physics", "chemistry", "biology", "geography", "ict", "statistics", "economics", "bangla", "english", "electronics", "astronomy", "music"}
+    supported_subjects = {"general", "science", "mathematics", "physics", "chemistry", "biology", "geography", "ict", "statistics", "economics", "bangla", "english", "electronics", "astronomy", "music"}
     if subject not in supported_subjects:
         return {
             "ok": False,
@@ -457,6 +457,35 @@ def _load_roadmap(student_id: str):
             "recommendations": recommendations, "weakness_analysis": weakness_analysis,
             "summary": {"sessions_total": len(sessions), "sessions_completed": completed,
                         "skills_tracked": len(mastery), "attempts_total": len(attempts)}}
+
+@app.get("/api/progress")
+async def get_progress_compat(authorization: str | None = Header(default=None)):
+    """Return the legacy workspace progress shape from the current roadmap store."""
+    student = await run_in_threadpool(_verified_student, authorization)
+    roadmap = await run_in_threadpool(_load_roadmap, student["id"])
+    summary = roadmap.get("summary") or {}
+    sessions = [
+        {
+            **item,
+            "topic_title": item.get("topic_title") or item.get("topic_key") or "পাঠ",
+        }
+        for item in (roadmap.get("sessions") or [])
+    ]
+    total = int(summary.get("sessions_total") or 0)
+    completed = int(summary.get("sessions_completed") or 0)
+    return {
+        "stats": {
+            "sessions": total,
+            "completed": completed,
+            "completion_rate": round(completed * 100 / total, 1) if total else 0,
+            "skills_tracked": int(summary.get("skills_tracked") or 0),
+        },
+        "sessions": sessions,
+        "mastery": roadmap.get("mastery") or [],
+        "weaknesses": roadmap.get("recurring_errors") or [],
+        "recommendations": roadmap.get("recommendations") or [],
+    }
+
 
 @app.post("/api/progress/sessions")
 async def create_progress_session(payload: SessionCreate, authorization: str | None = Header(default=None)):
