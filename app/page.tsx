@@ -415,7 +415,7 @@ export default function Home() {
     const clientMessageId = pending && pending.text === trimmed && pending.contextKey === contextKey
       ? pending.id : crypto.randomUUID();
     pendingConversationMessageRef.current = { text: trimmed, contextKey, id: clientMessageId };
-    setBusy(true); setError(""); setPlaying(false); setPaused(false);
+    setBusy(true); setError(""); setPlaying(false); setPaused(false); setChatOpen(true);
     let activeConversationId = conversationId;
     try {
       const id = await ensureLessonConversation();
