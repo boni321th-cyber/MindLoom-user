@@ -420,17 +420,30 @@ export default function Home() {
     try {
       const id = await ensureLessonConversation();
       activeConversationId = id;
-      const response = await fetch(apiUrl(`/api/conversations/${id}/messages`), {
+      const messageUrl = apiUrl(`/api/conversations/${id}/messages`);
+      const messageBody = JSON.stringify({
+        message: trimmed,
+        client_message_id: clientMessageId,
+        context_say: context?.say,
+        context_draw: context?.draw,
+      });
+      const sendMessageRequest = () => fetch(messageUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({
-          message: trimmed,
-          client_message_id: clientMessageId,
-          context_say: context?.say,
-          context_draw: context?.draw,
-        }),
+        body: messageBody,
       });
-      const data = await response.json();
+      let response = await sendMessageRequest();
+      let data = await response.json();
+      const generationDeadline = Date.now() + 180_000;
+      while (response.ok && data.ok && data.status === "processing" && Date.now() < generationDeadline) {
+        const waitSeconds = Math.min(10, Math.max(1, Number(data.retry_after_seconds) || 2));
+        await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+        response = await sendMessageRequest();
+        data = await response.json();
+      }
+      if (data.status === "processing") {
+        throw new Error("শিক্ষকের উত্তর তৈরি হতে সময় লাগছে। একই প্রশ্ন আবার পাঠালে আগের কাজটিই চালু থাকবে।");
+      }
       if (!response.ok || !data.ok || !data.lesson?.steps?.length) {
         const detail = typeof data.detail === "string" ? data.detail : data.detail?.message;
         throw new Error(detail || "উত্তর তৈরি করা যায়নি। একই বার্তা আবার পাঠিয়ে চেষ্টা করো।");
