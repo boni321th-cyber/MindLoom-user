@@ -139,6 +139,40 @@ class LessonStreamingEngineTests(unittest.TestCase):
 
 
 class LessonStreamingApiTests(unittest.TestCase):
+
+    def test_provider_capacity_lease_covers_the_full_stream_and_usage_is_recorded(self):
+        from contextlib import contextmanager
+        from api.index import _provider_chat_completion
+
+        events = []
+
+        @contextmanager
+        def lease():
+            events.append("enter")
+            try:
+                yield {}
+            finally:
+                events.append("exit")
+
+        chunks = [_chunk("piece"), _usage_chunk()]
+        client = SimpleNamespace(
+            chat=SimpleNamespace(
+                completions=SimpleNamespace(create=lambda **kwargs: iter(chunks))
+            )
+        )
+        with unittest.mock.patch("api.index.provider_request", lease), \
+             unittest.mock.patch("api.index.record_provider_usage") as record:
+            stream = _provider_chat_completion(
+                client, operation="lesson", model="stream-model", stream=True,
+                stream_options={"include_usage": True},
+            )
+            self.assertEqual(events, [])
+            received = list(stream)
+
+        self.assertEqual(len(received), 2)
+        self.assertEqual(events, ["enter", "exit"])
+        record.assert_called_once_with(chunks[-1], "stream-model", "lesson")
+
     def test_stream_endpoint_emits_meta_steps_then_metadata_only_completion(self):
         steps = [
             {"say": "First spoken explanation.", "draw": {"type": "text", "content": "First"}},
