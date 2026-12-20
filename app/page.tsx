@@ -466,6 +466,12 @@ export default function Home() {
   }
 
   function startNewTopic() {
+    if (conversationBaseLesson) {
+      setLesson(conversationBaseLesson);
+      setStep(0);
+      setPlaying(false);
+      setPaused(false);
+    }
     setConversationId(null);
     setConversationMessages([]);
     setConversationBaseLesson(null);
