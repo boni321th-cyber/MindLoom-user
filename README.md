@@ -2551,3 +2551,5 @@ The dedicated scientific-reference CI job now installs `requirements-optional/sc
 
 
 Independent Mathematics/Statistics oracle development also exposed and fixed two production defects: an invalid regular-expression character range made the symbolic-calculus expression parser raise on normal expressions; and OLS referenced a nonexistent `_number` validator, causing predictor conversion to fail. The parser now explicitly escapes the minus sign (covered by a subtraction expression), and OLS now validates predictor rows with the engine's existing finite numeric-list validator. These were behavior fixes justified by failing capability-level oracle tests, not test-only changes.
+
+The independent OLS fixture also found a second runtime defect in the residual-standard-error diagnostic: it called `math.sqrt` although the module had imported `sqrt` directly. This was corrected to use the existing import and is covered by the hand-derived (√(10/3)) reference.
