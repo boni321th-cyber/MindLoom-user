@@ -36,36 +36,23 @@ async function installBrowserSpeechMock(page: import("@playwright/test").Page) {
     if (typeof window.SpeechSynthesisUtterance !== "function") {
       Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, value: FakeUtterance });
     }
-    let synthesis = window.speechSynthesis;
-    if (!synthesis) {
-      const fallback = {
-        speaking: false, paused: false,
-        cancel() { this.speaking = false; this.paused = false; },
-        speak(utterance: SpeechSynthesisUtterance) {
-          (window as unknown as { __mindloomUtterance: SpeechSynthesisUtterance }).__mindloomUtterance = utterance;
-          this.speaking = true; this.paused = false; utterance.onstart?.();
-        },
-        pause() { this.paused = true; }, resume() { this.paused = false; },
-        getVoices() { return [{ name: "Test Bangla", lang: "bn-BD" }]; },
-      };
-      Object.defineProperty(window, "speechSynthesis", { configurable: true, value: fallback });
-      synthesis = window.speechSynthesis;
-    }
-    const override = (name: string, value: unknown) => {
-      try {
-        Object.defineProperty(synthesis, name, { configurable: true, value });
-      } catch {
-        Object.defineProperty(Object.getPrototypeOf(synthesis), name, { configurable: true, value });
-      }
+    const fakeSynthesis = {
+      speaking: false, paused: false,
+      cancel() { this.speaking = false; this.paused = false; },
+      speak(utterance: SpeechSynthesisUtterance) {
+        (window as unknown as { __mindloomUtterance: SpeechSynthesisUtterance }).__mindloomUtterance = utterance;
+        this.speaking = true; this.paused = false; utterance.onstart?.();
+      },
+      pause() { this.paused = true; }, resume() { this.paused = false; },
+      getVoices() { return [{ name: "Test Bangla", lang: "bn-BD" }]; },
     };
-    override("speak", (utterance: SpeechSynthesisUtterance) => {
-      (window as unknown as { __mindloomUtterance: SpeechSynthesisUtterance }).__mindloomUtterance = utterance;
-      utterance.onstart?.();
-    });
-    override("cancel", () => {});
-    override("pause", () => {});
-    override("resume", () => {});
-    override("getVoices", () => [{ name: "Test Bangla", lang: "bn-BD" }]);
+    try {
+      Object.defineProperty(window, "speechSynthesis", { configurable: true, value: fakeSynthesis });
+    } catch {
+      Object.defineProperty(Object.getPrototypeOf(window), "speechSynthesis", {
+        configurable: true, get: () => fakeSynthesis,
+      });
+    }
     (window as unknown as { __mindloomSpeechStubInstalled: boolean }).__mindloomSpeechStubInstalled = true;
   });
 }
