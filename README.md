@@ -2339,3 +2339,14 @@ The lesson player now uses the browser speech utterance's word-boundary events a
 The helper `spokenTextProgress` clamps progress to the utterance, never moves backwards, and has unit coverage for Bengali and English boundary metadata, omitted character lengths, invalid positions, and missing events.
 
 This improves synchronization within each validated lesson step. It does not yet provide phoneme-perfect timing, guarantee identical voices across browsers/devices, or convert saved conversation follow-up generation to incremental SSE. Browser word-boundary support and available Bengali voices remain platform-dependent; real-device listening QA is still required.
+
+
+## Neural Bengali narration, captions and playback controls (2026-12-20)
+
+- The initial lesson SSE route now attaches audio from the existing Edge TTS VoiceEngine to each validated step. Bengali uses the configured bn-BD-NabanitaNeural voice by default; English uses en-US-AriaNeural. The existing allow-list still constrains voice overrides.
+- The browser prefers the returned MP3 audio and falls back to its native Speech Synthesis voice if the audio provider is unavailable or playback fails. The MP3 is carried with the individual SSE step; this avoids introducing a separate audio storage service or public audio URL.
+- During MP3 playback, board caption progress is estimated from audio duration and elapsed playback time. Browser Speech Synthesis continues to use its native word-boundary events. The two timing modes are not phoneme-aligned.
+- Added a board Caption On/Off control. Turning captions off hides spoken narration text while preserving formulas and board content. Removed the underlined “এই অংশটা বুঝিনি · আবার বুঝিয়ে দাও” prompt from the board.
+- Playback speed now uses a direct, bounded rate (0.8×–1.1×) instead of the previous inverted mapping that made the normal setting substantially slower than normal. The selected rate also applies to active MP3 playback.
+- edge-tts is included in the API runtime dependencies; the heavier Whisper/audio-worker stack remains optional and is not installed for this feature.
+- Regression coverage checks audio-first selection, pause/resume, progress callbacks, and the SSE audio payload. CI does not prove live Edge TTS availability, naturalness, or pronunciation quality on every device; listening QA is still required.
