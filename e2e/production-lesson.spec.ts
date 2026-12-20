@@ -23,6 +23,33 @@ async function submitQuestion(page: import("@playwright/test").Page) {
 }
 
 test("production app starts with an empty board and renders the streamed lesson", async ({ page }) => {
+  await page.addInitScript(() => {
+    class FakeUtterance {
+      text: string;
+      onstart?: () => void;
+      onboundary?: (event: { charIndex: number; charLength: number }) => void;
+      onend?: () => void;
+      onerror?: (event: { error: string }) => void;
+      lang = "";
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: unknown = null;
+      constructor(text: string) {
+        this.text = text;
+        (window as unknown as { __mindloomUtterance: FakeUtterance }).__mindloomUtterance = this;
+      }
+    }
+    const synthesis = {
+      speaking: false, paused: false,
+      cancel() { this.speaking = false; this.paused = false; },
+      speak(utterance: FakeUtterance) { this.speaking = true; this.paused = false; utterance.onstart?.(); },
+      pause() { this.paused = true; }, resume() { this.paused = false; },
+      getVoices() { return [{ name: "Test Bangla", lang: "bn-BD" }]; },
+    };
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: synthesis });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, value: FakeUtterance });
+  });
   await page.route("**/api/lesson/stream", (route) => route.fulfill({
     status: 200,
     contentType: "text/event-stream",
@@ -34,7 +61,11 @@ test("production app starts with an empty board and renders the streamed lesson"
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
   await expect(page.locator(".board-line")).toHaveCount(1);
-  await expect(page.locator(".board-line.active-line p")).toContainText("প্রথমে");
+  await page.evaluate((charLength) => {
+    const utterance = (window as unknown as { __mindloomUtterance: { onboundary?: (event: { charIndex: number; charLength: number }) => void } }).__mindloomUtterance;
+    utterance.onboundary?.({ charIndex: 0, charLength });
+  }, say.indexOf(" "));
+  await expect(page.locator(".board-line.active-line p")).toHaveText(say.slice(0, say.indexOf(" ")));
   await expect(page.locator(".board-toolbar")).toBeVisible();
 });
 
