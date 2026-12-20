@@ -611,8 +611,7 @@ def _ordinary_least_squares(payload: dict[str, Any]) -> dict[str, Any]:
         if not 1 <= width <= 20 or any(not isinstance(row, list) or len(row) != width for row in raw_x):
             raise ValueError("x_must_have_1_to_20_consistent_predictors")
         y = _numeric_list(raw_y, minimum=3, maximum=10000)
-        x = [[_number(value, f"x_{i}_{j}") for j, value in enumerate(row)]
-             for i, row in enumerate(raw_x)]
+        x = [_numeric_list(row, minimum=width, maximum=width) for row in raw_x]
         include_intercept = payload.get("include_intercept", True)
         if not isinstance(include_intercept, bool):
             raise ValueError("include_intercept_must_be_boolean")
