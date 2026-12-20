@@ -72,6 +72,38 @@ _DISCIPLINARY_PRACTICE_GUIDES = {
 }
 
 
+def _board_rhythm_guidance(subject: str, topic: str) -> str:
+    """Give the lesson model an explicit teacher-like word/term-to-voice sequence."""
+    subject_key = subject.strip().lower().replace("-", "_").replace(" ", "_")
+    request = topic.casefold()
+    vocabulary_markers = (
+        "vocabulary", "vocab", "pronunciation", "pronounce", "word meaning",
+        "word list", "learn words", "new words", "উচ্চারণ", "শব্দার্থ",
+        "শব্দের অর্থ", "শব্দ শেখা", "শব্দভান্ডার", "কোনো শব্দের",
+    )
+    if subject_key in {"english", "bangla"} and any(
+        marker in request for marker in vocabulary_markers
+    ):
+        return (
+            "WORD-BY-WORD LANGUAGE TEACHING (mandatory for this request): "
+            "Teach exactly ONE new target word in each lesson step. Never put two new target words in the same step. "
+            "On the board write that one word first, then its pronunciation (IPA only if certain; otherwise a clearly "
+            "labelled syllable breakdown / approximate Bengali pronunciation), then its meaning. "
+            "In the spoken say, say the target word naturally, pronounce it slowly and clearly, then explain its meaning "
+            "and give one short natural example. The voice must complete that word and pronunciation before the next "
+            "step introduces another word. Do not dump a vocabulary list on the board. If the exact pronunciation is "
+            "uncertain, say so instead of inventing IPA or phonetics."
+        )
+    return (
+        "TEACHER'S BOARD RHYTHM (mandatory): Write one small meaningful unit at a time, as a real teacher would. "
+        "For each new technical term, write the term first, say it clearly (include a pronunciation only when useful), "
+        "then explain what it means and why it matters before introducing the next term. For calculations, write one "
+        "valid transformation at a time and explain that move before writing the next line. Never dump several new "
+        "terms, pronunciations or unexplained formulas onto the board together. The voice and board must advance in "
+        "the same order; do not speak about a later board item before it has been introduced."
+    )
+
+
 def _disciplinary_practice_guidance(subject: str) -> str:
     key = subject.strip().lower().replace("-", "_").replace(" ", "_")
     if key in {"math", "mathematics"}:
@@ -636,6 +668,7 @@ STRICT RULES:
 9. PRACTICE QUESTION: it must be answerable using only what this lesson taught, and must not use any term the
    lesson did not explain.
 {self._level_rules(level)}
+{_board_rhythm_guidance(subject, topic)}
 SUBJECT GUIDANCE ({subject}): {guide}
 Subject: {subject}
 Topic: {topic}
