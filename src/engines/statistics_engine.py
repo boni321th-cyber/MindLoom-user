@@ -645,7 +645,7 @@ def _ordinary_least_squares(payload: dict[str, Any]) -> dict[str, Any]:
             "adjusted_r_squared": float(fitted.rsquared_adj),
             "f_statistic": float(fitted.fvalue) if fitted.fvalue is not None else None,
             "f_p_value": float(fitted.f_pvalue) if fitted.f_pvalue is not None else None,
-            "residual_standard_error": float(math.sqrt(fitted.mse_resid)),
+            "residual_standard_error": float(sqrt(fitted.mse_resid)),
         }
         values = coefficients + standard_errors + p_values + [
             value for interval in intervals for value in interval
