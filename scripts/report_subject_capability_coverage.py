@@ -14,6 +14,13 @@ from src.engines.global_core import _CORE_ENGINE_FACTORIES
 # Only tests with a separate known value, invariant, or property assertion count.
 ORACLE_TESTS: dict[tuple[str, str], tuple[str, ...]] = {
     ("biology", "dna_sequence_analysis"): ("tests/test_biology_engine.py",),
+    ("biology", "dna_translation"): ("tests/test_scientific_reference_oracles.py",),
+    ("chemistry", "molecule_analysis"): ("tests/test_scientific_reference_oracles.py",),
+    ("chemistry", "chemical_equilibrium"): ("tests/test_scientific_reference_oracles.py",),
+    ("astronomy", "celestial_coordinate_transform"): ("tests/test_scientific_reference_oracles.py",),
+    ("astronomy", "tle_satellite_observation"): ("tests/test_scientific_reference_oracles.py",),
+    ("astronomy", "kepler_orbital_period"): ("tests/test_scientific_reference_oracles.py",),
+    ("physics", "unit_conversion"): ("tests/test_scientific_reference_oracles.py",),
     ("mathematics", "linear_equation"): ("tests/test_symbolic_math_executor.py",),
     ("electronics", "ohms_law"): ("tests/test_electronics_engine_oracles.py",),
     ("electronics", "rc_low_pass_response"): ("tests/test_electronics_engine_oracles.py",),
@@ -62,13 +69,7 @@ ORACLE_TESTS: dict[tuple[str, str], tuple[str, ...]] = {
     ("sociology_anthropology", "gini_coefficient"): ("tests/test_cross_discipline_capabilities.py",),
 }
 EXTERNAL_REFERENCE: dict[tuple[str, str], str] = {
-    ("astronomy", "celestial_coordinate_transform"): "Astropy frame-transform reference values / ICRS-Galactic standard",
-    ("astronomy", "tle_satellite_observation"): "Skyfield reference ephemeris plus dated authoritative TLE source",
-    ("biology", "dna_translation"): "NCBI genetic-code tables and independently curated translation fixtures",
-    ("chemistry", "molecule_analysis"): "RDKit canonicalization, formula and descriptor reference fixtures",
-    ("chemistry", "chemical_equilibrium"): "Versioned Cantera mechanism and independently checked equilibrium reference",
     ("geography", "planar_polygon_topology"): "Shapely/GEOS topology reference cases and independently calculated geometry",
-    ("physics", "unit_conversion"): "Pint unit definitions plus independent dimensional-analysis fixtures",
     ("statistics", "one_sample_t_test"): "SciPy reference distribution values and independently calculated t-statistic/CI fixtures",
 }
 SOURCE_ONLY_CAPABILITIES = {"domain_query", "knowledge_search"}
