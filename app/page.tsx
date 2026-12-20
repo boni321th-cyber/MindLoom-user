@@ -3,9 +3,9 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
-import { createLessonSpeechController, spokenTextProgress, nextTextUnitEnd, countRemainingTextUnits } from "lesson-voice";
+import { createLessonSpeechController, spokenTextProgress, nextTextUnitEnd, countRemainingTextUnits, boardTextProgressFromSpeech } from "lesson-voice";
 
-type LessonStep = { say: string; draw?: { content?: string; expression?: string }; audio?: string; audio_mime?: "audio/mpeg" };
+type LessonStep = { say: string; draw?: { type?: string; content?: string; expression?: string }; audio?: string; audio_mime?: "audio/mpeg" };
 type Lesson = {
   ok: boolean;
   error?: string;
@@ -46,16 +46,12 @@ function apiUrl(path: string) {
   return `${API_BASE_URL}${path}`;
 }
 
-function nextBoardPosition(say: string, formula: string, current: number) {
-  if (current < say.length) return nextTextUnitEnd(say, current);
-  return say.length + nextTextUnitEnd(formula, current - say.length);
+function lessonBoardText(item: LessonStep | undefined) {
+  return item?.draw?.content || item?.draw?.expression || "";
 }
 
-function remainingBoardUnits(say: string, formula: string, current: number) {
-  const sayPosition = Math.min(say.length, current);
-  const formulaPosition = Math.max(0, current - say.length);
-  return countRemainingTextUnits(say, sayPosition)
-    + countRemainingTextUnits(formula, formulaPosition);
+function remainingBoardUnits(boardText: string, current: number) {
+  return countRemainingTextUnits(boardText, current);
 }
 
 export default function Home() {
@@ -80,8 +76,10 @@ export default function Home() {
   const totalRef = useRef(0);
   const streamingRef = useRef(false);
   const [visibleChars, setVisibleChars] = useState(0);
-  const [voiceFinished, setVoiceFinished] = useState(false);
   const visibleCharsRef = useRef(0);
+  const [visibleBoardChars, setVisibleBoardChars] = useState(0);
+  const visibleBoardCharsRef = useRef(0);
+  const [voiceFinished, setVoiceFinished] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [showCaptions, setShowCaptions] = useState(true);
   const speedRef = useRef(speed);
@@ -204,6 +202,8 @@ export default function Home() {
   useEffect(() => {
     visibleCharsRef.current = 0;
     setVisibleChars(0);
+    visibleBoardCharsRef.current = 0;
+    setVisibleBoardChars(0);
     setVoiceFinished(false);
     pendingAdvanceRef.current = false;
   }, [step, current?.say]);
@@ -211,13 +211,12 @@ export default function Home() {
   // Reveal board text only while playback is actively running.
   useEffect(() => {
     if (!playing || paused || !current?.say || (speechControllerRef.current && !voiceFinished)) return;
-    const formula = current.draw?.content || current.draw?.expression || "";
-    const fullLength = current.say.length + formula.length;
+    const boardText = lessonBoardText(current);
     const timer = globalThis.setInterval(() => {
-      const next = Math.min(fullLength, nextBoardPosition(current.say, formula, visibleCharsRef.current));
-      if (next > visibleCharsRef.current) {
-        visibleCharsRef.current = next;
-        setVisibleChars(next);
+      const next = nextTextUnitEnd(boardText, visibleBoardCharsRef.current);
+      if (next > visibleBoardCharsRef.current) {
+        visibleBoardCharsRef.current = next;
+        setVisibleBoardChars(next);
       }
     }, Math.max(120, Math.round(320 / speed)));
     return () => globalThis.clearInterval(timer);
@@ -233,9 +232,8 @@ export default function Home() {
     else if (playing) speechControllerRef.current?.resume();
     if (paused || !pendingAdvanceRef.current) return;
 
-    const formula = current?.draw?.content || current?.draw?.expression || "";
-    const fullLength = (current?.say?.length || 0) + formula.length;
-    const remaining = remainingBoardUnits(current?.say || "", formula, visibleCharsRef.current);
+    const boardText = lessonBoardText(current);
+    const remaining = remainingBoardUnits(boardText, visibleBoardCharsRef.current);
     const writingDelay = remaining * Math.max(120, Math.round(320 / speed));
     const advance = () => {
       if (pausedRef.current) return;
@@ -270,8 +268,8 @@ export default function Home() {
     };
     const finishStep = () => {
       if (cancelled) return;
-      const formula = current.draw?.content || current.draw?.expression || "";
-      const remaining = remainingBoardUnits(current.say, formula, visibleCharsRef.current);
+      const boardText = lessonBoardText(current);
+      const remaining = remainingBoardUnits(boardText, visibleBoardCharsRef.current);
       const writingDelay = remaining * Math.max(120, Math.round(320 / speed));
       if (writingDelay > 0) writingTimer = globalThis.setTimeout(advance, writingDelay);
       else advance();
@@ -302,6 +300,14 @@ export default function Home() {
         if (spokenPosition > visibleCharsRef.current) {
           visibleCharsRef.current = spokenPosition;
           setVisibleChars(spokenPosition);
+        }
+        const boardText = lessonBoardText(current);
+        const boardPosition = boardTextProgressFromSpeech(
+          current.say, boardText, spokenPosition, visibleBoardCharsRef.current,
+        );
+        if (boardPosition > visibleBoardCharsRef.current) {
+          visibleBoardCharsRef.current = boardPosition;
+          setVisibleBoardChars(boardPosition);
         }
       },
       onError: () => {
@@ -450,6 +456,7 @@ export default function Home() {
           });
           if (receivedSteps.length === 1) {
             visibleCharsRef.current = 0; setVisibleChars(0);
+            visibleBoardCharsRef.current = 0; setVisibleBoardChars(0);
             pendingAdvanceRef.current = false;
             setStep(0); setPaused(false); setPlaying(true);
             setFollowUpContext(null); setReflectionOpen(false); setReflectionText("");
@@ -857,20 +864,26 @@ export default function Home() {
             <div className="chalkboard" aria-live="polite">
               {boardLines.map((item, index) => {
                 const active = index === step;
-                const text = active ? item.say.slice(0, visibleChars) : item.say;
-                const formula = item.draw?.content || item.draw?.expression || "";
-                const formulaVisible = !active || visibleChars > item.say.length;
+                const graphExpression = item.draw?.type === "graph" ? item.draw.expression || "" : "";
+                const boardText = item.draw?.content || (graphExpression ? "" : item.draw?.expression || "");
+                const writtenText = active ? boardText.slice(0, visibleBoardChars) : boardText;
+                const graphVisible = !active || visibleBoardChars >= boardText.length;
                 return (
                   <div className={active ? "board-line active-line" : "board-line"} key={index}>
                     <div className="line-body">
-                      {showCaptions && <p>{text}</p>}
-                      {formula && formulaVisible && <pre>{active ? formula.slice(0, Math.max(0, visibleChars - item.say.length)) : formula}</pre>}
+                      {writtenText && <p>{writtenText}</p>}
+                      {graphExpression && graphVisible && <pre>{graphExpression}</pre>}
                     </div>
                   </div>
                 );
               })}
-              {playing && <span className="writing-cursor" aria-label="লেখা চলছে" />}
+              {playing && <span className="writing-cursor" aria-label="বোর্ডে লেখা চলছে" />}
             </div>
+            {showCaptions && current && (
+              <div className="voice-caption" aria-live="polite">
+                {current.say.slice(0, visibleChars)}
+              </div>
+            )}
             <div className="board-controls">
               <div className="playback-controls">
                 <button className="control-button play-control" onClick={togglePlayback}>{playing ? (paused ? "চালিয়ে যাও" : "বিরতি") : step >= total - 1 ? "আবার চালাও" : "চালু করো"}</button>
