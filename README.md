@@ -2273,3 +2273,17 @@ The claim table has RLS enabled and no direct client table privileges. The four 
 The latest completed CI run before this change passed the Python suite and Next.js production build. A new CI run is required for this lease implementation. The new Python tests mock PostgREST RPC responses; they do not execute the SQL functions. The migration and pgTAP suite remain unexecuted against PostgreSQL because the repository still lacks a complete reproducible baseline schema and local Supabase configuration (see the schema reproducibility audit above).
 
 This is a **database-backed single-active-lease protocol**, not a guarantee that the external provider receives exactly one HTTP request under every network partition or provider retry scenario. A worker whose lease is lost cannot commit a stale reply, but a provider request already in flight may continue after the database becomes unreachable. The lesson engine may also try more than one configured model sequentially within the same valid claim. No live-provider or distributed load test is claimed.
+
+
+## Shared API rate limits and assessment reuse (ported from latest main, 2026-12-20)
+
+The feature branch was found to be five commits behind `main`. Before treating the conversation work as merge-ready, the newer main-branch API protection was reviewed and ported into this branch rather than allowing the older API implementation to replace it.
+
+- Added `src/api_rate_limit.py` for bounded configurable limits, trusted-proxy IP normalization, and bucket identifiers.
+- Added `supabase/migrations/20261220000000_mindloom_api_rate_limits.sql`: fixed-window counters are stored in Supabase and updated atomically with one upsert, so counters are shared across serverless instances. The table is RLS-enabled, inaccessible to anon/authenticated clients, and writable only by `service_role`; its RPC is executable only by that role.
+- The public lesson endpoint now applies per-minute and per-day limits before guest quota or lesson generation. Authenticated requests use the verified user ID; guest requests use a SHA-256 hash of the trusted client IP, not the raw address.
+- The assessment generator reuses unsubmitted, unexpired questions for the same owner/session/skill before charging quota or calling the AI provider. New generation uses an account cooldown and daily limit. Reuse does not debit the assessment quota and does not select answer keys.
+- Default mode is `enforce` (fail closed if the shared counter store is unavailable). `fail_open` and `off` are explicit operational overrides. Configure `MINDLOOM_TRUSTED_PROXY_HOPS` to match the actual hosting proxy chain; use `0` when no trusted proxy is present.
+- Added regression tests for guest and authenticated buckets, spoofed X-Forwarded-For handling, fail-closed behavior, and assessment-question reuse. Existing guest/student access tests now mock the rate-limit gate explicitly.
+
+**Deployment prerequisite:** apply the rate-limit migration before enabling the default `enforce` mode in a live environment. The feature branch's Supabase migration set is still not independently reproducible from a clean checkout, and no live database migration was applied as part of this work.
