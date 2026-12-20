@@ -118,7 +118,7 @@ class LessonConversationApiTests(unittest.TestCase):
         with patch("api.index._sb_request", return_value=({"status": "quota_denied", "quota": quota}, None)) as request:
             with self.assertRaises(HTTPException) as raised:
                 _submit_lesson_conversation_message(
-                    self.conversation_id, {"id": "student-a"}, "verified-jwt", payload
+                    self.conversation_id, "verified-jwt", payload
                 )
         self.assertEqual(raised.exception.status_code, 429)
         self.assertEqual(request.call_count, 1)
