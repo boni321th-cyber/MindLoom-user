@@ -189,3 +189,8 @@ body{font-family:"Inter","Noto Sans Bengali","Hind Siliguri",Arial,sans-serif;fo
 .recent-session-button:disabled{opacity:.55;cursor:wait}
 .recent-session-button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .recent-session-button small{flex-shrink:0;color:var(--muted);font-size:10px}
+
+
+/* Spoken captions are kept outside the teacher's writing surface. */
+.voice-caption{width:100%;max-width:1080px;margin:10px auto 0;padding:10px 14px;border-left:2px solid #8eae96;color:#56645a;font-size:clamp(13px,1.2vw,16px);line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:680px){.voice-caption{font-size:13px;padding:8px 10px}}
