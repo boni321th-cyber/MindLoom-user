@@ -33,3 +33,8 @@ without statsmodels skips only that OLS case. SymPy and SciPy are installed from
 A passing oracle establishes agreement for the documented fixtures and
 mathematical properties only. It is not a blanket accuracy certification of all
 manifest capabilities, inputs, numerical edge cases, or model assumptions.
+
+## Defects found while adding the oracles
+
+- The symbolic-calculus expression allowlist contained an invalid regular-expression character range (the hyphen was not escaped). Every expression reaching that parser could raise `re.error`; the subject engine exposed it as an execution error. The hyphen is now escaped, and the derivative fixture deliberately includes subtraction so this parser path remains covered.
+- The OLS implementation referenced an undefined `_number` helper while converting predictor values. It now reuses the existing finite numeric-list validator for each predictor row, preserving the same finite-number and boolean rejection contract. The independent normal-equation fixture exercises the production capability and would fail on the previous NameError.
