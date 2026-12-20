@@ -332,6 +332,8 @@ export default function Home() {
 
   function askAboutStep(item: LessonStep) {
     const draw = item.draw?.content || item.draw?.expression || "";
+    setPlaying(false);
+    setPaused(false);
     setFollowUpContext({ say: item.say, draw });
     setQuestion("এই অংশটা আমি বুঝতে পারিনি। দয়া করে অন্যভাবে, আরও সহজ করে বুঝিয়ে দাও।");
     setChatOpen(true);
