@@ -9,7 +9,7 @@ CREATE TABLE public.lesson_conversations (
   CONSTRAINT lesson_conversations_id_student_unique UNIQUE (id, student_id)
 );
 
-CREATE INDEX lesson_conversations_student_updated_idx
+CREATE INDEX lesson_conversations_student_created_idx
   ON public.lesson_conversations (student_id, created_at DESC);
 
 CREATE INDEX lesson_conversations_session_owner_idx
