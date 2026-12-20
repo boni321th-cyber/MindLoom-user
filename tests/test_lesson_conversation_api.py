@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from api.index import (
     LessonConversationMessageRequest, _claim_lesson_conversation_generation,
     _complete_lesson_conversation_generation, _release_lesson_conversation_generation,
-    _renew_lesson_conversation_generation,
+    _renew_lesson_conversation_generation, _prepare_lesson_voice,
     _owned_conversation, _owned_lesson_session, _submit_lesson_conversation_message, app,
 )
 
@@ -138,6 +138,15 @@ class LessonConversationApiTests(unittest.TestCase):
                 )
         self.assertEqual(raised.exception.status_code, 409)
 
+
+    def test_follow_up_lesson_gets_transient_voice_audio_without_mutating_saved_lesson(self):
+        saved = {"title": "A lesson", "steps": [{"say": "সহজ ব্যাখ্যা", "draw": {"content": "x = 2"}}]}
+        voiced = {**saved["steps"][0], "audio": "bXAz", "audio_mime": "audio/mpeg"}
+        with patch("api.index._prepare_stream_step_voice", return_value=voiced) as prepare:
+            result = _prepare_lesson_voice(saved, "Bengali")
+        self.assertEqual(result["steps"][0]["audio_mime"], "audio/mpeg")
+        self.assertEqual(prepare.call_args.args[1], "Bengali")
+        self.assertNotIn("audio", saved["steps"][0])
 
     def test_generation_claim_returns_fencing_token_and_uses_bounded_lease(self):
         token = str(uuid4())
