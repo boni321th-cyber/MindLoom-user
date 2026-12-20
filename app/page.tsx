@@ -187,7 +187,7 @@ export default function Home() {
 
   // One speech controller owns voice selection, utterance lifecycle, and pause/resume.
   useEffect(() => {
-    if (!("speechSynthesis" in window)) return;
+    if (!("speechSynthesis" in window) || !window.speechSynthesis || typeof window.speechSynthesis.speak !== "function") return;
     const controller = createLessonSpeechController(
       window.speechSynthesis,
       (text) => new SpeechSynthesisUtterance(text),
