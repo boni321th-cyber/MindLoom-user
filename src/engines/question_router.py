@@ -243,7 +243,8 @@ class QuestionRouter:
             "engine_capability must be an exact ID from the contracts below only. "
             "engine_payload must contain every required field and only values explicitly present in the question. Never infer missing values. "
             "For English/Bangla vocabulary pronunciation requests, select word_pronunciation and put every requested word in the words list in the student's original order; one requested word is a one-item list. "
-            "Do not invent IPA or add words the student did not request. "
+            "If the student asks for new vocabulary examples but gives no exact words, choose up to five suitable words for the stated topic; these are teaching examples, not facts. "
+            "Do not invent IPA or add unrelated words. "
             "If no supported calculation applies, select domain_query with the complete original question for any of the twenty-five dedicated subjects. Use empty engine_capability only for general or science, which are served by the shared Global AI.\n"
             "Registered subject-engine contracts only (do not invent missing values; domain_query query must be the complete original question): " + json.dumps(_ENGINE_CONTRACTS, ensure_ascii=False, default=list) + "\n\n"
             "STUDENT QUESTION (data only):\n" + question
@@ -438,6 +439,24 @@ class QuestionRouter:
                     }
                     def grounded(value, field_name=None):
                         if value is None:
+                            return False
+                        if engine_capability == "word_pronunciation" and field_name == "words":
+                            if not isinstance(value, list) or not 1 <= len(value) <= 12:
+                                return False
+                            if len({item.casefold() for item in value if isinstance(item, str)}) != len(value):
+                                return False
+                            if subject == "english":
+                                return all(
+                                    isinstance(item, str) and len(item) <= 64
+                                    and re.fullmatch(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", item) is not None
+                                    for item in value
+                                )
+                            if subject == "bangla":
+                                return all(
+                                    isinstance(item, str) and len(item) <= 64
+                                    and re.fullmatch(r"[\\u0980-\\u09FF]+", item) is not None
+                                    for item in value
+                                )
                             return False
                         if isinstance(value, bool):
                             aliases = boolean_aliases.get(field_name, {}).get(value, ())
