@@ -91,6 +91,36 @@ class CapabilityLibraryPolicyTests(unittest.TestCase):
         self.assertIn("ImportError", context)
         self.assertIn('"package":"sympy"', context)
 
+    def test_spacy_is_not_loaded_for_basic_text_profile_without_model_request(self):
+        with patch("src.engines.capability_library_policy.find_spec") as find_spec:
+            result = capability_library_selection(
+                "english", "text_profile", {"text": "A short sentence."}
+            )
+        self.assertEqual(result["status"], "optional_adapter_not_requested")
+        self.assertFalse(result["selected"])
+        find_spec.assert_not_called()
+
+    def test_spacy_is_selected_only_for_an_explicit_supported_model(self):
+        with patch("src.engines.capability_library_policy.find_spec", return_value=object()) as find_spec:
+            result = capability_library_selection(
+                "english", "text_profile",
+                {"text": "A short sentence.", "spacy_model": "en_core_web_sm"},
+            )
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(result["model"], "en_core_web_sm")
+        self.assertEqual(find_spec.call_count, 2)
+
+    def test_geography_and_electronics_use_their_real_optional_science_adapters(self):
+        with patch("src.engines.capability_library_policy.find_spec", return_value=object()):
+            geodesic = capability_library_selection(
+                "geography", "ellipsoidal_geodesic_distance"
+            )
+            response = capability_library_selection(
+                "electronics", "rc_low_pass_response"
+            )
+        self.assertEqual(geodesic["package"], "geographiclib")
+        self.assertEqual(response["package"], "scipy")
+
     def test_manifest_contains_only_capability_scoped_adapters(self):
         manifest = capability_library_manifest()
         self.assertGreaterEqual(len(manifest), 15)
