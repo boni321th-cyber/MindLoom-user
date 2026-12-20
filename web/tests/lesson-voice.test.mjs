@@ -5,7 +5,7 @@ import { createLessonSpeechController, lessonSpeechConfig, spokenTextProgress } 
 test("speech boundary reveals the complete word currently being spoken", () => {
   const text = "প্রথমে সূত্রটি বুঝি";
   assert.equal(spokenTextProgress({ charIndex: 0, charLength: 6 }, text), 6);
-  assert.equal(spokenTextProgress({ charIndex: 7 }, text), 13);
+  assert.equal(spokenTextProgress({ charIndex: 7 }, text), 14);
 });
 
 test("speech progress is monotonic, bounded, and safe when browser metadata is missing", () => {
