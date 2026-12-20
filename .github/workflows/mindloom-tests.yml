@@ -11,7 +11,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "work/**", "vercel-native-migration"]
+    branches: [main, "work/**", "quality/**", "vercel-native-migration"]
 
 jobs:
   unit-tests:
@@ -32,6 +32,10 @@ jobs:
               "/api/health",
               "/api/lesson",
               "/api/progress",
+              "/api/sessions/{session_id}",
+              "/api/sessions/{session_id}/conversations",
+              "/api/conversations/{conversation_id}",
+              "/api/conversations/{conversation_id}/messages",
               "/api/assessment/generate",
               "/api/assessment/submit",
           }
