@@ -446,7 +446,7 @@ export default function Home() {
       setStep(0); setQuiz([]); setFeedback(null); setPaused(false); setPlaying(true);
       setFollowUpContext(null); setReflectionOpen(false); setReflectionText(""); setQuestion("");
       pendingConversationMessageRef.current = null;
-      await load(session.access_token);
+      try { await load(session.access_token); } catch { /* The saved chat reply remains successful if progress refresh is unavailable. */ }
     } catch (e) {
       setError(e instanceof Error ? e.message : "কথোপকথনে সংযোগ করা যায়নি।");
       if (activeConversationId && session) {
