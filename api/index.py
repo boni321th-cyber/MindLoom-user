@@ -682,7 +682,6 @@ async def get_owned_lesson_session(
         messages = await run_in_threadpool(
             _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
         )
-    messages.reverse()
     return {
         "ok": True,
         "lesson": lesson,
@@ -723,7 +722,6 @@ async def create_lesson_conversation(
         messages = await run_in_threadpool(
             _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
         )
-        messages.reverse()
         return {"ok": True, "conversation": conversation, "messages": messages,
                 "lesson": {"id": lesson_session["id"], "title": lesson_session.get("topic_title")},
                 "existing": True}
@@ -750,7 +748,6 @@ async def create_lesson_conversation(
     messages = await run_in_threadpool(
         _conversation_history, str(conversation["id"]), str(user["id"]), token, 30
     )
-    messages.reverse()
     return {"ok": True, "conversation": conversation, "messages": messages,
             "lesson": {"id": lesson_session["id"], "title": lesson_session.get("topic_title")}}
 
@@ -769,7 +766,6 @@ async def get_lesson_conversation(
     messages = await run_in_threadpool(
         _conversation_history, str(conversation_id), str(user["id"]), token, 30
     )
-    messages.reverse()
     return {"ok": True, "conversation": conversation, "messages": messages}
 
 
