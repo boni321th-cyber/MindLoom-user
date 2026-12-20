@@ -50,8 +50,10 @@ def build_graph(expression, xmin=-5, xmax=5, n=240):
         xmin, xmax = float(xmin), float(xmax)
         if not (np.isfinite(xmin) and np.isfinite(xmax)):
             return None
+        # Never silently replace a learner-requested viewing window with
+        # unrelated default axes; that would make the displayed graph misleading.
         if not (xmin < xmax) or xmax - xmin > 200:
-            xmin, xmax = -5.0, 5.0
+            return None
         x = sp.Symbol("x", real=True)
         names = {"x": x, "pi": sp.pi, "e": sp.E, "sin": sp.sin, "cos": sp.cos, "tan": sp.tan,
                  "sqrt": sp.sqrt, "exp": sp.exp, "log": sp.log, "abs": sp.Abs}
