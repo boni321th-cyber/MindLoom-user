@@ -1,6 +1,8 @@
 export type LessonSpeechStep = {
   say: string;
   draw?: { content?: string; expression?: string; [key: string]: unknown };
+  audio?: string;
+  audio_mime?: "audio/mpeg";
 };
 export type LessonSpeechConfig = {
   text: string;
@@ -15,7 +17,8 @@ export type LessonSpeechCallbacks = {
   onError?: (message: string) => void;
 };
 export type LessonSpeechController = {
-  speak: (step: LessonSpeechStep) => LessonSpeechConfig;
+  speak: (step: LessonSpeechStep, options?: { rate?: number; onEnd?: () => void; onError?: (event: { error?: string }) => void; onBoundary?: (event: { charIndex: number; charLength?: number }) => void }) => LessonSpeechConfig;
+  setRate: (rate: number) => void;
   pause: () => boolean;
   resume: () => boolean;
   stop: () => void;
