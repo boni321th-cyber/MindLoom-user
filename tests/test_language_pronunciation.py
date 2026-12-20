@@ -31,7 +31,7 @@ class EnglishPronunciationTests(unittest.TestCase):
         )
         self.assertEqual(
             _arpabet_to_ipa(["P", "ER1", "M", "IH0", "T"]),
-            "pˈɝmɪt",
+            "ˈpɝmɪt",
         )
 
     @unittest.skipUnless(find_spec("pronouncing"), "optional pronouncing package not installed")
