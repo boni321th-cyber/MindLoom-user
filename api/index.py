@@ -712,12 +712,20 @@ async def create_lesson_conversation(
                 "existing": True}
     saved, _ = await run_in_threadpool(
         _sb_request,
-        "/rest/v1/lesson_conversations",
+        "/rest/v1/lesson_conversations?on_conflict=lesson_session_id,student_id",
         token,
         method="POST",
         body={"student_id": user["id"], "lesson_session_id": str(session_id)},
-        prefer="return=representation",
+        prefer="resolution=ignore-duplicates,return=representation",
     )
+    if not isinstance(saved, list) or not saved:
+        saved = await run_in_threadpool(
+            _rest_rows,
+            "lesson_conversations",
+            f"select=id,student_id,lesson_session_id,created_at"
+            f"&lesson_session_id=eq.{safe_session_id}&student_id=eq.{owner_id}",
+            token, 1,
+        )
     if not isinstance(saved, list) or not saved:
         raise HTTPException(status_code=503, detail="Conversation storage returned no record.")
     return {"ok": True, "conversation": saved[0],
