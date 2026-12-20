@@ -78,6 +78,27 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
   public.lesson_conversation_messages
 TO service_role;
 
+CREATE SCHEMA IF NOT EXISTS private;
+
+CREATE OR REPLACE FUNCTION private.owns_lesson_session(p_session_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.learning_sessions s
+    WHERE s.id = p_session_id
+      AND s.student_id = (SELECT auth.uid())
+  );
+$;
+
+REVOKE ALL ON FUNCTION private.owns_lesson_session(uuid) FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated;
+GRANT EXECUTE ON FUNCTION private.owns_lesson_session(uuid) TO authenticated;
+
 CREATE POLICY lesson_conversations_select_own
   ON public.lesson_conversations FOR SELECT TO authenticated
   USING ((SELECT auth.uid()) = student_id);
@@ -86,10 +107,7 @@ CREATE POLICY lesson_conversations_insert_own
   ON public.lesson_conversations FOR INSERT TO authenticated
   WITH CHECK (
     (SELECT auth.uid()) = student_id
-    AND EXISTS (
-      SELECT 1 FROM public.learning_sessions s
-      WHERE s.id = lesson_session_id AND s.student_id = (SELECT auth.uid())
-    )
+    AND (SELECT private.owns_lesson_session(lesson_session_id))
   );
 
 CREATE POLICY lesson_messages_select_own
