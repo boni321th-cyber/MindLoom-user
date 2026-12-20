@@ -37,6 +37,14 @@ class LessonConversationApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 401)
 
+    def test_blank_message_is_rejected(self):
+        response = self.client.post(
+            f"/api/conversations/{self.conversation_id}/messages",
+            headers={"Authorization": "Bearer invalid"},
+            json={"message": "   ", "client_message_id": str(uuid4())},
+        )
+        self.assertEqual(response.status_code, 422)
+
     def test_message_and_selected_context_lengths_are_bounded(self):
         headers = {"Authorization": "Bearer invalid"}
         too_long_message = self.client.post(
