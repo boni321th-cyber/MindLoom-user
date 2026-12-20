@@ -22,6 +22,14 @@ ORACLE_TESTS: dict[tuple[str, str], tuple[str, ...]] = {
     ("astronomy", "kepler_orbital_period"): ("tests/test_scientific_reference_oracles.py",),
     ("physics", "unit_conversion"): ("tests/test_scientific_reference_oracles.py",),
     ("mathematics", "linear_equation"): ("tests/test_symbolic_math_executor.py",),
+    ("mathematics", "linear_algebra"): ("tests/test_math_statistics_independent_oracles.py",),
+    ("mathematics", "numerical_ode"): ("tests/test_math_statistics_independent_oracles.py",),
+    ("mathematics", "symbolic_calculus"): ("tests/test_math_statistics_independent_oracles.py",),
+    ("statistics", "descriptive_statistics"): ("tests/test_math_statistics_independent_oracles.py",),
+    ("statistics", "frequency_table"): ("tests/test_math_statistics_independent_oracles.py",),
+    ("statistics", "pearson_correlation"): ("tests/test_math_statistics_independent_oracles.py",),
+    ("statistics", "one_sample_t_test"): ("tests/test_math_statistics_independent_oracles.py",),
+    ("statistics", "ordinary_least_squares"): ("tests/test_math_statistics_independent_oracles.py",),
     ("electronics", "ohms_law"): ("tests/test_electronics_engine_oracles.py",),
     ("electronics", "rc_low_pass_response"): ("tests/test_electronics_engine_oracles.py",),
     ("chemistry", "reaction_balance"): ("tests/test_chemistry_formula_validation.py",),
@@ -70,7 +78,6 @@ ORACLE_TESTS: dict[tuple[str, str], tuple[str, ...]] = {
 }
 EXTERNAL_REFERENCE: dict[tuple[str, str], str] = {
     ("geography", "planar_polygon_topology"): "Shapely/GEOS topology reference cases and independently calculated geometry",
-    ("statistics", "one_sample_t_test"): "SciPy reference distribution values and independently calculated t-statistic/CI fixtures",
 }
 REFERENCE_SOURCES: dict[tuple[str, str], str] = {
     ("biology", "dna_translation"): "NCBI Genetic Codes: https://www.ncbi.nlm.nih.gov/datasets/docs/v2/data-processing/taxonomy-processing/genetic-codes/",
