@@ -220,7 +220,7 @@ export default function Home() {
       }
     }, Math.max(120, Math.round(320 / speed)));
     return () => globalThis.clearInterval(timer);
-  }, [step, playing, paused, current?.say, speed, voiceFinished]);
+  }, [step, playing, paused, current?.say, current?.draw?.content, current?.draw?.expression, speed, voiceFinished]);
 
   // Apply speed changes to active neural audio and the next browser utterance.
   useEffect(() => { speechControllerRef.current?.setRate(speed); }, [speed]);
@@ -248,7 +248,7 @@ export default function Home() {
       return () => globalThis.clearTimeout(timer);
     }
     advance();
-  }, [paused, playing, step, total, streaming, current?.say, current?.draw?.content, current?.draw?.expression, speed, visibleChars]);
+  }, [paused, playing, step, total, streaming, current?.say, current?.draw?.content, current?.draw?.expression, speed, visibleBoardChars]);
 
   useEffect(() => {
     if (!playing || !current?.say) return;
@@ -320,7 +320,7 @@ export default function Home() {
       if (writingTimer) globalThis.clearTimeout(writingTimer);
       controller.stop();
     };
-  }, [step, playing, current?.say]);
+  }, [step, playing, current?.say, current?.draw?.content, current?.draw?.expression, speed]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
