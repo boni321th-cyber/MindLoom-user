@@ -1,6 +1,6 @@
 import unittest
 
-from src.ai_engine import AIEngine, _board_rhythm_guidance
+from src.ai_engine import (AIEngine, _board_rhythm_guidance, _valid_vocabulary_step)
 
 
 class TeacherBoardRhythmTests(unittest.TestCase):
@@ -23,6 +23,25 @@ class TeacherBoardRhythmTests(unittest.TestCase):
         self.assertIn("one small meaningful unit at a time", guidance)
         self.assertIn("one valid transformation at a time", guidance)
         self.assertNotIn("exactly ONE new target word", guidance)
+
+    def test_vocabulary_step_pairs_one_word_with_pronunciation_and_meaning(self):
+        valid = {
+            "say": "The word apple is pronounced slowly as অ্যাপল. It means আপেল.",
+            "draw": {"type": "text", "content": "apple\\nউচ্চারণ: অ্যাপল\\nঅর্থ: আপেল"},
+        }
+        self.assertTrue(_valid_vocabulary_step(valid))
+
+    def test_vocabulary_step_rejects_multiple_words_or_missing_pronunciation(self):
+        multiple_words = {
+            "say": "Apple and book are two words.",
+            "draw": {"type": "text", "content": "apple book\\nউচ্চারণ: অ্যাপল\\nঅর্থ: আপেল"},
+        }
+        missing_pronunciation = {
+            "say": "Apple means আপেল.",
+            "draw": {"type": "text", "content": "apple\\nঅর্থ: আপেল\\nExample: I eat an apple."},
+        }
+        self.assertFalse(_valid_vocabulary_step(multiple_words))
+        self.assertFalse(_valid_vocabulary_step(missing_pronunciation))
 
     def test_actual_lesson_prompt_includes_the_vocabulary_board_rhythm(self):
         _, prompt = AIEngine()._build_prompt(
