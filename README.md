@@ -2204,3 +2204,18 @@ For code commit `98849ad8cac5e7d892eabeb100f8a6d75e819004`:
 - Supabase pgTAP test and real two-account RLS checks: not run; migration remains unapplied to production.
 
 The first CI attempt caught a Python syntax error and a later run exposed three stale/invalid tests. Those were corrected based on the actual failure contract and independently checked behavior; the successful run above is the evidence for the current code commit. This CI result does not verify a live Supabase deployment, live Groq generation, mobile browser interaction, or human voice/teaching quality.
+
+## Supabase schema reproducibility audit (2026-12-20)
+
+A repository inspection found that the lesson-conversation RLS test is **not yet runnable from a clean checkout**. This is a reproducibility blocker, not a passing database test.
+
+Evidence from the tracked Supabase files:
+
+- The repository has `supabase/migrations/` and `supabase/tests/`, but no tracked `supabase/config.toml` or `supabase/config.jsonc`.
+- The earliest tracked migration, `20261216041131_mindloom_rls_access_hardening.sql`, grants privileges and creates policies on pre-existing tables including `public.learning_sessions`; it does not create the baseline schema. Its header says it was applied to a hosted Supabase project on 2026-12-16.
+- The subsequent session and lesson-content migrations alter `public.learning_sessions`; they also do not create that table or the rest of its source schema.
+- `supabase/tests/lesson_conversations_rls_test.sql` currently checks catalog metadata, grants, policies, indexes and constraints. It does not yet exercise two authenticated identities against seeded rows, so it is not proof of cross-student row isolation.
+
+The official Supabase CLI workflow requires a local project configuration and a complete ordered migration set before `supabase start` / `supabase db reset`; `supabase test db` then runs pgTAP against that local database. References: [CLI setup](https://supabase.com/docs/guides/local-development/cli/getting-started), [database reset](https://supabase.com/docs/reference/cli/supabase-db-reset), and [database tests](https://supabase.com/docs/reference/cli/supabase-postgres-config-update).
+
+**Decision:** no fake `learning_sessions` baseline, placeholder seed users, or inert CI job was added. Do not run a reset against the linked/production project. Before database integration tests can be made authoritative, the actual hosted schema (including table definitions, constraints, triggers, grants, RLS policies and required auth setup) must be captured into a reviewed baseline migration, then the local stack can be recreated and two-user isolation tests can run against disposable data. The current conversation migration remains unapplied to production; its database security is not yet integration-verified.
