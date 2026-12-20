@@ -147,6 +147,10 @@ export default function Home() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
       if (!active) return;
       setSession(next);
+      setConversationId(null);
+      setConversationMessages([]);
+      setConversationBaseLesson(null);
+      pendingConversationMessageRef.current = null;
       if (next) {
         void load(next.access_token).catch((e) => {
           if (active) setError(e instanceof Error ? e.message : "অগ্রগতি লোড করা যায়নি");
