@@ -24,7 +24,7 @@ type Progress = {
   recommendations: { subject: string; skill_key: string; recommendation_type: string; reason_code: string }[];
 };
 type QuizQuestion = { id: string; question: string; options: string[] };
-type QuizFeedback = { is_correct: boolean; explanation: string; mastery?: { mastery_score: number } };
+type QuizFeedback = { is_correct: boolean; explanation: string; mastery?: { mastery_score: number }; teaching_adaptation?: { mode: "extend" | "rebuild"; teacher_move: string; reason: string; explanation: string } };
 type FreeTierUsage = {
   plan: { name: string; lessons: { daily_limit: number; monthly_limit: number }; assessments: { daily_limit: number; monthly_limit: number } };
   usage: {
@@ -530,7 +530,7 @@ export default function Home() {
                   const letter = String.fromCharCode(65 + index);
                   return <label className="quiz-option" key={index}><input type="radio" name="quiz-answer" value={letter} checked={selected === letter} disabled={!!feedback} onChange={() => setSelected(letter)} /><span>{letter}. {option}</span></label>;
                 })}</div>
-                {feedback && <div className="quiz-feedback"><strong>{feedback.is_correct ? "সঠিক উত্তর!" : "আবার চেষ্টা করো।"}</strong><p>{feedback.explanation}</p></div>}
+                {feedback && <div className="quiz-feedback"><strong>{feedback.is_correct ? "সঠিক উত্তর!" : "আবার চেষ্টা করো।"}</strong><p>{feedback.explanation}</p>{feedback.teaching_adaptation && <p>{feedback.teaching_adaptation.teacher_move}</p>}</div>}
                 {!feedback ? <button className="small-primary" disabled={!selected || quizBusy} onClick={() => void submitQuizAnswer()}>উত্তর জমা দাও</button> : <button className="small-primary" onClick={() => { setQuizIndex((v) => v + 1); setSelected(""); setFeedback(null); }}>পরের প্রশ্ন</button>}
               </> : <p>অনুশীলন শেষ: {quiz.length}টির মধ্যে {quizScore}টি সঠিক।</p>}
               {quizError && <p className="inline-error">{quizError}</p>}
