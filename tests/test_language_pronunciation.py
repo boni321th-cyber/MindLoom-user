@@ -3,7 +3,7 @@ from importlib.util import find_spec
 
 from src.engines.english_engine import _arpabet_to_ipa, _word_pronunciation as english_pronunciation
 from src.engines.bangla_engine import _word_pronunciation as bangla_pronunciation
-from src.engines.global_core import GlobalCore
+from src.engines.global_core import GlobalCore\nfrom src.engines.output_validator import EngineOutputValidator
 
 
 class EnglishPronunciationTests(unittest.TestCase):
@@ -31,6 +31,11 @@ class EnglishPronunciationTests(unittest.TestCase):
         result = GlobalCore().route("english", "word_pronunciation", {"word": "hello"})
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["result"]["pronunciations"][0]["ipa"], "/həˈloʊ/")
+        validation = EngineOutputValidator().validate(
+            "word_pronunciation", result["result"], {"word": "hello"}
+        )
+        self.assertTrue(validation["display_allowed"], validation)
+        self.assertEqual(validation["release_decision"], "needs_review")
 
 
     def test_dictionary_lookup_rejects_phrases_and_unknown_words_without_guessing(self):
@@ -59,6 +64,11 @@ class BanglaPronunciationTests(unittest.TestCase):
         result = GlobalCore().route("bangla", "word_pronunciation", {"word": "বাংলা"})
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["result"]["dialect_code"], "ben-Beng-east")
+        validation = EngineOutputValidator().validate(
+            "word_pronunciation", result["result"], {"word": "বাংলা"}
+        )
+        self.assertTrue(validation["display_allowed"], validation)
+        self.assertEqual(validation["release_decision"], "needs_review")
 
 
     def test_bangla_pronunciation_rejects_phrases_and_non_bangla_input(self):
