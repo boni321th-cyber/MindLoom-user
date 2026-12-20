@@ -2541,3 +2541,10 @@ These checks run in a dedicated `scientific-reference-oracles` CI job that insta
 
 
 The latest generated matrix snapshot (CI run 50658521301, source commit 8c365727bc09c310fefe735990270bb31ef3314b) reports 125 manifest capabilities: 54 with mapped independent oracle tests, 2 still requiring external reference work, 19 still needing an independent oracle, and 50 source-provenance-only retrieval entries. All six priority scientific capabilities in Astronomy, Biology, Chemistry and Physics now have passing real-library oracle tests; the broader engine audit remains incomplete.
+
+
+### Mathematics and Statistics independent oracle expansion
+
+Added `tests/test_math_statistics_independent_oracles.py` with independent expected values for all eight priority capabilities: Mathematics `linear_algebra`, `numerical_ode`, `symbolic_calculus`; Statistics `descriptive_statistics`, `frequency_table`, `pearson_correlation`, `one_sample_t_test`, and `ordinary_least_squares`. The fixtures use closed-form matrix identities, direct substitution, the analytic exponential ODE solution, elementary calculus identities, hand-calculated descriptive measures, count conservation, Pearson centered-product identities, the exact df=1 Student-t tail, and OLS normal equations. The coverage reporter now maps these exact capability IDs to this evidence rather than counting execution-only tests.
+
+The dedicated scientific-reference CI job now installs `requirements-optional/science-core.txt` and statsmodels, so numerical ODE/calculus and OLS checks run against the actual SciPy/SymPy/statsmodels implementations. The OLS test skips only in local environments without the optional statsmodels dependency; CI installs it. Detailed oracle assumptions, tolerances and unverified boundaries are recorded in `docs/math-statistics-independent-oracles.md`. Passing these fixtures does not certify every matrix, differential equation, statistical test, data distribution or modeling assumption.
