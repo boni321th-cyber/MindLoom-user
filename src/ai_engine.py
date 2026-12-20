@@ -344,6 +344,76 @@ def load_reference(subject, topic, base_dir=None):
     return None
 
 
+class _LessonStepStreamParser:
+    """Extract complete step objects from a streamed JSON lesson without waiting for its tail."""
+
+    def __init__(self):
+        self.buffer = ""
+        self.cursor = 0
+        self.started = False
+        self.finished = False
+
+    def feed(self, fragment: str) -> list[dict]:
+        if not isinstance(fragment, str) or not fragment:
+            return []
+        self.buffer += fragment
+        if not self.started:
+            marker = self.buffer.find('"steps"')
+            if marker < 0:
+                return []
+            opening = self.buffer.find("[", marker + 7)
+            if opening < 0:
+                return []
+            self.cursor = opening + 1
+            self.started = True
+
+        completed = []
+        while self.cursor < len(self.buffer):
+            while self.cursor < len(self.buffer) and self.buffer[self.cursor] in " \t\r\n,":
+                self.cursor += 1
+            if self.cursor >= len(self.buffer):
+                break
+            if self.buffer[self.cursor] == "]":
+                self.finished = True
+                self.cursor += 1
+                break
+            if self.buffer[self.cursor] != "{":
+                raise ValueError("invalid_lesson_step_stream")
+
+            start = self.cursor
+            depth = 0
+            in_string = False
+            escaped = False
+            end = None
+            for index in range(start, len(self.buffer)):
+                char = self.buffer[index]
+                if in_string:
+                    if escaped:
+                        escaped = False
+                    elif char == "\\\\":
+                        escaped = True
+                    elif char == '"':
+                        in_string = False
+                    continue
+                if char == '"':
+                    in_string = True
+                elif char == "{":
+                    depth += 1
+                elif char == "}":
+                    depth -= 1
+                    if depth == 0:
+                        end = index + 1
+                        break
+            if end is None:
+                break
+            value = json.loads(self.buffer[start:end])
+            if not isinstance(value, dict):
+                raise ValueError("invalid_lesson_step_stream")
+            completed.append(value)
+            self.cursor = end
+        return completed
+
+
 class AIEngine:
     """
     MindLoom Lesson Generator. One teaching method for every subject:
@@ -603,6 +673,69 @@ Return strictly valid JSON matching this schema:
         return None
 
     @staticmethod
+    def _normalize_step(step, graphs=0):
+        """Validate and normalize one board/narration pair."""
+        if not isinstance(step, dict) or not isinstance(step.get("say"), str):
+            return None
+        say = _tidy(step["say"])
+        draw = step.get("draw")
+        if isinstance(draw, str):
+            draw = {"type": "text", "content": draw}
+        if not say or not isinstance(draw, dict):
+            return None
+        draw = dict(draw)
+        raw_kind = draw.get("type", "text")
+        if raw_kind is not None and not isinstance(raw_kind, str):
+            return None
+        kind = (raw_kind or "text").strip().lower()
+        raw_content = draw.get("content", "")
+        if not isinstance(raw_content, str):
+            return None
+        if kind == "graph":
+            expr = draw.get("expression")
+            cleaned_expr = _clean_expr(expr) if isinstance(expr, str) and callable(_clean_expr) else None
+            ok = cleaned_expr is not None and graphs < 2
+            if ok:
+                graphs += 1
+                axis_bounds = {}
+                for key, default in (("xmin", -5), ("xmax", 5)):
+                    try:
+                        raw_axis = draw.get(key, default)
+                        if isinstance(raw_axis, bool):
+                            raise ValueError("boolean_axis_bound")
+                        axis_value = float(raw_axis)
+                        axis_bounds[key] = axis_value if math.isfinite(axis_value) else default
+                    except (TypeError, ValueError, OverflowError):
+                        axis_bounds[key] = default
+                if (not axis_bounds["xmin"] < axis_bounds["xmax"]
+                        or axis_bounds["xmax"] - axis_bounds["xmin"] > 200):
+                    axis_bounds = {"xmin": -5.0, "xmax": 5.0}
+                draw = {
+                    "type": "graph",
+                    "expression": cleaned_expr,
+                    "xmin": axis_bounds["xmin"],
+                    "xmax": axis_bounds["xmax"],
+                    "content": _tidy(raw_content),
+                }
+            else:
+                kind = "text"
+                raw_content = raw_content or (expr if isinstance(expr, str) else "")
+        if kind != "graph":
+            draw = {"type": "text", "content": _tidy(raw_content)}
+        raw_step_kind = step.get("kind", "")
+        raw_source = step.get("source", "")
+        if not isinstance(raw_step_kind, str) or not isinstance(raw_source, str):
+            return None
+        step_out = {"say": say, "draw": draw}
+        normalized_kind = _tidy(raw_step_kind).lower()
+        source = _tidy(raw_source)
+        if normalized_kind:
+            step_out["kind"] = normalized_kind
+        if source:
+            step_out["source"] = source
+        return step_out, graphs
+
+    @staticmethod
     def _normalize(lesson):
         """Return a clean lesson or reject malformed model fields without coercion."""
         if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
@@ -611,69 +744,15 @@ Return strictly valid JSON matching this schema:
         if raw_title is not None and not isinstance(raw_title, str):
             return None
         steps, graphs = [], 0
-        for step in lesson["steps"]:
-            if not isinstance(step, dict) or not isinstance(step.get("say"), str):
+        for raw_step in lesson["steps"]:
+            normalized = AIEngine._normalize_step(raw_step, graphs)
+            if normalized is None:
                 continue
-            say = _tidy(step["say"])
-            draw = step.get("draw")
-            if isinstance(draw, str):
-                draw = {"type": "text", "content": draw}
-            if not say or not isinstance(draw, dict):
-                continue
-            draw = dict(draw)
-            raw_kind = draw.get("type", "text")
-            if raw_kind is not None and not isinstance(raw_kind, str):
-                continue
-            kind = (raw_kind or "text").strip().lower()
-            raw_content = draw.get("content", "")
-            if not isinstance(raw_content, str):
-                continue
-            if kind == "graph":
-                expr = draw.get("expression")
-                cleaned_expr = _clean_expr(expr) if isinstance(expr, str) and callable(_clean_expr) else None
-                ok = cleaned_expr is not None and graphs < 2
-                if ok:
-                    graphs += 1
-                    axis_bounds = {}
-                    for key, default in (("xmin", -5), ("xmax", 5)):
-                        try:
-                            raw_axis = draw.get(key, default)
-                            if isinstance(raw_axis, bool):
-                                raise ValueError("boolean_axis_bound")
-                            axis_value = float(raw_axis)
-                            axis_bounds[key] = axis_value if math.isfinite(axis_value) else default
-                        except (TypeError, ValueError, OverflowError):
-                            axis_bounds[key] = default
-                    if (not axis_bounds["xmin"] < axis_bounds["xmax"]
-                            or axis_bounds["xmax"] - axis_bounds["xmin"] > 200):
-                        axis_bounds = {"xmin": -5.0, "xmax": 5.0}
-                    draw = {
-                        "type": "graph",
-                        "expression": cleaned_expr,
-                        "xmin": axis_bounds["xmin"],
-                        "xmax": axis_bounds["xmax"],
-                        "content": _tidy(raw_content),
-                    }
-                else:
-                    kind = "text"
-                    raw_content = raw_content or (expr if isinstance(expr, str) else "")
-            if kind != "graph":
-                draw = {"type": "text", "content": _tidy(raw_content)}
-            raw_step_kind = step.get("kind", "")
-            raw_source = step.get("source", "")
-            if not isinstance(raw_step_kind, str) or not isinstance(raw_source, str):
-                continue
-            step_out = {"say": say, "draw": draw}
-            normalized_kind = _tidy(raw_step_kind).lower()
-            source = _tidy(raw_source)
-            if normalized_kind:
-                step_out["kind"] = normalized_kind
-            if source:
-                step_out["source"] = source
+            step_out, graphs = normalized
             steps.append(step_out)
         if len(steps) < _MIN_STEPS:
             return None
-        if len(steps) > _MAX_STEPS:  # keep the opening and the final practice question
+        if len(steps) > _MAX_STEPS:
             steps = steps[:_MAX_STEPS - 1] + [steps[-1]]
         return {"title": (raw_title or "").strip(), "steps": steps}
 
@@ -778,7 +857,7 @@ Return strictly valid JSON matching this schema:
                 print(f"[AIEngine response attempt {model_name} failed]: {exc}")
         return {"ok": False, "error": "এই কাজের জন্য নির্ভরযোগ্য উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।"}
 
-    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", provider_call=None, learner_context: str = "") -> dict:
+    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", provider_call=None, learner_context: str = "", on_step=None) -> dict:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
         if level not in _STEP_RANGE:
@@ -801,6 +880,61 @@ Return strictly valid JSON matching this schema:
             for model_name in self.models:
                 try:
                     call = provider_call if callable(provider_call) else self.client.chat.completions.create
+                    if callable(on_step):
+                        stream = call(
+                            model=model_name,
+                            messages=[
+                                {"role": "system", "content": system},
+                                {"role": "user", "content": prompt}
+                            ],
+                            temperature=0.2,
+                            max_completion_tokens=budget,
+                            response_format={"type": "json_object"},
+                            stream=True,
+                            stream_options={"include_usage": True},
+                        )
+                        parser = _LessonStepStreamParser()
+                        streamed_steps = 0
+                        graph_count = 0
+                        fragments = []
+                        for chunk in stream:
+                            choices = getattr(chunk, "choices", None) or []
+                            if not choices:
+                                continue
+                            delta = getattr(choices[0], "delta", None)
+                            fragment = getattr(delta, "content", None)
+                            if not isinstance(fragment, str) or not fragment:
+                                continue
+                            fragments.append(fragment)
+                            for raw_step in parser.feed(fragment):
+                                normalized = self._normalize_step(raw_step, graph_count)
+                                if normalized is None:
+                                    raise ValueError("invalid_streamed_lesson_step")
+                                clean_step, graph_count = normalized
+                                if reference:
+                                    problems = self._verify_grounded({"steps": [clean_step]}, reference)
+                                    if problems:
+                                        raise ValueError("streamed_lesson_not_supported_by_notes")
+                                on_step(clean_step)
+                                streamed_steps += 1
+                        raw_lesson = self._parse_json("".join(fragments))
+                        lesson = self._normalize(raw_lesson)
+                        if lesson and len(lesson["steps"]) == streamed_steps:
+                            if reference:
+                                problems = self._verify_grounded(lesson, reference)
+                                if problems:
+                                    raise ValueError("lesson_not_supported_by_notes")
+                            lesson["_source_supported"] = bool(reference)
+                            lesson["_grounded"] = False
+                            if not lesson["title"]:
+                                lesson["title"] = f"{subject.title()}: {topic}"
+                            lesson["_model"] = model_name
+                            return lesson
+                        if streamed_steps:
+                            raise ValueError("streamed_lesson_incomplete_or_invalid")
+                        print(f"[AIEngine {model_name}] streamed reply was not a usable lesson, trying next model")
+                        continue
+
                     response = call(
                         model=model_name,
                         messages=[
