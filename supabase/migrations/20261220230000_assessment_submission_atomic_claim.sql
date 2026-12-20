@@ -11,7 +11,6 @@ SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_mastery public.skill_mastery%ROWTYPE;
-  v_claimed_question_id uuid;
 BEGIN
   -- Claim the question first. Concurrent submissions serialize on this row;
   -- UPDATE rechecks submitted_at after waiting for the first transaction.
@@ -20,7 +19,7 @@ BEGIN
   WHERE id = p_question_id
     AND student_id = p_student_id
     AND submitted_at IS NULL
-  RETURNING id INTO v_claimed_question_id;
+;
 
   IF NOT FOUND THEN
     RETURN jsonb_build_object('already_submitted', true);
