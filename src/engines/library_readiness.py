@@ -174,14 +174,27 @@ def library_readiness(subject: str | None = None) -> dict[str, Any]:
             "available_count": sum(1 for item in packages.values() if item["available"]),
             "package_count": len(packages),
         }
+    from src.engines.capability_library_policy import (
+        capability_library_manifest, capability_library_selection,
+    )
+    integrations = []
+    for item in capability_library_manifest():
+        if selected and item["subject"] != selected:
+            continue
+        integrations.append({
+            **item,
+            "runtime": capability_library_selection(item["subject"], item["capability"]),
+        })
+
     available = sum(group["available_count"] for group in groups.values())
     total = sum(group["package_count"] for group in groups.values())
     return {
-        "status": "inventory_only",
+        "status": "inventory_and_capability_integration_map",
         "subject_filter": selected or None,
         "available_packages": available,
         "total_packages": total,
         "groups": groups,
+        "capability_integrations": integrations,
         "important_limit": (
             "Package discoverability does not prove adapter integration, runtime compatibility, "
             "model/data availability, licence approval, or production readiness."
