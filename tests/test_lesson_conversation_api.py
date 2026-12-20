@@ -5,7 +5,13 @@ from uuid import uuid4
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from api.index import (\n    LessonConversationMessageRequest, _owned_conversation, _owned_lesson_session,\n    _submit_lesson_conversation_message, app,\n)\n\n\nclass LessonConversationApiTests(unittest.TestCase):
+from api.index import (
+    LessonConversationMessageRequest, _owned_conversation, _owned_lesson_session,
+    _submit_lesson_conversation_message, app,
+)
+
+
+class LessonConversationApiTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
         self.session_id = str(uuid4())
