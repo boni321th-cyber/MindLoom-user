@@ -84,7 +84,7 @@ class ScientificReferenceOracleTests(unittest.TestCase):
 
         # Reconstruct the returned composition and check Cantera's documented
         # equilibrium criterion: reversible net progress rates approach zero.
-        gas.TPY = temperature, pressure_atm * ct.one_atm, result["mole_fractions"]
+        gas.TPX = temperature, pressure_atm * ct.one_atm, result["mole_fractions"]
         reversible = [i for i in range(gas.n_reactions) if gas.reaction(i).reversible]
         residuals = [
             abs(gas.net_rates_of_progress[i]) /
