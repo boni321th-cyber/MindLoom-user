@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
-import { createLessonSpeechController, spokenTextProgress } from "lesson-voice";
+import { createLessonSpeechController, spokenTextProgress, nextTextUnitEnd, countRemainingTextUnits } from "lesson-voice";
 
 type LessonStep = { say: string; draw?: { content?: string; expression?: string }; audio?: string; audio_mime?: "audio/mpeg" };
 type Lesson = {
@@ -44,6 +44,18 @@ type FreeTierUsage = {
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/+$/, "");
 function apiUrl(path: string) {
   return `${API_BASE_URL}${path}`;
+}
+
+function nextBoardPosition(say: string, formula: string, current: number) {
+  if (current < say.length) return nextTextUnitEnd(say, current);
+  return say.length + nextTextUnitEnd(formula, current - say.length);
+}
+
+function remainingBoardUnits(say: string, formula: string, current: number) {
+  const sayPosition = Math.min(say.length, current);
+  const formulaPosition = Math.max(0, current - say.length);
+  return countRemainingTextUnits(say, sayPosition)
+    + countRemainingTextUnits(formula, formulaPosition);
 }
 
 export default function Home() {
@@ -202,10 +214,12 @@ export default function Home() {
     const formula = current.draw?.content || current.draw?.expression || "";
     const fullLength = current.say.length + formula.length;
     const timer = globalThis.setInterval(() => {
-      const next = Math.min(fullLength, visibleCharsRef.current + 1);
-      visibleCharsRef.current = next;
-      setVisibleChars(next);
-    }, Math.max(28, Math.round(58 / speed)));
+      const next = Math.min(fullLength, nextBoardPosition(current.say, formula, visibleCharsRef.current));
+      if (next > visibleCharsRef.current) {
+        visibleCharsRef.current = next;
+        setVisibleChars(next);
+      }
+    }, Math.max(120, Math.round(320 / speed)));
     return () => globalThis.clearInterval(timer);
   }, [step, playing, paused, current?.say, speed, voiceFinished]);
 
@@ -221,8 +235,8 @@ export default function Home() {
 
     const formula = current?.draw?.content || current?.draw?.expression || "";
     const fullLength = (current?.say?.length || 0) + formula.length;
-    const remaining = Math.max(0, fullLength - visibleCharsRef.current);
-    const writingDelay = remaining * Math.max(28, Math.round(58 / speed));
+    const remaining = remainingBoardUnits(current?.say || "", formula, visibleCharsRef.current);
+    const writingDelay = remaining * Math.max(120, Math.round(320 / speed));
     const advance = () => {
       if (pausedRef.current) return;
       pendingAdvanceRef.current = false;
@@ -257,8 +271,8 @@ export default function Home() {
     const finishStep = () => {
       if (cancelled) return;
       const formula = current.draw?.content || current.draw?.expression || "";
-      const remaining = Math.max(0, current.say.length + formula.length - visibleCharsRef.current);
-      const writingDelay = remaining * Math.max(28, Math.round(58 / speed));
+      const remaining = remainingBoardUnits(current.say, formula, visibleCharsRef.current);
+      const writingDelay = remaining * Math.max(120, Math.round(320 / speed));
       if (writingDelay > 0) writingTimer = globalThis.setTimeout(advance, writingDelay);
       else advance();
     };
