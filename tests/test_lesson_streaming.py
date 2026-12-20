@@ -194,6 +194,7 @@ class LessonStreamingApiTests(unittest.TestCase):
 
         client = TestClient(app)
         with unittest.mock.patch("api.index._ai", return_value=SimpleNamespace(client=object())), \
+             unittest.mock.patch("api.index._prepare_stream_step_voice", side_effect=lambda step, language: {**step, "audio": "bXAz", "audio_mime": "audio/mpeg"}), \
              unittest.mock.patch("api.index._enforce_rate_limits"), \
              unittest.mock.patch(
                  "api.index.consume_guest_lesson",
@@ -210,6 +211,9 @@ class LessonStreamingApiTests(unittest.TestCase):
         body = response.text
         self.assertLess(body.index("event: meta"), body.index("event: step"))
         self.assertEqual(body.count("event: step"), 3)
+        first_step = json.loads(body.split("event: step\n", 1)[1].split("\n", 1)[0].removeprefix("data: "))["step"]
+        self.assertEqual(first_step["audio_mime"], "audio/mpeg")
+        self.assertEqual(first_step["audio"], "bXAz")
         self.assertLess(body.index("event: step"), body.index("event: done"))
         done_payload = json.loads(body.split("event: done\n", 1)[1].split("\n", 1)[0].removeprefix("data: "))
         self.assertEqual(done_payload["lesson"]["title"], "A streamed lesson")
