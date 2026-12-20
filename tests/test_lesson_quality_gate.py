@@ -95,7 +95,7 @@ class LessonQualityGateTests(unittest.TestCase):
         lesson["steps"][0]["draw"]["type"] = {"unexpected": "object"}
         self.assertFalse(is_usable_generated_lesson(lesson))
 
-    def test_ai_normalization_drops_steps_without_meaningful_board_content(self):
+    def test_ai_normalization_rejects_steps_without_meaningful_board_content(self):
         lesson = {
             "title": "Board contract",
             "steps": [
@@ -114,6 +114,19 @@ class LessonQualityGateTests(unittest.TestCase):
                     "type": "text", "content": "one\ntwo\nthree\nfour\nfive"
                 }}
                 for _ in range(3)
+            ],
+        }
+        self.assertIsNone(AIEngine._normalize(lesson))
+
+
+    def test_ai_normalization_rejects_a_malformed_step_instead_of_silently_dropping_it(self):
+        lesson = {
+            "title": "Narration and board alignment",
+            "steps": [
+                {"say": "Explain first.", "draw": {"type": "text", "content": "First"}},
+                {"say": "This spoken step has no board.", "draw": {"type": "text", "content": "   "}},
+                {"say": "Explain third.", "draw": {"type": "text", "content": "Third"}},
+                {"say": "Explain fourth.", "draw": {"type": "text", "content": "Fourth"}},
             ],
         }
         self.assertIsNone(AIEngine._normalize(lesson))
