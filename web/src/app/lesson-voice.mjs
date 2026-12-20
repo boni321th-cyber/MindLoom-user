@@ -30,7 +30,7 @@ export function spokenTextProgress(event, text, current = 0) {
   let end = start + Math.max(0, reportedLength);
   if (reportedLength <= 0) {
     // Some browsers omit charLength. Reveal the current word, not just its first character.
-    while (end < text.length && !/\\s/.test(text[end])) end += 1;
+    while (end < text.length && !/\s/.test(text[end])) end += 1;
   }
   const previous = Number.isFinite(current) ? Math.max(0, Math.trunc(current)) : 0;
   return Math.max(previous, Math.min(text.length, end));
