@@ -724,6 +724,13 @@ Return strictly valid JSON matching this schema:
                 raw_content = raw_content or (expr if isinstance(expr, str) else "")
         if kind != "graph":
             draw = {"type": "text", "content": _tidy(raw_content)}
+        board_content = draw.get("content")
+        if not isinstance(board_content, str) or not board_content.strip():
+            return None
+        board_lines = [line.strip() for line in board_content.splitlines() if line.strip()]
+        if (not board_lines or len(board_lines) > 4
+                or any(len(line) > 240 for line in board_lines)):
+            return None
         raw_step_kind = step.get("kind", "")
         raw_source = step.get("source", "")
         if not isinstance(raw_step_kind, str) or not isinstance(raw_source, str):
