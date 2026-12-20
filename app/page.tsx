@@ -72,6 +72,9 @@ export default function Home() {
   const [quizError, setQuizError] = useState("");
   const [quizBusy, setQuizBusy] = useState(false);
   const [chatOpen, setChatOpen] = useState(true);
+  const [followUpContext, setFollowUpContext] = useState<{ say: string; draw: string } | null>(null);
+  const [reflectionOpen, setReflectionOpen] = useState(false);
+  const [reflectionText, setReflectionText] = useState("");
 
   const steps = lesson?.lesson?.steps ?? [];
   const current = steps[step];
@@ -286,7 +289,7 @@ export default function Home() {
     } finally { setBusy(false); }
   }
 
-  async function startLesson(questionText: string) {
+  async function startLesson(questionText: string, context?: { say: string; draw: string } | null) {
     if (!questionText.trim() || busy) return;
     // Guest lessons are public and are not attached to a student profile.
     setChatOpen(false);
@@ -297,14 +300,15 @@ export default function Home() {
       const response = await fetch(apiUrl("/api/lesson"), {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ question: questionText.trim(), subject: selectedSubject }),
+        body: JSON.stringify({ question: context
+          ? `শিক্ষার্থীর বর্তমান পাঠের নির্দিষ্ট অংশ:\n${context.say.slice(0, 3500)}\n${context.draw ? `বোর্ডে লেখা:\n${context.draw.slice(0, 1200)}\n` : ""}শিক্ষার্থীর নতুন প্রশ্ন/অনুরোধ:\n${questionText.trim().slice(0, 2500)}\n\nশুধু এই নির্দিষ্ট ধারণাটির উত্তর দাও। আগের পুরো ক্লাস আবার শুরু করবে না। প্রয়োজন হলে একেবারে সহজ ভিত্তি থেকে বোঝাও, তারপর নতুন একটি ছোট উদাহরণ দাও।` : questionText.trim(), subject: selectedSubject }),
       });
       const data: Lesson = await response.json();
       if (!response.ok || !data.ok || !data.lesson?.steps?.length) {
         const detail = typeof data.detail === "string" ? data.detail : data.detail?.message;
         throw new Error(detail || data.error || "পাঠ তৈরি করা যায়নি");
       }
-      setLesson(data); setPaused(false); setPlaying(true);
+      setLesson(data); setPaused(false); setPlaying(true); setFollowUpContext(null); setReflectionOpen(false); setReflectionText("");
       if (token) await load(token);
     } catch (e) {
       setError(e instanceof Error ? e.message : "সংযোগ সমস্যা");
@@ -314,7 +318,22 @@ export default function Home() {
   async function ask(event: FormEvent) {
     event.preventDefault();
     if (!question.trim()) return;
-    await startLesson(question);
+    await startLesson(question, followUpContext);
+  }
+
+  function askAboutStep(item: LessonStep) {
+    const draw = item.draw?.content || item.draw?.expression || "";
+    setFollowUpContext({ say: item.say, draw });
+    setQuestion("এই অংশটা আমি বুঝতে পারিনি। দয়া করে অন্যভাবে, আরও সহজ করে বুঝিয়ে দাও।");
+    setChatOpen(true);
+  }
+
+  async function sendOwnExplanation() {
+    const explanation = reflectionText.trim();
+    if (!explanation || busy) return;
+    const request = `আমি এই পাঠের বিষয়টি নিজের ভাষায় এভাবে বুঝেছি:\n“${explanation.slice(0, 3000)}”\n\nআমার ব্যাখ্যাটি মনোযোগ দিয়ে যাচাই করো। যা সঠিক তা স্বীকার করো, কোথাও ভুল বা অসম্পূর্ণ থাকলে কোমলভাবে ঠিক করে দাও। নম্বর, গ্রেড বা বাধ্যতামূলক পরীক্ষা দেবে না। স্বাভাবিক শিক্ষকের মতো সংক্ষিপ্তভাবে প্রতিক্রিয়া দিয়ে প্রয়োজন হলে একটি পরিষ্কার উদাহরণ দাও।`;
+    setReflectionOpen(false);
+    await startLesson(request);
   }
 
   async function revisitQuizConcept() {
@@ -517,6 +536,7 @@ export default function Home() {
                     <div className="line-body">
                       <p>{text}</p>
                       {formula && formulaVisible && <pre>{active ? formula.slice(0, Math.max(0, visibleChars - item.say.length)) : formula}</pre>}
+                      {(!playing || !active || visibleChars >= item.say.length + formula.length) && <button type="button" className="understand-button" onClick={() => askAboutStep(item)}>এই অংশটা বুঝিনি · আবার বুঝিয়ে দাও</button>}
                     </div>
                   </div>
                 );
@@ -537,8 +557,15 @@ export default function Home() {
               <div className="lesson-actions">
                 {lesson.session?.status !== "completed" && lesson.session && <button className="control-button finish-control" onClick={() => void complete()}>পাঠ সম্পন্ন</button>}
                 {lesson.session && session && <button className="control-button" disabled={quizBusy} onClick={() => void generateQuiz()}>{quizBusy ? "তৈরি হচ্ছে…" : "অনুশীলনী"}</button>}
+                <button type="button" className="control-button" onClick={() => setReflectionOpen((value) => !value)}>নিজের ভাষায় বলি · ঐচ্ছিক</button>
               </div>
             </div>
+            {reflectionOpen && <section className="reflection-panel">
+              <div className="section-heading"><strong>নিজের ভাষায় বোঝাও (সম্পূর্ণ ঐচ্ছিক)</strong><button type="button" className="text-button" onClick={() => { setReflectionOpen(false); setReflectionText(""); }}>এড়িয়ে যাও</button></div>
+              <p>যতটুকু বুঝেছ, নিজের মতো করে লিখতে পারো। না লিখলেও কোনো সমস্যা নেই—সরাসরি নতুন বিষয়ে যেতে পারো।</p>
+              <textarea value={reflectionText} maxLength={3000} onChange={(event) => setReflectionText(event.target.value)} placeholder="আমি যেভাবে বুঝেছি…" aria-label="নিজের ভাষায় ব্যাখ্যা" />
+              <button type="button" className="small-primary" disabled={!reflectionText.trim() || busy} onClick={() => void sendOwnExplanation()}>{busy ? "দেখে নিচ্ছি…" : "আমার ব্যাখ্যা দেখে দাও"}</button>
+            </section>}
             {quiz.length > 0 && <section className="quiz-panel">
               <div className="section-heading"><strong>পাঠভিত্তিক অনুশীলন</strong><span>{quizIndex < quiz.length ? `প্রশ্ন ${quizIndex + 1}/${quiz.length}` : "সম্পন্ন"} · সঠিক {quizScore}</span></div>
               {quizIndex < quiz.length ? <>
