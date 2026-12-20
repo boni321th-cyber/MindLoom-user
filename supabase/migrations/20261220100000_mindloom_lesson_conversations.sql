@@ -6,7 +6,8 @@ CREATE TABLE public.lesson_conversations (
   student_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   lesson_session_id uuid NOT NULL REFERENCES public.learning_sessions(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT lesson_conversations_id_student_unique UNIQUE (id, student_id)
+  CONSTRAINT lesson_conversations_id_student_unique UNIQUE (id, student_id),
+  CONSTRAINT lesson_conversations_session_student_unique UNIQUE (lesson_session_id, student_id)
 );
 
 CREATE INDEX lesson_conversations_student_created_idx
