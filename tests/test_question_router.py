@@ -99,6 +99,32 @@ class QuestionRouterTests(unittest.TestCase):
         self.assertEqual(result["engine_capability"], "linear_kinematics")
         self.assertEqual(result["engine_payload"]["initial_velocity_m_s"], 4)
 
+    def test_routes_single_english_word_pronunciation_to_cmu_capability(self):
+        ai = FakeAI(
+            '{"subject":"english","intent":"explain","topic":"Pronounce hello",'
+            '"language":"Bengali","level":"beginner","clarification_needed":false,'
+            '"clarification":"","expression":"","equation":"","graph_expression":"",'
+            '"engine_capability":"word_pronunciation","engine_payload":{"word":"hello"}}'
+        )
+        result = QuestionRouter(ai).understand("How do you pronounce the English word hello?")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["engine_capability"], "word_pronunciation")
+        self.assertEqual(result["engine_payload"], {"word": "hello"})
+
+    def test_routes_single_bangla_word_pronunciation_with_dialect(self):
+        ai = FakeAI(
+            '{"subject":"bangla","intent":"explain","topic":"বাংলা শব্দ ভালো-এর উচ্চারণ",'
+            '"language":"Bengali","level":"beginner","clarification_needed":false,'
+            '"clarification":"","expression":"","equation":"","graph_expression":"",'
+            '"engine_capability":"word_pronunciation",'
+            '"engine_payload":{"word":"ভালো","dialect":"ben-Beng-east"}}'
+        )
+        result = QuestionRouter(ai).understand("বাংলা শব্দ ভালো-এর উচ্চারণ কী?")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["engine_capability"], "word_pronunciation")
+        self.assertEqual(result["engine_payload"]["word"], "ভালো")
+        self.assertEqual(result["engine_payload"]["dialect"], "ben-Beng-east")
+
     def test_general_subject_uses_shared_global_ai_without_dedicated_engine(self):
         question = "Explain how cells regulate energy under changing environmental conditions."
         ai = FakeAI(
