@@ -33,7 +33,7 @@ class ScientificReferenceOracleTests(unittest.TestCase):
         vertebrate_mitochondrial = self.execute(engine, "dna_translation", {
             "sequence": "ATGTGATGGAGAAGG", "table_id": 2,
         })
-        self.assertEqual(standard["protein_sequence"], "M*W**")
+        self.assertEqual(standard["protein_sequence"], "M*WRR")
         self.assertEqual(vertebrate_mitochondrial["protein_sequence"], "MWW**")
         self.assertEqual(standard["genetic_code_table_id"], 1)
         self.assertEqual(vertebrate_mitochondrial["genetic_code_table_id"], 2)
@@ -66,24 +66,25 @@ class ScientificReferenceOracleTests(unittest.TestCase):
         self.assertAlmostEqual(result["pressure_pa"], pressure_atm * ct.one_atm, places=5)
         self.assertAlmostEqual(math.fsum(result["mole_fractions"].values()), 1.0, delta=1e-6)
 
-        # Independently reconstruct atom inventories from species elemental composition.
+        # Mole fractions are normalized by total moles, which can change during
+        # reaction. The conserved H:O elemental atom ratio is therefore the
+        # correct composition-only invariant (not atom count per mole).
         gas = ct.Solution("h2o2.yaml")
-        initial = {"H2": 2.0, "O2": 1.0}
-        initial_total = math.fsum(initial.values())
-        for element in ("H", "O"):
-            before = math.fsum(
-                (amount / initial_total) * gas.n_atoms(gas.species_index(species), gas.element_index(element))
-                for species, amount in initial.items()
-            )
-            after = math.fsum(
+        elemental_inventory = {
+            element: math.fsum(
                 fraction * gas.n_atoms(gas.species_index(species), gas.element_index(element))
                 for species, fraction in result["mole_fractions"].items()
             )
-            self.assertAlmostEqual(after, before, delta=2e-7, msg=f"element conservation failed: {element}")
+            for element in ("H", "O")
+        }
+        self.assertGreater(elemental_inventory["O"], 0)
+        self.assertAlmostEqual(
+            elemental_inventory["H"] / elemental_inventory["O"], 2.0, delta=2e-7,
+        )
 
-        # Cantera's documented equilibrium criterion: net progress rates of reversible reactions approach zero.
-        gas.TPX = temperature, pressure_atm * ct.one_atm, "H2:2,O2:1"
-        gas.equilibrate("TP")
+        # Reconstruct the returned composition and check Cantera's documented
+        # equilibrium criterion: reversible net progress rates approach zero.
+        gas.TPY = temperature, pressure_atm * ct.one_atm, result["mole_fractions"]
         reversible = [i for i in range(gas.n_reactions) if gas.reaction(i).reversible]
         residuals = [
             abs(gas.net_rates_of_progress[i]) /
