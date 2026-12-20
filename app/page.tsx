@@ -369,8 +369,10 @@ export default function Home() {
       ? pending.id : crypto.randomUUID();
     pendingConversationMessageRef.current = { text: trimmed, contextKey, id: clientMessageId };
     setBusy(true); setError(""); setPlaying(false); setPaused(false);
+    let activeConversationId = conversationId;
     try {
       const id = await ensureLessonConversation();
+      activeConversationId = id;
       const response = await fetch(apiUrl(`/api/conversations/${id}/messages`), {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
@@ -402,9 +404,9 @@ export default function Home() {
       await load(session.access_token);
     } catch (e) {
       setError(e instanceof Error ? e.message : "কথোপকথনে সংযোগ করা যায়নি।");
-      if (conversationId && session) {
+      if (activeConversationId && session) {
         try {
-          const historyResponse = await fetch(apiUrl(`/api/conversations/${conversationId}`), {
+          const historyResponse = await fetch(apiUrl(`/api/conversations/${activeConversationId}`), {
             headers: { Authorization: `Bearer ${session.access_token}` },
           });
           const historyData = await historyResponse.json();
