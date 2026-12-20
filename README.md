@@ -2479,17 +2479,17 @@ Expanded tests/test_independent_domain_invariants.py beyond the first Biology/Ch
 
 These tests call the public subject-engine capability path and compare results to separate formulas/known mathematical properties. They do not seed production topics or prove source-grounded factual knowledge.
 
-### Browser-visible narration synchronization
+### Production browser and narration synchronization
 
-A source audit found that the lesson page's speech controller already emitted boundary positions, but the React page did not subscribe to them. Consequently, the visible spoken text stayed static while audio/speech played. The page now consumes boundary events through spokenTextProgress, highlights the spoken portion of the caption, resets progress when stopping/changing steps, and completes the caption on natural narration end.
+The production frontend is the root Next.js app under app/, not the legacy web/src/app copy. The production app already subscribes to speech-controller onBoundary events and uses spokenTextProgress to reveal the spoken text and formula on the teaching board. The first Playwright attempt targeted the legacy web/ copy, so those tests and the unnecessary legacy UI edits were removed. No duplicate caption implementation was retained.
 
-Added Playwright Chromium tests under web/e2e/lesson-board.spec.ts for:
-- lesson board and narration pairing across step navigation;
-- narrow 360px viewport with no horizontal page overflow;
-- browser speech boundary events updating the visible caption while board content remains present;
-- pause/resume state in the browser UI.
+Playwright Chromium tests now target the root production app through e2e/production-lesson.spec.ts:
+- empty initial board and SSE-streamed lesson rendering;
+- narrow 360px mobile viewport with no horizontal document overflow;
+- browser SpeechSynthesis boundary events advancing the production board text;
+- audio-element timeupdate events advancing the same visible writing position.
 
-CI now installs Chromium and runs npm run test:e2e before the Next.js production build. The speech engine is stubbed at the browser boundary in the synchronization test, so this verifies browser event wiring and UI behavior, not the availability or naturalness of a physical device's Bengali voice. Human listening, real provider MP3 playback, tablet/phone hardware, and broader cross-browser coverage remain separate QA.
+CI installs Chromium and runs npm run test:e2e before the Next.js production build. Browser tests stub the speech/audio provider boundary while running the actual production React app in Chromium. This validates browser event wiring, rendering and responsive layout, not the availability or naturalness of a physical device's Bengali voice. Human listening, real provider MP3 playback, tablet/phone hardware and broader cross-browser coverage remain separate QA.
 
 
 ### CI fixture correction
