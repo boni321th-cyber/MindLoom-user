@@ -82,6 +82,14 @@ test("production app starts with an empty board and renders the streamed lesson"
   await expect(page.locator(".chalkboard")).toHaveCount(0);
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
+  console.log("BROWSER_RUNTIME", await page.evaluate(() => ({
+    stub: (window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled,
+    hasSpeech: "speechSynthesis" in window,
+    speechType: typeof window.speechSynthesis,
+    speakType: typeof window.speechSynthesis?.speak,
+    utteranceType: typeof window.SpeechSynthesisUtterance,
+    playingLabel: document.querySelector(".play-control")?.textContent,
+  })));
   await expect(page.locator(".play-control")).toHaveText("বিরতি");
   await expect(page.locator(".board-line")).toHaveCount(1);
   await page.waitForTimeout(500);
