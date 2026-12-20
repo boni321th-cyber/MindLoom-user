@@ -364,7 +364,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
     result = {"ok": True, "route": route, "plan": plan, "engine_execution": execution,
               "lesson": lesson, "engine_architecture": "twenty_five_subject_engines_plus_shared_global_ai_and_tools"}
     if token and user and persist_session:
-        title = str(lesson.get("title") or payload.question[:160])[:180
+        title = str(lesson.get("title") or payload.question[:160])[:180]
         topic = str(route.get("topic") or payload.question[:120]).strip()[:120] or "lesson"
         subject_value = subject if subject in {
             "mathematics", "physics", "chemistry", "biology", "geography", "ict",
