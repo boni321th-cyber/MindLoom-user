@@ -1,6 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createLessonSpeechController, lessonSpeechConfig, spokenTextProgress } from "../src/app/lesson-voice.mjs";
+import { createLessonSpeechController, lessonSpeechConfig, spokenTextProgress, nextTextUnitEnd, countRemainingTextUnits } from "../src/app/lesson-voice.mjs";
+
+test("fallback board handwriting advances one complete word at a time", () => {
+  const text = "প্রথমে সূত্রটি বুঝি";
+  const firstEnd = text.indexOf(" ");
+  const secondEnd = text.indexOf(" ", firstEnd + 1);
+  assert.equal(nextTextUnitEnd(text, 0), firstEnd);
+  assert.equal(nextTextUnitEnd(text, firstEnd), secondEnd);
+  assert.equal(countRemainingTextUnits(text, 0), 3);
+  assert.equal(countRemainingTextUnits(text, firstEnd), 2);
+});
+
+test("board progression treats formula tokens as separate writing units", () => {
+  const formula = "F = ma";
+  assert.equal(nextTextUnitEnd(formula, 0), 1);
+  assert.equal(nextTextUnitEnd(formula, 1), 3);
+  assert.equal(countRemainingTextUnits(formula, 0), 3);
+});
 
 test("speech boundary reveals the complete word currently being spoken", () => {
   const text = "প্রথমে সূত্রটি বুঝি";
