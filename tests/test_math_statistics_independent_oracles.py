@@ -29,6 +29,11 @@ class MathematicsIndependentOracleTests(EngineOracleCase):
 
     def test_linear_algebra_determinant_inverse_solve_and_eigenvalues_match_closed_form(self):
         matrix = [[4, 7], [2, 6]]
+        rank = self.result(self.engine, "linear_algebra", {
+            "operation": "rank", "matrix": [[1, 2], [2, 4]],
+        })
+        self.assertEqual(rank["result"], 1)
+
         determinant = self.result(self.engine, "linear_algebra", {
             "operation": "determinant", "matrix": matrix,
         })
