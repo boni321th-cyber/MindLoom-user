@@ -41,6 +41,7 @@ export function createLessonSpeechController(synthesis, createUtterance, callbac
     const config = lessonSpeechConfig(step);
     const onEnd = typeof options.onEnd === "function" ? options.onEnd : () => {};
     const onUtteranceError = typeof options.onError === "function" ? options.onError : () => {};
+    const onBoundary = typeof options.onBoundary === "function" ? options.onBoundary : () => {};
     stop();
     onError("");
     const utterance = createUtterance(config.text);
@@ -61,6 +62,11 @@ export function createLessonSpeechController(synthesis, createUtterance, callbac
     );
     if (preferred) utterance.voice = preferred;
     utterance.onstart = () => onState("speaking");
+    // Word/sentence boundary events let the board catch up with the actual spoken position.
+    utterance.onboundary = (event = {}) => {
+      if (activeUtterance !== utterance) return;
+      if (Number.isFinite(event.charIndex) && event.charIndex >= 0) onBoundary(event);
+    };
     utterance.onend = () => {
       if (activeUtterance !== utterance) return;
       activeUtterance = null;
