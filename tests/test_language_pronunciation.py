@@ -2,7 +2,8 @@ import unittest
 from importlib.util import find_spec
 
 from src.engines.english_engine import _arpabet_to_ipa, _word_pronunciation as english_pronunciation
-from src.engines.bangla_engine import _word_pronunciation as bangla_pronunciation\nfrom src.engines.global_core import GlobalCore
+from src.engines.bangla_engine import _word_pronunciation as bangla_pronunciation
+from src.engines.global_core import GlobalCore
 
 
 class EnglishPronunciationTests(unittest.TestCase):
