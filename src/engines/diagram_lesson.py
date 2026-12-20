@@ -3,7 +3,10 @@ import json
 import re
 from pathlib import Path
 
-from src.engines.concepts import _step
+def _step(say, lines=None, note="", diagram=None, focus=0, hold=False, more=None):
+    return {"say": say, "text": "\n".join(lines or []), "prev": "", "note": note, "graph": None, "hold": hold,
+            "answers": None, "widget": None, "more": more, "diagram": diagram, "focus": focus}
+
 
 _ICONS = {"sun", "drop", "bubble", "leaf", "hex", "cloud", "rain", "sea", "vapor", "river",
           "heart", "gear", "bolt", "flask", "person", "fire", "sprout", "book"}
