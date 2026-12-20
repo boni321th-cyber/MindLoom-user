@@ -80,7 +80,12 @@ def collect_matrix() -> list[dict[str, Any]]:
                 status, evidence = "source_provenance_only", ["reviewed-source lifecycle tests"]
                 external = "Qualified source review is required; retrieval provenance alone does not prove truth."
             elif key in ORACLE_TESTS:
-                status, evidence, external = "independent_oracle_present", list(ORACLE_TESTS[key]), ""
+                evidence = list(ORACLE_TESTS[key])
+                root = Path(__file__).resolve().parents[1]
+                missing_tests = [name for name in evidence if not (root / name).is_file()]
+                if missing_tests:
+                    raise AssertionError(f"Missing oracle evidence files for {key}: {missing_tests}")
+                status, external = "independent_oracle_present", ""
             elif key in EXTERNAL_REFERENCE:
                 status, evidence, external = "external_reference_required", [], EXTERNAL_REFERENCE[key]
             else:
