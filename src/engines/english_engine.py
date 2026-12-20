@@ -102,31 +102,42 @@ def _arpabet_to_ipa(phones):
 
 
 def _word_pronunciation(p):
-    word = p.get("word")
-    if not isinstance(word, str) or not re.fullmatch(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", word.strip()) or len(word) > 64:
-        return {"ok": False, "error": "one_english_word_required"}
-    try:
-        import pronouncing
-    except ImportError:
-        return {"ok": False, "error": "pronouncing_dependency_unavailable",
-                "required_package": "pronouncing"}
-    entries = pronouncing.phones_for_word(word.strip().casefold())
-    if not entries:
-        return {"ok": False, "error": "word_not_found_in_cmudict",
-                "dictionary": "CMU Pronouncing Dictionary", "word": word.strip()}
-    pronunciations = []
-    for entry in entries[:4]:
-        phones = entry.split()
-        ipa = _arpabet_to_ipa(phones)
-        if ipa:
-            pronunciations.append({"arpabet": entry, "ipa": f"/{ipa}/"})
-    if not pronunciations:
-        return {"ok": False, "error": "cmudict_entry_could_not_be_transcribed"}
+    raw_words = p.get("words")
+    if raw_words is None and isinstance(p.get("word"), str):
+        raw_words = [p["word"]]
+    if not isinstance(raw_words, list) or not 1 <= len(raw_words) <= 12:
+        return {"ok": False, "error": "one_to_twelve_english_words_required"}
+    words = []
+    for raw_word in raw_words:
+        if (not isinstance(raw_word, str)
+                or not re.fullmatch(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", raw_word.strip())
+                or len(raw_word) > 64):
+            return {"ok": False, "error": "each_entry_must_be_one_english_word"}
+        word = raw_word.strip()
+        try:
+            import pronouncing
+        except ImportError:
+            return {"ok": False, "error": "pronouncing_dependency_unavailable",
+                    "required_package": "pronouncing"}
+        entries = pronouncing.phones_for_word(word.casefold())
+        if not entries:
+            return {"ok": False, "error": "word_not_found_in_cmudict",
+                    "dictionary": "CMU Pronouncing Dictionary", "word": word}
+        variants = []
+        for entry in entries[:4]:
+            phones = entry.split()
+            ipa = _arpabet_to_ipa(phones)
+            if ipa:
+                variants.append({"arpabet": entry, "ipa": f"/{ipa}/"})
+        if not variants:
+            return {"ok": False, "error": "cmudict_entry_could_not_be_transcribed",
+                    "word": word}
+        words.append({"word": word, "pronunciations": variants})
     return {
-        "ok": True, "word": word.strip(), "language": "English",
+        "ok": True, "language": "English",
         "accent": "General American (CMU Pronouncing Dictionary)",
         "dictionary": "CMU Pronouncing Dictionary",
-        "pronunciations": pronunciations,
+        "words": words,
         "method": "CMU ARPAbet dictionary lookup converted to IPA with the documented phoneme inventory",
         "limitation": "US English dictionary variants only; words absent from CMUdict are not guessed.",
     }
@@ -144,8 +155,8 @@ class EnglishEngine(SourceGroundedSubjectEngine):
             lambda: _text_profile, ("text",), version="1.0.0"))
         self.declare_capability(CapabilitySpec(
             "word_pronunciation",
-            "Look up a single English word in CMUdict and return all supported General American pronunciations",
-            lambda: _word_pronunciation, ("word",), version="1.0.0"))
+            "Look up one or more English words in CMUdict and return supported General American pronunciations",
+            lambda: _word_pronunciation, ("words",), version="1.0.0"))
 
 def create_engine():
     return EnglishEngine()
