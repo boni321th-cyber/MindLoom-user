@@ -30,22 +30,22 @@ class VoiceEngine:
 
     def _normalise_bengali_math(self, text: str) -> str:
         """Convert unambiguous mathematical notation into Bengali speech, never board text."""
-        marker = re.search(r"[=+×÷*/^√π∞≠≤≥∫∑∂²⁻]|\\b(?:sin|cos|tan|log|ln|sqrt|lim)\\b", text, re.IGNORECASE)
+        marker = re.search(r"[=+×÷*/^√π∞≠≤≥∫∑∂²⁻]|\b(?:sin|cos|tan|log|ln|sqrt|lim)\b", text, re.IGNORECASE)
         if not marker:
             return text
 
         clean = text
         inverse_names = {"sin": "সাইন", "cos": "কসাইন", "tan": "ট্যান"}
         for name, spoken in inverse_names.items():
-            clean = re.sub(rf"\\b{name}⁻¹", spoken + " ইনভার্স", clean, flags=re.IGNORECASE)
-        clean = re.sub(r"\\bsqrt\\b", "বর্গমূল", clean, flags=re.IGNORECASE)
-        clean = re.sub(r"\\bln\\b", "ন্যাচারাল লগ", clean, flags=re.IGNORECASE)
-        clean = re.sub(r"\\blog\\b", "লগ", clean, flags=re.IGNORECASE)
-        clean = re.sub(r"\\blim\\b", "লিমিট", clean, flags=re.IGNORECASE)
-        clean = re.sub(r"\\bsin\\b", "সাইন", clean, flags=re.IGNORECASE)
-        clean = re.sub(r"\\bcos\\b", "কসাইন", clean, flags=re.IGNORECASE)
-        clean = re.sub(r"\\btan\\b", "ট্যান", clean, flags=re.IGNORECASE)
-        clean = re.sub(r"(?<![A-Za-z])([A-Za-z])\\s*\\^\\s*2(?!\\d)",
+            clean = re.sub(rf"\b{name}⁻¹", spoken + " ইনভার্স", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"\bsqrt\b", "বর্গমূল", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"\bln\b", "ন্যাচারাল লগ", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"\blog\b", "লগ", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"\blim\b", "লিমিট", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"\bsin\b", "সাইন", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"\bcos\b", "কসাইন", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"\btan\b", "ট্যান", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"(?<![A-Za-z])([A-Za-z])\s*\^\s*2(?!\d)",
                        lambda m: self.BENGALI_VARIABLE_NAMES.get(m.group(1).lower(), m.group(1)) + " এর বর্গ", clean)
         clean = re.sub(r"(?<![A-Za-z])([A-Za-z])²",
                        lambda m: self.BENGALI_VARIABLE_NAMES.get(m.group(1).lower(), m.group(1)) + " এর বর্গ", clean)
@@ -58,7 +58,7 @@ class VoiceEngine:
         clean = clean.replace("/", " ভাগ ").replace("*", " গুণ ").replace("^", " এর ঘাত ")
         clean = clean.replace("-", " বিয়োগ ").replace("[", " ").replace("]", " ")
         clean = clean.translate(self.BENGALI_DIGITS)
-        return re.sub(r"\\s{2,}", " ", clean).strip()
+        return re.sub(r"\s{2,}", " ", clean).strip()
 
     def __init__(self, cache_dir="cache/audio", timeout=45):
         if isinstance(timeout, bool) or not isinstance(timeout, int):
