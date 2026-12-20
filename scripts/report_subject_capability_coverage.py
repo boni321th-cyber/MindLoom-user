@@ -2,7 +2,13 @@
 from __future__ import annotations
 import argparse
 from pathlib import Path
+import sys
 from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from src.engines.global_core import _CORE_ENGINE_FACTORIES
 
 # Only tests with a separate known value, invariant, or property assertion count.
@@ -83,8 +89,7 @@ def collect_matrix() -> list[dict[str, Any]]:
                 external = "Qualified source review is required; retrieval provenance alone does not prove truth."
             elif key in ORACLE_TESTS:
                 evidence = list(ORACLE_TESTS[key])
-                root = Path(__file__).resolve().parents[1]
-                missing_tests = [name for name in evidence if not (root / name).is_file()]
+                missing_tests = [name for name in evidence if not (ROOT / name).is_file()]
                 if missing_tests:
                     raise AssertionError(f"Missing oracle evidence files for {key}: {missing_tests}")
                 status, external = "independent_oracle_present", ""
