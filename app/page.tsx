@@ -52,7 +52,8 @@ export default function Home() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(2.2);
+  const [visibleChars, setVisibleChars] = useState(0);
+  const [speed, setSpeed] = useState(3.2);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -137,6 +138,16 @@ export default function Home() {
   }, [sb]);
 
   useEffect(() => {
+    if (!current?.say) { setVisibleChars(0); return; }
+    setVisibleChars(0);
+    if (!playing) return;
+    const timer = globalThis.setInterval(() => {
+      setVisibleChars((value) => Math.min(current.say.length, value + 1));
+    }, Math.max(28, Math.round(58 * (speed / 3.2))));
+    return () => globalThis.clearInterval(timer);
+  }, [step, playing, current?.say, speed]);
+
+  useEffect(() => {
     if (!playing || !current?.say) return;
 
     // Advance only after the current narration finishes. A fixed timer used to
@@ -144,11 +155,15 @@ export default function Home() {
     let cancelled = false;
     const finishStep = () => {
       if (cancelled) return;
-      if (step >= total - 1) {
-        setPlaying(false);
-      } else {
-        setStep(step + 1);
-      }
+      const remaining = Math.max(0, current.say.length - visibleChars);
+      const writingDelay = remaining * Math.max(28, Math.round(58 * (speed / 3.2)));
+      const advance = () => {
+        if (cancelled) return;
+        if (step >= total - 1) setPlaying(false);
+        else setStep(step + 1);
+      };
+      if (writingDelay > 0) globalThis.setTimeout(advance, writingDelay);
+      else advance();
     };
 
     if (!("speechSynthesis" in window)) {
@@ -178,7 +193,7 @@ export default function Home() {
       utterance.onerror = null;
       window.speechSynthesis.cancel();
     };
-  }, [step, playing, current?.say, total, speed]);
+  }, [step, playing, current?.say, total, speed, visibleChars]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
@@ -408,30 +423,29 @@ export default function Home() {
       <section className="teaching-stage" aria-label="Teaching board">
         <header className={`board-toolbar${lesson?.lesson ? "" : " board-toolbar-empty"}`}>
           {!chatOpen && <button type="button" className="chat-toggle" onClick={() => setChatOpen(true)} aria-label="সাইডবার খুলুন" title="সাইডবার খুলুন">☰</button>}
-          {lesson?.lesson && <><div><span className="live-dot" /> TEACHING BOARD <span className="toolbar-divider">/</span> {lesson?.route?.subject || "LESSON"}</div>
-          <div className="board-toolbar-right">
-            {lesson?.saved && <span className="saved-label">পাঠ সংরক্ষিত</span>}
-            {lesson && <span className="step-counter">{Math.min(step + 1, total)} / {total} ধাপ</span>}
-          </div></>}
+          {lesson?.lesson && <span className="board-status" aria-live="polite">{playing ? "শেখানো চলছে" : "পাঠ"}</span>}
         </header>
 
         {lesson?.lesson && (
           <div className="board-content">
             <div className="lesson-heading">
-              <p className="eyebrow">{lesson.route?.subject || "LESSON"} · {lesson.route?.level || "BEGINNER"}</p>
               <h2>{lesson.lesson.title || "তোমার পাঠ"}</h2>
-              <div className="lesson-progress"><i style={{ width: `${progressPercent}%` }} /></div>
             </div>
             <div className="chalkboard" aria-live="polite">
-              {boardLines.map((item, index) => (
-                <article className={index === step ? "board-line active-line" : "board-line"} key={index}>
-                  <span className="line-number">{String(index + 1).padStart(2, "0")}</span>
-                  <div className="line-body">
-                    <p>{item.say}</p>
-                    {(item.draw?.content || item.draw?.expression) && <pre>{item.draw.content || item.draw.expression}</pre>}
+              {boardLines.map((item, index) => {
+                const active = index === step;
+                const text = active ? item.say.slice(0, visibleChars) : item.say;
+                const formula = item.draw?.content || item.draw?.expression || "";
+                const formulaVisible = !active || visibleChars >= item.say.length;
+                return (
+                  <div className={active ? "board-line active-line" : "board-line"} key={index}>
+                    <div className="line-body">
+                      <p>{text}</p>
+                      {formula && formulaVisible && <pre>{active ? formula.slice(0, Math.max(0, visibleChars - item.say.length)) : formula}</pre>}
+                    </div>
                   </div>
-                </article>
-              ))}
+                );
+              })}
               {playing && <span className="writing-cursor" aria-label="লেখা চলছে" />}
             </div>
             <div className="board-controls">
@@ -441,7 +455,7 @@ export default function Home() {
                 <button className="control-button" disabled={step >= total - 1} onClick={() => { setPlaying(false); setStep((v) => Math.min(total - 1, v + 1)); }}>পরের ধাপ</button>
                 <label className="speed-control">লেখার গতি
                   <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-                    <option value={3.2}>ধীর</option><option value={2.2}>স্বাভাবিক</option><option value={1.4}>দ্রুত</option>
+                    <option value={4.2}>খুব ধীর</option><option value={3.2}>ধীর</option><option value={2.2}>স্বাভাবিক</option>
                   </select>
                 </label>
               </div>
