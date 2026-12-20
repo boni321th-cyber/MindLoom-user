@@ -11,12 +11,16 @@ from functools import lru_cache
 from typing import Any
 from uuid import UUID
 
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from src.ai_engine import AIEngine, format_engine_context
+from src.api_rate_limit import (
+    Limit, assessment_limits, client_ip, guest_bucket, lesson_limits,
+    rate_limit_mode, user_bucket,
+)
 from src.engines.execution_orchestrator import ExecutionOrchestrator
 from src.engines.global_core import get_global_core
 from src.engines.library_readiness import library_readiness
@@ -142,6 +146,53 @@ def _rest_rows(table: str, query: str, token: str, limit: int = 100) -> list[dic
     return rows if isinstance(rows, list) else []
 
 
+_RATE_LIMIT_UNAVAILABLE = "এই মুহূর্তে অনুরোধ যাচাই করা যাচ্ছে না। একটু পরে আবার চেষ্টা করো।"
+_LESSON_LIMIT_MESSAGES = {
+    "minute": "অল্প সময়ে অনেক বেশি অনুরোধ হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করো।",
+    "day": "আজকের জন্য পাঠ তৈরির সীমা শেষ হয়েছে। কাল আবার চেষ্টা করো।",
+}
+_GUEST_LESSON_LIMIT_MESSAGES = {
+    **_LESSON_LIMIT_MESSAGES,
+    "day": "আজকের জন্য অতিথি হিসেবে পাঠ তৈরির সীমা শেষ হয়েছে। সাইন ইন করলে বেশি সীমা পাবে, অথবা কাল আবার চেষ্টা করো।",
+}
+_ASSESSMENT_LIMIT_MESSAGES = {
+    "cooldown": "নতুন অনুশীলনী তৈরির আগে কিছুক্ষণ অপেক্ষা করো।",
+    "day": "আজকের জন্য নতুন অনুশীলনী তৈরির সীমা শেষ হয়েছে। কাল আবার চেষ্টা করো।",
+}
+
+
+def _consume_rate_limit(bucket: str, limit: Limit) -> dict[str, Any]:
+    # Counters live in Supabase (service role only) so they hold across serverless instances.
+    result, _ = _sb_request(
+        "/rest/v1/rpc/consume_rate_limit", "", method="POST",
+        body={"p_bucket": bucket, "p_window_seconds": limit.window_seconds, "p_limit": limit.limit},
+        service=True,
+    )
+    if not isinstance(result, dict) or not isinstance(result.get("allowed"), bool):
+        raise HTTPException(status_code=502, detail="Rate limit check failed.")
+    return result
+
+
+def _enforce_rate_limits(bucket: str, limits: list[Limit], messages: dict[str, str]) -> None:
+    mode = rate_limit_mode()
+    if mode == "off":
+        return
+    for limit in limits:
+        try:
+            result = _consume_rate_limit(bucket, limit)
+        except HTTPException:
+            if mode == "fail_open":
+                return
+            raise HTTPException(status_code=503, detail=_RATE_LIMIT_UNAVAILABLE) from None
+        if not result["allowed"]:
+            try:
+                retry_after = max(1, int(result.get("retry_after") or limit.window_seconds))
+            except (TypeError, ValueError):
+                retry_after = limit.window_seconds
+            raise HTTPException(status_code=429, detail=messages[limit.scope],
+                                headers={"Retry-After": str(retry_after)})
+
+
 @app.get("/api/health/libraries")
 async def library_health(subject: str | None = Query(default=None, max_length=64)) -> dict[str, Any]:
     """Inspect optional dependency discoverability without importing heavy packages."""
@@ -248,7 +299,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
 
 
 @app.post("/api/lesson")
-async def create_lesson(payload: LessonRequest,
+async def create_lesson(payload: LessonRequest, request: Request,
                         authorization: str | None = Header(default=None)) -> dict[str, Any]:
     if not payload.question.strip():
         raise HTTPException(status_code=422, detail="প্রশ্নটি খালি রাখা যাবে না।")
@@ -259,6 +310,15 @@ async def create_lesson(payload: LessonRequest,
         user, token = None, None
     else:
         user, token = await run_in_threadpool(_authenticated_user, authorization)
+    # Rate-limit before any AI call: guests by client IP, signed-in students by user id.
+    if user:
+        bucket = user_bucket("lesson", str(user["id"]))
+        messages = _LESSON_LIMIT_MESSAGES
+    else:
+        peer = request.client.host if request.client else None
+        bucket = guest_bucket(client_ip(request.headers.get("x-forwarded-for"), peer))
+        messages = _GUEST_LESSON_LIMIT_MESSAGES
+    await run_in_threadpool(_enforce_rate_limits, bucket, lesson_limits(bool(user)), messages)
     try:
         return await run_in_threadpool(_create_lesson, payload, token, user)
     except HTTPException:
@@ -326,6 +386,26 @@ async def generate_assessment(payload: AssessmentGenerateRequest,
         raise HTTPException(status_code=409, detail="এই পাঠের lesson content পাওয়া যায়নি।")
     skill_key = (payload.skill_key or session.get("topic_key") or "core-concept").strip().lower()
     skill_key = re.sub(r"[^a-z0-9_\-\u0980-\u09ff]+", "-", skill_key).strip("-")[:120] or "core-concept"
+    if not _service_key():
+        raise HTTPException(status_code=503, detail="Assessment storage is not configured on the API server.")
+    # Reuse unexpired, unsubmitted questions for this session and skill instead of generating
+    # (and paying for) a new set on every call. Correct answers are never selected here.
+    now_utc = urllib.parse.quote(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), safe="")
+    existing = await run_in_threadpool(
+        _service_rows, "assessment_questions",
+        f"select=id,question,options&student_id=eq.{uid}&session_id=eq.{sid}"
+        f"&skill_key=eq.{urllib.parse.quote(skill_key, safe='')}"
+        f"&submitted_at=is.null&expires_at=gt.{now_utc}&order=created_at.asc",
+        5,
+    )
+    if existing:
+        return {"ok": True, "session_id": str(payload.session_id), "skill_key": skill_key,
+                "reused": True,
+                "questions": [{"id": row["id"], "question": row["question"], "options": row["options"]}
+                              for row in existing]}
+    # Per-user cooldown and daily cap, enforced atomically before any AI call.
+    await run_in_threadpool(_enforce_rate_limits, user_bucket("assessment", str(user["id"])),
+                            assessment_limits(), _ASSESSMENT_LIMIT_MESSAGES)
     source = json.dumps(lesson, ensure_ascii=False)[:10000]
     client = _ai().client
     if not client:
@@ -388,8 +468,6 @@ async def generate_assessment(payload: AssessmentGenerateRequest,
             continue
     if not generated:
         raise HTTPException(status_code=503, detail="এই পাঠ থেকে নির্ভরযোগ্য অনুশীলনী তৈরি করা যায়নি।")
-    if not _service_key():
-        raise HTTPException(status_code=503, detail="Assessment storage is not configured on the API server.")
     rows_to_save = [
         {"student_id": user["id"], "session_id": str(payload.session_id),
          "subject": session["subject"], "topic_key": session["topic_key"],
@@ -411,7 +489,7 @@ async def generate_assessment(payload: AssessmentGenerateRequest,
         for row in saved_rows
     ]
     return {"ok": True, "session_id": str(payload.session_id), "skill_key": skill_key,
-            "questions": created}
+            "reused": False, "questions": created}
 
 
 @app.post("/api/assessment/submit")
