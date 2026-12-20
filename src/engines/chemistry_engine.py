@@ -232,7 +232,7 @@ def _cantera(p:dict[str,Any])->dict[str,Any]:
             "temperature_k": result_temperature,
             "pressure_pa": result_pressure,
             "mole_fractions": {
-                name: value for name, value in all_fractions.items() if value > 1e-10
+                name: value for name, value in all_fractions.items() if value > 0.0
             },
             "tool": "Cantera",
         }
