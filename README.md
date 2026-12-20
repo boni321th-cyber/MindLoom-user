@@ -2369,3 +2369,36 @@ This improves synchronization within each validated lesson step. It does not yet
 - Research also reviewed Kingfisher/BanglaTextNorm (2026). It uses a Groq/LLM-dependent pipeline and is licensed CC BY-NC 4.0, so it is not copied or installed in this commercial-capable product. It remains a research reference, not a runtime dependency.
 - This is notation verbalization, not a claim of perfect Bengali phoneme-level pronunciation. Human listening evaluation remains necessary before expanding the lexicon.
 - Research references: [Microsoft Speech language/voice support](https://learn.microsoft.com/en-us/azure/ai-services/Speech-Service/language-support), [Microsoft SSML pronunciation guidance](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup-pronunciation), and [edge-tts SSML limitation](https://github.com/rany2/edge-tts#custom-ssml). [Kingfisher/BanglaTextNorm](https://github.com/Rajan-sust/BanglaTextNorm) was reviewed but not adopted because its published CC BY-NC 4.0 license is incompatible with unrestricted commercial use and its documented pipeline requires Groq inference.
+
+
+## Shared lesson and board quality contract (2026-12-20)
+
+Research basis: multimedia-learning guidance emphasizes coherent, concise visuals,
+avoiding unnecessary duplicated on-screen text, and presenting narration with
+its corresponding visual at the same time. The Education Endowment Foundation's
+feedback evidence also emphasizes actionable, task-focused feedback rather than
+generic praise. These principles inform the product contract; they do not by
+themselves prove that a particular generated lesson is factually correct or
+improves learning.
+
+The shared lesson normalizer and API quality gate now reject a teaching step
+when its board content is missing or whitespace-only. Board content is limited
+to four non-empty lines, with at most 240 characters per line, matching the
+existing prompt's four-short-line instruction. Graph steps must include both a
+validated expression and a visible caption. The same contract applies across
+all subject contexts because they share the lesson generator and API gate.
+
+This is a structural quality check, not a factuality score, pedagogical review,
+or measured learning-gain result. It deliberately does not require board text
+to duplicate narration: the spoken explanation and board should complement
+one another. Regression coverage includes empty/missing content, line-count
+and line-length boundaries, graph captions, and the AI normalizer path.
+
+Research:
+- Cambridge Handbook of Multimedia Learning, coherence/signaling/redundancy/
+  spatial and temporal contiguity principles:
+  https://www.cambridge.org/core/books/abs/cambridge-handbook-of-multimedia-learning/principles-for-reducing-extraneous-processing-in-multimedia-learning/F29A19FCD34C542806F736E0661C05F5
+- National Academies, *How People Learn II*, Mayer's multimedia learning
+  principles: https://www.nationalacademies.org/read/24783/chapter/10
+- Education Endowment Foundation, Feedback evidence summary:
+  https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/Feedback
