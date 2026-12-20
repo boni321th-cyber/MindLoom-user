@@ -95,6 +95,23 @@ test("production app starts with an empty board and renders the streamed lesson"
   await expect(page.locator(".board-line").first()).toContainText(say);
 });
 
+test("production board fallback writes one whole word at a time when browser speech is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: undefined });
+  });
+  await page.route("**/api/lesson/stream", (route) => route.fulfill({
+    status: 200,
+    contentType: "text/event-stream",
+    body: lessonEvents(),
+  }));
+  await page.goto("/");
+  await expect(page.getByText(/Guest mode:/)).toBeVisible();
+  await submitQuestion(page);
+  await expect(page.locator(".chalkboard")).toBeVisible();
+  const firstWord = say.slice(0, say.indexOf(" "));
+  await expect(page.locator(".board-line.active-line p")).toHaveText(firstWord, { timeout: 1500 });
+});
+
 test("production workspace fits a 360px mobile viewport without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
