@@ -150,8 +150,9 @@ installs the pronunciation packages only in the language worker:
   produces rule-based IPA from Bengali orthography. It is not a speech
   recording, dialect recognizer, or human-verified pronunciation.
 
-The router now has a single-word `word_pronunciation` contract for both
-English and Bangla. The language board lesson uses the returned IPA from the
+The router now has an ordered-list `word_pronunciation` contract for both
+English and Bangla; one word is represented as a one-item list and multiple
+requested words preserve the student's order. The language board lesson uses the returned IPA from the
 engine context rather than inventing an IPA string. English has a known CMUdict
 fixture oracle. Bangla remains `external_reference_required` until Epitran
 outputs are compared word-by-word against an independent Bangladesh Standard
