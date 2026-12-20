@@ -303,12 +303,14 @@ def format_engine_context(execution: Any, max_chars: int = 6000) -> str:
             # Keep a failed required-library selection visible to the lesson
             # model so it cannot silently invent a computation from memory.
             if (library_selection
-                    and library_selection.get("status") == "required_dependency_unavailable"
+                    and library_selection.get("status") != "no_external_library_required_or_mapped"
                     and isinstance(raw_name, str) and isinstance(raw_subject, str)):
+                raw_error = item.get("error", "")
                 failed_candidate = {
                     "capability": raw_name[:100],
                     "subject": raw_subject[:80],
                     "execution_status": str(item.get("status", "execution_failed"))[:80],
+                    "error": raw_error[:240] if isinstance(raw_error, str) else "",
                     "library_selection": library_selection,
                 }
                 try:
