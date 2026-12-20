@@ -245,6 +245,15 @@ export default function Home() {
     controller.speak(current, {
       rate: Math.max(0.55, Math.min(1.15, 0.88 * Math.sqrt(2.2 / speedRef.current))),
       onEnd: finishStep,
+      onBoundary: (event) => {
+        // Speech boundary positions are a progressive cue; the character timer remains a fallback
+        // for browsers that do not emit boundary events consistently.
+        const spokenPosition = Math.min(current.say.length, Math.max(0, event.charIndex));
+        if (spokenPosition > visibleCharsRef.current) {
+          visibleCharsRef.current = spokenPosition;
+          setVisibleChars(spokenPosition);
+        }
+      },
       onError: () => {
         if (cancelled) return;
         setPlaying(false);
