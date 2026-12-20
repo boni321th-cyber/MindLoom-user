@@ -264,7 +264,7 @@ def generate_spec(topic, level, ai, use_cache=True):
                 cached = validate(cached_raw)
                 raw_warnings = cached_raw.get("warnings", []) if isinstance(cached_raw, dict) else []
                 cached["warnings"] = [
-                    re.sub(r"\\s+", " ", warning).strip()[:160]
+                    re.sub(r"\s+", " ", warning).strip()[:160]
                     for warning in raw_warnings[:4]
                     if isinstance(warning, str) and warning.strip()
                 ] if isinstance(raw_warnings, list) else []
