@@ -77,6 +77,7 @@ test("production app starts with an empty board and renders the streamed lesson"
     body: lessonEvents(),
   }));
   await page.goto("/");
+  await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled))).toBe(true);
   await expect(page.getByLabel("বার্তা লিখুন")).toBeVisible();
   await expect(page.locator(".chalkboard")).toHaveCount(0);
   await submitQuestion(page);
@@ -112,6 +113,7 @@ test("real Chromium speech boundary events advance the production board text", a
     body: lessonEvents(),
   }));
   await page.goto("/");
+  await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled))).toBe(true);
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
   await page.waitForFunction(() => Boolean((window as unknown as { __mindloomUtterance?: unknown }).__mindloomUtterance));
@@ -145,6 +147,7 @@ test("production audio timeupdate events synchronize caption writing in Chromium
     body: lessonEvents(true),
   }));
   await page.goto("/");
+  await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { __mindloomSpeechStubInstalled?: boolean }).__mindloomSpeechStubInstalled))).toBe(true);
   await submitQuestion(page);
   await expect(page.locator(".chalkboard")).toBeVisible();
   await page.waitForFunction(() => Boolean((window as unknown as { __mindloomAudio?: unknown }).__mindloomAudio));
