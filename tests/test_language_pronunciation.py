@@ -79,7 +79,7 @@ class BanglaPronunciationTests(unittest.TestCase):
         )
         self.assertEqual(
             bangla_pronunciation({"words": ["Bangla"]})["error"],
-            "one_bangla_word_required",
+            "each_entry_must_be_one_bangla_word",
         )
 
     @unittest.skipUnless(find_spec("epitran"), "optional epitran package not installed")
