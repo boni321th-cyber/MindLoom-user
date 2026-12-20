@@ -69,7 +69,7 @@ class TeacherBoardRhythmTests(unittest.TestCase):
         )
         self.assertIn("WORD-BY-WORD LANGUAGE TEACHING", prompt)
         self.assertIn("Do not dump a vocabulary list on the board", prompt)
-        self.assertIn("copy the returned IPA exactly", prompt)
+        self.assertIn("copy the returned IPA exactly onto the pronunciation board line", prompt)
         self.assertIn("Do not invent IPA", prompt)
 
 
