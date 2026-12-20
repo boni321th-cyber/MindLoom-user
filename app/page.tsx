@@ -310,6 +310,47 @@ export default function Home() {
     } finally { setBusy(false); }
   }
 
+  async function resumeLesson(sessionId: string) {
+    if (!session) return;
+    setBusy(true); setError(""); setPlaying(false); setPaused(false);
+    try {
+      const response = await fetch(apiUrl(`/api/sessions/${sessionId}`), {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok || !data.lesson?.steps?.length) {
+        throw new Error(data.detail || "আগের পাঠটি খোলা যায়নি।");
+      }
+      const rootLesson: Lesson = {
+        ok: true,
+        lesson: data.lesson,
+        session: data.session,
+        route: { subject: data.session.subject, level: data.session.level },
+        saved: true,
+      };
+      const messages: ConversationMessage[] = Array.isArray(data.messages) ? data.messages : [];
+      const latestAssistant = [...messages].reverse().find((item) =>
+        item.role === "assistant" && item.lesson_content?.steps?.length
+      );
+      setLesson(latestAssistant
+        ? { ...rootLesson, lesson: latestAssistant.lesson_content! }
+        : rootLesson);
+      setConversationBaseLesson(data.conversation ? rootLesson : null);
+      setConversationId(data.conversation?.id ?? null);
+      setConversationMessages(messages);
+      setSelectedSubject(data.session.subject || "general");
+      setStep(0); setQuiz([]); setFeedback(null); setFollowUpContext(null);
+      setReflectionOpen(false); setReflectionText(""); setQuestion("");
+      pendingConversationMessageRef.current = null;
+      setChatOpen(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "আগের পাঠটি খোলা যায়নি।");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function startLesson(questionText: string, context?: { say: string; draw: string } | null) {
     if (!questionText.trim() || busy) return;
     // Guest lessons are public and are not attached to a student profile.
@@ -575,6 +616,14 @@ export default function Home() {
                   <div><strong>{progress.stats.completed}</strong><span>সম্পন্ন</span></div>
                   <div><strong>{progress.stats.skills_tracked}</strong><span>দক্ষতা</span></div>
                 </div>
+                <h3>সাম্প্রতিক পাঠ</h3>
+                {progress.sessions.slice(0, 5).map((item) => (
+                  <button type="button" className="recent-session-button" key={item.id}
+                    disabled={busy} onClick={() => void resumeLesson(item.id)}>
+                    <span>{item.topic_title || item.subject}</span>
+                    <small>{item.status === "completed" ? "সম্পন্ন" : "চলমান"}</small>
+                  </button>
+                ))}
                 <h3>দক্ষতার অগ্রগতি</h3>
                 {progress.mastery.slice(0, 5).map((item, index) => (
                   <div className="mastery-item" key={item.subject + item.skill_key + index}>
