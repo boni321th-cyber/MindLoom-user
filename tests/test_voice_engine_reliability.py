@@ -43,7 +43,7 @@ class VoiceEngineTests(unittest.TestCase):
         self.assertEqual(self.engine.prepare_text(sentence), sentence)
 
     def test_english_math_narration_keeps_english_normalization(self):
-        self.assertEqual(self.engine.prepare_text("x = 2", "english"), "x  equals  2")
+        self.assertEqual(self.engine.prepare_text("x = 2", "english"), "x equals 2")
 
     def test_cache_key_uses_sha256_and_returns_cached_audio(self):
         fake = Path(self.temp.name) / "fake.mp3"
