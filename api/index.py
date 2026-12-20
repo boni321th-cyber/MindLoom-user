@@ -1645,6 +1645,8 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
               "p_response_time_ms": payload.response_time_ms},
         service=True,
     )
+    if isinstance(rpc, dict) and rpc.get("already_submitted") is True:
+        raise HTTPException(status_code=409, detail="এই প্রশ্নের উত্তর আগেই জমা হয়েছে।")
     # Grading, attempt history, mastery and weakness tracking are committed by
     # record_assessment_result. Activity analytics are secondary: an analytics
     # outage must not turn a successfully graded answer into an apparent failure
