@@ -33,8 +33,12 @@ async function installBrowserSpeechMock(page: import("@playwright/test").Page) {
       onerror?: (event: { error: string }) => void;
       constructor(text: string) { this.text = text; }
     }
-    if (typeof window.SpeechSynthesisUtterance !== "function") {
+    try {
       Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, value: FakeUtterance });
+    } catch {
+      Object.defineProperty(Object.getPrototypeOf(window), "SpeechSynthesisUtterance", {
+        configurable: true, value: FakeUtterance,
+      });
     }
     const fakeSynthesis = {
       speaking: false, paused: false,
