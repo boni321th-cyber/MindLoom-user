@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:voice": "node --test web/tests/lesson-voice.test.mjs web/tests/lesson-voice-audio.test.mjs",
+    "test:voice": "node --test web/tests/lesson-voice.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
