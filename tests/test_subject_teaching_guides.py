@@ -55,6 +55,31 @@ class SubjectTeachingGuideTests(unittest.TestCase):
                 self.assertIn("Reveal only the current step at a time in the player", prompt)
                 self.assertIn("do not skip the reason for a transformation", prompt)
 
+    def test_teacher_voice_explains_instead_of_reading_the_board(self):
+        engine = AIEngine()
+        for language in ("Bengali", "English"):
+            with self.subTest(language=language):
+                system, prompt = engine._build_prompt(
+                    "mathematics", "temporary test concept", language, "beginner"
+                )
+                self.assertIn("not as a narrator reading a textbook or a list", system)
+                self.assertIn("spoken say is the teacher's explanation, not a verbatim reading", system)
+                self.assertIn("TEACHER PRESENCE AND NATURAL HUMAN DELIVERY", prompt)
+                self.assertIn("must not merely read or paraphrase the board text", prompt)
+                self.assertIn("visual thinking surface, not a transcript", prompt)
+                self.assertIn("Do not force a question or conversational filler into every step", prompt)
+                self.assertIn("exaggerated praise", prompt)
+
+    def test_bengali_teacher_voice_uses_natural_student_facing_language(self):
+        engine = AIEngine()
+        system, _ = engine._build_prompt(
+            "mathematics", "temporary test concept", "Bengali", "beginner"
+        )
+        self.assertIn("তুমি form", system)
+        self.assertIn("Bangladeshi Bengali", system)
+        self.assertIn("without forced excitement", system)
+
+
     def test_guides_include_domain_safety_or_method_constraints(self):
         expected_phrases = {
             "electronics": "component-rating",
