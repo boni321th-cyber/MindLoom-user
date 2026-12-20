@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from api.index import (
     LessonConversationMessageRequest, _claim_lesson_conversation_generation,
     _complete_lesson_conversation_generation, _release_lesson_conversation_generation,
+    _renew_lesson_conversation_generation,
     _owned_conversation, _owned_lesson_session, _submit_lesson_conversation_message, app,
 )
 
@@ -185,6 +186,20 @@ class LessonConversationApiTests(unittest.TestCase):
         self.assertEqual(request.call_args.args[0], "/rest/v1/rpc/release_lesson_conversation_generation")
         self.assertEqual(request.call_args.kwargs["body"], {
             "p_user_message_id": "user-message-1", "p_claim_token": "claim-token-1"
+        })
+
+
+    def test_generation_lease_renewal_requires_current_claim_token(self):
+        with patch("api.index._sb_request", return_value=({"renewed": True}, None)) as request:
+            renewed = _renew_lesson_conversation_generation(
+                "user-message-1", "claim-token-1", "verified-jwt"
+            )
+        self.assertTrue(renewed)
+        self.assertEqual(request.call_args.args[0], "/rest/v1/rpc/renew_lesson_conversation_generation")
+        self.assertEqual(request.call_args.kwargs["body"], {
+            "p_user_message_id": "user-message-1",
+            "p_claim_token": "claim-token-1",
+            "p_lease_seconds": 180,
         })
 
 
