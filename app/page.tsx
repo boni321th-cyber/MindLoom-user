@@ -144,13 +144,15 @@ export default function Home() {
       }
     }
     void initializeSession();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
       if (!active) return;
       setSession(next);
-      setConversationId(null);
-      setConversationMessages([]);
-      setConversationBaseLesson(null);
-      pendingConversationMessageRef.current = null;
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        setConversationId(null);
+        setConversationMessages([]);
+        setConversationBaseLesson(null);
+        pendingConversationMessageRef.current = null;
+      }
       if (next) {
         void load(next.access_token).catch((e) => {
           if (active) setError(e instanceof Error ? e.message : "অগ্রগতি লোড করা যায়নি");
@@ -434,7 +436,7 @@ export default function Home() {
         throw new Error(detail || "উত্তর তৈরি করা যায়নি। একই বার্তা আবার পাঠিয়ে চেষ্টা করো।");
       }
       setConversationMessages((current) => {
-        const byId = new Map(current.map((item) => [item.id, item]));
+        const byId = new Map<string, ConversationMessage>(current.map((item) => [item.id, item] as const));
         byId.set(data.user_message.id, data.user_message);
         byId.set(data.assistant_message.id, data.assistant_message);
         return Array.from(byId.values()).sort((left, right) =>
@@ -646,7 +648,7 @@ export default function Home() {
           {conversationId && <section className="conversation-history" aria-label="ক্লাসের কথোপকথন">
             <div className="section-heading">
               <strong>এই ক্লাসের কথোপকথন</strong>
-              <button type="button" className="text-button" onClick={startNewTopic}>নতুন বিষয়</button>
+              <button type="button" className="text-button" disabled={busy} onClick={startNewTopic}>নতুন বিষয়</button>
             </div>
             {conversationMessages.map((item) => (
               <article className={item.role === "user" ? "conversation-message learner-message" : "conversation-message teacher-message"} key={item.id}>
