@@ -211,7 +211,7 @@ class LessonStreamingApiTests(unittest.TestCase):
         self.assertLess(body.index("event: meta"), body.index("event: step"))
         self.assertEqual(body.count("event: step"), 3)
         self.assertLess(body.index("event: step"), body.index("event: done"))
-        done_payload = json.loads(body.split("event: done\\n", 1)[1].split("\\n", 1)[0].removeprefix("data: "))
+        done_payload = json.loads(body.split("event: done\n", 1)[1].split("\n", 1)[0].removeprefix("data: "))
         self.assertEqual(done_payload["lesson"]["title"], "A streamed lesson")
         self.assertNotIn("steps", done_payload["lesson"])
 
