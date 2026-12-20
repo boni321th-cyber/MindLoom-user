@@ -1,6 +1,6 @@
 begin;
 
-select plan(28);
+select plan(31);
 
 select has_table('public', 'lesson_conversations',
   'lesson conversation table exists');
@@ -154,6 +154,22 @@ select ok(exists (
     and pg_get_functiondef(p.oid) like '%claim_token%'
     and pg_get_functiondef(p.oid) like '%INSERT INTO public.lesson_conversation_messages%'
 ), 'completion verifies its fencing token and persists the assistant reply in one transaction');
+
+select ok(exists (
+  select 1 from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname = 'renew_lesson_conversation_generation'
+    and p.prosecdef
+    and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=%'
+    and pg_get_functiondef(p.oid) like '%lease_expires_at >%'
+), 'lease renewal is fenced and cannot revive an expired or superseded claim');
+
+select ok(has_function_privilege(
+  'authenticated',
+  'public.renew_lesson_conversation_generation(uuid,uuid,integer)',
+  'EXECUTE'
+), 'authenticated role can renew its own live generation lease');
 
 select ok(has_function_privilege(
   'authenticated',
