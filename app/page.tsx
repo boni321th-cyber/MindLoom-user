@@ -58,6 +58,8 @@ export default function Home() {
   const [visibleChars, setVisibleChars] = useState(0);
   const visibleCharsRef = useRef(0);
   const [speed, setSpeed] = useState(4.2);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -212,7 +214,7 @@ export default function Home() {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(current.say);
     utterance.lang = /[\u0980-\u09FF]/.test(current.say) ? "bn-BD" : "en-US";
-    utterance.rate = Math.max(0.55, Math.min(1.15, 0.88 * Math.sqrt(2.2 / speed)));
+    utterance.rate = Math.max(0.55, Math.min(1.15, 0.88 * Math.sqrt(2.2 / speedRef.current)));
     utterance.onend = finishStep;
     utterance.onerror = (event) => {
       if (cancelled || event.error === "canceled" || event.error === "interrupted") return;
@@ -227,7 +229,7 @@ export default function Home() {
       if (writingTimer) globalThis.clearTimeout(writingTimer);
       window.speechSynthesis.cancel();
     };
-  }, [step, playing, current?.say, total, speed]);
+  }, [step, playing, current?.say, total]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
@@ -337,8 +339,8 @@ export default function Home() {
   }
 
   function togglePlayback() {
-    if (playing && !paused) setPaused(true);
-    else if (playing && paused) setPaused(false);
+    if (playing && !paused) { pausedRef.current = true; setPaused(true); }
+    else if (playing && paused) { pausedRef.current = false; setPaused(false); }
     else {
       if (step >= total - 1) setStep(0);
       setPaused(false);
