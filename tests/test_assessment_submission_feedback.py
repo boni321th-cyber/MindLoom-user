@@ -58,6 +58,25 @@ class AssessmentSubmissionFeedbackTests(unittest.TestCase):
         self.assertEqual(data["mastery"]["mastery_score"], 100)
         self.assertFalse(data["activity_recorded"])
 
+    def test_concurrent_duplicate_submission_returns_conflict_without_activity_event(self):
+        def sb_request(path, token, **kwargs):
+            if path == "/rest/v1/rpc/record_assessment_result":
+                return ({"already_submitted": True}, None)
+            self.fail(f"Unexpected Supabase path: {path}")
+
+        with patch("api.index._authenticated_user", return_value=(USER, "verified-jwt")), \
+             patch("api.index._service_rows", return_value=[QUESTION]), \
+             patch("api.index._sb_request", side_effect=sb_request) as request:
+            response = self.client.post(
+                "/api/assessment/submit",
+                headers=self.headers,
+                json={"question_id": QUESTION_ID, "selected_option": "B"},
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("আগেই জমা", response.json()["detail"])
+        self.assertEqual(request.call_count, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
