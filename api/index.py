@@ -689,15 +689,20 @@ async def send_lesson_conversation_message(
     existing_user = await run_in_threadpool(
         _rest_rows,
         "lesson_conversation_messages",
-        f"select=id,role,content,client_message_id"
+        f"select=id,role,content,context,client_message_id"
         f"&conversation_id=eq.{conversation_filter}&student_id=eq.{owner_filter}"
         f"&client_message_id=eq.{client_id}",
         token, 1,
     )
     if existing_user:
         user_message = existing_user[0]
-        if user_message.get("content") != payload.message.strip():
-            raise HTTPException(status_code=409, detail="This message ID was already used for different content.")
+        expected_context = {
+            "say": payload.context_say,
+            "draw": payload.context_draw,
+        } if payload.context_say or payload.context_draw else None
+        if (user_message.get("content") != payload.message.strip()
+                or user_message.get("context") != expected_context):
+            raise HTTPException(status_code=409, detail="This message ID was already used for different content or context.")
     else:
         await run_in_threadpool(_free_tier_quota, token, "lessons")
         context = {
@@ -757,9 +762,9 @@ async def send_lesson_conversation_message(
     original_lesson = lesson_session.get("lesson_content") or {}
     if not isinstance(original_lesson, dict):
         original_lesson = {}
-    original_context = json.dumps(original_lesson, ensure_ascii=False)[:1200]
-    contextual_passage = json.dumps(user_message.get("context") or {}, ensure_ascii=False)[:3000]
-    history_text = json.dumps(history, ensure_ascii=False, separators=(",", ":"))[:3600]
+    original_context = json.dumps(original_lesson, ensure_ascii=False)[:500]
+    contextual_passage = json.dumps(user_message.get("context") or {}, ensure_ascii=False)[:800]
+    history_text = json.dumps(history, ensure_ascii=False, separators=(",", ":"))[:1500]
     prompt = (
         "তুমি MindLoom-এর ধৈর্যশীল শিক্ষক। এটি চলমান ক্লাসের কথোপকথন; পুরো ক্লাস নতুন করে শুরু করবে না। "
         "আগের বোর্ড ও বার্তার প্রাসঙ্গিকতা ধরে বর্তমান প্রশ্নটির উত্তর দাও। শিক্ষার্থীর লেখা এবং history-র "
