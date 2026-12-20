@@ -2557,3 +2557,6 @@ The independent OLS fixture also found a second runtime defect in the residual-s
 The same OLS oracle further identified an undefined `math.isfinite` reference in output validation; it now uses the existing `isfinite` import. Thus the OLS path's independent verification found three distinct undefined-name failures before the capability passed its reference test.
 
 The linear-algebra solution is also independently cross-checked with Z3: the exact real solution is found, then the solver proves that excluding that solution makes the constraints unsatisfiable. Z3 is used only where SMT adds independent value; other math/statistics capabilities use closed-form identities and distribution references rather than forcing an unrelated solver into the path.
+
+
+The refreshed 25-engine capability matrix (CI run 50659693502) now classifies 125 manifest entries as: 62 with mapped independent oracle evidence, 1 still requiring an external reference, 12 still needing an independent oracle, and 50 source-provenance-only retrieval capabilities. Eight Mathematics/Statistics capability IDs are mapped to the new independent test file; the previous one-sample t-test external-reference gap is now covered by a closed-form df=1 Student-t oracle. Source-only retrieval remains explicitly separate from factual verification.
