@@ -2358,3 +2358,13 @@ This improves synchronization within each validated lesson step. It does not yet
 - Audio is attached only to the API response; the saved assistant message and lesson JSON remain text/board data, avoiding MP3 base64 payload growth in persistent conversation storage. Idempotent replays regenerate narration through the existing content-addressed voice cache.
 - TTS preparation runs in the thread pool so synchronous provider/cache work does not block the FastAPI event loop. If neural audio is unavailable, the existing browser speech fallback remains available.
 - Added a regression test for transient audio attachment and immutability of the saved lesson. This does not measure Bengali pronunciation quality; real-device listening QA is still required.
+
+ 
+## Bengali mathematical speech normalization (2026-12-20)
+
+- Research confirmed that the current Microsoft voice table lists Bangla (Bangladesh) neural voices but marks the locale as unsupported for TTS custom lexicon/phoneme targets. The edge-tts project also documents that custom SSML is not supported. We therefore do not pretend phoneme markup can fix the Bangladesh voice.
+- Added a conservative, Bengali-only math speech normalizer inside VoiceEngine. It verbalizes common notation (inverse trigonometric functions, square roots, powers, variables, arithmetic and comparison symbols, and Bengali digits) only when the narration contains clear mathematical notation. Plain prose and English narration retain their existing text path.
+- Normalization applies only to the text sent to TTS. The original lesson speech/caption and board formula are not mutated. The audio cache identity is versioned so old, differently normalized audio is not reused.
+- Added regression tests for algebra, inverse trigonometry/radicals, plain Bengali prose preservation, and English isolation.
+- Research also reviewed Kingfisher/BanglaTextNorm (2026). It uses a Groq/LLM-dependent pipeline and is licensed CC BY-NC 4.0, so it is not copied or installed in this commercial-capable product. It remains a research reference, not a runtime dependency.
+- This is notation verbalization, not a claim of perfect Bengali phoneme-level pronunciation. Human listening evaluation remains necessary before expanding the lexicon.
