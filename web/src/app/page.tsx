@@ -2,7 +2,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { createLessonSpeechController, spokenTextProgress } from "./lesson-voice.mjs";
 
-type Step = { say: string; draw?: { type?: string; content?: string; expression?: string } };
+type Step = { say: string; audio?: string; audio_mime?: "audio/mpeg"; draw?: { type?: string; content?: string; expression?: string } };
 type Result = { ok: boolean; error?: string; detail?: string; lesson?: { title?: string; steps: Step[] }; route?: { subject?: string; level?: string } };
 type VoiceState = "idle" | "speaking" | "paused";
 const API = process.env.NEXT_PUBLIC_MINDLOOM_API_URL || "";
