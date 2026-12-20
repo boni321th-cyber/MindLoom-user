@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
-import { createLessonSpeechController } from "lesson-voice";
+import { createLessonSpeechController, spokenTextProgress } from "lesson-voice";
 
 type LessonStep = { say: string; draw?: { content?: string; expression?: string } };
 type Lesson = {
@@ -68,6 +68,7 @@ export default function Home() {
   const totalRef = useRef(0);
   const streamingRef = useRef(false);
   const [visibleChars, setVisibleChars] = useState(0);
+  const [voiceFinished, setVoiceFinished] = useState(false);
   const visibleCharsRef = useRef(0);
   const [speed, setSpeed] = useState(4.2);
   const speedRef = useRef(speed);
@@ -190,12 +191,13 @@ export default function Home() {
   useEffect(() => {
     visibleCharsRef.current = 0;
     setVisibleChars(0);
+    setVoiceFinished(false);
     pendingAdvanceRef.current = false;
   }, [step, current?.say]);
 
   // Reveal board text only while playback is actively running.
   useEffect(() => {
-    if (!playing || paused || !current?.say) return;
+    if (!playing || paused || !current?.say || (speechControllerRef.current && !voiceFinished)) return;
     const formula = current.draw?.content || current.draw?.expression || "";
     const fullLength = current.say.length + formula.length;
     const timer = globalThis.setInterval(() => {
@@ -204,7 +206,7 @@ export default function Home() {
       setVisibleChars(next);
     }, Math.max(28, Math.round(58 * (speed / 3.2))));
     return () => globalThis.clearInterval(timer);
-  }, [step, playing, paused, current?.say, speed]);
+  }, [step, playing, paused, current?.say, speed, voiceFinished]);
 
   // Browser speech can pause/resume the same utterance instead of canceling and replaying it.
   useEffect(() => {
@@ -271,11 +273,14 @@ export default function Home() {
 
     controller.speak(current, {
       rate: Math.max(0.55, Math.min(1.15, 0.88 * Math.sqrt(2.2 / speedRef.current))),
-      onEnd: finishStep,
+      onEnd: () => {
+        // After narration ends, reveal any remaining board text/formula at the same writing pace.
+        setVoiceFinished(true);
+        finishStep();
+      },
       onBoundary: (event) => {
-        // Speech boundary positions are a progressive cue; the character timer remains a fallback
-        // for browsers that do not emit boundary events consistently.
-        const spokenPosition = Math.min(current.say.length, Math.max(0, event.charIndex));
+        // The active utterance is the writing clock: reveal through the word currently being spoken.
+        const spokenPosition = spokenTextProgress(event, current.say, visibleCharsRef.current);
         if (spokenPosition > visibleCharsRef.current) {
           visibleCharsRef.current = spokenPosition;
           setVisibleChars(spokenPosition);
