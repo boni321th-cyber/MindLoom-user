@@ -94,7 +94,7 @@ class LessonConversationApiTests(unittest.TestCase):
         }
         with patch("api.index._sb_request", return_value=(rpc_result, None)) as request:
             message, replayed = _submit_lesson_conversation_message(
-                self.conversation_id, {"id": "student-a"}, "verified-jwt", payload
+                self.conversation_id, "verified-jwt", payload
             )
         self.assertEqual(message["id"], message_id)
         self.assertTrue(replayed)
