@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
 import { createLessonSpeechController, spokenTextProgress } from "lesson-voice";
 
-type LessonStep = { say: string; draw?: { content?: string; expression?: string }; audio?: string; audio_mime?: string };
+type LessonStep = { say: string; draw?: { content?: string; expression?: string }; audio?: string; audio_mime?: "audio/mpeg" };
 type Lesson = {
   ok: boolean;
   error?: string;
