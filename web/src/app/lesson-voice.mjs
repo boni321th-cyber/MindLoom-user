@@ -36,15 +36,18 @@ export function createLessonSpeechController(synthesis, createUtterance, callbac
     onState("idle");
   }
 
-  function speak(step) {
+  function speak(step, options = {}) {
     const config = lessonSpeechConfig(step);
+    const onEnd = typeof options.onEnd === "function" ? options.onEnd : () => {};
+    const onUtteranceError = typeof options.onError === "function" ? options.onError : () => {};
     stop();
     onError("");
     const utterance = createUtterance(config.text);
     utterance.lang = config.language;
     // Let the selected natural voice use its native speaking rhythm.
     // A forced 0.88 rate made explanations sound unnaturally slow.
-    utterance.rate = 1.0;
+    const requestedRate = Number(options.rate);
+    utterance.rate = Number.isFinite(requestedRate) ? Math.max(0.55, Math.min(1.15, requestedRate)) : 1.0;
     utterance.pitch = 1.0;
     utterance.volume = 1.0;
     const voices = typeof synthesis.getVoices === "function" ? synthesis.getVoices() : [];
@@ -61,6 +64,7 @@ export function createLessonSpeechController(synthesis, createUtterance, callbac
       if (activeUtterance !== utterance) return;
       activeUtterance = null;
       onState("idle");
+      onEnd();
     };
     utterance.onerror = (event = {}) => {
       if (activeUtterance !== utterance) return;
@@ -68,6 +72,7 @@ export function createLessonSpeechController(synthesis, createUtterance, callbac
       onState("idle");
       if (event.error !== "canceled" && event.error !== "interrupted") {
         onError("Voice playback চালানো যায়নি। আবার চেষ্টা করো।");
+        onUtteranceError(event);
       }
     };
     activeUtterance = utterance;
