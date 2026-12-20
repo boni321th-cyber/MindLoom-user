@@ -37,6 +37,9 @@ Current mapped adapters include:
 | Astronomy: `celestial_coordinate_transform` | Astropy | Coordinate-frame transformations |
 | Astronomy: `tle_satellite_observation` | Skyfield | TLE propagation and topocentric observation |
 | Geography: `planar_polygon_topology` | Shapely | Planar polygon topology |
+| Geography: `ellipsoidal_geodesic_distance`, `ellipsoidal_polygon_area` | GeographicLib | WGS84 ellipsoidal geodesics and polygon area |
+| Electronics: `rc_low_pass_response` | SciPy | Ideal RC low-pass frequency response |
+| English: `text_profile` (only with explicit supported model) | spaCy | Optional NLP tokens/entities; standard-library fallback otherwise |
 | Music: `music_chord_analysis` | music21 | Note spelling and chord analysis |
 | Computer Science: `sql_static_analysis` | SQLGlot | SQL dialect parsing and AST inspection |
 
