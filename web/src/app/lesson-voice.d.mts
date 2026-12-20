@@ -30,8 +30,3 @@ export function createLessonSpeechController(
   callbacks?: LessonSpeechCallbacks,
 ): LessonSpeechController;
 
-export function spokenTextProgress(
-  event: { charIndex?: number; charLength?: number } | null | undefined,
-  text: string,
-  current?: number,
-): number;
