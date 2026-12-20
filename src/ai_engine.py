@@ -755,8 +755,11 @@ Return strictly valid JSON matching this schema:
         steps, graphs = [], 0
         for raw_step in lesson["steps"]:
             normalized = AIEngine._normalize_step(raw_step, graphs)
+            # Do not silently drop a malformed narration/board pair: doing so
+            # can remove an explanation while allowing the remaining lesson
+            # to pass the minimum-step threshold.
             if normalized is None:
-                continue
+                return None
             step_out, graphs = normalized
             steps.append(step_out)
         if len(steps) < _MIN_STEPS:
