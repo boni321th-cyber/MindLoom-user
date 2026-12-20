@@ -2,6 +2,7 @@
 import unittest
 
 from src.engines.lesson_quality_gate import is_usable_generated_lesson
+from src.ai_engine import AIEngine
 
 
 def valid_lesson():
@@ -51,6 +52,20 @@ class LessonQualityGateTests(unittest.TestCase):
         self.assertFalse(is_usable_generated_lesson(lesson))
         lesson = valid_lesson()
         lesson["steps"][0]["draw"] = {"type": "html", "content": "script"}
+        self.assertFalse(is_usable_generated_lesson(lesson))
+
+    def test_ai_engine_returns_empty_failure_payload_without_provider(self):
+        engine = AIEngine.__new__(AIEngine)
+        engine.client = None
+        result = engine.generate_lesson("mathematics", "Explain a real question")
+        self.assertEqual(result["_model"], "fallback")
+        self.assertEqual(result["_reason"], "generation_failed")
+        self.assertEqual(result["steps"], [])
+        self.assertFalse(is_usable_generated_lesson(result))
+
+    def test_rejects_unhashable_board_type(self):
+        lesson = valid_lesson()
+        lesson["steps"][0]["draw"]["type"] = {"unexpected": "object"}
         self.assertFalse(is_usable_generated_lesson(lesson))
 
 
