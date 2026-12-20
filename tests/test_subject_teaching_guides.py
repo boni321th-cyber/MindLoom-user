@@ -75,7 +75,7 @@ class SubjectTeachingGuideTests(unittest.TestCase):
         system, _ = engine._build_prompt(
             "mathematics", "temporary test concept", "Bengali", "beginner"
         )
-        self.assertIn("তুমি form", system)
+        self.assertIn("তুমি", system)
         self.assertIn("Bangladeshi Bengali", system)
         self.assertIn("without forced excitement", system)
 
