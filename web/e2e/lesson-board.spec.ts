@@ -99,3 +99,47 @@ test("browser speech boundary highlights the matching visible caption while boar
   await page.getByRole("button", { name: "চালিয়ে যাও" }).click();
   await expect(page.getByRole("status")).toHaveText("শোনা হচ্ছে…");
 });
+
+
+test("audio-element time updates advance the visible spoken caption in Chromium", async ({ page }) => {
+  await page.addInitScript(() => {
+    class FakeAudio {
+      src: string;
+      duration = 10;
+      currentTime = 0;
+      paused = true;
+      playbackRate = 1;
+      onplay?: () => void;
+      ontimeupdate?: () => void;
+      onended?: () => void;
+      onerror?: () => void;
+      constructor(src: string) {
+        this.src = src;
+        (window as unknown as { __mindloomAudio: FakeAudio }).__mindloomAudio = this;
+      }
+      play() { this.paused = false; this.onplay?.(); return Promise.resolve(); }
+      pause() { this.paused = true; }
+    }
+    Object.defineProperty(window, "Audio", { configurable: true, value: FakeAudio });
+  });
+  await page.route("**/api/lesson", async (route) => {
+    const audioLesson = structuredClone(lessonFixture);
+    audioLesson.lesson.steps[0].audio = "c2lsZW50LW1wMw==";
+    audioLesson.lesson.steps[0].audio_mime = "audio/mpeg";
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(audioLesson) });
+  });
+  await page.goto("/");
+  await page.getByLabel("তোমার প্রশ্ন").fill("বল ও ত্বরণ");
+  await page.getByRole("button", { name: "শেখা শুরু করো" }).click();
+  await page.getByRole("button", { name: "এই ধাপ শুনুন" }).click();
+  await expect(page.getByRole("status")).toHaveText("শোনা হচ্ছে…");
+  await page.evaluate(() => {
+    const audio = (window as unknown as { __mindloomAudio: { currentTime: number; ontimeupdate?: () => void } }).__mindloomAudio;
+    audio.currentTime = 5;
+    audio.ontimeupdate?.();
+  });
+  const highlighted = await page.locator(".spoken-completed").textContent();
+  expect(highlighted?.length).toBeGreaterThan(0);
+  expect(highlighted?.length).toBeLessThan(lessonFixture.lesson.steps[0].say.length);
+  await expect(page.locator(".board")).toHaveText("F = ma");
+});
