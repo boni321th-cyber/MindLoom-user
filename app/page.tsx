@@ -669,7 +669,7 @@ export default function Home() {
         <footer className="chat-footer">
           <form className="composer" onSubmit={ask}>
             {followUpContext && <div className="context-chip"><span>বর্তমান ক্লাসের নির্বাচিত অংশ নিয়ে প্রশ্ন · {session && lesson?.session ? "কথোপকথন সংরক্ষিত হবে" : "Guest mode: কথোপকথন সংরক্ষিত হবে না"}</span><button type="button" onClick={() => setFollowUpContext(null)}>প্রসঙ্গ বাদ দাও</button></div>}
-            <textarea id="question" maxLength={6000} value={question}
+            <textarea id="question" maxLength={conversationId || (followUpContext && session && lesson?.session) ? 3000 : 6000} value={question}
               onChange={(event) => setQuestion(event.target.value)}
               placeholder="এখানে বার্তা লিখুন…"
               aria-label="বার্তা লিখুন"
