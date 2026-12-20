@@ -62,6 +62,7 @@ export default function Home() {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const pausedRef = useRef(false);
   const pendingAdvanceRef = useRef(false);
   const [visibleChars, setVisibleChars] = useState(0);
@@ -215,15 +216,17 @@ export default function Home() {
     const advance = () => {
       if (pausedRef.current) return;
       pendingAdvanceRef.current = false;
-      if (step >= total - 1) setPlaying(false);
-      else setStep(step + 1);
+      if (step >= total - 1) {
+        if (streaming) pendingAdvanceRef.current = true;
+        else setPlaying(false);
+      } else setStep(step + 1);
     };
     if (writingDelay > 0) {
       const timer = globalThis.setTimeout(advance, writingDelay);
       return () => globalThis.clearTimeout(timer);
     }
     advance();
-  }, [paused, playing, step, total, current?.say, current?.draw?.content, current?.draw?.expression, speed, visibleChars]);
+  }, [paused, playing, step, total, streaming, current?.say, current?.draw?.content, current?.draw?.expression, speed, visibleChars]);
 
   useEffect(() => {
     if (!playing || !current?.say) return;
@@ -236,8 +239,10 @@ export default function Home() {
         pendingAdvanceRef.current = true;
         return;
       }
-      if (step >= total - 1) setPlaying(false);
-      else setStep(step + 1);
+      if (step >= total - 1) {
+        if (streaming) pendingAdvanceRef.current = true;
+        else setPlaying(false);
+      } else setStep(step + 1);
     };
     const finishStep = () => {
       if (cancelled) return;
@@ -359,31 +364,117 @@ export default function Home() {
 
   async function startLesson(questionText: string, context?: { say: string; draw: string } | null) {
     if (!questionText.trim() || busy) return;
-    // Guest lessons are public and are not attached to a student profile.
     setChatOpen(false);
-    // Keep the current board visible while a clarification/new lesson is being generated.
-    // Replace it only after the API returns a usable lesson, so a failed request never
-    // destroys the learner's current place in the class.
-    setBusy(true); setError(""); setPlaying(false); setPaused(false);
+    setBusy(true); setError(""); setPlaying(false); setPaused(false); setStreaming(true);
+    setQuiz([]); setFeedback(null);
+    let receivedSteps: LessonStep[] = [];
+    let route: Lesson["route"] = undefined;
+    let finished = false;
     try {
       const token = session?.access_token;
-      const response = await fetch(apiUrl("/api/lesson"), {
+      const response = await fetch(apiUrl("/api/lesson/stream"), {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+        },
         body: JSON.stringify({ question: context
-          ? `শিক্ষার্থীর বর্তমান পাঠের নির্দিষ্ট অংশ:\n${context.say.slice(0, 2200)}\n${context.draw ? `বোর্ডে লেখা:\n${context.draw.slice(0, 700)}\n` : ""}শিক্ষার্থীর নতুন প্রশ্ন/অনুরোধ:\n${questionText.trim().slice(0, 1800)}\n\nশুধু এই নির্দিষ্ট ধারণাটির উত্তর দাও। আগের পুরো ক্লাস আবার শুরু করবে না। প্রয়োজন হলে একেবারে সহজ ভিত্তি থেকে বোঝাও, তারপর নতুন একটি ছোট উদাহরণ দাও।` : questionText.trim(), subject: selectedSubject }),
+          ? "শিক্ষার্থীর বর্তমান পাঠের নির্দিষ্ট অংশ:\n" + context.say.slice(0, 2200) +
+            "\n" + (context.draw ? "বোর্ডে লেখা:\n" + context.draw.slice(0, 700) + "\n" : "") +
+            "শিক্ষার্থীর নতুন প্রশ্ন/অনুরোধ:\n" + questionText.trim().slice(0, 1800) +
+            "\n\nশুধু এই নির্দিষ্ট ধারণাটির উত্তর দাও। আগের পুরো ক্লাস আবার শুরু করবে না। প্রয়োজন হলে একেবারে সহজ ভিত্তি থেকে বোঝাও, তারপর নতুন একটি ছোট উদাহরণ দাও."
+          : questionText.trim(), subject: selectedSubject }),
       });
-      const data: Lesson = await response.json();
-      if (!response.ok || !data.ok || !data.lesson?.steps?.length) {
-        const detail = typeof data.detail === "string" ? data.detail : data.detail?.message;
-        throw new Error(detail || data.error || "পাঠ তৈরি করা যায়নি");
+      if (!response.ok || !response.body) {
+        const data = await response.json().catch(() => null);
+        const detail = data && typeof data === "object"
+          ? (data as Record<string, unknown>).detail
+          : null;
+        throw new Error(typeof detail === "string" ? detail : "পাঠ তৈরি করা যায়নি।");
       }
-      setLesson(data); setStep(0); setQuiz([]); setFeedback(null); setPaused(false); setPlaying(true); setFollowUpContext(null); setReflectionOpen(false); setReflectionText("");
-      setConversationId(null); setConversationMessages([]); setConversationBaseLesson(null); pendingConversationMessageRef.current = null;
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      const handleEvent = (frame: string) => {
+        let eventName = "message";
+        let dataText = "";
+        for (const line of frame.split(/\r?\n/)) {
+          if (line.startsWith("event:")) eventName = line.slice(6).trim();
+          else if (line.startsWith("data:")) dataText += line.slice(5).trim();
+        }
+        if (!dataText) return;
+        const payload = JSON.parse(dataText) as Record<string, unknown>;
+        if (eventName === "meta") {
+          route = payload.route as Lesson["route"];
+          return;
+        }
+        if (eventName === "step") {
+          const stepData = payload.step as LessonStep | undefined;
+          if (!stepData || typeof stepData.say !== "string" || !stepData.say.trim()) {
+            throw new Error("শিক্ষকের পাঠের একটি ধাপ সঠিকভাবে তৈরি হয়নি।");
+          }
+          receivedSteps = [...receivedSteps, stepData];
+          setLesson({
+            ok: true,
+            route,
+            lesson: { title: "", steps: receivedSteps },
+          });
+          if (receivedSteps.length === 1) {
+            setStep(0); setPaused(false); setPlaying(true);
+            setFollowUpContext(null); setReflectionOpen(false); setReflectionText("");
+            setConversationId(null); setConversationMessages([]);
+            setConversationBaseLesson(null); pendingConversationMessageRef.current = null;
+          }
+          return;
+        }
+        if (eventName === "done") {
+          const lessonMeta = payload.lesson as { title?: string } | undefined;
+          const finalLesson: Lesson = {
+            ...(payload as unknown as Lesson),
+            ok: true,
+            route: (payload.route as Lesson["route"]) || route,
+            lesson: { title: lessonMeta?.title || "", steps: receivedSteps },
+          };
+          setLesson(finalLesson);
+          finished = true;
+          setStreaming(false);
+          return;
+        }
+        if (eventName === "error") {
+          const detail = payload.detail;
+          throw new Error(typeof detail === "string" ? detail : "পাঠ তৈরি করা যায়নি।");
+        }
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let boundary = buffer.indexOf("\n\n");
+        while (boundary >= 0) {
+          const frame = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+          handleEvent(frame);
+          boundary = buffer.indexOf("\n\n");
+        }
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) handleEvent(buffer);
+      if (!finished || receivedSteps.length < 3) {
+        throw new Error("পাঠ সম্পূর্ণভাবে তৈরি হয়নি। আবার চেষ্টা করো।");
+      }
+      setQuiz([]); setFeedback(null); setPaused(false);
       if (token) await load(token);
     } catch (e) {
+      setStreaming(false);
+      setPlaying(false);
       setError(e instanceof Error ? e.message : "সংযোগ সমস্যা");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+      setStreaming(false);
+    }
   }
 
   async function ensureLessonConversation(): Promise<string> {
