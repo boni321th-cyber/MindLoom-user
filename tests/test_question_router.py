@@ -104,12 +104,12 @@ class QuestionRouterTests(unittest.TestCase):
             '{"subject":"english","intent":"explain","topic":"Pronounce hello",'
             '"language":"Bengali","level":"beginner","clarification_needed":false,'
             '"clarification":"","expression":"","equation":"","graph_expression":"",'
-            '"engine_capability":"word_pronunciation","engine_payload":{"word":"hello"}}'
+            '"engine_capability":"word_pronunciation","engine_payload":{"words":["hello"]}}'
         )
         result = QuestionRouter(ai).understand("How do you pronounce the English word hello?")
         self.assertTrue(result["ok"])
         self.assertEqual(result["engine_capability"], "word_pronunciation")
-        self.assertEqual(result["engine_payload"], {"word": "hello"})
+        self.assertEqual(result["engine_payload"], {"words": ["hello"]})
 
     def test_routes_single_bangla_word_pronunciation_with_dialect(self):
         ai = FakeAI(
@@ -117,12 +117,12 @@ class QuestionRouterTests(unittest.TestCase):
             '"language":"Bengali","level":"beginner","clarification_needed":false,'
             '"clarification":"","expression":"","equation":"","graph_expression":"",'
             '"engine_capability":"word_pronunciation",'
-            '"engine_payload":{"word":"ভালো","dialect":"ben-Beng-east"}}'
+            '"engine_payload":{"words":["ভালো"],"dialect":"ben-Beng-east"}}'
         )
         result = QuestionRouter(ai).understand("বাংলা শব্দ ভালো-এর উচ্চারণ কী? Use ben-Beng-east dialect.")
         self.assertTrue(result["ok"])
         self.assertEqual(result["engine_capability"], "word_pronunciation")
-        self.assertEqual(result["engine_payload"]["word"], "ভালো")
+        self.assertEqual(result["engine_payload"]["words"], ["ভালো"])
         self.assertEqual(result["engine_payload"]["dialect"], "ben-Beng-east")
 
     def test_general_subject_uses_shared_global_ai_without_dedicated_engine(self):
