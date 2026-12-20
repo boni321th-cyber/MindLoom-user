@@ -302,8 +302,10 @@ export default function Home() {
     if (!questionText.trim() || busy) return;
     // Guest lessons are public and are not attached to a student profile.
     setChatOpen(false);
-    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false);
-    setQuiz([]); setFeedback(null);
+    // Keep the current board visible while a clarification/new lesson is being generated.
+    // Replace it only after the API returns a usable lesson, so a failed request never
+    // destroys the learner's current place in the class.
+    setBusy(true); setError(""); setPlaying(false); setPaused(false);
     try {
       const token = session?.access_token;
       const response = await fetch(apiUrl("/api/lesson"), {
@@ -317,7 +319,7 @@ export default function Home() {
         const detail = typeof data.detail === "string" ? data.detail : data.detail?.message;
         throw new Error(detail || data.error || "পাঠ তৈরি করা যায়নি");
       }
-      setLesson(data); setPaused(false); setPlaying(true); setFollowUpContext(null); setReflectionOpen(false); setReflectionText("");
+      setLesson(data); setStep(0); setQuiz([]); setFeedback(null); setPaused(false); setPlaying(true); setFollowUpContext(null); setReflectionOpen(false); setReflectionText("");
       if (token) await load(token);
     } catch (e) {
       setError(e instanceof Error ? e.message : "সংযোগ সমস্যা");
