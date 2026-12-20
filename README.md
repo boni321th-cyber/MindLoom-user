@@ -227,3 +227,8 @@ return HTTP 401 and are never silently treated as guest access. These rules
 are covered by mocked regression tests in `tests/test_vercel_api.py`; they
 do not replace a live Supabase account test or a live Groq lesson-generation
 test.
+
+
+## Frontend API compatibility
+
+The Next.js workspace uses `POST /api/lesson` with `general` as its default subject and loads signed-in progress from `GET /api/progress`. The Render API accepts `general` and `science` as global-engine subjects and provides a compatibility `GET /api/progress` response mapped from the roadmap, mastery, error-pattern and recommendation records. This keeps the deployed frontend and Render API contract aligned. Regression tests cover both global subject validation and the legacy progress response shape.
