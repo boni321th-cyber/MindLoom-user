@@ -72,6 +72,15 @@ EXTERNAL_REFERENCE: dict[tuple[str, str], str] = {
     ("geography", "planar_polygon_topology"): "Shapely/GEOS topology reference cases and independently calculated geometry",
     ("statistics", "one_sample_t_test"): "SciPy reference distribution values and independently calculated t-statistic/CI fixtures",
 }
+REFERENCE_SOURCES: dict[tuple[str, str], str] = {
+    ("biology", "dna_translation"): "NCBI Genetic Codes: https://www.ncbi.nlm.nih.gov/datasets/docs/v2/data-processing/taxonomy-processing/genetic-codes/",
+    ("chemistry", "molecule_analysis"): "NIST Chemistry WebBook ethanol + PubChem CID 702 + RDKit docs: https://webbook.nist.gov/cgi/cbook.cgi?ID=64175",
+    ("chemistry", "chemical_equilibrium"): "Cantera TP equilibrium tutorial and mechanism caveat: https://www.cantera.org/stable/userguide/python-tutorial.html",
+    ("astronomy", "celestial_coordinate_transform"): "Astropy ICRS/Galactic published coordinate example: https://docs.astropy.org/en/stable/coordinates/",
+    ("astronomy", "tle_satellite_observation"): "Skyfield archived ISS TLE and documented topocentric output: https://github.com/skyfielders/python-skyfield/blob/master/documentation/earth-satellites.rst",
+    ("astronomy", "kepler_orbital_period"): "Newtonian SI Kepler equation and T proportional to a^(3/2) invariant",
+    ("physics", "unit_conversion"): "Independent SI identity: 1 km = 1000 m; 1 h = 3600 s",
+}
 SOURCE_ONLY_CAPABILITIES = {"domain_query", "knowledge_search"}
 
 def collect_matrix() -> list[dict[str, Any]]:
@@ -93,7 +102,7 @@ def collect_matrix() -> list[dict[str, Any]]:
                 missing_tests = [name for name in evidence if not (ROOT / name).is_file()]
                 if missing_tests:
                     raise AssertionError(f"Missing oracle evidence files for {key}: {missing_tests}")
-                status, external = "independent_oracle_present", ""
+                status, external = "independent_oracle_present", REFERENCE_SOURCES.get(key, "")
             elif key in EXTERNAL_REFERENCE:
                 status, evidence, external = "external_reference_required", [], EXTERNAL_REFERENCE[key]
             else:
@@ -130,7 +139,7 @@ def render_markdown(matrix: list[dict[str, Any]]) -> str:
         "| Subject | Capability | Version | Verification | Existing test evidence / reference requirement |",
         "|---|---|---:|---|---|"])
     for row in matrix:
-        evidence = "; ".join(row["test_evidence"]) if row["test_evidence"] else row["external_reference"]
+        evidence = "; ".join(row["test_evidence"] + ([row["external_reference"]] if row["external_reference"] else [])) or row["external_reference"]
         lines.append(f"| {row['subject']} | {row['capability_id']} | {row['version']} | {labels[row['verification_status']]} | {evidence} |")
     lines.extend(["", "## Interpretation and limits", "",
         "- Independent-oracle status means an existing test asserts a separate known value, invariant, or property. It does not certify every input range or model assumption.",
