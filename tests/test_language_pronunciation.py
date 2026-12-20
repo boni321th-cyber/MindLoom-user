@@ -2,7 +2,7 @@ import unittest
 from importlib.util import find_spec
 
 from src.engines.english_engine import _arpabet_to_ipa, _word_pronunciation as english_pronunciation
-from src.engines.bangla_engine import _word_pronunciation as bangla_pronunciation
+from src.engines.bangla_engine import _word_pronunciation as bangla_pronunciation\nfrom src.engines.global_core import GlobalCore
 
 
 class EnglishPronunciationTests(unittest.TestCase):
@@ -25,6 +25,13 @@ class EnglishPronunciationTests(unittest.TestCase):
             "pˈɝmɪt",
         )
 
+    @unittest.skipUnless(find_spec("pronouncing"), "optional pronouncing package not installed")
+    def test_global_core_executes_the_registered_english_pronunciation_capability(self):
+        result = GlobalCore().route("english", "word_pronunciation", {"word": "hello"})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["result"]["pronunciations"][0]["ipa"], "/həˈloʊ/")
+
+
     def test_dictionary_lookup_rejects_phrases_and_unknown_words_without_guessing(self):
         self.assertEqual(
             english_pronunciation({"word": "hello world"})["error"],
@@ -45,6 +52,13 @@ class BanglaPronunciationTests(unittest.TestCase):
         self.assertTrue(result["ipa"].startswith("/") and result["ipa"].endswith("/"))
         self.assertNotEqual(result["ipa"].strip("/"), "বাংলা")
         self.assertIn("Not an audio-verified pronunciation", result["limitation"])
+
+    @unittest.skipUnless(find_spec("epitran"), "optional epitran package not installed")
+    def test_global_core_executes_the_registered_bangla_pronunciation_capability(self):
+        result = GlobalCore().route("bangla", "word_pronunciation", {"word": "বাংলা"})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["result"]["dialect_code"], "ben-Beng-east")
+
 
     def test_bangla_pronunciation_rejects_phrases_and_non_bangla_input(self):
         self.assertEqual(
