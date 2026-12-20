@@ -7,8 +7,9 @@ declare module "lesson-voice" {
     speak(step: unknown, options?: {
       rate?: number;
       onEnd?: () => void;
-      onBoundary?: (event: SpeechSynthesisEvent) => void;
+      onBoundary?: (event: SpeechSynthesisEvent | { charIndex: number; charLength?: number }) => void;
     }): void;
+    setRate(rate: number): void;
     pause(): void;
     resume(): void;
     dispose(): void;
