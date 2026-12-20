@@ -2350,3 +2350,11 @@ This improves synchronization within each validated lesson step. It does not yet
 - Playback speed now uses a direct, bounded rate (0.8×–1.1×) instead of the previous inverted mapping that made the normal setting substantially slower than normal. The selected rate also applies to active MP3 playback.
 - edge-tts is included in the API runtime dependencies; the heavier Whisper/audio-worker stack remains optional and is not installed for this feature.
 - Regression coverage checks audio-first selection, pause/resume, progress callbacks, and the SSE audio payload. CI does not prove live Edge TTS availability, naturalness, or pronunciation quality on every device; listening QA is still required.
+
+ 
+## Follow-up lesson narration parity (2026-12-20)
+
+- Authenticated conversation follow-up lessons now receive the same Edge TTS neural audio as the initial streamed lesson before they are returned to the teaching board. The existing client already uses the shared audio-first speech controller for every lesson step.
+- Audio is attached only to the API response; the saved assistant message and lesson JSON remain text/board data, avoiding MP3 base64 payload growth in persistent conversation storage. Idempotent replays regenerate narration through the existing content-addressed voice cache.
+- TTS preparation runs in the thread pool so synchronous provider/cache work does not block the FastAPI event loop. If neural audio is unavailable, the existing browser speech fallback remains available.
+- Added a regression test for transient audio attachment and immutability of the saved lesson. This does not measure Bengali pronunciation quality; real-device listening QA is still required.
