@@ -502,7 +502,7 @@ export default function Home() {
   async function sendOwnExplanation() {
     const explanation = reflectionText.trim();
     if (!explanation || busy) return;
-    const request = `আমি এই পাঠের বিষয়টি নিজের ভাষায় এভাবে বুঝেছি:\n“${explanation.slice(0, 3000)}”\n\nআমার ব্যাখ্যাটি মনোযোগ দিয়ে যাচাই করো। যা সঠিক তা স্বীকার করো, কোথাও ভুল বা অসম্পূর্ণ থাকলে কোমলভাবে ঠিক করে দাও। নম্বর, গ্রেড বা বাধ্যতামূলক পরীক্ষা দেবে না। স্বাভাবিক শিক্ষকের মতো সংক্ষিপ্তভাবে প্রতিক্রিয়া দিয়ে প্রয়োজন হলে একটি পরিষ্কার উদাহরণ দাও।`;
+    const request = `আমি এই পাঠের বিষয়টি নিজের ভাষায় এভাবে বুঝেছি:\n“${explanation.slice(0, 2600)}”\n\nআমার ব্যাখ্যাটি মনোযোগ দিয়ে যাচাই করো। যা সঠিক তা স্বীকার করো, কোথাও ভুল বা অসম্পূর্ণ থাকলে কোমলভাবে ঠিক করে দাও। নম্বর, গ্রেড বা বাধ্যতামূলক পরীক্ষা দেবে না। স্বাভাবিক শিক্ষকের মতো সংক্ষিপ্তভাবে প্রতিক্রিয়া দিয়ে প্রয়োজন হলে একটি পরিষ্কার উদাহরণ দাও।`;
     setReflectionOpen(false);
     if (session && lesson?.session) await sendConversationMessage(request, null);
     else await startLesson(request);
