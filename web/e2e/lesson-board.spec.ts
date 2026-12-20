@@ -124,8 +124,9 @@ test("audio-element time updates advance the visible spoken caption in Chromium"
   });
   await page.route("**/api/lesson", async (route) => {
     const audioLesson = structuredClone(lessonFixture);
-    audioLesson.lesson.steps[0].audio = "c2lsZW50LW1wMw==";
-    audioLesson.lesson.steps[0].audio_mime = "audio/mpeg";
+    const firstStep = audioLesson.lesson.steps[0] as typeof audioLesson.lesson.steps[number] & { audio?: string; audio_mime?: string };
+    firstStep.audio = "c2lsZW50LW1wMw==";
+    firstStep.audio_mime = "audio/mpeg";
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(audioLesson) });
   });
   await page.goto("/");
