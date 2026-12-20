@@ -380,7 +380,7 @@ class EngineOutputValidatorTests(unittest.TestCase):
         self.assertEqual(self.validator.validate("largest_remainder_allocation",
             tie_output, tie_inputs)["release_decision"], "ready_with_checks")
         tampered = dict(output, results=[dict(row) for row in output["results"]])
-        tampered["results"][0]["seats"] = 3
+        tampered["results"][0]["seats"] = 4
         self.assertEqual(self.validator.validate("largest_remainder_allocation",
             tampered, inputs)["release_decision"], "blocked_invalid_output")
 
