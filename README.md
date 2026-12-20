@@ -2457,3 +2457,36 @@ These are deterministic property tests of selected computational capabilities, n
 ### Electronics capability-contract defect found by the independent suite
 
 The first CI execution exposed a real execution-path mismatch: `ohms_law` correctly calculates one missing value from the other two inside its handler, but its declared `required_fields` listed all three values. The shared engine rejected the request before the handler could run. The capability declaration now leaves the field list empty and delegates the exact-two-values rule to the existing handler validation. The independent Ohm's-law identity test exercises the public engine path, so it will catch this regression. The first failing CI run is retained as evidence; only a subsequent successful run can validate the correction.
+
+
+## Independent subject oracles and real-browser lesson verification (2026-12-20)
+
+### Additional independent domain properties
+
+Expanded tests/test_independent_domain_invariants.py beyond the first Biology/Chemistry/Economics/Geography/Physics/Electronics/Astronomy batch. Additional checks independently verify:
+
+- Accounting & Finance: annual and monthly straight-line depreciation conserve the depreciable amount across the asset life.
+- Arts & Design: WCAG contrast symmetry, identical-colour ratio and the black/white 21:1 reference.
+- Business & Management: NPV and each discounted period cash flow against an independently calculated present-value sum.
+- Engineering: simply supported central-load reaction balance, bending-moment formula, linear load/deflection scaling, and thermal-expansion linearity.
+- History: elapsed versus inclusive calendar-day arithmetic across a leap-year boundary.
+- Law: citation field completeness rejects a record with no citation identifier, without asserting legal validity.
+- Political Science: D'Hondt and Hamilton seat allocations conserve the specified total seats.
+- Psychology: population z-scores have zero mean and unit population variance, and remain invariant under positive affine transformation.
+- Sociology & Anthropology: uniform Shannon entropy/effective category count, zero-entropy concentration, known Gini value and scale invariance.
+- ICT: base-conversion round trip preserves the exact integer.
+- Music: a 12-semitone MIDI interval doubles frequency and preserves octave note names.
+
+These tests call the public subject-engine capability path and compare results to separate formulas/known mathematical properties. They do not seed production topics or prove source-grounded factual knowledge.
+
+### Browser-visible narration synchronization
+
+A source audit found that the lesson page's speech controller already emitted boundary positions, but the React page did not subscribe to them. Consequently, the visible spoken text stayed static while audio/speech played. The page now consumes boundary events through spokenTextProgress, highlights the spoken portion of the caption, resets progress when stopping/changing steps, and completes the caption on natural narration end.
+
+Added Playwright Chromium tests under web/e2e/lesson-board.spec.ts for:
+- lesson board and narration pairing across step navigation;
+- narrow 360px viewport with no horizontal page overflow;
+- browser speech boundary events updating the visible caption while board content remains present;
+- pause/resume state in the browser UI.
+
+CI now installs Chromium and runs npm run test:e2e before the Next.js production build. The speech engine is stubbed at the browser boundary in the synchronization test, so this verifies browser event wiring and UI behavior, not the availability or naturalness of a physical device's Bengali voice. Human listening, real provider MP3 playback, tablet/phone hardware, and broader cross-browser coverage remain separate QA.
