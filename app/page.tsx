@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, revealSegmentText, revealedWriteUnits } from "./lesson-audio.mjs";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, indexTeachingBoundaries, revealSegmentText, revealedWriteUnits } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
@@ -157,23 +157,33 @@ export default function Home() {
       if (!audio || cancelled || audio.paused || audio.ended) return;
       const boundaries = wordBoundariesRef.current;
       const ranges = stepRangesRef.current;
-      const next = activeStepAtTime(ranges, boundaries, audio.currentTime);
+      const segment = alignmentCompleteRef.current
+        ? activeSegmentAtTime(segmentsRef.current, audio.currentTime)
+        : null;
+      const next = segment?.stepIndex ?? activeStepAtTime(ranges, boundaries, audio.currentTime);
       const range = ranges[next];
       if (range) {
         if (activeStepRef.current !== next) { activeStepRef.current = next; setStep(next); }
         if (alignmentCompleteRef.current) {
-          const segment = activeSegmentAtTime(segmentsRef.current, boundaries, audio.currentTime);
-          const visible = segment ? revealSegmentText(segment, boundaries, audio.currentTime) : "";
+          const visible = segment ? revealSegmentText(segment, audio.currentTime) : "";
           activeSegmentTextRef.current = segment?.text || "";
           activeWriteRef.current = segment?.write || "";
           setRevealedSay((previous) => previous === visible ? previous : visible);
-          setRevealedBoardUnits(revealedWriteUnits(segmentsRef.current, boundaries, audio.currentTime, next));
+          const visibleUnits = revealedWriteUnits(segmentsRef.current, audio.currentTime, next);
+          setRevealedBoardUnits((previous) =>
+            previous.length === visibleUnits.length && previous.every((value, index) => value === visibleUnits[index])
+              ? previous : visibleUnits
+          );
         } else {
           activeSegmentTextRef.current = "";
           activeWriteRef.current = "";
           setRevealedSay("");
           const stepSequence = steps[next]?.sequence;
-          setRevealedBoardUnits(Array.isArray(stepSequence) ? stepSequence.map((unit) => unit.write) : []);
+          const visibleUnits = Array.isArray(stepSequence) ? stepSequence.map((unit) => unit.write) : [];
+          setRevealedBoardUnits((previous) =>
+            previous.length === visibleUnits.length && previous.every((value, index) => value === visibleUnits[index])
+              ? previous : visibleUnits
+          );
         }
       }
       animationFrameRef.current = window.requestAnimationFrame(sync);
@@ -206,6 +216,7 @@ export default function Home() {
       audioRef.current = audio; audioUrlRef.current = objectUrl;
       wordBoundariesRef.current = Array.isArray(data.word_boundaries) ? data.word_boundaries : [];
       alignmentCompleteRef.current = Boolean(data.alignment_complete);
+      segmentsRef.current = indexTeachingBoundaries(timeline.segments, wordBoundariesRef.current);
       activeStepRef.current = 0;
       audio.onplay = () => {
         setPlaying(true); setPaused(false);
