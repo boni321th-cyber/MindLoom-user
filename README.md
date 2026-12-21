@@ -1104,3 +1104,8 @@ The lesson API now passes the generated task plan into the execution orchestrato
 ### Autonomous teaching system blueprint
 
 The research-backed architecture, bounded Observe–Interpret–Plan–Authorize–Execute–Verify–Teach–Evaluate loop, security boundaries, memory separation, evaluation requirements and staged roadmap are documented in [docs/AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md](docs/AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md). The blueprint distinguishes implemented code from proposed work and does not claim full autonomy.
+
+
+### Latest CI status for manifest-bound planning
+
+Actions run #2353 on the prior code head passed `web-build` but `unit-tests` found two legacy-route compatibility errors (missing intent with an explicit numeric expression). The planner/orchestrator fallback was corrected and a regression test added on the current head; that correction has not yet received a new CI result. Do not treat the previous unit-test run as passing.
