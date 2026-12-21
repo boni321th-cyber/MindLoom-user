@@ -202,6 +202,9 @@ For every batch:
 
 ## 10. Known baseline gaps from the current audit
 
+- `GlobalCore.capability_manifest(subject)` now inspects one subject on demand and deliberately does not populate the runtime `_instances` cache. It instantiates a temporary subject engine to read its declarations; capability handlers remain lazy. This is a safe discovery seam, not yet a complete 25-engine aggregate manifest, and module-import side effects/performance still require measurement.
+- Router contract generation, planner manifest binding, fail-closed route enforcement, and orchestrator timeout/budget/retry enforcement remain unimplemented. The new manifest-discovery regression tests have been added but must run in CI before this slice is considered verified.
+
 - `question_router.py` contains a large hand-maintained `_ENGINE_CONTRACTS` map separate from subject-engine declarations.
 - `DemandDrivenSubjectEngine.capability_manifest()` now exposes declared required field names alongside capability ID, state, version and description. It still does not expose full typed schemas, risk, dependencies, budget, or verification evidence.
 - `EngineRegistry` currently describes shared arithmetic, symbolic mathematics, and graph tools; it does not represent all subject-engine capabilities.
