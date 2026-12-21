@@ -60,11 +60,11 @@ class VoiceEngine:
     @staticmethod
     def _normalise_word(value):
         value=unicodedata.normalize("NFKC",str(value or "")).casefold()
-        return re.sub(r"[^\\w]+","",value,flags=re.UNICODE)
+        return re.sub(r"[^\w]+","",value,flags=re.UNICODE)
     @classmethod
     def _map_word_boundaries(cls,source_text,boundaries):
         """Map provider word events to exact source spans; never invent missing spans."""
-        tokens=list(re.finditer(r"\\S+",source_text,flags=re.UNICODE))
+        tokens=list(re.finditer(r"\S+",source_text,flags=re.UNICODE))
         cursor=0; mapped=[]; matched=set()
         for boundary in boundaries:
             word=cls._normalise_word(boundary.get("text","")); found=None
