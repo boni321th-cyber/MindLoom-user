@@ -1023,3 +1023,8 @@ MindLoom allows visitors to generate AI lessons without creating an account or s
 ## API error and lesson output rendering
 
 The workspace treats API error details as structured data: validation-error arrays are converted into readable field messages instead of JavaScript's `[object Object]`. Lesson step narration and drawing fields are normalized to displayable text before rendering and speech synthesis, preventing structured model output from leaking into the UI as an object string.
+
+
+## Evidence-gated assessment diagnosis
+
+Assessment submissions use a conservative, topic-independent evidence gate documented in [Cross-subject diagnostic reasoning](docs/CROSS_SUBJECT_DIAGNOSTIC_REASONING.md). A single incorrect answer remains unresolved and requests a discriminating probe; it is not stored or presented as a learner misconception. This is a provisional response label only, not a final diagnosis or mastery proof.
