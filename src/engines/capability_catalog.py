@@ -20,11 +20,12 @@ CATALOG_SCHEMA_VERSION = "1.0"
 
 
 @lru_cache(maxsize=25)
-def _subject_declarations(subject: str) -> tuple[str, tuple[dict[str, Any], ...]]:
-    """Cache declarations per subject; never instantiate all subject engines."""
+def _subject_declarations(subject: str) -> tuple[str, str, tuple[dict[str, Any], ...]]:
+    """Cache one subject's declarations and canonical alias resolution."""
     result = GlobalCore().capability_manifest(subject)
     if not result.get("ok"):
         raise KeyError(subject)
+    canonical_subject = str(result.get("subject") or subject)
     rows = []
     for item in result.get("capabilities", []):
         if not isinstance(item, dict):
@@ -34,10 +35,10 @@ def _subject_declarations(subject: str) -> tuple[str, tuple[dict[str, Any], ...]
             continue
         required = item.get("required_fields", [])
         rows.append({
-            "id": f"{subject}:{capability_id}",
+            "id": f"{canonical_subject}:{capability_id}",
             "name": capability_id,
             "scope": "subject",
-            "subject": subject,
+            "subject": canonical_subject,
             "version": str(item.get("version") or "unknown"),
             "description": str(item.get("description") or ""),
             "state": str(item.get("state") or "declared"),
@@ -57,7 +58,7 @@ def _subject_declarations(subject: str) -> tuple[str, tuple[dict[str, Any], ...]
             "source": "subject_engine.capability_manifest",
         })
     version = str(result.get("engine_version") or "unknown")
-    return version, tuple(rows)
+    return canonical_subject, version, tuple(rows)
 
 
 @lru_cache(maxsize=1)
@@ -115,14 +116,12 @@ def capability_catalog(subject: str, *, include_shared: bool = True) -> dict[str
     engine_version = "global-ai"
     subject_rows: tuple[dict[str, Any], ...] = ()
 
-    # Resolve aliases through the same subject declaration path used at runtime.
-    declaration = core.capability_manifest(selected)
-    if declaration.get("ok"):
-        canonical_subject = str(declaration.get("subject") or selected)
-        engine_version, subject_rows = _subject_declarations(canonical_subject)
-    elif selected not in core.global_ai_subjects:
-        return {"ok": False, "status": "unknown_subject", "subject": selected,
-                "supported_subjects": list(core.subjects) + list(core.global_ai_subjects)}
+    if selected not in core.global_ai_subjects:
+        try:
+            canonical_subject, engine_version, subject_rows = _subject_declarations(selected)
+        except KeyError:
+            return {"ok": False, "status": "unknown_subject", "subject": selected,
+                    "supported_subjects": list(core.subjects) + list(core.global_ai_subjects)}
 
     rows = deepcopy(list(subject_rows))
     if include_shared:
