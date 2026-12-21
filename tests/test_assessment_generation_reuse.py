@@ -9,8 +9,15 @@ USER = {"id": "11111111-1111-1111-1111-111111111111"}
 SESSION_ID = "22222222-2222-2222-2222-222222222222"
 SESSION = {
     "id": SESSION_ID, "subject": "physics", "topic_key": "newton-laws",
-    "topic_title": "Newton's laws", "level": "beginner",
-    "lesson_content": {"title": "Newton", "steps": [{"say": "Force changes motion."}]},
+    "topic_title": "Newton's laws", "level": "beginner", "status": "completed",
+    "lesson_content": {
+        "title": "Newton",
+        "steps": [
+            {"say": "A force can change an object's motion.", "draw": {"type": "text", "content": "Force → change in motion"}},
+            {"say": "The net force determines the acceleration.", "draw": {"type": "text", "content": "F_net = ma"}},
+            {"say": "If the net force is zero, velocity stays constant.", "draw": {"type": "text", "content": "F_net = 0  ⇒  a = 0"}},
+        ],
+    },
 }
 USAGE = {"plan": "free", "action": "assessments", "allowed": True}
 
