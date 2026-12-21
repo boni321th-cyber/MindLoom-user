@@ -1068,3 +1068,9 @@ and README updates containing only verified facts.
 ### On-demand subject capability manifest discovery
 
 `GlobalCore.capability_manifest(subject)` now inspects one registered subject's declared capabilities on demand without adding that temporary manifest inspection instance to the runtime engine cache. Capability handlers remain lazy. This is an incremental discovery seam only: it does not yet provide a full aggregate manifest for all 25 engines, replace the router's duplicate contracts, bind planner plans to a manifest version, or enforce orchestrator budgets/timeouts/retries. Regression tests are present; CI execution is still required before claiming this change is verified.
+
+### Lesson board: progressive teaching and voice status
+
+The main Next.js lesson board now displays only the active teaching step instead of accumulating every previous step on the board. Playback advances only after the current narration finishes; words are revealed progressively using speech-boundary events with a timed fallback for browsers that do not emit reliable word boundaries. Pause/resume, speaking speed, and language-matched voice selection are handled separately. A mismatched browser voice is not silently used for Bangla. Mathematical expressions are typeset with KaTeX.
+
+**Known limitation:** the current narration still uses the browser/operating-system Speech Synthesis voice. Selecting a matching Bengali voice and preventing premature cancellation improves reliability, but does not guarantee natural teacher-like prosody or pronunciation on every device. A dedicated Bangladeshi Bangla TTS model remains a research candidate and must pass native-speaker listening tests, math/code-mixed pronunciation checks, latency/device benchmarks, and license review before production use. The UI/build has not yet been verified by CI for this change.
