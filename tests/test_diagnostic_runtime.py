@@ -41,7 +41,7 @@ class DiagnosticRuntimeTests(unittest.TestCase):
                         return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop",
                             message=SimpleNamespace(content=body))])
         result=generate_diagnostic_hypotheses(client=Client(),models=["test"],subject="mathematics",
-            engine_version="1",capabilities=[{"capability_id":"calc","required_fields":["x"],"version":"1"}],
+            engine_version="1",capabilities=[{"capability_id":"calc","required_fields":["x"],"diagnostic_safe":True,"version":"1"}],
             learner_item={"question":"q"},learner_response={"answer":"a"})
         self.assertFalse(result["ok"])
         self.assertEqual(result["status"],"no_valid_probe_proposals")
