@@ -44,7 +44,7 @@ def build_learner_context(subject: str, mastery_rows: list[dict[str, Any]] | Non
         key, code = _safe_label(row.get("skill_key")), _safe_label(row.get("error_code"), 32)
         if key and code and occurrences is not None and occurrences >= 2:
             recurring_errors.append({"skill": key, "pattern": code, "occurrences": min(int(occurrences), 10000)})
-    summary = {"subject": selected_subject, "revisit_gently": low_mastery[:5], "already_confident": already_confident[:5], "recurring_misconceptions": recurring_errors[:5]}
-    if not summary["revisit_gently"] and not summary["already_confident"] and not summary["recurring_misconceptions"]:
+    summary = {"subject": selected_subject, "revisit_gently": low_mastery[:5], "already_confident": already_confident[:5], "recurring_error_signals": recurring_errors[:5]}
+    if not summary["revisit_gently"] and not summary["already_confident"] and not summary["recurring_error_signals"]:
         return ""
     return json.dumps(summary, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
