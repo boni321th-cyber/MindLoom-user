@@ -34,7 +34,14 @@ class TaskPlanner:
             if isinstance(item, dict) and isinstance(item.get("id"), str)
         }
 
-        intent = str(route.get("intent") or "explain").strip().lower()
+        raw_intent = route.get("intent")
+        if raw_intent is None or not str(raw_intent).strip():
+            # Compatibility for validated legacy routes: an explicitly extracted
+            # numeric expression is a calculation request, not an explanation.
+            raw_intent = "calculate" if route.get("expression") else (
+                "solve" if route.get("equation") else "explain"
+            )
+        intent = str(raw_intent).strip().lower()
         if intent not in {
             "explain", "solve", "calculate", "prove", "compare",
             "analyze", "summarize", "translate", "create", "other",
