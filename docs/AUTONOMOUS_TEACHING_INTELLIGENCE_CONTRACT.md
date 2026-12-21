@@ -203,13 +203,13 @@ For every batch:
 ## 10. Known baseline gaps from the current audit
 
 - `GlobalCore.capability_manifest(subject)` now inspects one subject on demand and deliberately does not populate the runtime `_instances` cache. It instantiates a temporary subject engine to read its declarations; capability handlers remain lazy. This is a safe discovery seam, not yet a complete 25-engine aggregate manifest, and module-import side effects/performance still require measurement.
-- Router contract generation, planner manifest binding, fail-closed route enforcement, and orchestrator timeout/budget/retry enforcement remain unimplemented. The new manifest-discovery regression tests have been added but must run in CI before this slice is considered verified.
+- The router still has a duplicated `_ENGINE_CONTRACTS` map and `_ALLOWED_SUBJECTS` list. The planner now consumes the demand-driven catalogue and binds plans to its hash; the orchestrator rechecks that hash and rejects undeclared or route-mismatched plans. Aggregate budgets, per-capability timeouts, cancellation, and bounded retry classification remain unimplemented. Current CI run #2355 on head `5e59a3161e068989a546314c58f1797e5875ae16` passed `unit-tests` and `web-build`; `topic-benchmark` was skipped.
 
 - `question_router.py` contains a large hand-maintained `_ENGINE_CONTRACTS` map separate from subject-engine declarations.
 - `DemandDrivenSubjectEngine.capability_manifest()` now exposes declared required field names alongside capability ID, state, version and description. It still does not expose full typed schemas, risk, dependencies, budget, or verification evidence.
 - `EngineRegistry` currently describes shared arithmetic, symbolic mathematics, and graph tools; it does not represent all subject-engine capabilities.
-- `TaskPlanner` currently creates an advisory plan from route fields and does not bind it to a manifest snapshot.
-- `ExecutionOrchestrator` currently executes selected tools and validates output shape/release policy, but does not yet enforce a general plan budget, timeout, cancellation, or bounded retry policy.
+- `TaskPlanner` now discovers candidate names from the demand-driven catalogue, rejects undeclared requested capabilities, and binds plans to `manifest_hash` and `manifest_schema_version`. It still relies on route fields for intent/candidate selection and does not yet emit full dependency, risk, cost, timeout, or stop-condition plans.
+- `ExecutionOrchestrator` now accepts the planner's exact plan, rechecks subject/question/action/candidate consistency and the current manifest hash, and executes only the planned executable capabilities. It validates output shape/release policy. General aggregate budgets, per-tool deadlines, cancellation, retry classification, and durable checkpointing are still absent.
 - Current cross-subject execution tests demonstrate callable paths and input fixtures, not full factual expertise or independent correctness for every capability.
 - Current voice tests validate adapter/state contracts; they do not prove natural Bengali prosody or reliable word-level synchronization across real browsers.
 - Current learner analytics must not be described as a validated long-term mastery/retention model without evidence and a persistent-state/privacy review.
