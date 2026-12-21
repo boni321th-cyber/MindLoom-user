@@ -161,7 +161,7 @@ export default function Home() {
             .slice(range.start, range.end).trim();
         } else {
           const started = boundaries.some((item) =>
-            Number.isInteger(item.source_start) && item.source_start >= range.start &&
+            typeof item.source_start === "number" && Number.isInteger(item.source_start) && item.source_start >= range.start &&
             item.source_start < range.end && item.start <= audio!.currentTime + 0.12
           );
           if (started) visible = range.text;
@@ -352,7 +352,7 @@ export default function Home() {
     } else if (!playing && step > 0) {
       const range = stepRangesRef.current[step];
       const first = wordBoundariesRef.current.find((item) =>
-        range && Number.isInteger(item.source_start) &&
+        range && typeof item.source_start === "number" && Number.isInteger(item.source_start) &&
         item.source_start >= range.start && item.source_start < range.end
       );
       if (first) audio.currentTime = first.start;
@@ -373,7 +373,7 @@ export default function Home() {
       audio.pause();
       const range = stepRangesRef.current[next];
       const first = wordBoundariesRef.current.find((item) =>
-        range && Number.isInteger(item.source_start) &&
+        range && typeof item.source_start === "number" && Number.isInteger(item.source_start) &&
         item.source_start >= range.start && item.source_start < range.end
       );
       audio.currentTime = first ? first.start : 0;
@@ -382,9 +382,11 @@ export default function Home() {
   }
 
   function askAboutCurrentStep() {
-    setQuestion(`এই অংশটি বুঝিনি:\\n${currentSay || "এই ধাপটি"}\\n\\nআরও সহজভাবে, অন্য উদাহরণ দিয়ে বুঝিয়ে বলো।`);
+    setQuestion(`এই অংশটি বুঝিনি:\n${currentSay || "এই ধাপটি"}\n\nআরও সহজভাবে, অন্য উদাহরণ দিয়ে বুঝিয়ে বলো।`);
+    audioRef.current?.pause();
+    setPlaying(false);
+    setPaused(false);
     setChatOpen(true);
-    stopPlayback();
   }
 
   function boardMarkup(item: LessonStep) {
@@ -501,7 +503,7 @@ export default function Home() {
             <div className="chalkboard" aria-live="polite">
               <article className="board-line active-line">
                 <div className="line-body">
-                  {captionsEnabled && <p>{revealedSay}</p>}
+                  {captionsEnabled && <p>{playing ? revealedSay : currentSay}</p>}
                   {boardMarkup(current)}
                 </div>
               </article>
