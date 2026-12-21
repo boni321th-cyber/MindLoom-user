@@ -80,7 +80,9 @@ export default function Home() {
   const [revealedSay, setRevealedSay] = useState("");
   const [speed, setSpeed] = useState(2.2);
   const speedRef = useRef(speed);
+  const pausedRef = useRef(paused);
   speedRef.current = speed;
+  pausedRef.current = paused;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -169,6 +171,7 @@ export default function Home() {
         if (cancelled) return;
         setRevealedSay(words[0] || "");
         fallbackTimer = window.setInterval(() => {
+          if (pausedRef.current) return;
           if (revealedWords < words.length) {
             revealedWords += 1;
             setRevealedSay(words.slice(0, revealedWords).join(""));
