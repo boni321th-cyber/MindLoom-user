@@ -2600,3 +2600,8 @@ Use additional libraries whenever research demonstrates that they are needed to 
 All work must follow a research-first sequence: inspect the repository and runtime path, consult authoritative upstream documentation, map capabilities to implementations and independent oracles, document evidence and risks, then make the smallest safe change. Test the public engine/API path and failure modes. Report exact CI and browser/device verification status without overstating it. No merge or production deployment without explicit approval.
 
 The detailed research checklist, audit method, deliverables and acceptance criteria are maintained in [docs/RESEARCH_PROMPT_TOPIC_INDEPENDENCE_AND_LIBRARY_AUDIT.md](docs/RESEARCH_PROMPT_TOPIC_INDEPENDENCE_AND_LIBRARY_AUDIT.md).
+
+
+## Teaching Intelligence Engineering Specification
+
+The shared teaching-intelligence design, five-capability implementation gap audit, evidence requirements, dependency decisions and phased implementation gates are documented in [docs/TEACHING_INTELLIGENCE_ENGINEERING_SPEC_AND_GAP_REPORT.md](docs/TEACHING_INTELLIGENCE_ENGINEERING_SPEC_AND_GAP_REPORT.md). The document distinguishes existing partial implementations from unimplemented end-to-end workflows and does not authorize production deployment.
