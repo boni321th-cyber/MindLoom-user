@@ -45,7 +45,6 @@ class SourceGroundedSubjectEngine(DemandDrivenSubjectEngine):
             loader=lambda: self._search_knowledge,
             required_fields=("query",),
             version="1.0",
-            diagnostic_safe=True,
         ))
 
     def configure_reviewer_authorizer(
