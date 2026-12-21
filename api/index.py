@@ -505,7 +505,7 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
     uid = urllib.parse.quote(user["id"])
     questions = await run_in_threadpool(
         _service_rows, "assessment_questions",
-        f"select=id,student_id,session_id,subject,topic_key,skill_key,correct_option,explanation,error_code,difficulty,expires_at,submitted_at&student_id=eq.{uid}&id=eq.{qid}",
+        f"select=id,student_id,session_id,subject,topic_key,skill_key,question,options,correct_option,explanation,error_code,difficulty,expires_at,submitted_at&student_id=eq.{uid}&id=eq.{qid}",
         1,
     )
     if not questions:
