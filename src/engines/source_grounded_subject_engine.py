@@ -38,7 +38,6 @@ class SourceGroundedSubjectEngine(DemandDrivenSubjectEngine):
             loader=lambda: self._search_knowledge,
             required_fields=("query",),
             version="1.0",
-            diagnostic_safe=True,
         ))
         self.declare_capability(CapabilitySpec(
             "knowledge_search",
