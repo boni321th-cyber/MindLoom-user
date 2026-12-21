@@ -56,6 +56,23 @@ class AssessmentGenerationReuseTests(unittest.TestCase):
         rate_limit.assert_not_called()
         ai.assert_not_called()
 
+    def test_incomplete_session_is_rejected_before_reusing_questions_or_consuming_quota(self):
+        incomplete = {**SESSION, "status": "started"}
+        with patch("api.index._authenticated_user", return_value=(USER, "verified-jwt")), \
+             patch("api.index._service_key", return_value="server-key"), \
+             patch("api.index._service_rows", return_value=[incomplete]) as rows, \
+             patch("api.index._free_tier_quota") as quota, \
+             patch("api.index._enforce_rate_limits") as rate_limit, \
+             patch("api.index._ai") as ai:
+            response = self.client.post(
+                "/api/assessment/generate", headers=self.headers, json=self.body
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(rows.call_count, 1)
+        quota.assert_not_called()
+        rate_limit.assert_not_called()
+        ai.assert_not_called()
+
     def test_new_generation_requires_provider_before_consuming_assessment_quota(self):
         with patch("api.index._authenticated_user", return_value=(USER, "verified-jwt")), \
              patch("api.index._service_key", return_value="server-key"), \
