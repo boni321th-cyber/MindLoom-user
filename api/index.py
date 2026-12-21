@@ -18,6 +18,10 @@ from starlette.concurrency import run_in_threadpool
 
 from src.ai_engine import AIEngine, format_engine_context
 from src.engines.diagnostic_reasoning import diagnose_response_evidence
+from src.engines.diagnostic_runtime import (
+    DiagnosticOracleRegistry, execute_and_validate_probe,
+    generate_diagnostic_hypotheses,
+)
 from src.api_rate_limit import (
     Limit, assessment_limits, client_ip, guest_bucket, lesson_limits,
     rate_limit_mode, user_bucket,
@@ -501,7 +505,7 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
     uid = urllib.parse.quote(user["id"])
     questions = await run_in_threadpool(
         _service_rows, "assessment_questions",
-        f"select=id,student_id,session_id,subject,topic_key,skill_key,correct_option,explanation,error_code,difficulty,expires_at,submitted_at&student_id=eq.{uid}&id=eq.{qid}",
+        f"select=id,student_id,session_id,subject,topic_key,skill_key,question,options,correct_option,explanation,error_code,difficulty,expires_at,submitted_at&student_id=eq.{uid}&id=eq.{qid}",
         1,
     )
     if not questions:
@@ -532,11 +536,92 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
         prefer="return=minimal")
     # A single submitted item cannot establish a misconception; request a separate probe.
     diagnostic = diagnose_response_evidence(answer_correct=is_correct)
+    diagnostic_runtime: dict[str, Any] = {
+        "status": "not_requested", "hypotheses": [], "probes": []
+    }
+    evidence_persisted = False
+    evidence_rows: list[dict[str, Any]] = [{
+        "student_id": user["id"], "session_id": question.get("session_id"),
+        "question_id": question["id"], "subject": question["subject"],
+        "topic_key": question["topic_key"], "evidence_type": "initial_response",
+        "validation_status": "unverified",
+        "evidence": {"diagnosis": diagnostic, "is_correct": is_correct,
+                     "selected_option": payload.selected_option,
+                     "error_code": question.get("error_code"),
+                     "response_time_ms": payload.response_time_ms},
+    }]
+    if not is_correct:
+        manifest = get_global_core().capability_manifest(question["subject"])
+        if manifest.get("ok"):
+            generated = await run_in_threadpool(
+                generate_diagnostic_hypotheses,
+                client=_ai().client, models=_ai().models,
+                subject=question["subject"], engine_version=manifest["engine_version"],
+                capabilities=manifest["capabilities"],
+                learner_item={"question": question.get("question"),
+                              "options": question.get("options")},
+                learner_response={"selected_option": payload.selected_option,
+                                  "is_correct": False,
+                                  "error_code": question.get("error_code")},
+            )
+            diagnostic_runtime = generated
+            oracle_registry = DiagnosticOracleRegistry()
+            for hypothesis in generated.get("hypotheses", [])[:3]:
+                validation = await run_in_threadpool(
+                    execute_and_validate_probe, core=get_global_core(),
+                    oracles=oracle_registry, subject=question["subject"],
+                    hypothesis=hypothesis,
+                )
+                diagnostic_runtime["probes"].append({
+                    "hypothesis_id": hypothesis["hypothesis_id"],
+                    "question": hypothesis["discriminating_probe"],
+                    "validation": validation,
+                })
+                evidence_rows.append({
+                    "student_id": user["id"], "session_id": question.get("session_id"),
+                    "question_id": question["id"], "subject": question["subject"],
+                    "topic_key": question["topic_key"],
+                    "capability_id": hypothesis["capability_id"],
+                    "engine_version": hypothesis.get("engine_version"),
+                    "evidence_type": "hypothesis_generated",
+                    "validation_status": "unverified",
+                    "evidence": {"hypothesis": hypothesis},
+                })
+                status = validation.get("status")
+                evidence_rows.append({
+                    "student_id": user["id"], "session_id": question.get("session_id"),
+                    "question_id": question["id"], "subject": question["subject"],
+                    "topic_key": question["topic_key"],
+                    "capability_id": hypothesis["capability_id"],
+                    "engine_version": hypothesis.get("engine_version"),
+                    "evidence_type": "probe_executed",
+                    "validation_status": (
+                        "independently_validated" if validation.get("independently_validated")
+                        else "rejected" if status == "engine_execution_failed"
+                        else "inconclusive" if status == "oracle_error"
+                        else "unverified"
+                    ),
+                    "evidence": {"probe": hypothesis["discriminating_probe"],
+                                 "probe_input": hypothesis["probe_input"],
+                                 "execution_validation": validation},
+                })
+    try:
+        saved_evidence, _ = await run_in_threadpool(
+            _sb_request, "/rest/v1/diagnostic_evidence", "",
+            method="POST", body=evidence_rows, service=True,
+            prefer="return=minimal",
+        )
+        evidence_persisted = True
+    except HTTPException:
+        # Assessment grading has already committed; report persistence failure without
+        # asking the learner to resubmit the one-time question.
+        evidence_persisted = False
     return {"ok": True, "is_correct": is_correct,
             "explanation": question["explanation"], "mastery": rpc,
-            "diagnostic": diagnostic,
+            "diagnostic": diagnostic, "diagnostic_runtime": diagnostic_runtime,
+            "diagnostic_evidence_persisted": evidence_persisted,
             "next_diagnostic_action": (
-                "no_error_observed" if is_correct else "request_discriminating_probe"
+                "no_error_observed" if is_correct else "review_discriminating_probe"
             )}
 
 

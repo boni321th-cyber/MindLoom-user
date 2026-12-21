@@ -125,6 +125,30 @@ class GlobalCore:
         result = engine.execute(capability, payload)
         return {"subject": key, "engine_version": engine.version, **result}
 
+    def capability_manifest(self, subject: str) -> dict[str, Any]:
+        """Return the live capability contract for one registered subject engine."""
+        raw = str(subject or "").strip().lower()
+        key = _ALIASES.get(raw, raw)
+        if key not in _CORE_ENGINE_FACTORIES:
+            return {"ok": False, "status": "unknown_subject"}
+        with self._lock:
+            engine = self._instances.get(key)
+            if engine is None:
+                try:
+                    engine = _CORE_ENGINE_FACTORIES[key]()
+                    if self._reviewer_authorizer is not None:
+                        configure = getattr(engine, "configure_reviewer_authorizer", None)
+                        if not callable(configure):
+                            raise TypeError("subject_engine_missing_reviewer_configuration")
+                        configure(lambda reviewer, passage_id, approved, rationale:
+                            self._reviewer_authorizer(key, reviewer, passage_id, approved, rationale))
+                    self._instances[key] = engine
+                except Exception as exc:
+                    return {"ok": False, "status": "engine_load_failed",
+                            "subject": key, "error": type(exc).__name__}
+        return {"ok": True, "subject": key, "engine_version": engine.version,
+                "capabilities": engine.capability_manifest()}
+
     def health(self) -> dict[str, Any]:
         with self._lock:
             return {
