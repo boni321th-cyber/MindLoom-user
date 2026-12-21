@@ -111,11 +111,19 @@ def capability_catalog(subject: str, *, include_shared: bool = True) -> dict[str
     if not selected:
         return {"ok": False, "status": "subject_required"}
     core = GlobalCore()
-    if selected not in core.subjects:
-        return {"ok": False, "status": "unknown_subject", "subject": selected,
-                "supported_subjects": list(core.subjects)}
+    canonical_subject = selected
+    engine_version = "global-ai"
+    subject_rows: tuple[dict[str, Any], ...] = ()
 
-    engine_version, subject_rows = _subject_declarations(selected)
+    # Resolve aliases through the same subject declaration path used at runtime.
+    declaration = core.capability_manifest(selected)
+    if declaration.get("ok"):
+        canonical_subject = str(declaration.get("subject") or selected)
+        engine_version, subject_rows = _subject_declarations(canonical_subject)
+    elif selected not in core.global_ai_subjects:
+        return {"ok": False, "status": "unknown_subject", "subject": selected,
+                "supported_subjects": list(core.subjects) + list(core.global_ai_subjects)}
+
     rows = deepcopy(list(subject_rows))
     if include_shared:
         rows.extend(deepcopy(_shared_declarations()))
@@ -123,7 +131,7 @@ def capability_catalog(subject: str, *, include_shared: bool = True) -> dict[str
 
     digest_payload = {
         "schema_version": CATALOG_SCHEMA_VERSION,
-        "subject": selected,
+        "subject": canonical_subject,
         "engine_version": engine_version,
         "capabilities": rows,
     }
