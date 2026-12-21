@@ -40,6 +40,26 @@ The initial static scan of individual subject modules did not find a locally dec
 
 The existing matrix test explicitly requires 25 factories, a unique row for every `(subject, capability_id)`, more than 50 manifest capabilities, and exactly 50 source-only rows (two shared source capabilities per subject). It also checks that each capability is assigned one of four verification statuses. The deterministic execution matrix separately documents 55 real GlobalCore capability calls. These counts describe declared/exercised capabilities, not universal subject expertise.
 
+
+## P0 integration finding — 25-engine registry vs assessment database subject allowlist
+
+**Evidence:** `src/engines/global_core.py` registers 25 canonical subject IDs. The current migration `supabase/migrations/20261216050000_mindloom_assessment_mastery_pipeline.sql` sets CHECK constraints on `assessment_attempts`, `skill_mastery`, `error_patterns`, and `learning_recommendations` to only 13 of those subject IDs plus `general`. The migration also constrains `assessment_questions` to the same 14 values; `20261216050500_mindloom_adaptive_recommendations.sql` repeats that `assessment_questions` allowlist.
+
+The 12 registered engine IDs missing from these assessment/mastery allowlists are:
+
+`history`, `computer_science`, `business_management`, `accounting_finance`, `psychology`, `sociology_anthropology`, `political_science`, `philosophy_ethics`, `law`, `engineering`, `health_sports_science`, `arts_design`.
+
+**Why this matters:** `api/index.py::_generate_assessment_for_owner` takes the completed lesson session's `subject` and includes it in the rows inserted into `assessment_questions`. On a subject rejected by the CHECK constraint, persistence will fail even if lesson generation and the subject engine worked. On submission, `record_assessment_result` writes the same subject to assessment attempts, skill mastery, error patterns and recommendations, which have corresponding CHECK constraints. Thus the mismatch can block the assessment-to-mastery pipeline for these 12 registered engines.
+
+**Scope/qualification:** this is a source-level schema/code incompatibility. No production database was queried, and no claim is made about whether the migrations have been applied to a particular environment. The exact failure should be reproduced in an isolated Supabase/Postgres migration test before any migration is proposed.
+
+**Required next action (do not deploy):**
+1. Add a migration that derives/validates the canonical 25 subject IDs against the GlobalCore registry contract and updates all five affected CHECK constraints consistently; retain `general` only if it remains an intentional global-AI assessment subject.
+2. Add migration-level tests for every canonical subject ID and rejection of an unknown ID.
+3. Add API integration tests that generate and submit assessments for at least one currently excluded subject and verify mastery/error/recommendation persistence.
+4. Check historical data, constraint names, migration order, RLS/service-role behavior and rollback safety.
+5. Keep this change isolated; do not merge or deploy without explicit user approval.
+
 ## Evidence and non-claims
 
 The inspected code supports the existence of the components and responsibilities named above. It does **not** by itself support the following claims:
