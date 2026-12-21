@@ -1,10 +1,12 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import katex from "katex";
+import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
 
-type LessonStep = { say: unknown; draw?: { content?: unknown; expression?: unknown } };
+type LessonStep = { say: unknown; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
 type Lesson = {
   ok: boolean;
   error?: string;
@@ -74,7 +76,11 @@ export default function Home() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [revealedSay, setRevealedSay] = useState("");
   const [speed, setSpeed] = useState(2.2);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -90,7 +96,6 @@ export default function Home() {
   const current = steps[step];
   const currentSay = displayText(current?.say);
   const total = steps.length;
-  const progressPercent = total ? Math.round(((step + 1) / total) * 100) : 0;
   const supabaseReady = Boolean(sb);
 
   async function load(token: string) {
