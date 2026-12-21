@@ -120,9 +120,12 @@ class TaskPlannerTests(unittest.TestCase):
 
         lesson_json = (
             '{"title":"Photosynthesis","steps":['
-            '{"say":"Plants use light energy to make food.","draw":{"type":"text","content":"Photosynthesis"}},'
-            '{"say":"Chlorophyll absorbs light in green plant cells.","draw":{"type":"text","content":"Chlorophyll"}},'
-            '{"say":"The process supports plant growth.","draw":{"type":"text","content":"Plant growth"}}]}'
+            '{"say":"Plants use light energy to make food.","draw":{"type":"text","content":"Photosynthesis"},'
+            '"sequence":[{"write":"Photosynthesis","pronounce":"photo synthesis","explain":"The name describes how plants make food."}]},'
+            '{"say":"Chlorophyll absorbs light in green plant cells.","draw":{"type":"text","content":"Chlorophyll"},'
+            '"sequence":[{"write":"Chlorophyll","pronounce":"chlorophyll","explain":"This pigment absorbs light."}]},'
+            '{"say":"The process supports plant growth.","draw":{"type":"text","content":"Plant growth"},'
+            '"sequence":[{"write":"Plant growth","pronounce":"plant growth","explain":"The process supports plant growth."}]}]}'
         )
         message = SimpleNamespace(content=lesson_json)
         choice = SimpleNamespace(message=message, finish_reason="stop")
@@ -146,9 +149,10 @@ class TaskPlannerTests(unittest.TestCase):
         engine.client = None
         engine.models = []
         result = engine.generate_lesson("general", "Explain the water cycle", "Bengali", "beginner")
-        self.assertEqual(result.get("_reason"), "generation_failed")
-        self.assertFalse(result.get("_grounded"))
-        self.assertIn("নির্ভরযোগ্য", result["steps"][0]["say"])
+        self.assertEqual(result.get("reason"), "generation_failed")
+        self.assertFalse(result.get("ok"))
+        self.assertNotIn("steps", result)
+        self.assertNotIn("_model", result)
 
     def test_unknown_intent_is_safely_normalized(self):
         result = self.planner.plan({
