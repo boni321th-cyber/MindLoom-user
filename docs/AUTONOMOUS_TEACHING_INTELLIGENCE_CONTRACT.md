@@ -203,7 +203,7 @@ For every batch:
 ## 10. Known baseline gaps from the current audit
 
 - `question_router.py` contains a large hand-maintained `_ENGINE_CONTRACTS` map separate from subject-engine declarations.
-- `DemandDrivenSubjectEngine.capability_manifest()` is currently descriptive and does not expose full typed schemas, risk, dependencies, budget, or verification evidence.
+- `DemandDrivenSubjectEngine.capability_manifest()` now exposes declared required field names alongside capability ID, state, version and description. It still does not expose full typed schemas, risk, dependencies, budget, or verification evidence.
 - `EngineRegistry` currently describes shared arithmetic, symbolic mathematics, and graph tools; it does not represent all subject-engine capabilities.
 - `TaskPlanner` currently creates an advisory plan from route fields and does not bind it to a manifest snapshot.
 - `ExecutionOrchestrator` currently executes selected tools and validates output shape/release policy, but does not yet enforce a general plan budget, timeout, cancellation, or bounded retry policy.
