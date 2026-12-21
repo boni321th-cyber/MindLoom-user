@@ -2614,8 +2614,6 @@ Implementation and tests are on `quality/fix-lesson-fixture-board-rhythm-ci`. CI
 
 ## Autonomous Universal Teaching Intelligence Blueprint
 
-Research claims and learning-science decisions are tracked in [Learning Science Research Evidence Ledger](docs/LEARNING_SCIENCE_RESEARCH_EVIDENCE_LEDGER.md). It distinguishes primary studies from reviews/meta-analyses and records limits before turning published findings into product requirements.
-
 The current implementation status and evidence-backed gaps across the six architecture layers are tracked in [Autonomous Teaching Architecture Crosswalk & Gap Audit](docs/AUTONOMOUS_TEACHING_ARCHITECTURE_CROSSWALK_AND_GAP_AUDIT.md). The audit distinguishes code presence from verified end-to-end capability and learner-outcome evidence.
 
 The architecture, research-validation, orchestration and benchmarking roadmap is documented in [docs/AUTONOMOUS_UNIVERSAL_TEACHING_INTELLIGENCE_BLUEPRINT.md](docs/AUTONOMOUS_UNIVERSAL_TEACHING_INTELLIGENCE_BLUEPRINT.md). It is a staged target blueprint, not a claim that all capabilities are implemented. Research claims must be verified against primary sources; existing modules must be audited before adding parallel systems.
