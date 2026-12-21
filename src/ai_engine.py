@@ -135,7 +135,8 @@ def _board_rhythm_guidance(subject: str, topic: str) -> str:
             "another word. The final practice step must keep one previously taught word with its pronunciation and "
             "meaning on the board, then ask one short question about that word without revealing the answer. "
             "Do not dump a vocabulary list on the board. Use IPA only if certain; otherwise give a clearly labelled "
-            "syllable breakdown or approximate Bengali pronunciation. Never invent phonetics."
+            "syllable breakdown or approximate Bengali pronunciation. Never invent phonetics. "
+            "When verified IPA is supplied by word_pronunciation, copy the returned IPA exactly onto the pronunciation board line."
         )
     return (
         "TEACHER'S BOARD RHYTHM (mandatory): Write one small meaningful unit at a time, as a real teacher would. "
