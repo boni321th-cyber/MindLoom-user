@@ -1,3 +1,10 @@
+-- The learning-session subject allowlist must match the same engine registry.
+ALTER TABLE public.learning_sessions
+  DROP CONSTRAINT IF EXISTS learning_sessions_subject_check;
+ALTER TABLE public.learning_sessions
+  ADD CONSTRAINT learning_sessions_subject_check
+  CHECK (subject = ANY (ARRAY['mathematics', 'physics', 'chemistry', 'biology', 'geography', 'ict', 'statistics', 'economics', 'bangla', 'english', 'electronics', 'astronomy', 'music', 'history', 'computer_science', 'business_management', 'accounting_finance', 'psychology', 'sociology_anthropology', 'political_science', 'philosophy_ethics', 'law', 'engineering', 'health_sports_science', 'arts_design', 'general']::text[]));
+
 -- Keep every assessment/mastery table aligned with the 25 registered subject engines.
 -- "general" remains supported by the shared Global AI context.
 ALTER TABLE public.assessment_attempts
