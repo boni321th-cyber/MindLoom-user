@@ -116,7 +116,7 @@ def capability_catalog(subject: str, *, include_shared: bool = True) -> dict[str
                 "supported_subjects": list(core.subjects)}
 
     engine_version, subject_rows = _subject_declarations(selected)
-    rows = list(subject_rows)
+    rows = deepcopy(list(subject_rows))
     if include_shared:
         rows.extend(deepcopy(_shared_declarations()))
     rows.sort(key=lambda item: item["id"])
