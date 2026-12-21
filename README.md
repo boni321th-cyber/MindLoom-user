@@ -2600,3 +2600,13 @@ Use additional libraries whenever research demonstrates that they are needed to 
 All work must follow a research-first sequence: inspect the repository and runtime path, consult authoritative upstream documentation, map capabilities to implementations and independent oracles, document evidence and risks, then make the smallest safe change. Test the public engine/API path and failure modes. Report exact CI and browser/device verification status without overstating it. No merge or production deployment without explicit approval.
 
 The detailed research checklist, audit method, deliverables and acceptance criteria are maintained in [docs/RESEARCH_PROMPT_TOPIC_INDEPENDENCE_AND_LIBRARY_AUDIT.md](docs/RESEARCH_PROMPT_TOPIC_INDEPENDENCE_AND_LIBRARY_AUDIT.md).
+
+## Teaching Strategy Selector v1
+
+The lesson-generation path now uses a shared, topic-independent deterministic strategy selector. It chooses a strategy family from the task intent and bounded learner-context evidence, and supplies a versioned decision, rationale codes, teaching sequence, checkpoint and fallback to the lesson prompt.
+
+Current strategy families include concept-first explanation, worked example, guided inquiry, contrastive comparison, retrieval summary, meaning-preserving language support, guided creation, prerequisite bridge, misconception repair and challenge transfer.
+
+The selector is a strategy suggestion, not a learner diagnosis or mastery claim. Recurring error signals trigger a reasoning check rather than an asserted misconception. Missing or malformed learner history falls back to a general strategy. No topic or chapter presets are stored in the selector, and no new dependency is required.
+
+Implementation and tests are on `quality/fix-lesson-fixture-board-rhythm-ci`. CI validation is pending; this is not a claim of production deployment or completed learning-outcome validation.
