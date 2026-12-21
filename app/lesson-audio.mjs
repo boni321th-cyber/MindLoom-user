@@ -36,21 +36,13 @@ export function buildTeachingTimeline(steps) {
 }
 
 export function indexTeachingBoundaries(segments, boundaries) {
-  let boundaryIndex = 0;
   return segments.map((segment) => {
-    const matched = [];
-    while (boundaryIndex < boundaries.length) {
-      const item = boundaries[boundaryIndex];
-      if (typeof item.source_start !== "number" || !Number.isInteger(item.source_start)) {
-        boundaryIndex += 1;
-        continue;
-      }
-      if (item.source_start < segment.start) { boundaryIndex += 1; continue; }
-      if (item.source_start >= segment.end) break;
-      if (Number.isFinite(item.start) && Number.isFinite(item.end) &&
-          typeof item.source_end === "number" && Number.isInteger(item.source_end)) matched.push(item);
-      boundaryIndex += 1;
-    }
+    const matched = boundaries.filter((item) =>
+      typeof item.source_start === "number" && Number.isInteger(item.source_start) &&
+      item.source_start >= segment.start && item.source_start < segment.end &&
+      Number.isFinite(item.start) && Number.isFinite(item.end) &&
+      typeof item.source_end === "number" && Number.isInteger(item.source_end)
+    );
     return { ...segment, startTime: matched[0]?.start ?? null, boundaries: matched };
   });
 }
@@ -69,12 +61,11 @@ export function activeStepAtTime(stepRanges, boundaries, currentTime, leadSecond
 }
 
 export function activeSegmentAtTime(segments, currentTime, leadSeconds = 0.12) {
-  let low = 0, high = segments.length - 1, active = null;
-  while (low <= high) {
-    const middle = (low + high) >> 1;
-    const startTime = segments[middle].startTime;
-    if (startTime === null || startTime > currentTime + leadSeconds) high = middle - 1;
-    else { active = segments[middle]; low = middle + 1; }
+  let active = null;
+  for (const segment of segments) {
+    if (segment.startTime === null) continue;
+    if (segment.startTime > currentTime + leadSeconds) break;
+    active = segment;
   }
   return active;
 }
