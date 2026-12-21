@@ -29,6 +29,6 @@ jwt_expiry = 3600
 enable_signup = true
 
 [auth.email]
-enabled = true
+enable_signup = true
 double_confirm_changes = true
 enable_confirmations = false
