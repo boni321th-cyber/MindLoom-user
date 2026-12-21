@@ -1113,3 +1113,12 @@ Actions run #2353 on the prior code head passed `web-build` but `unit-tests` fou
 ## Canonical capability contract migration
 
 The research and evidence-based migration plan for unifying subject manifests, router input contracts, shared tool declarations, output validation, execution policy and telemetry is documented in [`docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md`](docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md). It records the current duplication and a safe staged migration; it does not claim that the unified typed contract is already implemented.
+
+
+## Teacher-style writing and synchronized voice
+
+The learner board now preloads a lesson narration track and uses provider word-boundary timestamps with the audio playback clock to reveal spoken text progressively. Bengali defaults to a Bangladesh-locale voice. Students can pause/resume, stop, change playback speed, hide/show captions, navigate steps, and open a follow-up about the current part they did not understand. Playback starts only after an explicit student click.
+
+The backend has a separate rate-limited voice endpoint and content-addressed audio/alignment cache. If source words cannot be mapped completely to provider timestamps, MindLoom does not pretend that the word-by-word synchronization is exact.
+
+See [docs/VOICE_ENGINE_RELIABILITY.md](docs/VOICE_ENGINE_RELIABILITY.md) for provider caveats, model research, and the evaluation plan. Edge-TTS is a community client for a consumer speech endpoint, not a guaranteed free or permanent production service. Natural Bangla teacher tone is not yet proven by native-speaker listening tests.
