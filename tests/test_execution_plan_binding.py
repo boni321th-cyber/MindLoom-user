@@ -36,6 +36,21 @@ class ExecutionPlanBindingTests(unittest.TestCase):
         self.assertEqual(result["status"], "invalid_plan")
         registry.execute.assert_not_called()
 
+    def test_explanation_intent_does_not_execute_an_unplanned_arithmetic_candidate(self):
+        route = {
+            "ok": True,
+            "subject": "mathematics",
+            "intent": "explain",
+            "original_question": "Explain why 12 * 3 gives 36",
+            "expression": "12 * 3",
+        }
+        plan = TaskPlanner().plan(route)
+        result = ExecutionOrchestrator().execute(route, plan=plan)
+
+        self.assertTrue(result["plan_status"] == "validated_and_executed")
+        self.assertEqual(result["status"], "no_matching_capability")
+        self.assertEqual(result["executions"], [])
+
     def test_plan_cannot_omit_a_route_candidate(self):
         plan = TaskPlanner().plan(self.route)
         plan["actions"] = [
