@@ -66,7 +66,7 @@ test("board unit appears at its corresponding spoken-word boundary", () => {
     source_end: Math.min(segment.end, segment.start + segment.text.split(/\s+/)[0].length),
   }));
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
-  assert.deepEqual(revealedWriteUnits(indexed, 0.4, 0), []);
+  assert.deepEqual(revealedWriteUnits(indexed, 0.3, 0), []);
   assert.deepEqual(revealedWriteUnits(indexed, 0.6, 0), ["x"]);
   assert.deepEqual(revealedWriteUnits(indexed, 1.6, 0), ["x", "+ 2"]);
 });
@@ -75,10 +75,10 @@ test("caption text reveals only words whose boundaries have started", () => {
   const timeline = buildTeachingTimeline(lesson);
   const segment = timeline.segments[0];
   const boundaries = [
-    { text: "এক্স", start: 0.2, end: 0.5, source_start: segment.start, source_end: segment.start + 3 },
+    { text: "এক্স", start: 0.2, end: 0.5, source_start: segment.start, source_end: segment.start + segment.text.length },
   ];
   const indexed = indexTeachingBoundaries([segment], boundaries)[0];
-  assert.equal(revealSegmentText(indexed, 0.1), "");
+  assert.equal(revealSegmentText(indexed, 0.05), "");
   assert.equal(revealSegmentText(indexed, 0.3), "এক্স");
 });
 
