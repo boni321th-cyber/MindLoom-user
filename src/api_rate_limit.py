@@ -88,3 +88,11 @@ def guest_bucket(ip: str) -> str:
 
 def user_bucket(scope: str, user_id: str) -> str:
     return f"{scope}:user:{str(user_id)[:64]}"
+
+
+def voice_limits(authenticated: bool) -> list[Limit]:
+    """Separate TTS budget so playback does not consume lesson-generation quota."""
+    prefix = "MINDLOOM_VOICE_USER" if authenticated else "MINDLOOM_VOICE_GUEST"
+    per_minute = _int_env(f"{prefix}_PER_MINUTE", 30 if authenticated else 12)
+    per_day = _int_env(f"{prefix}_PER_DAY", 300 if authenticated else 100)
+    return [Limit(60, per_minute, "minute"), Limit(86400, per_day, "day")]
