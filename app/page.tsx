@@ -420,7 +420,7 @@ export default function Home() {
     if (sequence.length && visibleUnits.length < sequence.length) {
       return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>;
     }
-    const source = expression || content;
+    const source = kind === "graph" ? content : expression || content;
     if (!source) return null;
     if (["math", "equation", "formula"].includes(kind)) {
       const html = katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false });
