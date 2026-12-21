@@ -295,6 +295,83 @@ def assess_lesson_structure(lesson, level):
             "score_semantics":"structure_only_not_factual_accuracy_or_learning_gain",
             "step_count":len(steps)}
 
+def assess_teaching_sequence(lesson):
+    """Strict mechanical checks for the new board/audio teaching contract.
+
+    This cannot judge whether a pronunciation sounds correct or whether an
+    explanation is semantically true; those remain human/oracle review tasks.
+    """
+    steps = lesson.get("steps", []) if isinstance(lesson, dict) else []
+    step_results = []
+    for index, step in enumerate(steps, 1):
+        draw = step.get("draw") if isinstance(step, dict) else None
+        board = draw.get("content") if isinstance(draw, dict) else None
+        sequence = step.get("sequence") if isinstance(step, dict) else None
+        valid_units = isinstance(sequence, list) and 1 <= len(sequence) <= 12
+        unit_checks = []
+        if valid_units:
+            for unit in sequence:
+                if not isinstance(unit, dict):
+                    unit_checks.append({"write": False, "pronounce": False, "explain": False})
+                    continue
+                write = unit.get("write")
+                pronounce = unit.get("pronounce")
+                explain = unit.get("explain")
+                unit_checks.append({
+                    "write": isinstance(write, str) and bool(write.strip()) and len(write.strip()) <= 120,
+                    "pronounce": isinstance(pronounce, str) and bool(pronounce.strip()) and len(pronounce.strip()) <= 240,
+                    "explain": isinstance(explain, str) and bool(explain.strip()) and len(explain.strip()) <= 360,
+                })
+        reconstructs = False
+        if valid_units and isinstance(board, str):
+            writes = [u.get("write", "") if isinstance(u, dict) else "" for u in sequence]
+            reconstructed = " ".join(" ".join(writes).split())
+            reconstructs = reconstructed == " ".join(board.split())
+        explanation_is_not_echo = bool(unit_checks) and all(
+            isinstance(u, dict)
+            and isinstance(u.get("explain"), str)
+            and " ".join(u["explain"].split()).casefold() not in {
+                " ".join(str(u.get("write", "")).split()).casefold(),
+                " ".join(str(u.get("pronounce", "")).split()).casefold(),
+            }
+            for u in sequence
+        ) if valid_units else False
+        checks = {
+            "sequence_present_and_bounded": valid_units,
+            "write_pronounce_explain_fields_valid": bool(unit_checks) and all(all(v.values()) for v in unit_checks),
+            "write_units_reconstruct_board_exactly": reconstructs,
+            "explanation_adds_meaning_not_verbatim_echo": explanation_is_not_echo,
+        }
+        step_results.append({
+            "step": index,
+            "checks": checks,
+            "score": sum(checks.values()),
+            "max_score": len(checks),
+            "unit_count": len(sequence) if valid_units else 0,
+            "unit_field_failures": [
+                {"unit": unit_index, "failed_fields": [key for key, ok in check.items() if not ok]}
+                for unit_index, check in enumerate(unit_checks, 1) if not all(check.values())
+            ],
+        })
+    checks = {
+        "all_steps_have_valid_teaching_sequences": bool(step_results) and all(
+            all(result["checks"].values()) for result in step_results
+        ),
+        "minimum_three_steps": len(steps) >= 3,
+    }
+    return {
+        "checks": checks,
+        "score": sum(checks.values()),
+        "max_score": len(checks),
+        "contract_valid": all(checks.values()),
+        "step_results": step_results,
+        "human_pronunciation_review_required": True,
+        "semantic_explanation_review_required": True,
+        "factual_board_grounding_review_required": True,
+        "score_semantics": "mechanical_contract_only_not_pronunciation_accuracy_or_factual_truth",
+    }
+
+
 def human_review_template():
     return {"scale":"0=unacceptable, 1=weak, 2=partial, 3=good, 4=excellent",
       "scores_0_to_4":{k:None for k in (
@@ -318,13 +395,13 @@ def main() -> int:
     core=GlobalCore()
     all_cases={**TOPIC_CASES,**ADDITIONAL_SUBJECT_CASES}
     report={"created_at":datetime.now(timezone.utc).isoformat(),
-      "benchmark_version":"3.0","mode":"lesson_structure_plus_human_review",
+      "benchmark_version":"4.0","mode":"live_groq_teaching_sequence_contract_plus_human_review",
       "prompt_count":sum(len(questions) for questions in all_cases.values()),
       "subjects_with_prompt_coverage":sorted(all_cases),
       "subjects_without_prompt_coverage":sorted(set(core.subjects)-set(all_cases)),
       "subject_count":len(all_cases),"registered_engine_count":len(core.subjects),
       "registered_engines":list(core.subjects),"lesson_generator":"AIEngine.generate_lesson",
-      "scope_note":"This measures the shared AI lesson generator. Subject-engine registration is not execution. Automated scores assess structure only. Factual correctness needs independent subject-expert review; actual learning gain needs student pre/post assessment.",
+      "scope_note":"This measures real Groq-backed shared lesson generation across all 25 subject contexts. Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth. Those require native-speaker, subject-expert and independent-oracle review. Voice endpoint failure isolation is evaluated separately from this generation run.",
       "test_inputs_persisted_as_knowledge":False,"human_review_rubric":human_review_template(),"cases":[]}
     for subject,questions in all_cases.items():
       for index,question in enumerate(questions,1):
@@ -339,30 +416,43 @@ def main() -> int:
         assessment=assess_lesson_structure(lesson,level) if usable else {
           "checks":{},"score":0,"max_score":5,
           "score_semantics":"structure_only_not_factual_accuracy_or_learning_gain","step_count":0}
-        fallback=not usable or lesson.get("_model")=="fallback" or lesson.get("_reason") is not None
+        sequence_assessment=assess_teaching_sequence(lesson) if usable else {
+          "checks":{},"score":0,"max_score":2,"contract_valid":False,
+          "step_results":[],"human_pronunciation_review_required":True,
+          "semantic_explanation_review_required":True,
+          "factual_board_grounding_review_required":True,
+          "score_semantics":"mechanical_contract_only_not_pronunciation_accuracy_or_factual_truth"}
+        fallback=not usable
+        contract_valid=bool(usable and sequence_assessment["contract_valid"])
         report["cases"].append({"subject":subject,"round":index,"question":question,
           "level":level,"language":language,"registered_subject_engine":subject in core.subjects,
           "subject_engine_executed_for_lesson":False,"lesson_generated":usable,
           "fallback_or_unavailable":bool(fallback),"model":lesson.get("_model") if usable else None,
           "source_supported":bool(lesson.get("_source_supported",False)) if usable else False,
           "grounded":bool(lesson.get("_grounded",False)) if usable else False,
-          "structure_assessment":assessment,"elapsed_seconds":elapsed,
+          "structure_assessment":assessment,"teaching_sequence_assessment":sequence_assessment,
+          "teaching_sequence_contract_valid":contract_valid,"elapsed_seconds":elapsed,
           "lesson":lesson if usable else None,"human_review":human_review_template()})
-        print(f"[{subject} {index}/{len(questions)}] {'GENERATED' if usable else 'FAILED'}; structure {assessment['score']}/5 ({elapsed}s)",flush=True)
+        print(f"[{subject} {index}/{len(questions)}] {'CONTRACT PASS' if contract_valid else 'CONTRACT FAIL'}; sequence {sequence_assessment['score']}/{sequence_assessment['max_score']}; structure {assessment['score']}/5 ({elapsed}s)",flush=True)
     cases=report["cases"]
     report["summary"]={"total":len(cases),"generated":sum(c["lesson_generated"] for c in cases),
       "failed":sum(not c["lesson_generated"] for c in cases),
+      "sequence_contract_passed":sum(c["teaching_sequence_contract_valid"] for c in cases),
+      "sequence_contract_failed":sum(not c["teaching_sequence_contract_valid"] for c in cases),
       "fallback_or_unavailable":sum(c["fallback_or_unavailable"] for c in cases),
       "average_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases)/len(cases),3) if cases else 0,
-      "structure_score_max":5,"human_review_completed":0,"learning_gain_measured":False,
+      "average_sequence_contract_score":round(sum(c["teaching_sequence_assessment"]["score"] for c in cases)/len(cases),3) if cases else 0,
+      "sequence_contract_score_max":2,"human_review_completed":0,"learning_gain_measured":False,
       "per_subject":{s:{"total":sum(c["subject"]==s for c in cases),
        "generated":sum(c["subject"]==s and c["lesson_generated"] for c in cases),
+       "sequence_contract_passed":sum(c["subject"]==s and c["teaching_sequence_contract_valid"] for c in cases),
+       "sequence_contract_failed":sum(c["subject"]==s and not c["teaching_sequence_contract_valid"] for c in cases),
        "mean_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases if c["subject"]==s)/max(1,sum(c["subject"]==s for c in cases)),3)}
        for s in all_cases},
-      "pass_semantics":"Generated means a lesson object was returned. Structure score does not certify factual accuracy, expertise, audio quality or learning gain."}
+      "pass_semantics":"Exit code 0 requires all 190 live lessons to generate and pass mechanical sequence-contract checks. This does not certify pronunciation, factual accuracy, teaching quality, voice resilience or learning gain."}
     Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report["summary"],ensure_ascii=False,indent=2))
-    return 0 if report["summary"]["failed"]==0 else 1
+    return 0 if report["summary"]["failed"]==0 and report["summary"]["sequence_contract_failed"]==0 else 1
 
 if __name__ == "__main__":
     raise SystemExit(main())
