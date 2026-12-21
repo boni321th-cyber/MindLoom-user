@@ -1,12 +1,15 @@
-"""Question-driven task planning for MindLoom.
+"""Question-driven, manifest-bound planning for MindLoom.
 
-This module creates a constrained execution plan from a validated question route.
-It does not execute tools or claim that unavailable capabilities exist.
+The model may help interpret a question, but only declared capabilities can enter
+an executable plan. Planning is bounded and does not execute tools.
 """
 from __future__ import annotations
 
+from src.engines.capability_catalog import capability_catalog
+
+
 class TaskPlanner:
-    """Build a small, auditable plan without subject/topic presets."""
+    """Build a small plan bound to the current capability catalogue."""
 
     def plan(self, route: dict) -> dict:
         if not isinstance(route, dict) or not route.get("ok"):
@@ -16,50 +19,80 @@ class TaskPlanner:
         if not question:
             return {"ok": False, "error": "The student's question is missing."}
 
+        requested_subject = str(route.get("subject") or "general").strip().lower()
+        catalogue = capability_catalog(requested_subject)
+        if not catalogue.get("ok"):
+            return {
+                "ok": False,
+                "status": "catalog_unavailable",
+                "error": "No trusted capability catalogue is available for this subject.",
+            }
+        subject = catalogue["subject"]
+        declared = {
+            item["id"].split(":", 1)[1]
+            for item in catalogue.get("capabilities", [])
+            if isinstance(item, dict) and isinstance(item.get("id"), str)
+        }
+
         intent = str(route.get("intent") or "explain").strip().lower()
-        subject = str(route.get("subject") or "general").strip().lower()
         if intent not in {
             "explain", "solve", "calculate", "prove", "compare",
             "analyze", "summarize", "translate", "create", "other",
         }:
             intent = "other"
 
-        actions = [{"capability": "response_generation", "purpose": "Prepare a response grounded in the submitted question."}]
+        actions = [{
+            "capability": "response_generation",
+            "purpose": "Prepare a response grounded in the submitted question.",
+            "status": "planned",
+        }]
         capabilities = {"response_generation"}
+
+        def add_candidate(name: str, purpose: str) -> dict | None:
+            if name not in declared:
+                return {
+                    "ok": False,
+                    "status": "capability_not_declared",
+                    "error": f"Requested capability is not declared for this subject: {name}",
+                }
+            actions.append({"capability": name, "purpose": purpose, "status": "planned"})
+            capabilities.add(name)
+            return None
 
         if intent in {"solve", "calculate", "prove"}:
             if route.get("equation") and route.get("engine_capability") != "linear_equation":
-                actions.append({
-                    "capability": "symbolic_math",
-                    "purpose": "Solve the verbatim single-variable polynomial equation with a restricted parser and substitution checks.",
-                    "status": "planned",
-                })
-                capabilities.add("symbolic_math")
+                error = add_candidate(
+                    "symbolic_math",
+                    "Solve the verbatim single-variable polynomial equation with a restricted parser and substitution checks.",
+                )
+                if error:
+                    return error
             if route.get("expression"):
-                actions.append({
-                    "capability": "safe_arithmetic",
-                    "purpose": "Evaluate the extracted numeric expression with a restricted arithmetic parser.",
-                    "status": "planned",
-                })
-                capabilities.add("safe_arithmetic")
+                error = add_candidate(
+                    "safe_arithmetic",
+                    "Evaluate the extracted numeric expression with a restricted arithmetic parser.",
+                )
+                if error:
+                    return error
 
-        engine_capability = str(route.get("engine_capability") or "").strip()
+        engine_capability = str(route.get("engine_capability") or "").strip().lower()
         engine_payload = route.get("engine_payload")
         if engine_capability and isinstance(engine_payload, dict) and engine_payload:
-            actions.append({
-                "capability": engine_capability,
-                "purpose": f"Execute the {subject} subject engine using explicit inputs extracted from the question.",
-                "status": "planned",
-            })
-            capabilities.add(engine_capability)
+            error = add_candidate(
+                engine_capability,
+                f"Execute the {subject} subject engine using explicit inputs extracted from the question.",
+            )
+            if error:
+                return error
 
         if route.get("graph_expression"):
-            actions.append({
-                "capability": "graph_engine",
-                "purpose": "Build a graph lesson from the verbatim function expression using the existing SymPy graph engine.",
-                "status": "planned",
-            })
-            capabilities.add("graph_engine")
+            error = add_candidate(
+                "graph_engine",
+                "Build a graph lesson from the verbatim function expression using the existing graph engine.",
+            )
+            if error:
+                return error
+
         return {
             "ok": True,
             "subject": subject,
@@ -67,9 +100,12 @@ class TaskPlanner:
             "question": question,
             "actions": actions,
             "capabilities": sorted(capabilities),
+            "manifest_hash": catalogue["manifest_hash"],
+            "manifest_schema_version": catalogue["schema_version"],
             "execution_status": "plan_created_not_executed",
             "limitations": [
-                "A plan is declarative; only the orchestrator may execute it after validation.",
-                "A planned action is not proof that its capability is installed, enabled, tested or verified.",
+                "The plan is bound to the current declaration hash; execution must re-check it.",
+                "A declaration does not prove that a capability is correct, measured, or learner-evaluated.",
+                "Only the orchestrator may execute actions after policy and input validation.",
             ],
         }
