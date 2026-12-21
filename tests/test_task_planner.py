@@ -23,6 +23,8 @@ class TaskPlannerTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["question"], question)
         self.assertIn("response_generation", result["capabilities"])
+        self.assertTrue(result["manifest_hash"])
+        self.assertEqual(result["subject"], "science")
 
     def test_missing_equation_does_not_create_a_fake_symbolic_candidate(self):
         result = self.planner.plan({
@@ -81,6 +83,16 @@ class TaskPlannerTests(unittest.TestCase):
         })
         action = next(a for a in result["actions"] if a["capability"] == "graph_engine")
         self.assertEqual(action["status"], "planned")
+
+    def test_planner_rejects_capability_not_declared_for_subject(self):
+        result = self.planner.plan({
+            "ok": True, "subject": "biology", "intent": "calculate",
+            "original_question": "Run an imaginary operation",
+            "engine_capability": "imaginary_unregistered_capability",
+            "engine_payload": {"value": 1},
+        })
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "capability_not_declared")
 
     def test_ai_prompt_changes_instruction_for_each_task_intent(self):
         engine = AIEngine.__new__(AIEngine)
