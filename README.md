@@ -2614,6 +2614,8 @@ Implementation and tests are on `quality/fix-lesson-fixture-board-rhythm-ci`. CI
 
 ## Autonomous Universal Teaching Intelligence Blueprint
 
+Cross-subject assessment diagnosis contract: [Evidence-gated diagnostic reasoning](docs/CROSS_SUBJECT_DIAGNOSTIC_REASONING.md). The assessment API treats a single incorrect answer as unresolved and requests a discriminating probe; it does not persist a misconception label from one response.
+
 Research claims and learning-science decisions are tracked in [Learning Science Research Evidence Ledger](docs/LEARNING_SCIENCE_RESEARCH_EVIDENCE_LEDGER.md). It distinguishes primary studies from reviews/meta-analyses and records limits before turning published findings into product requirements.
 
 The current implementation status and evidence-backed gaps across the six architecture layers are tracked in [Autonomous Teaching Architecture Crosswalk & Gap Audit](docs/AUTONOMOUS_TEACHING_ARCHITECTURE_CROSSWALK_AND_GAP_AUDIT.md). The audit distinguishes code presence from verified end-to-end capability and learner-outcome evidence.
