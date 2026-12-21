@@ -1,6 +1,6 @@
 import unittest
 
-from tests.subject_topic_benchmark import assess_teaching_sequence
+from subject_topic_benchmark import assess_teaching_sequence
 
 
 def valid_lesson():
