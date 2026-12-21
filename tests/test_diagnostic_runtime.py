@@ -5,6 +5,10 @@ from src.engines.diagnostic_runtime import (
 )
 
 class FakeCore:
+    def capability_manifest(self, subject):
+        return {"ok": True, "capabilities": [{"capability_id": "double",
+            "required_fields": ["x"], "diagnostic_safe": True}]}
+
     def route(self, subject, capability, payload):
         return {"ok":True,"subject":subject,"result":{"value":payload["x"]*2}}
 
