@@ -1109,3 +1109,7 @@ The research-backed architecture, bounded Observe–Interpret–Plan–Authorize
 ### Latest CI status for manifest-bound planning
 
 Actions run #2353 on the prior code head passed `web-build` but `unit-tests` found two legacy-route compatibility errors (missing intent with an explicit numeric expression). The planner/orchestrator fallback was corrected and a regression test added on the current head; that correction has not yet received a new CI result. Do not treat the previous unit-test run as passing.
+
+## Canonical capability contract migration
+
+The research and evidence-based migration plan for unifying subject manifests, router input contracts, shared tool declarations, output validation, execution policy and telemetry is documented in [`docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md`](docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md). It records the current duplication and a safe staged migration; it does not claim that the unified typed contract is already implemented.
