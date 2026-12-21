@@ -46,4 +46,16 @@ class DiagnosticRuntimeTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(result["status"],"no_valid_probe_proposals")
 
+    def test_all_25_subject_engines_expose_safe_generic_diagnostic_capabilities(self):
+        from src.engines.global_core import create_global_core
+        core = create_global_core()
+        self.assertEqual(len(core.subjects), 25)
+        for subject in core.subjects:
+            manifest = core.capability_manifest(subject)
+            self.assertTrue(manifest["ok"], subject)
+            safe = [item for item in manifest["capabilities"] if item["diagnostic_safe"]]
+            self.assertTrue(safe, subject)
+            for item in safe:
+                self.assertEqual(item["required_fields"], ["query"], subject)
+
 if __name__=="__main__": unittest.main()
