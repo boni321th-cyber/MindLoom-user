@@ -494,20 +494,22 @@ Return strictly valid JSON matching this schema:
                 continue
             if kind == "graph":
                 expr = draw.get("expression")
-                if not (isinstance(expr, str) and graphs < 2 and
-                        (_clean_expr is None or _clean_expr(expr) is not None)):
-                    continue
-                graphs += 1
-                for key, default in (("xmin", -5), ("xmax", 5)):
-                    try:
-                        axis_value = float(draw.get(key, default))
-                        draw[key] = axis_value if math.isfinite(axis_value) else default
-                    except (TypeError, ValueError, OverflowError):
-                        draw[key] = default
-                if not draw["xmin"] < draw["xmax"]:
-                    draw["xmin"], draw["xmax"] = -5, 5
-                draw = {"type": "graph", "expression": expr, "content": content,
-                        "xmin": draw["xmin"], "xmax": draw["xmax"]}
+                valid_graph = (isinstance(expr, str) and graphs < 2 and
+                               (_clean_expr is None or _clean_expr(expr) is not None))
+                if valid_graph:
+                    graphs += 1
+                    for key, default in (("xmin", -5), ("xmax", 5)):
+                        try:
+                            axis_value = float(draw.get(key, default))
+                            draw[key] = axis_value if math.isfinite(axis_value) else default
+                        except (TypeError, ValueError, OverflowError):
+                            draw[key] = default
+                    if not draw["xmin"] < draw["xmax"]:
+                        draw["xmin"], draw["xmax"] = -5, 5
+                    draw = {"type": "graph", "expression": expr, "content": content,
+                            "xmin": draw["xmin"], "xmax": draw["xmax"]}
+                else:
+                    draw = {"type": "text", "content": content}
             elif kind in {"math", "equation", "formula"}:
                 draw = {"type": "math", "content": content}
             elif kind == "text":
