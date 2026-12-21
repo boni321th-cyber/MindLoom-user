@@ -1,43 +1,99 @@
-# Cross-subject diagnostic runtime
+# Diagnostic runtime and database verification
 
-## Research-derived constraints
-Cognitive diagnosis and adaptive assessment research treats diagnoses as evidence-based
-interpretations, not labels inferred from one wrong answer. Follow-up items should
-discriminate between competing explanations. Assessment validation is a continuing
-argument about the intended interpretation and use, not a one-time schema check.
+## Evidence and diagnostic safety boundary
 
-References:
-- Zhang, Liu & Ying (2023), Statistical Applications to Cognitive Diagnostic Testing,
-  Annual Review of Statistics and Its Application, DOI: 10.1146/annurev-statistics-033021-111803.
-- Liu, Ying & Zhang, A Rate Function Approach to Computerized Adaptive Testing
-  for Cognitive Diagnosis, Psychometrika.
-- Validation of educational assessments: a primer for simulation and beyond, PMC5806296.
-- PostgreSQL 18 documentation, Row Security Policies.
+The 25 registered subject engines currently expose reviewed-source retrieval
+capabilities (domain_query and knowledge_search). Retrieval can provide
+evidence passages, but it cannot establish whether a learner's reasoning or
+answer is correct. These capabilities are therefore not marked diagnostic_safe.
+The runtime must fail closed when no independently reviewed diagnostic
+capability is available.
 
-## Runtime contract
-- All 25 engines expose live capability contracts, including required input fields.
-  Engines contain no fixed topics, chapters, misconception catalogues or probes.
-- The configured AI provider may propose competing hypotheses and novel probes.
-  Proposals must target registered capabilities and satisfy exact input contracts.
-- AI output is untrusted. Only capabilities explicitly marked diagnostic_safe in the live manifest may be executed. At present this enables the shared reviewed-source query capability; domain computation capabilities require explicit safety review before use.
-- A separate DiagnosticOracleRegistry validator must explicitly verify a result
-  before it is labelled independently validated. Engine execution alone is not
-  independent validation; no model self-grading fallback is permitted.
-- Missing oracle coverage remains unverified. This change adds the cross-subject
-  runtime/oracle contract, not 25 completed domain oracle implementations.
+No domain-specific independent oracle adapters are registered yet. Do not label
+any generated result as independently validated, and do not present an
+AI-generated probe as a graded diagnostic item. Model self-grading is prohibited.
 
-## Persistence and security
-Migration 20261221000000_mindloom_diagnostic_evidence.sql adds append-only JSONB
-evidence with student/session/question ownership, subject/capability provenance,
-version, evidence type and validation status. RLS is enabled; anon/authenticated
-direct privileges are revoked; only server-side service_role can access it.
-UPDATE/DELETE are blocked. Student reads must use an authenticated API filtered
-by the verified Auth user id.
+The next implementation stage must add a real capability and an independently
+maintained oracle together, with source provenance, versioning, adversarial
+tests, and measured error rates. A subject name or generic source lookup is not
+evidence of a domain oracle.
+
+## Learner-facing probe lifecycle
+
+The learner-facing answer/grade lifecycle is not implemented in this batch.
+A future implementation must enforce this order:
+
+1. Generate a candidate probe from a live capability contract.
+2. Execute only a capability that has undergone a documented safety review.
+3. Independently validate the answer key and grading rule with a separate oracle.
+4. Present only a validated probe to the learner.
+5. Record the learner's response exactly once, with ownership and expiry checks.
+6. Update diagnosis only from the accumulated independent evidence; never update
+   mastery from an unvalidated probe.
+
+Until those conditions exist, the current assessment remains the only graded
+learner interaction. A wrong answer remains unresolved and requests more
+evidence; it is not a misconception label.
+
+## Diagnostic evidence table
+
+Migration
+supabase/migrations/20261221000000_mindloom_diagnostic_evidence.sql creates a
+provenance-bearing evidence table. RLS is enabled. Direct table privileges are
+revoked from anon, authenticated, and service_role, then only SELECT and INSERT
+are granted to service_role. UPDATE is blocked by a trigger; direct DELETE is
+not granted. Foreign-key cascades remain available for account/session/question
+cleanup and are not described as immutable retention.
+
+Student-facing reads, if added later, must use an authenticated API that
+filters by the verified Auth user id. The table currently has no direct
+authenticated read policy.
+
+## Assessment subject taxonomy
+
+The earlier assessment migrations restricted five assessment/mastery tables to
+the original 13 subject IDs plus general, despite the registry containing
+25 dedicated engines. Migration
+supabase/migrations/20261222000000_mindloom_subject_taxonomy.sql expands all
+five constraints to the 25 registered subject IDs plus general. This is a schema
+compatibility fix, not evidence of diagnostic accuracy.
+
+## Safe database verification
+
+A local Supabase project configuration and pgTAP tests are included:
+
+~~~
+supabase start
+supabase db lint --local --fail-on error
+supabase test db
+~~~
+
+Starting the local stack applies the repository migrations to an isolated
+local database. The tests check diagnostic evidence table structure, RLS,
+role privileges, update protection, foreign keys, indexes, and all 26 allowed
+assessment subject IDs. CI runs the same migration/lint/test sequence.
+
+For a hosted project, first inspect the migration history and schema through
+read-only commands. supabase db push --dry-run --remote only previews pending
+migrations; it does not apply them. Do not run supabase db push --remote,
+supabase db reset --remote, or any production mutation without explicit
+approval and a verified backup/rollback plan. This repository batch does not
+link to or mutate a hosted database, and does not apply any migration remotely.
+
+## Research references
+
+- Supabase, Testing your database:
+  https://supabase.com/docs/guides/database/testing
+- Supabase, Testing Row Level Security policies:
+  https://supabase.com/docs/guides/database/postgres/testing-row-level-security
+- Supabase CLI, db lint and db push:
+  https://supabase.com/docs/reference/cli/introduction
+- PostgreSQL, CREATE TRIGGER:
+  https://www.postgresql.org/docs/current/sql-createtrigger.html
 
 ## Verification boundary
-Tests cover required-field enforcement, safe failure without an oracle, and
-successful validation only after an explicitly registered oracle returns a
-positive verdict. They do not establish scientific accuracy across all domains.
-Each subject/capability still needs independently sourced reference implementations,
-provenance, adversarial tests and measured error rates before diagnosis is used
-for consequential learner decisions.
+
+CI must prove that migrations apply to a clean local Supabase database and that
+pgTAP assertions pass. This does not prove the hosted database has the same
+migration history or schema. A separate, explicitly authorized read-only
+production preflight is required before any remote migration.
