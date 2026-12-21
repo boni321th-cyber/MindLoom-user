@@ -48,11 +48,15 @@ class ExecutionOrchestrator:
 
         # Derive the exact set of executable candidates from the already validated route.
         expected = set()
-        if route.get("expression"):
-            expected.add("safe_arithmetic")
+        intent = str(route.get("intent") or "explain").strip().lower()
+        if intent in {"solve", "calculate", "prove"}:
+            if route.get("expression"):
+                expected.add("safe_arithmetic")
+            if route.get("equation"):
+                expected.add("symbolic_math")
         engine_capability = str(route.get("engine_capability") or "").strip().lower()
-        if route.get("equation") and engine_capability != "linear_equation":
-            expected.add("symbolic_math")
+        if engine_capability == "linear_equation":
+            expected.discard("symbolic_math")
         if route.get("graph_expression"):
             expected.add("graph_engine")
         if engine_capability and isinstance(route.get("engine_payload"), dict) and route["engine_payload"]:
