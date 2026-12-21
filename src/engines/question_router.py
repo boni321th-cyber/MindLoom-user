@@ -84,24 +84,13 @@ _ENGINE_CONTRACTS["statistics"].update({
     }),
 })
 _ENGINE_CONTRACTS["electronics"].update({
-    "ohms_law": ({"voltage_v", "current_a", "resistance_ohm"}, set()),
-                    "rc_low_pass_response": ({"resistance_ohm", "capacitance_f", "frequencies_hz"}, set()),
-})
-_ENGINE_CONTRACTS["astronomy"].update({
-    "kepler_orbital_period": ({"semi_major_axis_au", "central_mass_solar"}, set()),
+    "rc_low_pass_response": ({"resistance_ohm", "capacitance_f", "frequencies_hz"}, set()),
 })
 _ENGINE_CONTRACTS["english"].update({
-    "text_profile": ({"text"}, set()),
     "reading_level_estimate": ({"text"}, set()),
 })
 _ENGINE_CONTRACTS["bangla"].update({
     "text_normalization_profile": ({"text"}, set()),
-})
-_ENGINE_CONTRACTS["bangla"].update({
-    "text_profile": ({"text"}, set()),
-})
-_ENGINE_CONTRACTS["music"].update({
-    "midi_pitch_frequency": ({"midi_note"}, {"concert_a_hz"}),
 })
 _ENGINE_CONTRACTS["computer_science"].update({
     "python_static_analysis": ({"code"}, set()),
