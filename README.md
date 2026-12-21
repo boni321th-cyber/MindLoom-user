@@ -1075,7 +1075,7 @@ and README updates containing only verified facts.
 
 ### On-demand subject capability manifest discovery
 
-`GlobalCore.capability_manifest(subject)` now inspects one registered subject's declared capabilities on demand without adding that temporary manifest inspection instance to the runtime engine cache. Capability handlers remain lazy. This is an incremental discovery seam only: it does not yet provide a full aggregate manifest for all 25 engines, replace the router's duplicate contracts, bind planner plans to a manifest version, or enforce orchestrator budgets/timeouts/retries. Regression tests are present; CI execution is still required before claiming this change is verified.
+`GlobalCore.capability_manifest(subject)` now inspects one registered subject's declared capabilities on demand without adding that temporary manifest inspection instance to the runtime engine cache. Capability handlers remain lazy. This is an incremental discovery seam only: it does not yet provide a full aggregate manifest for all 25 engines, replace the router's duplicate contracts, or enforce orchestrator budgets/timeouts/retries. Regression tests are present; CI execution is still required before claiming this change is verified.
 
 ### Lesson board: progressive teaching and voice status
 
@@ -1093,9 +1093,14 @@ GitHub Actions run #2334 on the audited head completed successfully for `unit-te
 
 ### Demand-driven capability catalogue (initial implementation)
 
-`src/engines/capability_catalog.py` aggregates one requested subject's actual engine declarations with the callable shared registry. It caches per-subject declarations, does not import optional scientific packages, and returns a stable manifest hash. Untyped fields, unmeasured resource profiles, unenforced timeouts and unassessed verification remain explicitly marked. Router, Planner and Orchestrator do not yet consume it as their canonical runtime contract; tests are awaiting CI verification.
+`src/engines/capability_catalog.py` aggregates one requested subject's actual engine declarations with the callable shared registry. It caches per-subject declarations, does not import optional scientific packages, and returns a stable manifest hash. Untyped fields, unmeasured resource profiles, unenforced timeouts and unassessed verification remain explicitly marked. Planner and Orchestrator now consume the catalogue for candidate discovery and execution-time manifest-hash validation. Router still has duplicate _ENGINE_CONTRACTS; typed schemas and budget enforcement remain unfinished.
 
 
 ### Planner-bound execution (initial enforcement)
 
-The lesson API now passes the generated task plan into the execution orchestrator. The orchestrator validates that the plan matches the route and that its action list exactly matches the route's executable candidates; only those planned candidates can execute. Mismatched, malformed or incomplete plans fail closed. Callers that omit a plan remain compatible, but the orchestrator generates and validates one internally. Regression tests cover the enforcement boundary. This is an initial fix only: manifest hash/version binding, aggregate budgets, cancellation, timeouts and retry classification remain unimplemented and are not claimed as complete.
+The lesson API now passes the generated task plan into the execution orchestrator. The orchestrator validates that the plan matches the route and that its action list exactly matches the route's executable candidates; only those planned candidates can execute. Mismatched, malformed or incomplete plans fail closed. Callers that omit a plan remain compatible, but the orchestrator generates and validates one internally. Regression tests cover the enforcement boundary. This is an initial fix only: aggregate budgets, cancellation, timeouts and retry classification remain unimplemented and are not claimed as complete.
+
+
+### Autonomous teaching system blueprint
+
+The research-backed architecture, bounded Observe–Interpret–Plan–Authorize–Execute–Verify–Teach–Evaluate loop, security boundaries, memory separation, evaluation requirements and staged roadmap are documented in [docs/AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md](docs/AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md). The blueprint distinguishes implemented code from proposed work and does not claim full autonomy.
