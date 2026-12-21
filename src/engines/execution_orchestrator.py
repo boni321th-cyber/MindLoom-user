@@ -15,12 +15,19 @@ class ExecutionOrchestrator:
     @staticmethod
     def _validate_plan(route: dict[str, Any], plan: dict[str, Any]) -> tuple[bool, str, set[str]]:
         """Ensure the supplied plan describes exactly the executable candidates in this route."""
-        subject = str(route.get("subject") or "general").strip().lower()
+        requested_subject = str(route.get("subject") or "general").strip().lower()
+        from src.engines.capability_catalog import capability_catalog
+        catalogue = capability_catalog(requested_subject)
+        if not catalogue.get("ok"):
+            return False, "No trusted capability catalogue is available for this route.", set()
+        subject = catalogue["subject"]
         question = str(route.get("original_question") or route.get("topic") or "").strip()
         if not isinstance(plan, dict) or plan.get("ok") is not True:
             return False, "A successful execution plan is required.", set()
         if str(plan.get("subject") or "").strip().lower() != subject:
             return False, "The plan subject does not match the validated route.", set()
+        if plan.get("manifest_hash") != catalogue.get("manifest_hash"):
+            return False, "The plan capability manifest is stale or does not match the current catalogue.", set()
         if str(plan.get("question") or "").strip() != question:
             return False, "The plan question does not match the validated route.", set()
 
@@ -62,6 +69,13 @@ class ExecutionOrchestrator:
         if engine_capability and isinstance(route.get("engine_payload"), dict) and route["engine_payload"]:
             expected.add(engine_capability)
         planned_executable = declared - {"response_generation"}
+        catalogue_names = {
+            item["id"].split(":", 1)[1]
+            for item in catalogue.get("capabilities", [])
+            if isinstance(item, dict) and isinstance(item.get("id"), str)
+        }
+        if not planned_executable.issubset(catalogue_names):
+            return False, "The plan contains a capability absent from the current catalogue.", set()
         if planned_executable != expected:
             return False, "The plan does not exactly match the executable candidates in the route.", set()
         return True, "", planned_executable
