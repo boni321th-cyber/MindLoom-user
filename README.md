@@ -2610,3 +2610,8 @@ Current strategy families include concept-first explanation, worked example, gui
 The selector is a strategy suggestion, not a learner diagnosis or mastery claim. Recurring error signals trigger a reasoning check rather than an asserted misconception. Missing or malformed learner history falls back to a general strategy. No topic or chapter presets are stored in the selector, and no new dependency is required.
 
 Implementation and tests are on `quality/fix-lesson-fixture-board-rhythm-ci`. CI validation is pending; this is not a claim of production deployment or completed learning-outcome validation.
+
+
+## Autonomous Universal Teaching Intelligence Blueprint
+
+The architecture, research-validation, orchestration and benchmarking roadmap is documented in [docs/AUTONOMOUS_UNIVERSAL_TEACHING_INTELLIGENCE_BLUEPRINT.md](docs/AUTONOMOUS_UNIVERSAL_TEACHING_INTELLIGENCE_BLUEPRINT.md). It is a staged target blueprint, not a claim that all capabilities are implemented. Research claims must be verified against primary sources; existing modules must be audited before adding parallel systems.
