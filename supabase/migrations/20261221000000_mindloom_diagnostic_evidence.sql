@@ -1,4 +1,4 @@
--- Append-only diagnostic evidence. Server-side service_role only.
+-- Diagnostic evidence: no direct UPDATE/DELETE for application roles; account cleanup cascades.
 CREATE TABLE IF NOT EXISTS public.diagnostic_evidence (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS public.diagnostic_evidence (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.diagnostic_evidence ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.diagnostic_evidence FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.diagnostic_evidence FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT, INSERT ON public.diagnostic_evidence TO service_role;
 CREATE INDEX IF NOT EXISTS diagnostic_evidence_student_session_created_idx
   ON public.diagnostic_evidence(student_id, session_id, created_at DESC);
