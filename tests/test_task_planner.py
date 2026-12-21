@@ -26,6 +26,15 @@ class TaskPlannerTests(unittest.TestCase):
         self.assertTrue(result["manifest_hash"])
         self.assertEqual(result["subject"], "science")
 
+    def test_legacy_route_without_intent_infers_calculation_from_explicit_expression(self):
+        result = self.planner.plan({
+            "ok": True, "subject": "math",
+            "original_question": "Calculate 12 * 3", "expression": "12 * 3",
+        })
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["intent"], "calculate")
+        self.assertIn("safe_arithmetic", result["capabilities"])
+
     def test_missing_equation_does_not_create_a_fake_symbolic_candidate(self):
         result = self.planner.plan({
             "ok": True, "subject": "math", "intent": "calculate",
