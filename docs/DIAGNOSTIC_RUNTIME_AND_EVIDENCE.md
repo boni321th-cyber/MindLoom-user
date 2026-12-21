@@ -55,30 +55,29 @@ The earlier assessment migrations restricted five assessment/mastery tables to
 the original 13 subject IDs plus general, despite the registry containing
 25 dedicated engines. Migration
 supabase/migrations/20261222000000_mindloom_subject_taxonomy.sql expands all
-five constraints to the 25 registered subject IDs plus general. This is a schema
-compatibility fix, not evidence of diagnostic accuracy.
+five constraints to the 25 registered subject IDs plus general. A standard
+unit test checks that this migration's allowlists remain synchronized with
+the live GlobalCore subject registry. This is a source-contract check, not a
+database execution test.
 
-## Safe database verification
+## Database verification blocker
 
-A local Supabase project configuration and pgTAP tests are included:
+The tracked Supabase migration directory currently begins with an access-
+hardening migration that references pre-existing tables such as
+student_profiles, learning_sessions, and activity_events. The repository does
+not contain an earlier baseline migration that creates these tables. Therefore
+a clean local Supabase stack cannot yet reproduce the hosted schema from the
+tracked migrations alone. Running supabase start / db reset now would fail
+before reaching the diagnostic migration; creating fake fixture tables would
+hide this gap and is not an acceptable verification.
 
-~~~
-supabase start
-supabase db lint --local --fail-on error
-supabase test db
-~~~
-
-Starting the local stack applies the repository migrations to an isolated
-local database. The tests check diagnostic evidence table structure, RLS,
-role privileges, update protection, foreign keys, indexes, and all 26 allowed
-assessment subject IDs. CI runs the same migration/lint/test sequence.
-
-For a hosted project, first inspect the migration history and schema through
-read-only commands. supabase db push --dry-run --remote only previews pending
-migrations; it does not apply them. Do not run supabase db push --remote,
-supabase db reset --remote, or any production mutation without explicit
-approval and a verified backup/rollback plan. This repository batch does not
-link to or mutate a hosted database, and does not apply any migration remotely.
+To complete real database verification, first restore the authoritative schema
+baseline as versioned migrations (or obtain an authorized read-only schema
+dump and reconcile it into migrations). Then run the migrations against a clean
+local Supabase stack, add pgTAP assertions for RLS/grants/FKs/constraints, and
+run supabase db lint. A hosted schema comparison must remain read-only until
+the user explicitly approves any mutation. No remote project was linked or
+modified in this batch.
 
 ## Research references
 
@@ -93,7 +92,7 @@ link to or mutate a hosted database, and does not apply any migration remotely.
 
 ## Verification boundary
 
-CI must prove that migrations apply to a clean local Supabase database and that
-pgTAP assertions pass. This does not prove the hosted database has the same
-migration history or schema. A separate, explicitly authorized read-only
-production preflight is required before any remote migration.
+The subject taxonomy unit test verifies registry/migration consistency. It does
+not prove that the SQL migration executes successfully or that the hosted
+database has the same schema. A clean database migration test and a separate,
+explicitly authorized read-only production preflight are still required.
