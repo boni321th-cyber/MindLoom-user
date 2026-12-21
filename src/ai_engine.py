@@ -654,9 +654,10 @@ Return strictly valid JSON matching this schema:
                 print(f"[AIEngine response attempt {model_name} failed]: {exc}")
         return {"ok": False, "error": "এই কাজের জন্য নির্ভরযোগ্য উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।"}
 
-    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "") -> dict:
+    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False) -> dict:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
+        attempts = []
         if level not in _STEP_RANGE:
             level = "beginner"
         if not topic:
@@ -683,24 +684,39 @@ Return strictly valid JSON matching this schema:
                     )
                     choice = response.choices[0]
                     if getattr(choice, "finish_reason", None) == "length":
+                        attempts.append({"model": model_name, "status": "rejected", "reason": "output_truncated"})
                         print(f"[AIEngine {model_name}] output was cut off at {budget} tokens, trying next model")
                         continue
-                    lesson = self._normalize(self._parse_json(choice.message.content))
-                    if lesson and reference:
+                    parsed = self._parse_json(choice.message.content)
+                    if parsed is None:
+                        attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_json"})
+                        print(f"[AIEngine {model_name}] reply was not valid JSON, trying next model")
+                        continue
+                    lesson = self._normalize(parsed)
+                    if not lesson:
+                        attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_lesson_or_sequence_contract"})
+                        print(f"[AIEngine {model_name}] reply failed lesson/sequence validation, trying next model")
+                        continue
+                    if reference:
                         problems = self._verify_grounded(lesson, reference)
                         if problems:
+                            attempts.append({"model": model_name, "status": "rejected",
+                                             "reason": "reference_grounding_rejected",
+                                             "problem_count": len(problems)})
                             print(f"[AIEngine {model_name}] lesson rejected, not supported by the notes: " + "; ".join(problems[:4]))
                             continue
-                    if lesson:
-                        # Local-note support is not the same as independent teacher verification.
-                        lesson["_source_supported"] = bool(reference)
-                        lesson["_grounded"] = False
-                        if not lesson["title"]:
-                            lesson["title"] = f"{subject.title()}: {topic}"
-                        lesson["_model"] = model_name
-                        return lesson
-                    print(f"[AIEngine {model_name}] reply was not a usable lesson, trying next model")
+                    attempts.append({"model": model_name, "status": "accepted", "reason": "lesson_contract_valid"})
+                    # Local-note support is not the same as independent teacher verification.
+                    lesson["_source_supported"] = bool(reference)
+                    lesson["_grounded"] = False
+                    if not lesson["title"]:
+                        lesson["title"] = f"{subject.title()}: {topic}"
+                    lesson["_model"] = model_name
+                    if include_diagnostics:
+                        lesson["_generation_attempts"] = attempts
+                    return lesson
                 except Exception as e:
+                    attempts.append({"model": model_name, "status": "error", "reason": type(e).__name__})
                     print(f"[AIEngine Groq Attempt with {model_name} failed]: {e}")
                     continue
 
@@ -711,4 +727,7 @@ Return strictly valid JSON matching this schema:
             if bn else
             "A reliable lesson could not be generated for this question. Please try again later."
         )
-        return {"ok": False, "error": message, "reason": "generation_failed"}
+        failure = {"ok": False, "error": message, "reason": "generation_failed"}
+        if include_diagnostics:
+            failure["generation_attempts"] = attempts
+        return failure
