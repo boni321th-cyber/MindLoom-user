@@ -25,6 +25,7 @@ jobs:
           required = {
               "/api/health",
               "/api/lesson",
+              "/api/lesson/voice",
               "/api/progress",
               "/api/assessment/generate",
               "/api/assessment/submit",
