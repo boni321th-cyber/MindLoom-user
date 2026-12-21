@@ -903,7 +903,7 @@ export default function Home() {
               </div>
               <div className="lesson-actions">
                 {lesson.session?.status !== "completed" && lesson.session && <button className="control-button finish-control" onClick={() => void complete()}>পাঠ সম্পন্ন</button>}
-                {lesson.session && session && <button className="control-button" disabled={quizBusy} onClick={() => void generateQuiz()}>{quizBusy ? "তৈরি হচ্ছে…" : "ইচ্ছা হলে অনুশীলন"}</button>}
+                {lesson.session?.status === "completed" && session && <button className="control-button" disabled={quizBusy} onClick={() => void generateQuiz()}>{quizBusy ? "টেস্ট তৈরি হচ্ছে…" : "টেস্ট"}</button>}
                 <button type="button" className="control-button" onClick={() => setReflectionOpen((value) => !value)}>নিজের ভাষায় বলি · ঐচ্ছিক</button>
               </div>
             </div>
