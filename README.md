@@ -1076,5 +1076,5 @@ The repository's tracked Supabase migrations currently lack the baseline
 CREATE TABLE migration for pre-existing student and activity tables, so a clean
 local Supabase database cannot yet apply the full migration chain. Do not use
 fake schema fixtures to conceal this. Restore the authoritative baseline first,
-then add and run pgTAP/RLS migration tests. Never apply remote migrations or
+then execute the pgTAP/RLS assertions already drafted under supabase/tests/database. Never apply remote migrations or
 reset a hosted database without explicit approval and a verified backup/rollback plan.
