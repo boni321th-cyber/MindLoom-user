@@ -405,15 +405,12 @@ LESSON ARC (follow this order when the task is explanation or teaching; for othe
   g. One practice question.
 
 STRICT RULES:
-1. Each step MUST contain exactly one "say" and one "draw".
-2. "say" MUST be maximum 1-2 sentences, spoken slowly and clearly as a teacher. Never mention step numbers.
-3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on blackboard".
-   The board text is what the teacher writes: formulas, key words, a small table, one worked line. Use at most 4
-   short lines separated by \n, and do not copy the "say" sentence onto the board.
-   ONLY for a step that shows the graph of a function of x, use "type": "graph" with "expression" (Python syntax,
-   variable x, for example x**2 - 3*x + 2), numbers "xmin" and "xmax", and a short "content" caption. Use at most 2
-   graph steps in a lesson, and only when the topic is about a function or its graph.
-4. Language of "say": {voice_lang}.
+1. Each step MUST contain exactly one "say", one "draw", and one "sequence" array.
+2. "say" is the complete concise teacher explanation (maximum 1-2 sentences); keep it as a readable fallback, not as the authoritative word-sync script.
+3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on the board". It may use "type": "math" for a KaTeX-compatible formula in "content". The board content is the exact text to be written. Use at most 4 short lines and do not copy the "say" sentence onto the board.
+   ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
+4. "sequence" is an ordered array of 1-12 meaningful board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" is the natural spoken form of that exact written unit. "explain" briefly says what that unit means or why the teacher is writing it. Each unit is taught in this order: write the unit, pronounce it, explain it. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
+5. Language of "say", "pronounce", and "explain": {voice_lang}.
 5. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
    invent a date, name, value or example data to sound complete. If you are unsure of a detail, leave it out and
    teach the idea without it. But a lesson that leaves out what the standard textbook treats as essential for this
@@ -443,7 +440,14 @@ Return strictly valid JSON matching this schema:
       "draw": {{
         "type": "text",
         "content": "বোর্ডে যা লেখা হবে"
-      }}{extra_fields}
+      }},
+      "sequence": [
+        {{
+          "write": "বোর্ডের প্রথম অর্থপূর্ণ অংশ",
+          "pronounce": "অংশটির স্বাভাবিক উচ্চারণ",
+          "explain": "কেন লিখছি বা এর অর্থ কী"
+        }}
+      ]{extra_fields}
     }}
   ]
 }}
@@ -470,52 +474,79 @@ Return strictly valid JSON matching this schema:
 
     @staticmethod
     def _normalize(lesson):
-        """Returns a clean lesson dict or None. Fixes small slips, rejects broken structure."""
+        """Validate lesson content and its explicit write/pronounce/explain sequence."""
         if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
             return None
         steps, graphs = [], 0
-        for s in lesson["steps"]:
-            if not isinstance(s, dict):
+        for raw_step in lesson["steps"]:
+            if not isinstance(raw_step, dict):
                 continue
-            say = _tidy(s.get("say"))
-            draw = s.get("draw")
-            if isinstance(draw, str):
-                draw = {"type": "text", "content": draw}
-            if not say or not isinstance(draw, dict):
+            say = _tidy(raw_step.get("say"))
+            raw_draw = raw_step.get("draw")
+            if isinstance(raw_draw, str):
+                raw_draw = {"type": "text", "content": raw_draw}
+            if not say or not isinstance(raw_draw, dict):
                 continue
-            draw = dict(draw)
-            kind = str(draw.get("type") or "text").lower()
+            draw = dict(raw_draw)
+            kind = str(draw.get("type") or "text").strip().lower()
+            content = _tidy(draw.get("content"))
+            if not content:
+                continue
             if kind == "graph":
                 expr = draw.get("expression")
-                ok = isinstance(expr, str) and graphs < 2 and (_clean_expr is None or _clean_expr(expr) is not None)
-                if ok:
-                    graphs += 1
-                    for key, default in (("xmin", -5), ("xmax", 5)):
-                        try:
-                            axis_value = float(draw.get(key, default))
-                            draw[key] = axis_value if math.isfinite(axis_value) else default
-                        except (TypeError, ValueError, OverflowError):
-                            draw[key] = default
-                    if not draw["xmin"] < draw["xmax"]:
-                        draw["xmin"], draw["xmax"] = -5, 5
-                else:
-                    kind = "text"
-                    draw["content"] = _tidy(draw.get("content") or expr)
-            if kind != "graph":
-                draw = {"type": "text", "content": _tidy(draw.get("content"))}
+                if not (isinstance(expr, str) and graphs < 2 and
+                        (_clean_expr is None or _clean_expr(expr) is not None)):
+                    continue
+                graphs += 1
+                for key, default in (("xmin", -5), ("xmax", 5)):
+                    try:
+                        axis_value = float(draw.get(key, default))
+                        draw[key] = axis_value if math.isfinite(axis_value) else default
+                    except (TypeError, ValueError, OverflowError):
+                        draw[key] = default
+                if not draw["xmin"] < draw["xmax"]:
+                    draw["xmin"], draw["xmax"] = -5, 5
+                draw = {"type": "graph", "expression": expr, "content": content,
+                        "xmin": draw["xmin"], "xmax": draw["xmax"]}
+            elif kind in {"math", "equation", "formula"}:
+                draw = {"type": "math", "content": content}
+            elif kind == "text":
+                draw = {"type": "text", "content": content}
             else:
-                draw["type"] = "graph"
-                draw["content"] = _tidy(draw.get("content"))
-            step_out = {"say": say, "draw": draw}
-            kind, source = _tidy(s.get("kind")).lower(), _tidy(s.get("source"))
-            if kind:
-                step_out["kind"] = kind
+                continue
+
+            raw_sequence = raw_step.get("sequence")
+            if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 12:
+                continue
+            sequence = []
+            for unit in raw_sequence:
+                if not isinstance(unit, dict):
+                    sequence = []
+                    break
+                write = _tidy(unit.get("write"))
+                pronounce = _tidy(unit.get("pronounce"))
+                explain = _tidy(unit.get("explain"))
+                if not write or len(write) > 120 or not pronounce or len(pronounce) > 240 or not explain or len(explain) > 360:
+                    sequence = []
+                    break
+                sequence.append({"write": write, "pronounce": pronounce, "explain": explain})
+            if not sequence:
+                continue
+            expected_board = " ".join(content.split())
+            actual_board = " ".join(" ".join(item["write"] for item in sequence).split())
+            if actual_board != expected_board:
+                continue
+
+            step_out = {"say": say, "draw": draw, "sequence": sequence}
+            step_kind, source = _tidy(raw_step.get("kind")).lower(), _tidy(raw_step.get("source"))
+            if step_kind:
+                step_out["kind"] = step_kind
             if source:
                 step_out["source"] = source
             steps.append(step_out)
         if len(steps) < _MIN_STEPS:
             return None
-        if len(steps) > _MAX_STEPS:  # keep the opening and the final practice question
+        if len(steps) > _MAX_STEPS:
             steps = steps[:_MAX_STEPS - 1] + [steps[-1]]
         title = str(lesson.get("title") or "").strip()
         return {"title": title, "steps": steps}
