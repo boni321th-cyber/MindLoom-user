@@ -128,7 +128,13 @@ export default function Home() {
   }, [sb]);
 
   useEffect(() => {
-    if (!playing || !currentSay || !("speechSynthesis" in window)) return;
+    if (!playing || !currentSay) return;
+    if (!("speechSynthesis" in window)) {
+      setError("এই browser-এ voice playback সমর্থিত নয়।");
+      setPlaying(false);
+      setPaused(false);
+      return;
+    }
     let cancelled = false;
     let started = false;
     let fallbackTimer: number | undefined;
@@ -277,7 +283,7 @@ export default function Home() {
     if (!question.trim()) return;
     // Guest lessons are public and are not attached to a student profile.
     setChatOpen(false);
-    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false);
+    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false); setRevealedSay("");
     setQuiz([]); setFeedback(null);
     try {
       const token = session?.access_token;
