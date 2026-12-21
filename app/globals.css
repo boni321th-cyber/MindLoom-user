@@ -76,6 +76,8 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .line-body pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(21px,3vw,34px);line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;margin:12px 0 4px;color:#202820}
 .board-math{max-width:100%;overflow-x:auto;padding:8px 0;font-size:clamp(24px,3.5vw,40px);color:#202820}
 .board-math .katex-display{margin:0;text-align:left}
+.board-writing{display:flex;align-items:baseline;gap:.3em;flex-wrap:wrap;min-height:1.8em;padding:8px 0;color:#202820;font-size:clamp(24px,3.5vw,40px);line-height:1.8;white-space:pre-wrap}
+.board-writing span{animation:write-in .22s ease both}
 .active-line .line-body p{color:#17271c}
 @keyframes write-in{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .board-controls{max-width:1000px;margin:16px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -109,3 +111,5 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .auth-config-notice strong{display:block;font-size:14px;margin-bottom:6px;color:#59420f}
 .auth-config-notice p{margin:5px 0}
 .auth-config-notice .subtle{color:#81704b}
+
+@media (prefers-reduced-motion:reduce){.board-writing span,.board-line{animation:none!important;transition:none!important}}
