@@ -4,6 +4,7 @@ import {
   activeSegmentAtTime,
   activeStepAtTime,
   buildTeachingTimeline,
+  indexTeachingBoundaries,
   revealSegmentText,
   revealedWriteUnits,
 } from "../lesson-audio.mjs";
@@ -49,8 +50,9 @@ test("active step and active segment follow provider audio timestamps", () => {
   }));
   assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 0.3), 0);
   assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 5.9), 1);
-  assert.equal(activeSegmentAtTime(timeline.segments, boundaries, 0.3)?.kind, "pronounce");
-  assert.equal(activeSegmentAtTime(timeline.segments, boundaries, 1.1)?.kind, "explain");
+  const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
+  assert.equal(activeSegmentAtTime(indexed, 0.3)?.kind, "pronounce");
+  assert.equal(activeSegmentAtTime(indexed, 1.1)?.kind, "explain");
 });
 
 test("board unit appears at its corresponding spoken-word boundary", () => {
@@ -63,9 +65,10 @@ test("board unit appears at its corresponding spoken-word boundary", () => {
     source_start: segment.start,
     source_end: Math.min(segment.end, segment.start + segment.text.split(/\s+/)[0].length),
   }));
-  assert.deepEqual(revealedWriteUnits(timeline.segments, boundaries, 0.4, 0), []);
-  assert.deepEqual(revealedWriteUnits(timeline.segments, boundaries, 0.6, 0), ["x"]);
-  assert.deepEqual(revealedWriteUnits(timeline.segments, boundaries, 1.6, 0), ["x", "+ 2"]);
+  const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
+  assert.deepEqual(revealedWriteUnits(indexed, 0.4, 0), []);
+  assert.deepEqual(revealedWriteUnits(indexed, 0.6, 0), ["x"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 1.6, 0), ["x", "+ 2"]);
 });
 
 test("caption text reveals only words whose boundaries have started", () => {
@@ -74,8 +77,9 @@ test("caption text reveals only words whose boundaries have started", () => {
   const boundaries = [
     { text: "এক্স", start: 0.2, end: 0.5, source_start: segment.start, source_end: segment.start + 3 },
   ];
-  assert.equal(revealSegmentText(segment, boundaries, 0.1), "");
-  assert.equal(revealSegmentText(segment, boundaries, 0.3), "এক্স");
+  const indexed = indexTeachingBoundaries([segment], boundaries)[0];
+  assert.equal(revealSegmentText(indexed, 0.1), "");
+  assert.equal(revealSegmentText(indexed, 0.3), "এক্স");
 });
 
 test("legacy lesson without sequence stays readable without inventing write units", () => {
