@@ -32,14 +32,14 @@ class TaskPlanner:
                 actions.append({
                     "capability": "symbolic_math",
                     "purpose": "Solve the verbatim single-variable polynomial equation with a restricted parser and substitution checks.",
-                    "status": "ready_to_execute",
+                    "status": "planned",
                 })
                 capabilities.add("symbolic_math")
             if route.get("expression"):
                 actions.append({
                     "capability": "safe_arithmetic",
                     "purpose": "Evaluate the extracted numeric expression with a restricted arithmetic parser.",
-                    "status": "available",
+                    "status": "planned",
                 })
                 capabilities.add("safe_arithmetic")
 
@@ -49,7 +49,7 @@ class TaskPlanner:
             actions.append({
                 "capability": engine_capability,
                 "purpose": f"Execute the {subject} subject engine using explicit inputs extracted from the question.",
-                "status": "ready_to_execute",
+                "status": "planned",
             })
             capabilities.add(engine_capability)
 
@@ -57,7 +57,7 @@ class TaskPlanner:
             actions.append({
                 "capability": "graph_engine",
                 "purpose": "Build a graph lesson from the verbatim function expression using the existing SymPy graph engine.",
-                "status": "ready_to_execute",
+                "status": "planned",
             })
             capabilities.add("graph_engine")
         return {
@@ -69,7 +69,7 @@ class TaskPlanner:
             "capabilities": sorted(capabilities),
             "execution_status": "plan_created_not_executed",
             "limitations": [
-                "This plan is advisory; it does not execute arbitrary code or external tools.",
-                "A capability marked candidate is not a claim that its engine is installed or enabled.",
+                "A plan is declarative; only the orchestrator may execute it after validation.",
+                "A planned action is not proof that its capability is installed, enabled, tested or verified.",
             ],
         }
