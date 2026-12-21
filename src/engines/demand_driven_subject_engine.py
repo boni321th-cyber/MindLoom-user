@@ -95,7 +95,8 @@ class DemandDrivenSubjectEngine:
                          CapabilityState.LOADED if key in self._loaded else
                          CapabilityState.AVAILABLE)
                 rows.append({"capability_id": key, "state": state.value,
-                             "version": spec.version, "description": spec.description})
+                             "version": spec.version, "description": spec.description,
+                             "required_fields": list(spec.required_fields)})
             return rows
 
     def plan(self, capability_id: str) -> dict[str, Any]:
