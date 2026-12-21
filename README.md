@@ -1036,9 +1036,10 @@ Diagnostic hypotheses and follow-up probes are generated from the live subject
 engine capability manifest and its exact required input fields. Engines must
 not contain hardcoded topics, chapters, misconception catalogues or fixed probes.
 AI-generated proposals are untrusted. A probe may execute only through a
-registered capability, and is independently validated only when a separately
-maintained domain oracle explicitly verifies it. Missing oracle coverage remains
-unverified; model self-grading is prohibited.
+capability explicitly marked diagnostic-safe in the live manifest (currently the
+shared reviewed-source query capability), and is independently validated only
+when a separately maintained domain oracle explicitly verifies it. Missing oracle
+coverage remains unverified; model self-grading is prohibited.
 
 Diagnostic evidence is designed for append-only Supabase storage
 (`supabase/migrations/20261221000000_mindloom_diagnostic_evidence.sql`).
