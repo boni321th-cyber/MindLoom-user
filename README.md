@@ -1047,3 +1047,31 @@ Direct anon/authenticated table access is revoked; server-side service-role acce
 and authenticated API ownership checks are required. Do not claim all 25 subjects
 have complete independent oracle coverage until each capability has evidence-
 backed reference implementations and tests.
+
+
+## Diagnostic safety and database verification
+
+Reviewed-source retrieval is not a diagnostic oracle. The 25 subject engines'
+domain_query and knowledge_search capabilities are not diagnostic-safe;
+diagnostic probe execution must fail closed until a domain capability and a
+separately maintained independent oracle have both passed review. AI output
+must never grade itself or update mastery without validated evidence.
+
+The assessment tables must support all 25 registered subject IDs plus the
+shared general context. Migration
+supabase/migrations/20261222000000_mindloom_subject_taxonomy.sql aligns the
+five assessment/mastery subject constraints.
+
+Local database verification uses Supabase CLI and pgTAP:
+
+~~~
+supabase start
+supabase db lint --local --fail-on error
+supabase test db
+~~~
+
+CI runs this against an isolated local Supabase stack. The tests cover
+diagnostic-evidence RLS and grants, foreign keys, indexes, update protection,
+and all assessment subject IDs. Local migration success is not proof of remote
+schema parity. Never apply remote migrations or reset a hosted database without
+explicit approval and a verified backup/rollback plan.
