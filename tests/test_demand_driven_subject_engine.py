@@ -21,7 +21,11 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
 
     def test_capability_is_not_loaded_at_engine_construction(self):
         self.assertEqual(self.loads, [])
-        self.assertEqual(self.engine.capability_manifest()[0]["state"], "available")
+        manifest = self.engine.capability_manifest()
+        self.assertEqual(manifest[0]["state"], "available")
+        self.assertEqual(manifest[0]["required_fields"], ["value"])
+        self.assertEqual(manifest[0]["capability_id"], "concept_explanation")
+        self.assertEqual(manifest[0]["version"], "1.0")
 
     def test_first_demand_loads_and_executes_capability(self):
         result = self.engine.execute("concept_explanation", {"value": 4})
