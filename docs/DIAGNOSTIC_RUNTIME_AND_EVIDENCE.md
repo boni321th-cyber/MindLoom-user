@@ -19,7 +19,7 @@ References:
   Engines contain no fixed topics, chapters, misconception catalogues or probes.
 - The configured AI provider may propose competing hypotheses and novel probes.
   Proposals must target registered capabilities and satisfy exact input contracts.
-- AI output is untrusted. Only registered engine capabilities may be executed.
+- AI output is untrusted. Only capabilities explicitly marked diagnostic_safe in the live manifest may be executed. At present this enables the shared reviewed-source query capability; domain computation capabilities require explicit safety review before use.
 - A separate DiagnosticOracleRegistry validator must explicitly verify a result
   before it is labelled independently validated. Engine execution alone is not
   independent validation; no model self-grading fallback is permitted.
