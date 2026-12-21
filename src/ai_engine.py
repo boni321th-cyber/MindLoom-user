@@ -615,13 +615,13 @@ class AIEngine:
         strategy_block = ""
         if isinstance(strategy_context, str) and strategy_context.strip():
             strategy_block = (
-                "\\nTEACHING STRATEGY DECISION (versioned, deterministic policy output; use as guidance, not as a learner diagnosis):\\n"
+                "\nTEACHING STRATEGY DECISION (versioned, deterministic policy output; use as guidance, not as a learner diagnosis):\n"
                 + strategy_context[:2400]
-                + "\\nSTRATEGY RULES:\\n"
-                "- Follow the selected sequence when it fits the learner's exact request and the available evidence.\\n"
-                "- Treat rationale and learner-history signals as limited evidence; do not claim a misconception or mastery without independent assessment.\\n"
-                "- Use the checkpoint to gather evidence, then adapt only when the learner response supports a change.\\n"
-                "- If the strategy conflicts with correctness, source limits, accessibility needs or the student's request, prioritize those constraints and explain the limitation.\\n"
+                + "\nSTRATEGY RULES:\n"
+                "- Follow the selected sequence when it fits the learner's exact request and the available evidence.\n"
+                "- Treat rationale and learner-history signals as limited evidence; do not claim a misconception or mastery without independent assessment.\n"
+                "- Use the checkpoint to gather evidence, then adapt only when the learner response supports a change.\n"
+                "- If the strategy conflicts with correctness, source limits, accessibility needs or the student's request, prioritize those constraints and explain the limitation.\n"
             )
         if isinstance(learner_context, str) and learner_context.strip():
             learner_block = (
