@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:voice": "node --test web/tests/lesson-voice.test.mjs"
+    "test:voice": "node --test web/tests/lesson-voice.test.mjs app/tests/lesson-audio.test.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
