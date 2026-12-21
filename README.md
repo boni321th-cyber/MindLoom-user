@@ -1063,3 +1063,8 @@ dependencies, topic-specific engine branches, or parallel registries. Do not
 merge, run production migrations, or deploy without explicit approval. Every
 batch must include research, a scoped diff, real tests, a review for regressions,
 and README updates containing only verified facts.
+
+
+### On-demand subject capability manifest discovery
+
+`GlobalCore.capability_manifest(subject)` now inspects one registered subject's declared capabilities on demand without adding that temporary manifest inspection instance to the runtime engine cache. Capability handlers remain lazy. This is an incremental discovery seam only: it does not yet provide a full aggregate manifest for all 25 engines, replace the router's duplicate contracts, bind planner plans to a manifest version, or enforce orchestrator budgets/timeouts/retries. Regression tests are present; CI execution is still required before claiming this change is verified.
