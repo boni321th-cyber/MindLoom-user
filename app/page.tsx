@@ -285,7 +285,7 @@ export default function Home() {
       if (!response.ok) throw new Error(apiErrorMessage(raw, "পাঠ তৈরি করা যায়নি"));
       if (!data?.ok || !data.lesson?.steps?.length)
         throw new Error(apiErrorMessage(raw, "পাঠ তৈরি করা যায়নি"));
-      setLesson({ ...data, lesson: { ...data.lesson, title: displayText(data.lesson.title), steps: data.lesson.steps.map((item) => ({ ...item, say: displayText(item.say), draw: item.draw ? { content: displayText(item.draw.content), expression: displayText(item.draw.expression) } : undefined })) } }); setPlaying(true);
+      setLesson({ ...data, lesson: { ...data.lesson, title: displayText(data.lesson.title), steps: data.lesson.steps.map((item) => ({ ...item, say: displayText(item.say), draw: item.draw ? { type: item.draw.type, content: displayText(item.draw.content), expression: displayText(item.draw.expression) } : undefined })) } }); setStep(0); setRevealedSay(""); setPaused(false); setPlaying(true);
       if (token) await load(token);
     } catch (e) {
       setError(e instanceof Error ? e.message : displayText(e) || "সংযোগ সমস্যা");
@@ -339,11 +339,44 @@ export default function Home() {
   }
 
   function togglePlayback() {
-    if (playing) { setPlaying(false); window.speechSynthesis?.cancel(); }
-    else { if (step >= total - 1) setStep(0); setPlaying(true); }
+    if (playing && !paused) {
+      window.speechSynthesis?.pause();
+      setPaused(true);
+    } else if (playing && paused) {
+      window.speechSynthesis?.resume();
+      setPaused(false);
+    } else {
+      if (step >= total - 1) setStep(0);
+      setError("");
+      setPaused(false);
+      setPlaying(true);
+    }
   }
 
-  const boardLines = useMemo(() => steps.slice(0, step + 1), [steps, step]);
+  function changeStep(next: number) {
+    window.speechSynthesis?.cancel();
+    setPlaying(false);
+    setPaused(false);
+    setStep(next);
+    setRevealedSay(firstWordForBoard(displayText(steps[next]?.say)));
+  }
+
+  function firstWordForBoard(value: string) {
+    return value.match(/^\s*\S+/u)?.[0] || "";
+  }
+
+  function boardMarkup(item: LessonStep) {
+    const expression = displayText(item.draw?.expression);
+    const content = displayText(item.draw?.content);
+    const isMath = Boolean(expression) || ["math", "equation", "formula"].includes(String(item.draw?.type || "").toLowerCase());
+    const source = expression || content;
+    if (!source) return null;
+    if (isMath) {
+      const html = katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false });
+      return <div className="board-math" dangerouslySetInnerHTML={{ __html: html }} />;
+    }
+    return <pre>{source}</pre>;
+  }
 
   return (
     <main className={`workspace${chatOpen ? "" : " chat-closed"}`}>
