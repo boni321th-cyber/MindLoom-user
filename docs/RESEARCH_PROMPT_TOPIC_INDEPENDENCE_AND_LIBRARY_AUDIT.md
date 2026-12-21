@@ -84,3 +84,41 @@ Research and implement a genuinely topic-independent, capability-driven learning
 5. Produce the evidence-backed plan and get approval for risky changes.
 6. Implement the smallest batch, run independent tests, inspect CI.
 7. Repeat until the audit and evidence matrix are complete.
+
+## Audit log — Phase 1 repository inventory (2026-12-21)
+
+### Confirmed repository structure
+
+- The inspected branch tree contains 302 tracked file blobs at the inventory baseline.
+- The production Next.js app is at the repository root under `app/`; the root package manifest runs Next.js from the repository root and the Playwright config targets `./e2e`.
+- The root TypeScript config explicitly excludes `web/`, and the root Next.js config is `./next.config.ts`.
+- The repository contains 25 subject-engine modules plus shared orchestration, routing, execution, evidence, lesson, voice, visualization and library-policy modules under `src/engines/`.
+- There are 24 optional dependency manifests under `requirements-optional/`; this inventory does not prove every manifest is used by a production capability.
+- There are 73 tracked test files under `tests/` at this baseline.
+- The tree contains an archived `_archive/` area. Archived content is not automatically production code and must be audited separately before any cleanup.
+
+### Confirmed duplicate frontend residue and safe first cleanup
+
+The repository had a second, stale Next.js app under `web/src/app/` alongside the root production app. Evidence:
+- Root `package.json` runs Next.js without changing directory to `web/`.
+- Root `playwright.config.ts` starts the root Next.js app.
+- Root `tsconfig.json` excludes `web/`.
+- Root `app/page.tsx` imports the shared voice controller through the TypeScript alias `lesson-voice`, which resolves to `web/src/app/lesson-voice.mjs`.
+- Root `package.json` runs voice tests from `web/tests/lesson-voice.test.mjs`.
+
+Therefore, only the stale second app shell and its unused project configuration were removed:
+- `web/src/app/page.tsx`
+- `web/src/app/layout.tsx`
+- `web/src/app/globals.css`
+- `web/next.config.ts`
+- `web/package.json`
+- `web/tsconfig.json`
+
+The shared `web/src/app/lesson-voice.mjs` module and `web/tests/lesson-voice.test.mjs` were deliberately retained because the root production app and root test script still depend on them. This cleanup does not remove the shared voice implementation or its tests.
+
+### Still open — do not overclaim
+
+- This inventory has not yet completed the full content-level scan of all engine modules, prompts, fixtures and archived files. No claim is made that every hardcoded topic or topic-specific branch has been removed.
+- The existence of 24 optional manifests does not mean 24 packages are justified or actively used. Each manifest must be reconciled with capability adapters and deployment paths.
+- The inventory did not execute local tests or builds. The cleanup commits require CI verification; no pass is claimed here.
+- Next audit batch: inspect all 25 engine modules and prompt/lesson-generation paths for embedded topic-specific content, then trace every candidate through callers and tests before further deletion.
