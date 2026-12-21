@@ -167,27 +167,30 @@ export default function Home() {
       utterance.rate = speedRef.current === 3.2 ? 0.76 : speedRef.current === 1.4 ? 1.06 : 0.9;
       utterance.pitch = 1;
       utterance.volume = 1;
-      utterance.onstart = () => {
-        if (cancelled) return;
-        setRevealedSay(words[0] || "");
+      const startFallbackWriting = () => {
+        if (fallbackTimer) window.clearInterval(fallbackTimer);
         fallbackTimer = window.setInterval(() => {
           if (pausedRef.current) return;
           if (revealedWords < words.length) {
             revealedWords += 1;
             setRevealedSay(words.slice(0, revealedWords).join(""));
           }
-        }, Math.max(180, 310 / utterance.rate));
+        }, Math.max(180, 340 / utterance.rate));
+      };
+      utterance.onstart = () => {
+        if (cancelled) return;
+        setRevealedSay(words[0] || "");
+        startFallbackWriting();
       };
       utterance.onboundary = (event) => {
         if (cancelled || !Number.isFinite(event.charIndex)) return;
-        if (fallbackTimer) {
-          window.clearInterval(fallbackTimer);
-          fallbackTimer = undefined;
-        }
         const startIndex = Math.max(0, event.charIndex || 0);
         let endIndex = Math.min(currentSay.length, startIndex + Math.max(1, event.charLength || 1));
         while (endIndex < currentSay.length && !/\s/u.test(currentSay[endIndex])) endIndex += 1;
-        setRevealedSay(currentSay.slice(0, endIndex).trimStart());
+        const prefix = currentSay.slice(0, endIndex).trimStart();
+        revealedWords = Math.max(revealedWords, (prefix.match(/\S+/gu) || []).length);
+        setRevealedSay(prefix);
+        startFallbackWriting();
       };
       utterance.onend = () => {
         if (cancelled) return;
