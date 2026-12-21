@@ -278,8 +278,10 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
     )
     if not isinstance(lesson, dict) or len(lesson.get("steps", [])) < 3:
         return {"ok": False, "stage": "lesson_generation",
-                "error": "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।", "route": route,
-                "plan": plan, "engine_execution": execution}
+                "error": str(lesson.get("error") or "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।")
+                if isinstance(lesson, dict) else "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।",
+                "reason": lesson.get("reason") if isinstance(lesson, dict) else "invalid_lesson",
+                "route": route, "plan": plan, "engine_execution": execution}
 
     result = {"ok": True, "route": route, "plan": plan, "engine_execution": execution,
               "lesson": lesson, "engine_architecture": "twenty_five_subject_engines_plus_shared_global_ai_and_tools"}
