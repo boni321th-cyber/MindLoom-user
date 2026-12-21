@@ -1,0 +1,69 @@
+import unittest
+from unittest.mock import Mock
+
+from src.engines.engine_registry import build_default_registry
+from src.engines.execution_orchestrator import ExecutionOrchestrator
+from src.engines.task_planner import TaskPlanner
+
+
+class ExecutionPlanBindingTests(unittest.TestCase):
+    def setUp(self):
+        self.route = {
+            "ok": True,
+            "subject": "biology",
+            "intent": "calculate",
+            "original_question": "Calculate 12 * 3",
+            "expression": "12 * 3",
+        }
+
+    def test_orchestrator_executes_only_the_planned_shared_capability(self):
+        plan = TaskPlanner().plan(self.route)
+        result = ExecutionOrchestrator().execute(self.route, plan=plan)
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["status"], "executed")
+        self.assertEqual(result["plan_status"], "validated_and_executed")
+        self.assertEqual([item.get("name") for item in result["executions"]], ["safe_arithmetic"])
+        self.assertEqual(result["executions"][0]["result"]["value"], 36)
+
+    def test_mismatched_plan_question_fails_before_any_tool_execution(self):
+        plan = TaskPlanner().plan(self.route)
+        plan["question"] = "A different question"
+        registry = Mock(wraps=build_default_registry())
+        result = ExecutionOrchestrator(registry=registry).execute(self.route, plan=plan)
+
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "invalid_plan")
+        registry.execute.assert_not_called()
+
+    def test_plan_cannot_omit_a_route_candidate(self):
+        plan = TaskPlanner().plan(self.route)
+        plan["actions"] = [
+            {"capability": "response_generation", "purpose": "Prepare the response."}
+        ]
+        plan["capabilities"] = ["response_generation"]
+        registry = Mock(wraps=build_default_registry())
+        result = ExecutionOrchestrator(registry=registry).execute(self.route, plan=plan)
+
+        self.assertEqual(result["status"], "invalid_plan")
+        registry.execute.assert_not_called()
+
+    def test_plan_action_and_capability_lists_must_match(self):
+        plan = TaskPlanner().plan(self.route)
+        plan["capabilities"] = ["response_generation"]
+        registry = Mock(wraps=build_default_registry())
+        result = ExecutionOrchestrator(registry=registry).execute(self.route, plan=plan)
+
+        self.assertEqual(result["status"], "invalid_plan")
+        registry.execute.assert_not_called()
+
+    def test_legacy_call_still_uses_a_planner_generated_plan(self):
+        result = ExecutionOrchestrator().execute(self.route)
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["plan_status"], "validated_and_executed")
+        self.assertEqual(result["executions"][0]["name"], "safe_arithmetic")
+
+
+if __name__ == "__main__":
+    unittest.main()
