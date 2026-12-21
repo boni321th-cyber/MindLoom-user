@@ -49,7 +49,7 @@ def generate_diagnostic_hypotheses(*, client: Any, models: list[str], subject: s
     if not isinstance(capabilities, list) or not capabilities:
         return {"ok": False, "status": "no_engine_capabilities", "hypotheses": []}
     allowed = {r["capability_id"]: r for r in capabilities if isinstance(r, dict)
-        and isinstance(r.get("capability_id"), str) and isinstance(r.get("required_fields"), list)}
+        and isinstance(r.get("capability_id"), str) and isinstance(r.get("required_fields"), list) and r.get("diagnostic_safe") is True}
     if not allowed:
         return {"ok": False, "status": "no_executable_capability_contracts", "hypotheses": []}
     context = {"subject": subject, "engine_version": engine_version,
