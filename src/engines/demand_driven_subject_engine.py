@@ -30,6 +30,7 @@ class CapabilitySpec:
     loader: CapabilityLoader
     required_fields: tuple[str, ...] = ()
     version: str = "1.0"
+    diagnostic_safe: bool = False
 
 
 @dataclass(frozen=True)
@@ -82,6 +83,8 @@ class DemandDrivenSubjectEngine:
             raise ValueError("required_fields must not contain duplicates.")
         if not isinstance(spec.version, str) or not spec.version.strip():
             raise ValueError("version must be non-empty text.")
+        if type(spec.diagnostic_safe) is not bool:
+            raise TypeError("diagnostic_safe must be bool.")
         with self._lock:
             if key in self._specs:
                 raise ValueError(f"Capability already declared: {key}")
@@ -96,7 +99,8 @@ class DemandDrivenSubjectEngine:
                          CapabilityState.AVAILABLE)
                 rows.append({"capability_id": key, "state": state.value,
                              "version": spec.version, "description": spec.description,
-                             "required_fields": list(spec.required_fields)})
+                             "required_fields": list(spec.required_fields),
+                             "diagnostic_safe": spec.diagnostic_safe})
             return rows
 
     def plan(self, capability_id: str) -> dict[str, Any]:
