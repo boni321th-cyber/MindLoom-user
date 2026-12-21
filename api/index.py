@@ -1343,12 +1343,17 @@ def _generate_assessment_for_owner(owner_id: str, session_id: str, token: str, s
     sid = urllib.parse.quote(session_id)
     sessions = _service_rows(
         "learning_sessions",
-        f"select=id,subject,topic_key,topic_title,lesson_content,level&student_id=eq.{uid}&id=eq.{sid}",
+        f"select=id,subject,topic_key,topic_title,lesson_content,level,status&student_id=eq.{uid}&id=eq.{sid}",
         1,
     )
     if not sessions:
         raise HTTPException(status_code=404, detail="নিজের পাঠের session পাওয়া যায়নি।")
     session = sessions[0]
+    if str(session.get("status") or "").strip().lower() != "completed":
+        raise HTTPException(
+            status_code=409,
+            detail="পাঠ সম্পন্ন করার পরেই টেস্ট শুরু করা যাবে। আগে পাঠটি শেষ করো।",
+        )
     lesson = session.get("lesson_content") or {}
     if not isinstance(lesson, dict) or not lesson.get("steps"):
         raise HTTPException(status_code=409, detail="এই পাঠের lesson content পাওয়া যায়নি।")
