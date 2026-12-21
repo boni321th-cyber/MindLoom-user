@@ -7,12 +7,15 @@ export type LessonSpeechConfig = {
   boardText: string;
   language: "bn-BD" | "en-US";
 };
+
 export function lessonSpeechConfig(step: LessonSpeechStep): LessonSpeechConfig;
 
 export type LessonVoiceState = "idle" | "speaking" | "paused";
 export type LessonSpeechCallbacks = {
   onState?: (state: LessonVoiceState) => void;
   onError?: (message: string) => void;
+  onBoundary?: (event: SpeechSynthesisEvent, text: string) => void;
+  onComplete?: (text: string) => void;
 };
 export type LessonSpeechController = {
   speak: (step: LessonSpeechStep) => LessonSpeechConfig;
