@@ -39,9 +39,9 @@ class SubjectTaxonomyMigrationTests(unittest.TestCase):
         for table, constraint in CONSTRAINTS.items():
             with self.subTest(table=table):
                 pattern = (
-                    rf"ALTER\\s+TABLE\\s+public\\.{re.escape(table)}"
-                    rf"[\\s\\S]*?ADD\\s+CONSTRAINT\\s+{re.escape(constraint)}"
-                    rf"[\\s\\S]*?ARRAY\\[(.*?)\\]::text\\[\\]"
+                    rf"ALTER\s+TABLE\s+public\.{re.escape(table)}"
+                    rf"[\s\S]*?ADD\s+CONSTRAINT\s+{re.escape(constraint)}"
+                    rf"[\s\S]*?ARRAY\[(.*?)\]::text\[\]"
                 )
                 match = re.search(pattern, source, flags=re.IGNORECASE)
                 self.assertIsNotNone(match, f"missing CHECK allowlist for {table}")
