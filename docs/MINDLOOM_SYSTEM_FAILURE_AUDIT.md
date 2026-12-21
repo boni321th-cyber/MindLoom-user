@@ -173,3 +173,16 @@ The engine directory contains 25 subject engine modules, in addition to shared i
 - The plan that is shown is the plan that is executed.
 - No merge, production migration or deployment without explicit approval.
 - A successful build is not a teaching-quality or learner-outcome claim.
+
+
+## Follow-up implementation — planner-bound execution
+
+The initial Critical finding about the planner/executor mismatch has now received a first, deliberately narrow fix:
+
+- `api/index.py::_create_lesson` passes the exact plan returned by `TaskPlanner.plan(route)` to `ExecutionOrchestrator.execute(route, plan=plan)`.
+- The orchestrator validates that the plan is successful, matches the route's subject and question, has consistent action/capability lists, contains no duplicate actions, and names exactly the executable candidates present in the route.
+- Only the planned shared tools and subject capability are executed. Invalid or mismatched plans fail closed before tool execution.
+- Existing callers that omit a plan remain compatible, but the orchestrator generates and validates a plan internally rather than bypassing planning.
+- The planner no longer schedules both the subject's `linear_equation` capability and the shared `symbolic_math` capability for the same equation route.
+
+Regression coverage was added for real safe-arithmetic execution, route/plan mismatch, omitted actions, inconsistent declarations, and the legacy call path. This code change is not yet CI-verified at the latest branch head. It does not yet bind plans to a manifest hash/version or add aggregate budgets, cancellation, timeouts or retry enforcement; those remain open.
