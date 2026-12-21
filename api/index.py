@@ -26,6 +26,7 @@ from src.api_rate_limit import (
     rate_limit_mode, user_bucket,
 )
 from src.engines.lesson_quality_gate import is_usable_generated_lesson
+from src.engines.diagnostic_reasoning import diagnose_response_evidence
 from src.engines.lesson_pipeline import prepare_lesson_step
 from src.engines.voice_engine import VoiceEngine
 from src.learner_context import build_learner_context
@@ -1666,8 +1667,16 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
     except Exception as exc:
         activity_recorded = False
         print(f"[assessment-activity] analytics unavailable ({type(exc).__name__}); grade remains saved")
+    # One submitted item is not enough to diagnose a misconception. The
+    # shared evidence gate deliberately returns unresolved until a separate
+    # discriminating probe and independent response evidence are available.
+    diagnostic = diagnose_response_evidence(answer_correct=is_correct)
     return {"ok": True, "is_correct": is_correct,
             "explanation": question["explanation"], "mastery": rpc,
+            "diagnostic": diagnostic,
+            "next_diagnostic_action": (
+                "no_error_observed" if is_correct else "request_discriminating_probe"
+            ),
             "activity_recorded": activity_recorded}
 
 
