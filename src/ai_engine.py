@@ -588,7 +588,7 @@ class AIEngine:
         }
         return common + levels.get(level, levels["beginner"])
 
-    def _build_prompt(self, subject: str, topic: str, voice_lang: str, level: str, reference=None, intent: str = "explain", engine_context: str = "", learner_context: str = ""):
+    def _build_prompt(self, subject: str, topic: str, voice_lang: str, level: str, reference=None, intent: str = "explain", engine_context: str = "", learner_context: str = "", strategy_context: str = ""):
         """Returns (system_message, user_prompt)."""
         bengali = "bengali" in voice_lang.lower() or "বাংলা" in voice_lang
         guide = _SUBJECT_GUIDE.get(subject, _GENERIC_GUIDE)
@@ -612,6 +612,17 @@ class AIEngine:
 
         engine_block = ""
         learner_block = ""
+        strategy_block = ""
+        if isinstance(strategy_context, str) and strategy_context.strip():
+            strategy_block = (
+                "\\nTEACHING STRATEGY DECISION (versioned, deterministic policy output; use as guidance, not as a learner diagnosis):\\n"
+                + strategy_context[:2400]
+                + "\\nSTRATEGY RULES:\\n"
+                "- Follow the selected sequence when it fits the learner's exact request and the available evidence.\\n"
+                "- Treat rationale and learner-history signals as limited evidence; do not claim a misconception or mastery without independent assessment.\\n"
+                "- Use the checkpoint to gather evidence, then adapt only when the learner response supports a change.\\n"
+                "- If the strategy conflicts with correctness, source limits, accessibility needs or the student's request, prioritize those constraints and explain the limitation.\\n"
+            )
         if isinstance(learner_context, str) and learner_context.strip():
             learner_block = (
                 "\nLEARNER'S RECENT LEARNING SIGNALS (private progress metadata; use only to adapt teaching):\n"
@@ -682,7 +693,7 @@ class AIEngine:
             "other": "Address the student's actual request directly; do not force it into an unrelated subject template.",
         }.get(intent, "Address the student's actual request directly.")
         user = f"""
-{learner_block}
+{strategy_block}{learner_block}
 You are a cross-disciplinary expert educator. Work at the student's requested level; do not assume a national curriculum, school grade, or examination board. The student's requested task type is: {intent}.
 TASK-SPECIFIC OBJECTIVE: {intent_guidance}
 DISCIPLINARY PRACTICE GUIDANCE: {disciplinary_guidance or "Use the relevant discipline's authentic methods, evidence standards and representations; do not force an unrelated framework."}
@@ -1010,7 +1021,15 @@ Return strictly valid JSON matching this schema:
         # Without checked notes, factual output is allowed but remains explicitly ungrounded.
         # 1. Groq AI Generation
         if self.client:
-            system, prompt = self._build_prompt(subject, topic, voice_lang, level, reference, intent, engine_context, learner_context)
+            from src.teaching_strategy import format_strategy_context, select_teaching_strategy
+            strategy_decision = select_teaching_strategy(
+                intent=intent, level=level, learner_context=learner_context
+            )
+            strategy_context = format_strategy_context(strategy_decision)
+            system, prompt = self._build_prompt(
+                subject, topic, voice_lang, level, reference, intent,
+                engine_context, learner_context, strategy_context,
+            )
             budget = _TOKEN_BUDGET[level]
             for model_name in self.models:
                 streamed_steps = 0
