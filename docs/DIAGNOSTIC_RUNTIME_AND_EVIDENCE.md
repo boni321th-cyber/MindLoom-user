@@ -51,7 +51,7 @@ authenticated read policy.
 
 ## Assessment subject taxonomy
 
-The earlier assessment migrations restricted five assessment/mastery tables to
+The earlier assessment migrations restricted five assessment/mastery tables and the learning-session table to
 the original 13 subject IDs plus general, despite the registry containing
 25 dedicated engines. Migration
 supabase/migrations/20261222000000_mindloom_subject_taxonomy.sql expands all
