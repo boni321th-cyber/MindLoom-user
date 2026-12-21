@@ -15,6 +15,22 @@ class CapabilityCatalogTests(unittest.TestCase):
         self.assertIn("shared:symbolic_math", ids)
         self.assertIn("shared:graph_engine", ids)
 
+    def test_subject_alias_resolves_to_canonical_engine_subject(self):
+        result = capability_catalog("math")
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["subject"], "mathematics")
+        self.assertIn("mathematics:linear_equation",
+                      {item["id"] for item in result["capabilities"]})
+
+    def test_global_subjects_receive_only_shared_capabilities(self):
+        result = capability_catalog("science")
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["subject"], "science")
+        self.assertTrue(all(item["scope"] == "shared"
+                            for item in result["capabilities"]))
+
     def test_catalog_can_exclude_shared_capabilities(self):
         result = capability_catalog("mathematics", include_shared=False)
 
