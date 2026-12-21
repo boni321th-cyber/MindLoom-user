@@ -270,6 +270,37 @@ ADDITIONAL_SUBJECT_CASES = {
     ],
 }
 
+# One explicit notation/number/unit stress case per subject. These remain ephemeral
+# prompts and are deliberately requested in Bengali output to exercise code-switching.
+SEQUENCE_STRESS_CASES = {
+    "mathematics": "বাংলায় শেখাও: 2x + 3 = 11 সমীকরণটি ধাপে ধাপে সমাধান করো। x, +, = এবং প্রতিটি সংখ্যার অর্থ ও স্বাভাবিক উচ্চারণ আলাদা করে বোঝাও।",
+    "physics": "বাংলায় শেখাও: 2.0 kg ভরের বস্তুর উপর 10 N বল প্রয়োগ করলে F = ma ব্যবহার করে ত্বরণ বের করো। প্রতিটি সংখ্যা, প্রতীক এবং SI এককের উচ্চারণ ও অর্থ বোঝাও।",
+    "chemistry": "বাংলায় শেখাও: 0.50 mol দ্রব 2.0 L দ্রবণে থাকলে C = n/V সূত্রে মোলার ঘনমাত্রা নির্ণয় করো। mol, L এবং mol/L-এর উচ্চারণ ও অর্থ বোঝাও।",
+    "biology": "বাংলায় শেখাও: Hardy–Weinberg সমীকরণ p² + 2pq + q² = 1-এর প্রতিটি অংশের অর্থ এবং allele frequency কীভাবে বোঝায় তা ব্যাখ্যা করো।",
+    "geography": "বাংলায় শেখাও: 1:50,000 মানচিত্রে 3.2 cm দূরত্ব বাস্তবে কত km হয় তা এককসহ হিসাব করো; scale, cm ও km-এর অর্থ ও উচ্চারণ বোঝাও।",
+    "ict": "বাংলায় শেখাও: বাইনারি 101101₂ সংখ্যাটিকে দশমিকে রূপান্তর করো; প্রতিটি স্থানীয় মান, base-2 এবং base-10-এর অর্থ বোঝাও।",
+    "statistics": "বাংলায় শেখাও: 4, 6, 8, 10 ডেটার mean নির্ণয় করো এবং x̄ = Σx/n সূত্রে প্রতিটি প্রতীক ও n-এর অর্থ বোঝাও।",
+    "economics": "বাংলায় শেখাও: price elasticity = (%ΔQ)/(%ΔP) সূত্র ব্যবহার করে quantity 10% কমা এবং price 5% বাড়ার ক্ষেত্রে elasticity হিসাব করো; শতাংশ ও ঋণাত্মক চিহ্ন বোঝাও।",
+    "bangla": "বাংলায় শেখাও: 'স্বাধীনতা', 'ব্যাকরণ' ও 'উচ্চারণ' শব্দগুলোর শুদ্ধ বানান, স্বাভাবিক উচ্চারণ, শব্দাংশ এবং অর্থ আলাদা করে বোঝাও।",
+    "english": "বাংলায় শেখাও: English শব্দ 'through', 'thought' এবং 'though'-এর বানান ও উচ্চারণ কেন আলাদা তা ধ্বনি ও IPA উদাহরণ দিয়ে বোঝাও।",
+    "electronics": "বাংলায় শেখাও: V = IR সূত্রে V = 12 V এবং R = 4 Ω হলে current নির্ণয় করো; volt, ampere, ohm এবং প্রতীকগুলোর উচ্চারণ ও অর্থ বোঝাও।",
+    "astronomy": "বাংলায় শেখাও: redshift z = Δλ/λ₀ সূত্রে Δλ = 2 nm এবং λ₀ = 500 nm হলে z হিসাব করো; nm ও dimensionless ratio বোঝাও।",
+    "music": "বাংলায় শেখাও: 3:2 frequency ratio কেন perfect fifth interval তৈরি করে তা ব্যাখ্যা করো; অনুপাত, frequency ও Hz-এর অর্থ ও উচ্চারণ বোঝাও।",
+    "history": "বাংলায় শেখাও: একটি ঐতিহাসিক timeline-এ BCE, CE এবং বছর কীভাবে লেখা ও উচ্চারণ করা হয় তা উদাহরণসহ বোঝাও; তারিখকে কারণের প্রমাণ হিসেবে ধরে নিও না।",
+    "computer_science": "বাংলায় শেখাও: একটি list-এ nটি item থাকলে linear search-এর worst-case comparison কেন O(n), এবং O(n)-এর প্রতীক ও উচ্চারণ কী তা ব্যাখ্যা করো।",
+    "business_management": "বাংলায় শেখাও: revenue 1,000 টাকা এবং cost 750 টাকা হলে profit margin = profit/revenue × 100% হিসাব করো; টাকা, শতাংশ ও সূত্রের প্রতিটি অংশ বোঝাও।",
+    "accounting_finance": "বাংলায় শেখাও: simple interest I = P × r × t সূত্রে P = 1,000 টাকা, r = 5% per year এবং t = 2 years হলে সুদ হিসাব করো; সময় ও rate-এর একক বোঝাও।",
+    "psychology": "বাংলায় শেখাও: 1–5 Likert scale-এর পাঁচটি response কীভাবে সংখ্যায় encode হয় এবং ordinal data-কে interval data ধরে নেওয়ার সীমাবদ্ধতা কী তা বোঝাও।",
+    "sociology_anthropology": "বাংলায় শেখাও: 200 জনের নমুনায় 80 জন একটি উত্তর দিলে sample proportion p = 80/200 = 0.40 কী বোঝায়; sample ও population আলাদা করো।",
+    "political_science": "বাংলায় শেখাও: 100টি বৈধ ভোটের মধ্যে 52টি ভোট পেলে vote share 52% কীভাবে হিসাব হয়; vote share-কে আসনসংখ্যার সমান ধরে নিও না।",
+    "philosophy_ethics": "বাংলায় শেখাও: 'সব মানুষ মরণশীল; সক্রেটিস মানুষ; অতএব সক্রেটিস মরণশীল' যুক্তিতে premise ও conclusion আলাদা করে বোঝাও এবং প্রতিটি অংশের উচ্চারণ দাও।",
+    "law": "বাংলায় শেখাও: একটি আইনি নথিতে ধারা 12(1)(a) এবং 2024-01-15 তারিখ কীভাবে পড়তে হয় তা বোঝাও; নির্দিষ্ট jurisdiction ছাড়া কোনো আইনি ফল অনুমান করো না।",
+    "engineering": "বাংলায় শেখাও: stress σ = F/A সূত্রে F = 100 N এবং A = 0.01 m² হলে stress হিসাব করো; N, m² এবং Pa-এর উচ্চারণ ও একক বোঝাও।",
+    "health_sports_science": "বাংলায় শেখাও: 400 m দূরত্ব 80 s-এ অতিক্রম করলে average speed = distance/time নির্ণয় করো; m/s এককের অর্থ ও উচ্চারণ বোঝাও।",
+    "arts_design": "বাংলায় শেখাও: 16:9 aspect ratio এবং 4.5:1 contrast ratio কী বোঝায় তা ব্যাখ্যা করো; অনুপাতের প্রতিটি সংখ্যা ও accessibility contrast-এর অর্থ বোঝাও।",
+}
+
+
 _LEVEL_STEP_RANGES = {"beginner": (8,11), "intermediate": (6,8), "advanced": (5,7)}
 
 def assess_lesson_structure(lesson, level):
@@ -393,10 +424,12 @@ def main() -> int:
     if not ai.client:
         raise SystemExit("Groq client initialization failed; no live benchmark was run.")
     core=GlobalCore()
-    all_cases={**TOPIC_CASES,**ADDITIONAL_SUBJECT_CASES}
+    all_cases={subject: questions + [SEQUENCE_STRESS_CASES[subject]] for subject, questions in {**TOPIC_CASES,**ADDITIONAL_SUBJECT_CASES}.items()}
     report={"created_at":datetime.now(timezone.utc).isoformat(),
       "benchmark_version":"4.0","mode":"live_groq_teaching_sequence_contract_plus_human_review",
       "prompt_count":sum(len(questions) for questions in all_cases.values()),
+      "sequence_stress_cases":len(SEQUENCE_STRESS_CASES),
+      "language_coverage":"Each subject includes English and Bengali-output prompts; one Bengali notation/number/unit stress case is included per subject.",
       "subjects_with_prompt_coverage":sorted(all_cases),
       "subjects_without_prompt_coverage":sorted(set(core.subjects)-set(all_cases)),
       "subject_count":len(all_cases),"registered_engine_count":len(core.subjects),
@@ -406,7 +439,7 @@ def main() -> int:
     for subject,questions in all_cases.items():
       for index,question in enumerate(questions,1):
         level=("beginner","intermediate","advanced")[(index-1)%3]
-        language="Bengali" if subject=="bangla" else "English"
+        language="Bengali" if subject=="bangla" or index == len(questions) or index % 2 == 0 else "English"
         started=time.monotonic()
         lesson=ai.generate_lesson(subject=subject,topic=question,voice_lang=language,
                                   level=level,reference=None,
@@ -449,7 +482,7 @@ def main() -> int:
        "sequence_contract_failed":sum(c["subject"]==s and not c["teaching_sequence_contract_valid"] for c in cases),
        "mean_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases if c["subject"]==s)/max(1,sum(c["subject"]==s for c in cases)),3)}
        for s in all_cases},
-      "pass_semantics":"Exit code 0 requires all 190 live lessons to generate and pass mechanical sequence-contract checks. This does not certify pronunciation, factual accuracy, teaching quality, voice resilience or learning gain."}
+      "pass_semantics":"Exit code 0 requires all 215 live lessons to generate and pass mechanical sequence-contract checks. This does not certify pronunciation, factual accuracy, teaching quality, voice resilience or learning gain."}
     Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report["summary"],ensure_ascii=False,indent=2))
     return 0 if report["summary"]["failed"]==0 and report["summary"]["sequence_contract_failed"]==0 else 1
