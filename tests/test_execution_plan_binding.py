@@ -57,6 +57,26 @@ class ExecutionPlanBindingTests(unittest.TestCase):
         self.assertEqual(result["status"], "invalid_plan")
         registry.execute.assert_not_called()
 
+    def test_subject_equation_solver_is_not_duplicated_as_shared_symbolic_tool(self):
+        route = {
+            "ok": True,
+            "subject": "mathematics",
+            "intent": "solve",
+            "original_question": "Solve x = 2",
+            "equation": "x = 2",
+            "engine_capability": "linear_equation",
+            "engine_payload": {"equation": "x = 2"},
+        }
+        plan = TaskPlanner().plan(route)
+        names = {item["capability"] for item in plan["actions"]}
+
+        self.assertIn("linear_equation", names)
+        self.assertNotIn("symbolic_math", names)
+        self.assertEqual(
+            ExecutionOrchestrator._validate_plan(route, plan),
+            (True, "", {"linear_equation"}),
+        )
+
     def test_legacy_call_still_uses_a_planner_generated_plan(self):
         result = ExecutionOrchestrator().execute(self.route)
 
