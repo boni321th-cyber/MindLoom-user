@@ -1,13 +1,13 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { activeStepAtTime, buildStepRanges, revealAlignedText } from "./lesson-audio.mjs";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, revealSegmentText, revealedWriteUnits } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
 
-type LessonStep = { say: unknown; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
+type LessonStep = { say: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string }>; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
 type Lesson = {
   ok: boolean;
   error?: string;
@@ -79,6 +79,7 @@ export default function Home() {
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [revealedSay, setRevealedSay] = useState("");
+  const [revealedBoardUnits, setRevealedBoardUnits] = useState<string[]>([]);
   const [speed, setSpeed] = useState(1);
   const [audioReady, setAudioReady] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
@@ -86,7 +87,10 @@ export default function Home() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const wordBoundariesRef = useRef<Array<{text:string;start:number;end:number;source_start:number|null;source_end:number|null}>>([]);
-  const stepRangesRef = useRef<ReturnType<typeof buildStepRanges>>([]);
+  const stepRangesRef = useRef<ReturnType<typeof buildTeachingTimeline>["stepRanges"]>([]);
+  const segmentsRef = useRef<ReturnType<typeof buildTeachingTimeline>["segments"]>([]);
+  const activeSegmentTextRef = useRef("");
+  const activeWriteRef = useRef("");
   const narrationTextRef = useRef("");
   const alignmentCompleteRef = useRef(false);
   const activeStepRef = useRef(0);
@@ -106,9 +110,11 @@ export default function Home() {
   const current = steps[step];
   const currentSay = displayText(current?.say);
   const total = steps.length;
-  const narrationText = useMemo(() => steps.map((item) => displayText(item.say)).join("\n\n"), [steps]);
-  const stepRanges = useMemo(() => buildStepRanges(steps), [steps]);
+  const timeline = useMemo(() => buildTeachingTimeline(steps), [steps]);
+  const narrationText = timeline.text;
+  const stepRanges = timeline.stepRanges;
   stepRangesRef.current = stepRanges;
+  segmentsRef.current = timeline.segments;
   narrationTextRef.current = narrationText;
   const supabaseReady = Boolean(sb);
 
@@ -145,7 +151,7 @@ export default function Home() {
     let audio: HTMLAudioElement | null = null;
     let objectUrl: string | null = null;
     const controller = new AbortController();
-    setAudioReady(false); setAudioLoading(true); setPlaying(false); setPaused(false); setRevealedSay("");
+    setAudioReady(false); setAudioLoading(true); setPlaying(false); setPaused(false); setRevealedSay(""); setRevealedBoardUnits([]);
 
     const sync = () => {
       if (!audio || cancelled || audio.paused || audio.ended) return;
@@ -155,18 +161,19 @@ export default function Home() {
       const range = ranges[next];
       if (range) {
         if (activeStepRef.current !== next) { activeStepRef.current = next; setStep(next); }
-        let visible = "";
         if (alignmentCompleteRef.current) {
-          visible = revealAlignedText(narrationTextRef.current, boundaries, audio.currentTime)
-            .slice(range.start, range.end).trim();
+          const segment = activeSegmentAtTime(segmentsRef.current, boundaries, audio.currentTime);
+          const visible = segment ? revealSegmentText(segment, boundaries, audio.currentTime) : "";
+          activeSegmentTextRef.current = segment?.text || "";
+          activeWriteRef.current = segment?.write || "";
+          setRevealedSay((previous) => previous === visible ? previous : visible);
+          setRevealedBoardUnits(revealedWriteUnits(segmentsRef.current, boundaries, audio.currentTime, next));
         } else {
-          const started = boundaries.some((item) =>
-            typeof item.source_start === "number" && Number.isInteger(item.source_start) && item.source_start >= range.start &&
-            item.source_start < range.end && item.start <= audio!.currentTime + 0.12
-          );
-          if (started) visible = range.text;
+          activeSegmentTextRef.current = range.text;
+          activeWriteRef.current = "";
+          setRevealedSay(range.text);
+          setRevealedBoardUnits([]);
         }
-        setRevealedSay((previous) => previous === visible ? previous : visible);
       }
       animationFrameRef.current = window.requestAnimationFrame(sync);
     };
@@ -180,7 +187,7 @@ export default function Home() {
         },
         body: JSON.stringify({
           text: narrationText,
-          language: /[\\u0980-\\u09FF]/.test(narrationText) ? "bengali" : "english",
+          language: /[\u0980-\u09FF]/.test(narrationText) ? "bengali" : "english",
         }),
         signal: controller.signal,
       });
@@ -210,7 +217,9 @@ export default function Home() {
       };
       audio.onended = () => {
         if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
-        setStep(steps.length - 1); setRevealedSay(displayText(steps[steps.length - 1]?.say));
+        const last = steps[steps.length - 1];
+        setStep(steps.length - 1); setRevealedSay(displayText(last?.say));
+        setRevealedBoardUnits(Array.isArray(last?.sequence) ? last.sequence.map((unit) => unit.write) : []);
         setPlaying(false); setPaused(false);
       };
       audio.onerror = () => {
@@ -232,7 +241,7 @@ export default function Home() {
       if (audioUrlRef.current === objectUrl) audioUrlRef.current = null;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [narrationText, stepRanges, session?.access_token, steps.length]);
+  }, [narrationText, stepRanges, timeline.segments, session?.access_token, steps.length]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = speed;
@@ -364,7 +373,7 @@ export default function Home() {
   function stopPlayback() {
     const audio = audioRef.current;
     if (audio) { audio.pause(); audio.currentTime = 0; }
-    setPlaying(false); setPaused(false); setStep(0); activeStepRef.current = 0; setRevealedSay("");
+    setPlaying(false); setPaused(false); setStep(0); activeStepRef.current = 0; setRevealedSay(""); setRevealedBoardUnits([]);
   }
 
   function changeStep(next: number) {
@@ -378,24 +387,29 @@ export default function Home() {
       );
       audio.currentTime = first ? first.start : 0;
     }
-    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay("");
+    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits([]);
   }
 
   function askAboutCurrentStep() {
-    setQuestion(`এই অংশটি বুঝিনি:\n${currentSay || "এই ধাপটি"}\n\nআরও সহজভাবে, অন্য উদাহরণ দিয়ে বুঝিয়ে বলো।`);
+    const anchor = [activeWriteRef.current, activeSegmentTextRef.current || currentSay].filter(Boolean).join(" — ");
+    setQuestion(`এই অংশটি বুঝিনি:\n${anchor || currentSay || "এই ধাপটি"}\n\nআরও সহজভাবে, অন্য উদাহরণ দিয়ে বুঝিয়ে বলো।`);
     audioRef.current?.pause();
     setPlaying(false);
     setPaused(false);
     setChatOpen(true);
   }
 
-  function boardMarkup(item: LessonStep) {
+  function boardMarkup(item: LessonStep, visibleUnits: string[]) {
     const expression = displayText(item.draw?.expression);
     const content = displayText(item.draw?.content);
-    const isMath = Boolean(expression) || ["math", "equation", "formula"].includes(String(item.draw?.type || "").toLowerCase());
+    const kind = String(item.draw?.type || "").toLowerCase();
+    const sequence = Array.isArray(item.sequence) ? item.sequence : [];
+    if (sequence.length && visibleUnits.length < sequence.length) {
+      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>;
+    }
     const source = expression || content;
     if (!source) return null;
-    if (isMath) {
+    if (["math", "equation", "formula"].includes(kind)) {
       const html = katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false });
       return <div className="board-math" dangerouslySetInnerHTML={{ __html: html }} />;
     }
@@ -503,8 +517,8 @@ export default function Home() {
             <div className="chalkboard" aria-live="polite">
               <article className="board-line active-line">
                 <div className="line-body">
-                  {captionsEnabled && <p>{playing ? revealedSay : currentSay}</p>}
-                  {boardMarkup(current)}
+                  {captionsEnabled && <p>{playing || paused ? revealedSay : currentSay}</p>}
+                  {boardMarkup(current, revealedBoardUnits)}
                 </div>
               </article>
             </div>
