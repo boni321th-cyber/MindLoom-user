@@ -1070,8 +1070,10 @@ supabase db lint --local --fail-on error
 supabase test db
 ~~~
 
-CI runs this against an isolated local Supabase stack. The tests cover
-diagnostic-evidence RLS and grants, foreign keys, indexes, update protection,
-and all assessment subject IDs. Local migration success is not proof of remote
-schema parity. Never apply remote migrations or reset a hosted database without
-explicit approval and a verified backup/rollback plan.
+The subject taxonomy contract is checked by the standard unit-test suite.
+The repository's tracked Supabase migrations currently lack the baseline
+CREATE TABLE migration for pre-existing student and activity tables, so a clean
+local Supabase database cannot yet apply the full migration chain. Do not use
+fake schema fixtures to conceal this. Restore the authoritative baseline first,
+then add and run pgTAP/RLS migration tests. Never apply remote migrations or
+reset a hosted database without explicit approval and a verified backup/rollback plan.
