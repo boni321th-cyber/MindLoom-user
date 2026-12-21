@@ -18,6 +18,11 @@ class LessonGraphNormalizationSafetyTests(unittest.TestCase):
                         "xmax": xmax,
                         "content": "y equals x squared",
                     },
+                    "sequence": [{
+                        "write": "y equals x squared",
+                        "pronounce": "why equals x squared",
+                        "explain": "This names the plotted function.",
+                    }],
                 }
                 for _ in range(3)
             ],
