@@ -132,7 +132,7 @@ def capability_catalog(subject: str, *, include_shared: bool = True) -> dict[str
         "ok": True,
         "status": "declarations_only",
         "schema_version": CATALOG_SCHEMA_VERSION,
-        "subject": selected,
+        "subject": canonical_subject,
         "subject_engine_version": engine_version,
         "manifest_hash": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
         "capabilities": rows,
