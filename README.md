@@ -1122,3 +1122,8 @@ The learner board now preloads a lesson narration track and uses provider word-b
 The backend has a separate rate-limited voice endpoint and content-addressed audio/alignment cache. If source words cannot be mapped completely to provider timestamps, MindLoom does not pretend that the word-by-word synchronization is exact.
 
 See [docs/VOICE_ENGINE_RELIABILITY.md](docs/VOICE_ENGINE_RELIABILITY.md) for provider caveats, model research, and the evaluation plan. Edge-TTS is a community client for a consumer speech endpoint, not a guaranteed free or permanent production service. Natural Bangla teacher tone is not yet proven by native-speaker listening tests.
+
+
+## No synthetic lessons on generation failure
+
+MindLoom does not present a placeholder or canned three-step lesson when the AI provider is unavailable, the question is empty, or generation fails. The lesson generator returns an explicit failure result; the API surfaces that failure and preserves the learner's original question. Tests may use isolated provider doubles to exercise failure and cache behavior, but those doubles are not production implementations or learner-facing lesson content.
