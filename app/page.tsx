@@ -483,7 +483,6 @@ export default function Home() {
                   {boardMarkup(current)}
                 </div>
               </article>
-              {playing && !paused && <span className="writing-cursor" aria-label="লেখা চলছে" />}
             </div>
             <div className="board-controls">
               <div className="playback-controls">
