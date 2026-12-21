@@ -1091,6 +1091,11 @@ The initial code-inspection audit is documented in [`docs/MINDLOOM_SYSTEM_FAILUR
 GitHub Actions run #2334 on the audited head completed successfully for `unit-tests` and `web-build`; `topic-benchmark` was skipped by its workflow condition. These checks do not establish full 25-engine coverage, independent correctness, teaching effectiveness, natural voice quality, or production-scale capacity.
 
 
+### Demand-driven capability catalogue (initial implementation)
+
+`src/engines/capability_catalog.py` aggregates one requested subject's actual engine declarations with the callable shared registry. It caches per-subject declarations, does not import optional scientific packages, and returns a stable manifest hash. Untyped fields, unmeasured resource profiles, unenforced timeouts and unassessed verification remain explicitly marked. Router, Planner and Orchestrator do not yet consume it as their canonical runtime contract; tests are awaiting CI verification.
+
+
 ### Planner-bound execution (initial enforcement)
 
 The lesson API now passes the generated task plan into the execution orchestrator. The orchestrator validates that the plan matches the route and that its action list exactly matches the route's executable candidates; only those planned candidates can execute. Mismatched, malformed or incomplete plans fail closed. Callers that omit a plan remain compatible, but the orchestrator generates and validates one internally. Regression tests cover the enforcement boundary. This is an initial fix only: manifest hash/version binding, aggregate budgets, cancellation, timeouts and retry classification remain unimplemented and are not claimed as complete.
