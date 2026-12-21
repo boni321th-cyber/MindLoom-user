@@ -81,6 +81,19 @@ class TeachingStrategyTests(unittest.TestCase):
         self.assertEqual(json.loads(encoded)["strategy_id"], "worked_example")
         self.assertEqual(format_strategy_context({"policy_version": "other"}), "")
 
+
+    def test_lesson_prompt_receives_versioned_strategy_decision(self):
+        from src.ai_engine import AIEngine
+        decision = select_teaching_strategy("solve", "beginner")
+        context = format_strategy_context(decision)
+        _, prompt = AIEngine.__new__(AIEngine)._build_prompt(
+            "mathematics", "A runtime-provided question", "Bengali", "beginner",
+            strategy_context=context,
+        )
+        self.assertIn("TEACHING STRATEGY DECISION", prompt)
+        self.assertIn('"strategy_id":"worked_example"', prompt)
+        self.assertIn("Treat rationale and learner-history signals as limited evidence", prompt)
+
     def test_selector_is_topic_independent(self):
         first = select_teaching_strategy("explain", "beginner")
         second = select_teaching_strategy("explain", "beginner")
