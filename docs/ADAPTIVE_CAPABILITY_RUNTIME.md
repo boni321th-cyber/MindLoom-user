@@ -124,6 +124,19 @@ Never downgrade verification silently to meet a latency target.
 A retry is allowed only for transient, retry-safe operations. Never retry arbitrary
 student code or a non-idempotent external action blindly.
 
+
+### Demand-driven capability catalogue (initial implementation)
+
+`src/engines/capability_catalog.py` now aggregates one explicitly requested subject's
+actual `capability_manifest()` declarations with the callable shared capabilities in
+`EngineRegistry`. Subject declarations are cached per subject, shared entries come from
+the runtime registry, and optional scientific packages are not imported during catalogue
+construction. The catalogue returns a stable SHA-256 manifest hash and explicitly marks
+field types, resource profiles, timeouts, and verification evidence that are not yet
+specified or measured. This is an aggregation/read-only discovery seam; Router, Planner,
+and Orchestrator do not yet consume it as their canonical runtime contract. Tests were
+added, but their pass status depends on the associated Actions run.
+
 ## Technology assessment
 
 ### WebAssembly Component Model and WASI
