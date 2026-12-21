@@ -1062,7 +1062,8 @@ shared general context. Migration
 supabase/migrations/20261222000000_mindloom_subject_taxonomy.sql aligns the
 five assessment/mastery subject constraints.
 
-Local database verification uses Supabase CLI and pgTAP:
+After the authoritative base schema is restored, local database verification
+will use Supabase CLI and pgTAP:
 
 ~~~
 supabase start
@@ -1070,7 +1071,7 @@ supabase db lint --local --fail-on error
 supabase test db
 ~~~
 
-The subject taxonomy contract is checked by the standard unit-test suite.
+The subject taxonomy contract is already checked by the standard unit-test suite.
 The repository's tracked Supabase migrations currently lack the baseline
 CREATE TABLE migration for pre-existing student and activity tables, so a clean
 local Supabase database cannot yet apply the full migration chain. Do not use
