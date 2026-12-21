@@ -55,7 +55,12 @@ class ExecutionOrchestrator:
 
         # Derive the exact set of executable candidates from the already validated route.
         expected = set()
-        intent = str(route.get("intent") or "explain").strip().lower()
+        raw_intent = route.get("intent")
+        if raw_intent is None or not str(raw_intent).strip():
+            raw_intent = "calculate" if route.get("expression") else (
+                "solve" if route.get("equation") else "explain"
+            )
+        intent = str(raw_intent).strip().lower()
         if intent in {"solve", "calculate", "prove"}:
             if route.get("expression"):
                 expected.add("safe_arithmetic")
