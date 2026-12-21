@@ -7,6 +7,7 @@ from api.index import app
 
 USER = {"id": "11111111-1111-1111-1111-111111111111"}
 SESSION_ID = "22222222-2222-2222-2222-222222222222"
+# Assessment fixtures must represent a completed lesson with board-backed steps.
 SESSION = {
     "id": SESSION_ID, "subject": "physics", "topic_key": "newton-laws",
     "topic_title": "Newton's laws", "level": "beginner", "status": "completed",
