@@ -55,7 +55,7 @@ The earlier assessment migrations restricted five assessment/mastery tables and 
 the original 13 subject IDs plus general, despite the registry containing
 25 dedicated engines. Migration
 supabase/migrations/20261222000000_mindloom_subject_taxonomy.sql expands all
-five constraints to the 25 registered subject IDs plus general. A standard
+six constraints to the 25 registered subject IDs plus general. A standard
 unit test checks that this migration's allowlists remain synchronized with
 the live GlobalCore subject registry. This is a source-contract check, not a
 database execution test.
