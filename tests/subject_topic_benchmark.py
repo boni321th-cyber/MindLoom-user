@@ -443,7 +443,8 @@ def main() -> int:
         started=time.monotonic()
         lesson=ai.generate_lesson(subject=subject,topic=question,voice_lang=language,
                                   level=level,reference=None,
-                                  intent="analyze" if index%3==0 else "explain")
+                                  intent="analyze" if index%3==0 else "explain",
+                                  include_diagnostics=True)
         elapsed=round(time.monotonic()-started,3)
         usable=isinstance(lesson,dict) and isinstance(lesson.get("steps"),list)
         assessment=assess_lesson_structure(lesson,level) if usable else {
@@ -464,10 +465,15 @@ def main() -> int:
           "source_supported":bool(lesson.get("_source_supported",False)) if usable else False,
           "grounded":bool(lesson.get("_grounded",False)) if usable else False,
           "structure_assessment":assessment,"teaching_sequence_assessment":sequence_assessment,
-          "teaching_sequence_contract_valid":contract_valid,"elapsed_seconds":elapsed,
+          "teaching_sequence_contract_valid":contract_valid,
+          "generation_attempts":lesson.get("_generation_attempts", lesson.get("generation_attempts", [])) if isinstance(lesson,dict) else [],
+          "elapsed_seconds":elapsed,
           "lesson":lesson if usable else None,"human_review":human_review_template()})
         print(f"[{subject} {index}/{len(questions)}] {'CONTRACT PASS' if contract_valid else 'CONTRACT FAIL'}; sequence {sequence_assessment['score']}/{sequence_assessment['max_score']}; structure {assessment['score']}/5 ({elapsed}s)",flush=True)
     cases=report["cases"]
+    attempts=[attempt for case in cases for attempt in case.get("generation_attempts", [])]
+    first_attempts=[case["generation_attempts"][0] for case in cases if case.get("generation_attempts")]
+    model_names=sorted({str(attempt.get("model") or "unknown") for attempt in attempts})
     report["summary"]={"total":len(cases),"generated":sum(c["lesson_generated"] for c in cases),
       "failed":sum(not c["lesson_generated"] for c in cases),
       "sequence_contract_passed":sum(c["teaching_sequence_contract_valid"] for c in cases),
@@ -475,7 +481,20 @@ def main() -> int:
       "fallback_or_unavailable":sum(c["fallback_or_unavailable"] for c in cases),
       "average_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases)/len(cases),3) if cases else 0,
       "average_sequence_contract_score":round(sum(c["teaching_sequence_assessment"]["score"] for c in cases)/len(cases),3) if cases else 0,
-      "sequence_contract_score_max":2,"human_review_completed":0,"learning_gain_measured":False,
+      "sequence_contract_score_max":2,
+      "model_attempts":{"total":len(attempts),
+        "accepted":sum(a.get("status")=="accepted" for a in attempts),
+        "rejected":sum(a.get("status")=="rejected" for a in attempts),
+        "errors":sum(a.get("status")=="error" for a in attempts),
+        "first_attempts":len(first_attempts),
+        "first_attempt_accepted":sum(a.get("status")=="accepted" for a in first_attempts),
+        "first_attempt_rejected":sum(a.get("status")=="rejected" for a in first_attempts),
+        "first_attempt_errors":sum(a.get("status")=="error" for a in first_attempts),
+        "by_model":{m:{"accepted":sum(a.get("model")==m and a.get("status")=="accepted" for a in attempts),
+                       "rejected":sum(a.get("model")==m and a.get("status")=="rejected" for a in attempts),
+                       "errors":sum(a.get("model")==m and a.get("status")=="error" for a in attempts)}
+                    for m in model_names}},
+      "human_review_completed":0,"learning_gain_measured":False,
       "per_subject":{s:{"total":sum(c["subject"]==s for c in cases),
        "generated":sum(c["subject"]==s and c["lesson_generated"] for c in cases),
        "sequence_contract_passed":sum(c["subject"]==s and c["teaching_sequence_contract_valid"] for c in cases),
