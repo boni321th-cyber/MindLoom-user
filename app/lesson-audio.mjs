@@ -47,7 +47,7 @@ export function indexTeachingBoundaries(segments, boundaries) {
   });
 }
 
-export function activeStepAtTime(stepRanges, boundaries, currentTime, leadSeconds = 0.12) {
+export function activeStepAtTime(stepRanges, boundaries, currentTime, leadSeconds = 0) {
   let active = 0;
   for (const range of stepRanges) {
     const first = boundaries.find((item) =>
@@ -60,7 +60,7 @@ export function activeStepAtTime(stepRanges, boundaries, currentTime, leadSecond
   return active;
 }
 
-export function activeSegmentAtTime(segments, currentTime, leadSeconds = 0.12) {
+export function activeSegmentAtTime(segments, currentTime, leadSeconds = 0) {
   let active = null;
   for (const segment of segments) {
     if (segment.startTime === null) continue;
@@ -70,7 +70,7 @@ export function activeSegmentAtTime(segments, currentTime, leadSeconds = 0.12) {
   return active;
 }
 
-export function revealSegmentText(segment, currentTime, leadSeconds = 0.12) {
+export function revealSegmentText(segment, currentTime, leadSeconds = 0) {
   let end = segment.start;
   for (const item of segment.boundaries) {
     if (item.start <= currentTime + leadSeconds) end = Math.max(end, Math.min(segment.end, item.source_end));
@@ -78,7 +78,7 @@ export function revealSegmentText(segment, currentTime, leadSeconds = 0.12) {
   return segment.text.slice(0, Math.max(0, end - segment.start)).trimEnd();
 }
 
-export function revealedWriteUnits(segments, currentTime, stepIndex, leadSeconds = 0.12) {
+export function revealedWriteUnits(segments, currentTime, stepIndex, leadSeconds = 0) {
   const visible = [];
   for (const segment of segments) {
     if (segment.startTime !== null && segment.startTime > currentTime + leadSeconds) break;
