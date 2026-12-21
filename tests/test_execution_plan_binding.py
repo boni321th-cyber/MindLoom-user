@@ -23,7 +23,7 @@ class ExecutionPlanBindingTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["status"], "executed")
         self.assertEqual(result["plan_status"], "validated_and_executed")
-        self.assertEqual([item.get("name") for item in result["executions"]], ["safe_arithmetic"])
+        self.assertEqual([item.get("capability") for item in result["executions"]], ["safe_arithmetic"])
         self.assertEqual(result["executions"][0]["result"]["value"], 36)
 
     def test_mismatched_plan_question_fails_before_any_tool_execution(self):
@@ -82,7 +82,7 @@ class ExecutionPlanBindingTests(unittest.TestCase):
 
         self.assertTrue(result["ok"])
         self.assertEqual(result["plan_status"], "validated_and_executed")
-        self.assertEqual(result["executions"][0]["name"], "safe_arithmetic")
+        self.assertEqual(result["executions"][0]["capability"], "safe_arithmetic")
 
 
 if __name__ == "__main__":
