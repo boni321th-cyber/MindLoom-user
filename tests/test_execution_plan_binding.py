@@ -26,6 +26,17 @@ class ExecutionPlanBindingTests(unittest.TestCase):
         self.assertEqual([item.get("capability") for item in result["executions"]], ["safe_arithmetic"])
         self.assertEqual(result["executions"][0]["result"]["value"], 36)
 
+    def test_stale_manifest_hash_fails_before_any_tool_execution(self):
+        plan = TaskPlanner().plan(self.route)
+        plan["manifest_hash"] = "stale-manifest-hash"
+        registry = Mock(wraps=build_default_registry())
+        result = ExecutionOrchestrator(registry=registry).execute(self.route, plan=plan)
+
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "invalid_plan")
+        self.assertIn("manifest", result["error"])
+        registry.execute.assert_not_called()
+
     def test_mismatched_plan_question_fails_before_any_tool_execution(self):
         plan = TaskPlanner().plan(self.route)
         plan["question"] = "A different question"
