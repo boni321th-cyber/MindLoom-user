@@ -411,20 +411,20 @@ STRICT RULES:
    ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
 4. "sequence" is an ordered array of 1-12 meaningful board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" is the natural spoken form of that exact written unit. "explain" briefly says what that unit means or why the teacher is writing it. Each unit is taught in this order: write the unit, pronounce it, explain it. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
 5. Language of "say", "pronounce", and "explain": {voice_lang}.
-5. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
+6. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
    invent a date, name, value or example data to sound complete. If you are unsure of a detail, leave it out and
    teach the idea without it. But a lesson that leaves out what the standard textbook treats as essential for this
    topic (the key dates, names, places, terms, formulas) is incomplete, so include those. In calculations write each
    arithmetic step so it can be checked, keep units, and make sure the final answer is correct.
-6. BOARD CONTENT: write real content on the board (dates, key terms, a formula, a worked line, a mini timeline or
+7. BOARD CONTENT: write real content on the board (dates, key terms, a formula, a worked line, a mini timeline or
    table). Never write the name of a lesson part, such as "daily example", "main idea", "recap" or "practice
    question", as board text.
-7. WORDS: use the standard Bengali textbook word for every term. If you do not know the standard Bengali term,
+8. WORDS: use the standard Bengali textbook word for every term. If you do not know the standard Bengali term,
    describe it in plain words. Never invent a word, and never write an English word in Bengali letters unless it is
    the normal everyday word (like স্কুল or কম্পিউটার).
-8. WHY IT MATTERS: the first step must give the actual reason in one concrete sentence, not only announce that the
+9. WHY IT MATTERS: the first step must give the actual reason in one concrete sentence, not only announce that the
    topic is important. The everyday example must be a situation the student can imagine happening to himself.
-9. PRACTICE QUESTION: it must be answerable using only what this lesson taught, and must not use any term the
+10. PRACTICE QUESTION: it must be answerable using only what this lesson taught, and must not use any term the
    lesson did not explain.
 {self._level_rules(level)}
 SUBJECT GUIDANCE ({subject}): {guide}
