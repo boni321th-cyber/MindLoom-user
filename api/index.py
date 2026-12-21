@@ -245,7 +245,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
     level = payload.level or route.get("level") or "beginner"
     route["level"] = level
     plan = TaskPlanner().plan(route)
-    execution = _orchestrator().execute(route)
+    execution = _orchestrator().execute(route, plan=plan)
     subject = str(route.get("subject") or "general").strip().lower()
     if subject == "math":
         subject = "mathematics"
