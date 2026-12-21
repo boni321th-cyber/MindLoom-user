@@ -4,7 +4,7 @@
 
 A lesson is not a paragraph plus a formula shown at the same time. Each step needs an ordered, inspectable teaching timeline so the learner can see a meaningful board unit, hear its pronunciation, and then hear why it matters.
 
-## Required sequence contract (next implementation gate)
+## Validated sequence contract
 
 The model-produced lesson should carry a typed sequence for each step. The sequence is authoritative; the UI must not invent missing teaching content from say or draw.
 
@@ -49,4 +49,4 @@ It separates pedagogical intent from rendering and audio mechanics. The model au
 
 ## Current status
 
-This document specifies the contract and acceptance gates. It does not claim that the full sequence contract or segment-level player is implemented yet. The current application still needs the model schema, validator, voice mapping, and board renderer changes described above.
+Implemented in the current branch: AI lesson prompts now request ordered write/pronounce/explain units; the normalizer rejects missing, malformed, or board-inconsistent sequences; the browser timeline narrates each unit's pronunciation and explanation; board units reveal at the matching provider word boundary; captions follow the active segment. Legacy persisted lessons remain readable through their existing say/draw fields, without synthetic sequence generation. Remaining gates: native-speaker teaching review, actual provider timing error measurement, browser/device testing, and graph/diagram-specific progressive rendering.
