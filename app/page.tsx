@@ -151,7 +151,7 @@ export default function Home() {
     let audio: HTMLAudioElement | null = null;
     let objectUrl: string | null = null;
     const controller = new AbortController();
-    setAudioReady(false); setAudioLoading(true); setPlaying(false); setPaused(false); setRevealedSay(""); setRevealedBoardUnits([]);
+    setAudioReady(false); setAudioLoading(true); setPlaying(false); setPaused(false); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
 
     const sync = () => {
       if (!audio || cancelled || audio.paused || audio.ended) return;
@@ -169,10 +169,11 @@ export default function Home() {
           setRevealedSay((previous) => previous === visible ? previous : visible);
           setRevealedBoardUnits(revealedWriteUnits(segmentsRef.current, boundaries, audio.currentTime, next));
         } else {
-          activeSegmentTextRef.current = range.text;
+          activeSegmentTextRef.current = "";
           activeWriteRef.current = "";
-          setRevealedSay(range.text);
-          setRevealedBoardUnits([]);
+          setRevealedSay("");
+          const stepSequence = steps[next]?.sequence;
+          setRevealedBoardUnits(Array.isArray(stepSequence) ? stepSequence.map((unit) => unit.write) : []);
         }
       }
       animationFrameRef.current = window.requestAnimationFrame(sync);
@@ -373,7 +374,7 @@ export default function Home() {
   function stopPlayback() {
     const audio = audioRef.current;
     if (audio) { audio.pause(); audio.currentTime = 0; }
-    setPlaying(false); setPaused(false); setStep(0); activeStepRef.current = 0; setRevealedSay(""); setRevealedBoardUnits([]);
+    setPlaying(false); setPaused(false); setStep(0); activeStepRef.current = 0; setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
   }
 
   function changeStep(next: number) {
@@ -387,7 +388,7 @@ export default function Home() {
       );
       audio.currentTime = first ? first.start : 0;
     }
-    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits([]);
+    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
   }
 
   function askAboutCurrentStep() {
