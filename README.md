@@ -1081,3 +1081,8 @@ The main Next.js lesson board now displays only the active teaching step instead
 The initial code-inspection audit is documented in [`docs/MINDLOOM_SYSTEM_FAILURE_AUDIT.md`](docs/MINDLOOM_SYSTEM_FAILURE_AUDIT.md). It identifies the planner/executor contract gap, duplicated capability declarations, the difference between 25 registered subjects and verified domain capabilities, incomplete execution budgets, limited independent-oracle coverage, and the current teaching/voice evaluation gaps. This is an evidence-based audit, not a claim of production security or learner-outcome validation.
 
 GitHub Actions run #2334 on the audited head completed successfully for `unit-tests` and `web-build`; `topic-benchmark` was skipped by its workflow condition. These checks do not establish full 25-engine coverage, independent correctness, teaching effectiveness, natural voice quality, or production-scale capacity.
+
+
+### Planner-bound execution (initial enforcement)
+
+The lesson API now passes the generated task plan into the execution orchestrator. The orchestrator validates that the plan matches the route and that its action list exactly matches the route's executable candidates; only those planned candidates can execute. Mismatched, malformed or incomplete plans fail closed. Callers that omit a plan remain compatible, but the orchestrator generates and validates one internally. Regression tests cover the enforcement boundary. This is an initial fix only: manifest hash/version binding, aggregate budgets, cancellation, timeouts and retry classification remain unimplemented and are not claimed as complete.
