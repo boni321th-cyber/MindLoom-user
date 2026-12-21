@@ -28,7 +28,7 @@ class TaskPlanner:
         capabilities = {"response_generation"}
 
         if intent in {"solve", "calculate", "prove"}:
-            if route.get("equation"):
+            if route.get("equation") and route.get("engine_capability") != "linear_equation":
                 actions.append({
                     "capability": "symbolic_math",
                     "purpose": "Solve the verbatim single-variable polynomial equation with a restricted parser and substitution checks.",
