@@ -38,7 +38,7 @@ class TaskPlannerTests(unittest.TestCase):
             "original_question": "Solve x² - 4 = 0", "equation": "x² - 4 = 0",
         })
         action = next(a for a in result["actions"] if a["capability"] == "symbolic_math")
-        self.assertEqual(action["status"], "ready_to_execute")
+        self.assertEqual(action["status"], "planned")
 
     def test_shared_math_tool_is_planned_without_math_subject_label(self):
         result = self.planner.plan({
@@ -70,7 +70,7 @@ class TaskPlannerTests(unittest.TestCase):
         })
         action = next(a for a in result["actions"]
                       if a["capability"] == "dna_sequence_analysis")
-        self.assertEqual(action["status"], "ready_to_execute")
+        self.assertEqual(action["status"], "planned")
         self.assertIn("dna_sequence_analysis", result["capabilities"])
 
     def test_graph_expression_plans_real_graph_engine(self):
@@ -80,7 +80,7 @@ class TaskPlannerTests(unittest.TestCase):
             "graph_expression": "x^2 - 4",
         })
         action = next(a for a in result["actions"] if a["capability"] == "graph_engine")
-        self.assertEqual(action["status"], "ready_to_execute")
+        self.assertEqual(action["status"], "planned")
 
     def test_ai_prompt_changes_instruction_for_each_task_intent(self):
         engine = AIEngine.__new__(AIEngine)
