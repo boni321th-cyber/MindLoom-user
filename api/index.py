@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from src.ai_engine import AIEngine, format_engine_context
+from src.engines.diagnostic_reasoning import diagnose_response_evidence
 from src.api_rate_limit import (
     Limit, assessment_limits, client_ip, guest_bucket, lesson_limits,
     rate_limit_mode, user_bucket,
@@ -529,8 +530,14 @@ async def submit_assessment(payload: AssessmentSubmitRequest,
               "subject": question["subject"], "resource_key": question["topic_key"],
               "metadata": {"skill_key": question["skill_key"], "is_correct": is_correct}},
         prefer="return=minimal")
+    # A single submitted item cannot establish a misconception; request a separate probe.
+    diagnostic = diagnose_response_evidence(answer_correct=is_correct)
     return {"ok": True, "is_correct": is_correct,
-            "explanation": question["explanation"], "mastery": rpc}
+            "explanation": question["explanation"], "mastery": rpc,
+            "diagnostic": diagnostic,
+            "next_diagnostic_action": (
+                "no_error_observed" if is_correct else "request_discriminating_probe"
+            )}
 
 
 @app.get("/api/admin/overview")
