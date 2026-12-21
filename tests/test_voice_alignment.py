@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from src.engines.voice_engine import VoiceEngine
+from api.index import _utf16_code_unit_offset
 
 
 class FakeCommunicate:
@@ -20,6 +21,13 @@ class FakeCommunicate:
 
 
 class VoiceAlignmentTests(unittest.TestCase):
+    def test_python_codepoint_offsets_convert_to_browser_utf16_offsets(self):
+        source = "A😀বাংলা"
+        self.assertEqual(_utf16_code_unit_offset(source, 0), 0)
+        self.assertEqual(_utf16_code_unit_offset(source, 2), 3)
+        self.assertEqual(_utf16_code_unit_offset(source, 3), 4)
+        self.assertIsNone(_utf16_code_unit_offset(source, -1))
+        self.assertIsNone(_utf16_code_unit_offset(source, len(source) + 1))
     def test_stream_uses_word_boundary_mode_and_writes_audio(self):
         fake_module = types.SimpleNamespace(Communicate=FakeCommunicate)
         with tempfile.TemporaryDirectory() as root:
