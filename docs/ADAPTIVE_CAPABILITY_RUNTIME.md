@@ -315,8 +315,9 @@ responses need workload-specific SLOs and progress/cancellation behavior.
 - Keep one canonical declaration source; avoid a parallel hand-maintained catalogue.
 
 ### Batch C — cost-aware planner and orchestrator
-- Derive candidate plans from the canonical runtime manifest.
-- Bind plans to manifest version/hash.
+- Derive candidate plans from the demand-driven catalogue.
+- Bind plans to the catalogue SHA-256 hash and reject stale plans at execution.
+- Continue replacing the router's duplicate capability contract with typed declarations.
 - Enforce aggregate budget, per-action timeout, cancellation and retry classification.
 - Reject unsupported device/runtime paths before loading a dependency.
 
