@@ -114,7 +114,6 @@ export default function Home() {
   const narrationText = timeline.text;
   const stepRanges = timeline.stepRanges;
   stepRangesRef.current = stepRanges;
-  segmentsRef.current = timeline.segments;
   narrationTextRef.current = narrationText;
   const supabaseReady = Boolean(sb);
 
@@ -151,6 +150,8 @@ export default function Home() {
     let audio: HTMLAudioElement | null = null;
     let objectUrl: string | null = null;
     const controller = new AbortController();
+    segmentsRef.current = timeline.segments;
+    wordBoundariesRef.current = [];
     setAudioReady(false); setAudioLoading(true); setPlaying(false); setPaused(false); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
 
     const sync = () => {
