@@ -347,6 +347,15 @@ async def create_lesson(payload: LessonRequest, request: Request,
             detail=f"MindLoom lesson service unavailable ({type(exc).__name__}).") from exc
 
 
+def _utf16_code_unit_offset(text: str, codepoint_index: Any) -> int | None:
+    """Convert Python Unicode code-point offsets to browser UTF-16 string offsets."""
+    if not isinstance(codepoint_index, int) or isinstance(codepoint_index, bool):
+        return None
+    if codepoint_index < 0 or codepoint_index > len(text):
+        return None
+    return len(text[:codepoint_index].encode("utf-16-le")) // 2
+
+
 @app.post("/api/lesson/voice")
 async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
                               authorization: str | None = Header(default=None)) -> dict[str, Any]:
@@ -384,8 +393,8 @@ async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
             "text": item.get("text", ""),
             "start": max(0.0, float(offset) / ticks_per_second),
             "end": max(0.0, float(offset + duration) / ticks_per_second),
-            "source_start": item.get("source_start"),
-            "source_end": item.get("source_end"),
+            "source_start": _utf16_code_unit_offset(payload.text, item.get("source_start")),
+            "source_end": _utf16_code_unit_offset(payload.text, item.get("source_end")),
         })
     return {
         "ok": True,
