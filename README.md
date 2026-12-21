@@ -78,9 +78,17 @@ Student data is stored in Supabase with Row Level Security. Use only publishable
 keys in browser code; service-role/secret keys must remain server-side. Admin
 authorization must use trusted server-side roles, never user-editable metadata.
 
+## Adaptive capability runtime
+
+The proposed device-adaptive execution architecture, technology feasibility assessment,
+resource-budget contract and cross-device benchmark protocol are documented in
+[`docs/ADAPTIVE_CAPABILITY_RUNTIME.md`](docs/ADAPTIVE_CAPABILITY_RUNTIME.md). This is a
+research/architecture contract; WASM, ONNX local inference, edge routing and performance
+SLOs are not claimed as implemented or achieved.
+
 ## Benchmarking
 
-The live lesson benchmark covers 190 ephemeral prompts across all 25 registered subject contexts (10 prompts for each of the original ten contexts and 3 for each of the additional fifteen). It requires the GitHub Actions secret `GROQ_API_KEY`. It exercises the shared lesson generator, not each subject engine implementation; a valid structured response is not verified factual accuracy.
+The live lesson benchmark covers 215 real Groq-generated lesson prompts across all 25 registered subject contexts (11 prompts for each of the original ten contexts and 7 for each of the additional fifteen). Each subject also receives one Bengali-output notation/number/unit stress case, while the remaining prompts alternate English and Bengali output. Run it manually from GitHub Actions → **MindLoom core tests** → **Run workflow**; it requires the repository secret `GROQ_API_KEY`. The benchmark now fails unless every generated lesson passes the mechanical `write → pronounce → explain` sequence contract and exact board reconstruction. It records per-step failures and per-subject results. It also records every provider-model attempt (accepted, rejected, truncated, malformed JSON, grounding rejection or provider error), so fallback success does not hide a primary-model contract failure. This tests the shared lesson generator, not subject-engine execution. It cannot judge native pronunciation, semantic teaching quality or factual truth; those still require Bangladeshi educator review and independent subject oracles. Voice-provider failure isolation is covered by a separate API regression test, not by the live generation benchmark. The full benchmark protocol and limitations are in [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md).
 
 ## Supabase migration and environment
 
@@ -1028,3 +1036,101 @@ The workspace treats API error details as structured data: validation-error arra
 ## Evidence-gated assessment diagnosis
 
 Assessment submissions use a conservative, topic-independent evidence gate documented in [Cross-subject diagnostic reasoning](docs/CROSS_SUBJECT_DIAGNOSTIC_REASONING.md). A single incorrect answer remains unresolved and requests a discriminating probe; it is not stored or presented as a learner misconception. This is a provisional response label only, not a final diagnosis or mastery proof.
+
+
+## Autonomous teaching intelligence architecture contract
+
+The research-first, six-layer target architecture and its enforceable contracts are
+documented in
+[`docs/AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md`](docs/AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md).
+This is an implementation contract, not a claim that every capability is already
+implemented or verified.
+
+All future work must research the current code, dependencies, evidence, platform
+constraints and security implications before editing. The 25 subject engines
+must remain topic-independent; topics and questions are runtime inputs and
+evaluation cases only. The runtime capability manifest must become the single
+source of truth for router, planner and orchestrator contracts. A capability
+must not be marked verified merely because it is registered, returns a valid
+shape, or passes a shared smoke test: readiness is per capability and requires
+its own tests plus independent domain evidence appropriate to its risk.
+
+Planning and execution must be distinct. The orchestrator must revalidate the
+manifest and enforce resource budgets, timeouts, bounded retries, cancellation
+and stop conditions. Structural validation, deterministic oracle checks,
+metamorphic checks, source support and human review must be reported as
+different evidence classes. Learner mastery, retention and misconception
+hypotheses must remain separate; a single wrong answer is not a diagnosis.
+Practice must use hints and discriminating probes without leaking the complete
+answer prematurely. Voice, board writing and captions must share a canonical
+step/segment contract, with real browser and native-speaker evaluation before
+claiming natural Bangla pronunciation or word-level synchronization.
+
+Do not add dummy implementations, fabricated data, fake oracles, unnecessary
+dependencies, topic-specific engine branches, or parallel registries. Do not
+merge, run production migrations, or deploy without explicit approval. Every
+batch must include research, a scoped diff, real tests, a review for regressions,
+and README updates containing only verified facts.
+
+
+### On-demand subject capability manifest discovery
+
+`GlobalCore.capability_manifest(subject)` now inspects one registered subject's declared capabilities on demand without adding that temporary manifest inspection instance to the runtime engine cache. Capability handlers remain lazy. This is an incremental discovery seam only: it does not yet provide a full aggregate manifest for all 25 engines, replace the router's duplicate contracts, or enforce orchestrator budgets/timeouts/retries. Regression tests are present; CI execution is still required before claiming this change is verified.
+
+### Lesson board: progressive teaching and voice status
+
+The main Next.js lesson board now displays only the active teaching step instead of accumulating every previous step on the board. Playback advances only after the current narration finishes; words are revealed progressively using speech-boundary events with a timed fallback for browsers that do not emit reliable word boundaries. Pause/resume, speaking speed, and language-matched voice selection are handled separately. A mismatched browser voice is not silently used for Bangla. Mathematical expressions are typeset with KaTeX.
+
+**Known limitation:** the current narration still uses the browser/operating-system Speech Synthesis voice. Selecting a matching Bengali voice and preventing premature cancellation improves reliability, but does not guarantee natural teacher-like prosody or pronunciation on every device. A small candidate worth benchmarking is [Xeven7/tiny-swara](https://huggingface.co/Xeven7/tiny-swara): its model card reports an 8.24 MiB INT8 ONNX model under Apache-2.0, but also documents limited code-mixed English handling, no frame-level streaming, and no subjective naturalness evaluation. It is **not integrated**. It must pass native-speaker listening tests, math/code-mixed pronunciation checks, latency/device benchmarks, and license review before production use. The UI/build has not yet been verified by CI for this change.
+
+
+### Complete system failure audit (initial evidence pass)
+
+The initial code-inspection audit is documented in [`docs/MINDLOOM_SYSTEM_FAILURE_AUDIT.md`](docs/MINDLOOM_SYSTEM_FAILURE_AUDIT.md). It identifies the planner/executor contract gap, duplicated capability declarations, the difference between 25 registered subjects and verified domain capabilities, incomplete execution budgets, limited independent-oracle coverage, and the current teaching/voice evaluation gaps. This is an evidence-based audit, not a claim of production security or learner-outcome validation.
+
+GitHub Actions run #2334 on the audited head completed successfully for `unit-tests` and `web-build`; `topic-benchmark` was skipped by its workflow condition. These checks do not establish full 25-engine coverage, independent correctness, teaching effectiveness, natural voice quality, or production-scale capacity.
+
+
+### Demand-driven capability catalogue (initial implementation)
+
+`src/engines/capability_catalog.py` aggregates one requested subject's actual engine declarations with the callable shared registry. It caches per-subject declarations, does not import optional scientific packages, and returns a stable manifest hash. Untyped fields, unmeasured resource profiles, unenforced timeouts and unassessed verification remain explicitly marked. Planner and Orchestrator now consume the catalogue for candidate discovery and execution-time manifest-hash validation. Router still has duplicate _ENGINE_CONTRACTS; typed schemas and budget enforcement remain unfinished.
+
+
+### Planner-bound execution (initial enforcement)
+
+The lesson API now passes the generated task plan into the execution orchestrator. The orchestrator validates that the plan matches the route and that its action list exactly matches the route's executable candidates; only those planned candidates can execute. Mismatched, malformed or incomplete plans fail closed. Callers that omit a plan remain compatible, but the orchestrator generates and validates one internally. Regression tests cover the enforcement boundary. This is an initial fix only: aggregate budgets, cancellation, timeouts and retry classification remain unimplemented and are not claimed as complete.
+
+
+### Autonomous teaching system blueprint
+
+The research-backed architecture, bounded Observe–Interpret–Plan–Authorize–Execute–Verify–Teach–Evaluate loop, security boundaries, memory separation, evaluation requirements and staged roadmap are documented in [docs/AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md](docs/AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md). The blueprint distinguishes implemented code from proposed work and does not claim full autonomy.
+
+
+### Latest CI status for manifest-bound planning
+
+Actions run #2353 on the prior code head passed `web-build` but `unit-tests` found two legacy-route compatibility errors (missing intent with an explicit numeric expression). The planner/orchestrator fallback was corrected and a regression test added on the current head; that correction has not yet received a new CI result. Do not treat the previous unit-test run as passing.
+
+## Canonical capability contract migration
+
+The research and evidence-based migration plan for unifying subject manifests, router input contracts, shared tool declarations, output validation, execution policy and telemetry is documented in [`docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md`](docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md). It records the current duplication and a safe staged migration; it does not claim that the unified typed contract is already implemented.
+
+
+## Teacher-style writing and synchronized voice
+
+The learner board now preloads a lesson narration track and uses provider word-boundary timestamps with the audio playback clock to reveal spoken text progressively. Bengali defaults to a Bangladesh-locale voice. Students can pause/resume, stop, change playback speed, hide/show captions, navigate steps, and open a follow-up about the current part they did not understand. Playback starts only after an explicit student click.
+
+The backend has a separate rate-limited voice endpoint and content-addressed audio/alignment cache. If source words cannot be mapped completely to provider timestamps, MindLoom does not pretend that the word-by-word synchronization is exact.
+
+See [docs/VOICE_ENGINE_RELIABILITY.md](docs/VOICE_ENGINE_RELIABILITY.md) for provider caveats, model research, and the evaluation plan. Edge-TTS is a community client for a consumer speech endpoint, not a guaranteed free or permanent production service. Natural Bangla teacher tone is not yet proven by native-speaker listening tests.
+
+
+## No synthetic lessons on generation failure
+
+MindLoom does not present a placeholder or canned three-step lesson when the AI provider is unavailable, the question is empty, or generation fails. The lesson generator returns an explicit failure result; the API surfaces that failure and preserves the learner's original question. Tests may use isolated provider doubles to exercise failure and cache behavior, but those doubles are not production implementations or learner-facing lesson content.
+
+
+## Structured teacher-writing sequence
+
+Newly generated lessons now require a validated per-step sequence of exact board units with their spoken pronunciation and explanation. The API rejects steps whose sequence is missing, malformed, or does not reconstruct the board content. Backend character spans are converted to browser UTF-16 offsets so Unicode text remains aligned. The browser builds narration from those sequence segments and reveals each written unit at its provider-supplied pronunciation boundary; the explanation caption then follows its own word boundaries. Older persisted lessons remain readable using their existing narration and board content, but no synthetic word-level sequence is generated for them.
+
+See docs/TEACHING_SEQUENCE_ARCHITECTURE.md for the contract and outstanding evaluation gates.

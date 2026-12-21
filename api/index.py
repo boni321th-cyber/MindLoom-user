@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -20,13 +21,14 @@ from src.ai_engine import AIEngine, format_engine_context
 from src.engines.diagnostic_reasoning import diagnose_response_evidence
 from src.api_rate_limit import (
     Limit, assessment_limits, client_ip, guest_bucket, lesson_limits,
-    rate_limit_mode, user_bucket,
+    rate_limit_mode, user_bucket, voice_limits,
 )
 from src.engines.execution_orchestrator import ExecutionOrchestrator
 from src.engines.global_core import get_global_core
 from src.engines.library_readiness import library_readiness
 from src.engines.question_router import QuestionRouter
 from src.engines.task_planner import TaskPlanner
+from src.engines.voice_engine import VoiceEngine
 
 app = FastAPI(title="MindLoom API", version="1.2.0")
 origins = [v.strip() for v in os.getenv("MINDLOOM_ALLOWED_ORIGINS", "").split(",") if v.strip()]
@@ -49,10 +51,20 @@ def _orchestrator() -> ExecutionOrchestrator:
     return ExecutionOrchestrator()
 
 
+@lru_cache(maxsize=1)
+def _voice_engine() -> VoiceEngine:
+    return VoiceEngine(os.getenv("MINDLOOM_AUDIO_CACHE_DIR", "/tmp/mindloom-audio"))
+
+
 class LessonRequest(BaseModel):
     question: str = Field(min_length=1, max_length=6000)
     subject: str = Field(default="general", pattern="^(general|mathematics|physics|chemistry|biology|english|bangla|geography|ict|electronics|astronomy|statistics|economics|history|science|music|computer_science|business_management|accounting_finance|psychology|sociology_anthropology|political_science|philosophy_ethics|law|engineering|health_sports_science|arts_design)$")
     level: str | None = Field(default=None, pattern="^(beginner|intermediate|advanced)$")
+
+
+class LessonVoiceRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=12000)
+    language: str = Field(default="bengali", pattern="^(bengali|bangla|bn|bn-BD|english|en|en-US)$")
 
 
 class AssessmentGenerateRequest(BaseModel):
@@ -156,6 +168,10 @@ _GUEST_LESSON_LIMIT_MESSAGES = {
     **_LESSON_LIMIT_MESSAGES,
     "day": "আজকের জন্য অতিথি হিসেবে পাঠ তৈরির সীমা শেষ হয়েছে। সাইন ইন করলে বেশি সীমা পাবে, অথবা কাল আবার চেষ্টা করো।",
 }
+_VOICE_LIMIT_MESSAGES = {
+    "minute": "অডিও তৈরির অনুরোধ বেশি হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করো।",
+    "day": "আজকের জন্য ভয়েস তৈরির সীমা শেষ হয়েছে। পরে আবার চেষ্টা করো।",
+}
 _ASSESSMENT_LIMIT_MESSAGES = {
     "cooldown": "নতুন অনুশীলনী তৈরির আগে কিছুক্ষণ অপেক্ষা করো।",
     "day": "আজকের জন্য নতুন অনুশীলনী তৈরির সীমা শেষ হয়েছে। কাল আবার চেষ্টা করো।",
@@ -245,7 +261,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
     level = payload.level or route.get("level") or "beginner"
     route["level"] = level
     plan = TaskPlanner().plan(route)
-    execution = _orchestrator().execute(route)
+    execution = _orchestrator().execute(route, plan=plan)
     subject = str(route.get("subject") or "general").strip().lower()
     if subject == "math":
         subject = "mathematics"
@@ -262,8 +278,10 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
     )
     if not isinstance(lesson, dict) or len(lesson.get("steps", [])) < 3:
         return {"ok": False, "stage": "lesson_generation",
-                "error": "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।", "route": route,
-                "plan": plan, "engine_execution": execution}
+                "error": str(lesson.get("error") or "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।")
+                if isinstance(lesson, dict) else "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।",
+                "reason": lesson.get("reason") if isinstance(lesson, dict) else "invalid_lesson",
+                "route": route, "plan": plan, "engine_execution": execution}
 
     result = {"ok": True, "route": route, "plan": plan, "engine_execution": execution,
               "lesson": lesson, "engine_architecture": "twenty_five_subject_engines_plus_shared_global_ai_and_tools"}
@@ -327,6 +345,65 @@ async def create_lesson(payload: LessonRequest, request: Request,
     except Exception as exc:
         raise HTTPException(status_code=503,
             detail=f"MindLoom lesson service unavailable ({type(exc).__name__}).") from exc
+
+
+def _utf16_code_unit_offset(text: str, codepoint_index: Any) -> int | None:
+    """Convert Python Unicode code-point offsets to browser UTF-16 string offsets."""
+    if not isinstance(codepoint_index, int) or isinstance(codepoint_index, bool):
+        return None
+    if codepoint_index < 0 or codepoint_index > len(text):
+        return None
+    return len(text[:codepoint_index].encode("utf-16-le")) // 2
+
+
+@app.post("/api/lesson/voice")
+async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
+                              authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    """Generate a lesson narration track with provider-supplied word timestamps."""
+    if not payload.text.strip():
+        raise HTTPException(status_code=422, detail="পাঠের কথাগুলো খালি রাখা যাবে না।")
+    if authorization is None:
+        user = None
+    else:
+        user, _ = await run_in_threadpool(_authenticated_user, authorization)
+    if user:
+        bucket = user_bucket("voice", str(user["id"]))
+    else:
+        peer = request.client.host if request.client else None
+        ip = client_ip(request.headers.get("x-forwarded-for"), peer)
+        bucket = guest_bucket("voice:" + ip)
+    await run_in_threadpool(_enforce_rate_limits, bucket, voice_limits(bool(user)), _VOICE_LIMIT_MESSAGES)
+    generated = await run_in_threadpool(_voice_engine().generate_voice_with_alignment, payload.text, payload.language)
+    if not generated:
+        raise HTTPException(status_code=503, detail="এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।")
+    audio_path, boundaries, alignment_complete = generated
+    try:
+        audio_bytes = audio_path.read_bytes()
+    except OSError as exc:
+        raise HTTPException(status_code=503, detail="তৈরি করা অডিও পড়া যায়নি।") from exc
+    if not audio_bytes or len(audio_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=502, detail="অডিও ফাইলের আকার গ্রহণযোগ্য সীমার বাইরে।")
+    ticks_per_second = 10_000_000
+    word_boundaries = []
+    for item in boundaries:
+        offset, duration = item.get("offset"), item.get("duration")
+        if not isinstance(offset, (int, float)) or not isinstance(duration, (int, float)):
+            continue
+        word_boundaries.append({
+            "text": item.get("text", ""),
+            "start": max(0.0, float(offset) / ticks_per_second),
+            "end": max(0.0, float(offset + duration) / ticks_per_second),
+            "source_start": _utf16_code_unit_offset(payload.text, item.get("source_start")),
+            "source_end": _utf16_code_unit_offset(payload.text, item.get("source_end")),
+        })
+    return {
+        "ok": True,
+        "audio_base64": base64.b64encode(audio_bytes).decode("ascii"),
+        "audio_mime": "audio/mpeg",
+        "word_boundaries": word_boundaries,
+        "alignment_complete": bool(alignment_complete),
+        "voice_locale": "bn-BD" if payload.language.lower() in {"bengali", "bangla", "bn", "bn-bd"} else "en-US",
+    }
 
 
 @app.get("/api/progress")

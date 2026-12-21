@@ -90,6 +90,40 @@ class GlobalCore:
     def global_ai_subjects(self) -> tuple[str, ...]:
         return _GLOBAL_AI_SUBJECTS
 
+    def capability_manifest(self, subject: str) -> dict[str, Any]:
+        """Describe one subject on demand without loading its capability handlers.
+
+        This deliberately does not populate ``_instances``: manifest inspection must
+        not change the runtime engine cache or eagerly construct all 25 engines.
+        Python may cache the imported module, but each capability loader remains
+        untouched until that capability is executed.
+        """
+        raw = str(subject or "").strip().lower()
+        key = _ALIASES.get(raw, raw)
+        factory = _CORE_ENGINE_FACTORIES.get(key)
+        if factory is None:
+            return {"ok": False, "status": "unknown_subject", "subject": key}
+        try:
+            engine = factory()
+            manifest_method = getattr(engine, "capability_manifest", None)
+            if not callable(manifest_method):
+                return {"ok": False, "status": "manifest_unavailable", "subject": key}
+            capabilities = manifest_method()
+            if not isinstance(capabilities, list) or any(
+                not isinstance(item, dict) for item in capabilities
+            ):
+                return {"ok": False, "status": "invalid_manifest", "subject": key}
+            return {
+                "ok": True,
+                "subject": key,
+                "engine_version": str(getattr(engine, "version", "unknown")),
+                "capabilities": capabilities,
+                "instantiated_for_manifest_only": True,
+            }
+        except Exception as exc:
+            return {"ok": False, "status": "manifest_load_failed",
+                    "subject": key, "error": type(exc).__name__}
+
     def route(self, subject: str, capability: str, payload: dict[str, Any]) -> dict[str, Any]:
         raw = str(subject or "").strip().lower()
         key = _ALIASES.get(raw, raw)

@@ -25,6 +25,7 @@ jobs:
           required = {
               "/api/health",
               "/api/lesson",
+              "/api/lesson/voice",
               "/api/progress",
               "/api/assessment/generate",
               "/api/assessment/submit",
@@ -46,7 +47,7 @@ jobs:
           python-version: "3.12"
       - name: Install runtime dependencies
         run: python -m pip install groq python-dotenv sympy numpy Pint pymunk pypdf python-docx
-      - name: Run 190 sequential complex-topic tests across all 25 subjects
+      - name: Run 215 live Groq lesson sequence-contract tests across all 25 subjects
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |

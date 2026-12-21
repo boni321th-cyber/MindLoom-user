@@ -94,6 +94,7 @@ class EngineLessonContextTests(unittest.TestCase):
                 question="Calculate final velocity", subject="general", level="beginner"
             ))
         self.assertTrue(response["ok"])
+        orchestrator.execute.assert_called_once_with(route, plan={"steps": []})
         kwargs = ai.generate_lesson.call_args.kwargs
         self.assertIn("linear_kinematics", kwargs["engine_context"])
         self.assertIn("final_velocity_m_s", kwargs["engine_context"])

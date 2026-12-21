@@ -1,10 +1,13 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, indexTeachingBoundaries, revealSegmentText, revealedWriteUnits } from "./lesson-audio.mjs";
+import katex from "katex";
+import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
 
-type LessonStep = { say: unknown; draw?: { content?: unknown; expression?: unknown } };
+type LessonStep = { say: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string }>; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
 type Lesson = {
   ok: boolean;
   error?: string;
@@ -74,7 +77,24 @@ export default function Home() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(2.2);
+  const [paused, setPaused] = useState(false);
+  const [revealedSay, setRevealedSay] = useState("");
+  const [revealedBoardUnits, setRevealedBoardUnits] = useState<string[]>([]);
+  const [speed, setSpeed] = useState(1);
+  const [audioReady, setAudioReady] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [captionsEnabled, setCaptionsEnabled] = useState(true);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+  const wordBoundariesRef = useRef<Array<{text:string;start:number;end:number;source_start:number|null;source_end:number|null}>>([]);
+  const stepRangesRef = useRef<ReturnType<typeof buildTeachingTimeline>["stepRanges"]>([]);
+  const segmentsRef = useRef<ReturnType<typeof buildTeachingTimeline>["segments"]>([]);
+  const activeSegmentTextRef = useRef("");
+  const activeWriteRef = useRef("");
+  const narrationTextRef = useRef("");
+  const alignmentCompleteRef = useRef(false);
+  const activeStepRef = useRef(0);
+  const animationFrameRef = useRef<number | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -90,7 +110,11 @@ export default function Home() {
   const current = steps[step];
   const currentSay = displayText(current?.say);
   const total = steps.length;
-  const progressPercent = total ? Math.round(((step + 1) / total) * 100) : 0;
+  const timeline = useMemo(() => buildTeachingTimeline(steps), [steps]);
+  const narrationText = timeline.text;
+  const stepRanges = timeline.stepRanges;
+  stepRangesRef.current = stepRanges;
+  narrationTextRef.current = narrationText;
   const supabaseReady = Boolean(sb);
 
   async function load(token: string) {
@@ -121,23 +145,120 @@ export default function Home() {
   }, [sb]);
 
   useEffect(() => {
-    if (!playing || !total || step >= total - 1) {
-      if (playing && total && step >= total - 1) setPlaying(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setStep((value) => Math.min(value + 1, total - 1)), speed * 1000);
-    return () => window.clearTimeout(timer);
-  }, [playing, step, total, speed]);
+    if (!narrationText || !steps.length) return;
+    let cancelled = false;
+    let audio: HTMLAudioElement | null = null;
+    let objectUrl: string | null = null;
+    const controller = new AbortController();
+    segmentsRef.current = timeline.segments;
+    wordBoundariesRef.current = [];
+    setAudioReady(false); setAudioLoading(true); setPlaying(false); setPaused(false); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
+
+    const sync = () => {
+      if (!audio || cancelled || audio.paused || audio.ended) return;
+      const boundaries = wordBoundariesRef.current;
+      const ranges = stepRangesRef.current;
+      const segment = alignmentCompleteRef.current
+        ? activeSegmentAtTime(segmentsRef.current, audio.currentTime)
+        : null;
+      const next = segment?.stepIndex ?? activeStepAtTime(ranges, boundaries, audio.currentTime);
+      const range = ranges[next];
+      if (range) {
+        if (activeStepRef.current !== next) { activeStepRef.current = next; setStep(next); }
+        if (alignmentCompleteRef.current) {
+          const visible = segment ? revealSegmentText(segment, audio.currentTime) : "";
+          activeSegmentTextRef.current = segment?.text || "";
+          activeWriteRef.current = segment?.write || "";
+          setRevealedSay((previous) => previous === visible ? previous : visible);
+          const visibleUnits = revealedWriteUnits(segmentsRef.current, audio.currentTime, next);
+          setRevealedBoardUnits((previous) =>
+            previous.length === visibleUnits.length && previous.every((value, index) => value === visibleUnits[index])
+              ? previous : visibleUnits
+          );
+        } else {
+          activeSegmentTextRef.current = "";
+          activeWriteRef.current = "";
+          setRevealedSay("");
+          const stepSequence = steps[next]?.sequence;
+          const visibleUnits = Array.isArray(stepSequence) ? stepSequence.map((unit) => unit.write) : [];
+          setRevealedBoardUnits((previous) =>
+            previous.length === visibleUnits.length && previous.every((value, index) => value === visibleUnits[index])
+              ? previous : visibleUnits
+          );
+        }
+      }
+      animationFrameRef.current = window.requestAnimationFrame(sync);
+    };
+
+    const prepare = async () => {
+      const response = await fetch(apiUrl("/api/lesson/voice"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          text: narrationText,
+          language: /[\u0980-\u09FF]/.test(narrationText) ? "bengali" : "english",
+        }),
+        signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok || !data?.ok || typeof data.audio_base64 !== "string") {
+        throw new Error(apiErrorMessage(data, "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি।"));
+      }
+      if (cancelled) return;
+      const binary = window.atob(data.audio_base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      objectUrl = URL.createObjectURL(new Blob([bytes], { type: data.audio_mime || "audio/mpeg" }));
+      audio = new Audio(objectUrl);
+      audio.preload = "auto"; audio.playbackRate = speed;
+      audioRef.current = audio; audioUrlRef.current = objectUrl;
+      wordBoundariesRef.current = Array.isArray(data.word_boundaries) ? data.word_boundaries : [];
+      alignmentCompleteRef.current = Boolean(data.alignment_complete);
+      segmentsRef.current = indexTeachingBoundaries(timeline.segments, wordBoundariesRef.current);
+      activeStepRef.current = 0;
+      audio.onplay = () => {
+        setPlaying(true); setPaused(false);
+        if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = window.requestAnimationFrame(sync);
+      };
+      audio.onpause = () => {
+        if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+        if (!audio?.ended && !cancelled) setPaused(true);
+      };
+      audio.onended = () => {
+        if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+        const last = steps[steps.length - 1];
+        setStep(steps.length - 1); setRevealedSay(displayText(last?.say));
+        setRevealedBoardUnits(Array.isArray(last?.sequence) ? last.sequence.map((unit) => unit.write) : []);
+        setPlaying(false); setPaused(false);
+      };
+      audio.onerror = () => {
+        if (!cancelled) { setError("অডিও চালানো যায়নি। আবার চেষ্টা করো।"); setPlaying(false); setPaused(false); }
+      };
+      setAudioReady(true); setAudioLoading(false);
+      setError(data.alignment_complete ? "" : "কিছু শব্দের সময় নির্ভুলভাবে মেলানো যায়নি; তাই ভুল synchronization দেখানো হবে না।");
+    };
+    prepare().catch((error) => {
+      if (cancelled || error?.name === "AbortError") return;
+      setAudioLoading(false); setAudioReady(false);
+      setError(error instanceof Error ? error.message : "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি।");
+    });
+    return () => {
+      cancelled = true; controller.abort();
+      if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+      if (audio) { audio.pause(); audio.onplay = null; audio.onpause = null; audio.onended = null; audio.onerror = null; audio.src = ""; }
+      if (audioRef.current === audio) audioRef.current = null;
+      if (audioUrlRef.current === objectUrl) audioUrlRef.current = null;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [narrationText, stepRanges, timeline.segments, session?.access_token, steps.length]);
 
   useEffect(() => {
-    if (!playing || !currentSay || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(currentSay);
-    utterance.lang = /[\u0980-\u09FF]/.test(currentSay) ? "bn-BD" : "en-US";
-    utterance.rate = 0.82;
-    window.speechSynthesis.speak(utterance);
-    return () => window.speechSynthesis.cancel();
-  }, [step, playing, currentSay]);
+    if (audioRef.current) audioRef.current.playbackRate = speed;
+  }, [speed, audioReady]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
@@ -175,8 +296,9 @@ export default function Home() {
     event.preventDefault();
     if (!question.trim()) return;
     // Guest lessons are public and are not attached to a student profile.
+    audioRef.current?.pause();
     setChatOpen(false);
-    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false);
+    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false); setRevealedSay(""); setAudioReady(false); setAudioLoading(false);
     setQuiz([]); setFeedback(null);
     try {
       const token = session?.access_token;
@@ -190,7 +312,7 @@ export default function Home() {
       if (!response.ok) throw new Error(apiErrorMessage(raw, "পাঠ তৈরি করা যায়নি"));
       if (!data?.ok || !data.lesson?.steps?.length)
         throw new Error(apiErrorMessage(raw, "পাঠ তৈরি করা যায়নি"));
-      setLesson({ ...data, lesson: { ...data.lesson, title: displayText(data.lesson.title), steps: data.lesson.steps.map((item) => ({ ...item, say: displayText(item.say), draw: item.draw ? { content: displayText(item.draw.content), expression: displayText(item.draw.expression) } : undefined })) } }); setPlaying(true);
+      setLesson({ ...data, lesson: { ...data.lesson, title: displayText(data.lesson.title), steps: data.lesson.steps.map((item) => ({ ...item, say: displayText(item.say), draw: item.draw ? { type: item.draw.type, content: displayText(item.draw.content), expression: displayText(item.draw.expression) } : undefined })) } }); setStep(0); setRevealedSay(""); setPaused(false); setPlaying(false);
       if (token) await load(token);
     } catch (e) {
       setError(e instanceof Error ? e.message : displayText(e) || "সংযোগ সমস্যা");
@@ -244,11 +366,68 @@ export default function Home() {
   }
 
   function togglePlayback() {
-    if (playing) { setPlaying(false); window.speechSynthesis?.cancel(); }
-    else { if (step >= total - 1) setStep(0); setPlaying(true); }
+    const audio = audioRef.current;
+    if (!audioReady || !audio) return;
+    if (!audio.paused) { audio.pause(); setPaused(true); return; }
+    if (audio.ended || (step >= total - 1 && audio.currentTime >= audio.duration)) {
+      audio.currentTime = 0; setStep(0); activeStepRef.current = 0; setRevealedSay("");
+    } else if (!playing && step > 0) {
+      const range = stepRangesRef.current[step];
+      const first = wordBoundariesRef.current.find((item) =>
+        range && typeof item.source_start === "number" && Number.isInteger(item.source_start) &&
+        item.source_start >= range.start && item.source_start < range.end
+      );
+      if (first) audio.currentTime = first.start;
+    }
+    audio.play().then(() => { setPlaying(true); setPaused(false); })
+      .catch(() => setError("অডিও চালু করা যায়নি। আবার শুরু করার বোতাম চাপো।"));
   }
 
-  const boardLines = useMemo(() => steps.slice(0, step + 1), [steps, step]);
+  function stopPlayback() {
+    const audio = audioRef.current;
+    if (audio) { audio.pause(); audio.currentTime = 0; }
+    setPlaying(false); setPaused(false); setStep(0); activeStepRef.current = 0; setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
+  }
+
+  function changeStep(next: number) {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      const range = stepRangesRef.current[next];
+      const first = wordBoundariesRef.current.find((item) =>
+        range && typeof item.source_start === "number" && Number.isInteger(item.source_start) &&
+        item.source_start >= range.start && item.source_start < range.end
+      );
+      audio.currentTime = first ? first.start : 0;
+    }
+    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
+  }
+
+  function askAboutCurrentStep() {
+    const anchor = [activeWriteRef.current, activeSegmentTextRef.current || currentSay].filter(Boolean).join(" — ");
+    setQuestion(`এই অংশটি বুঝিনি:\n${anchor || currentSay || "এই ধাপটি"}\n\nআরও সহজভাবে, অন্য উদাহরণ দিয়ে বুঝিয়ে বলো।`);
+    audioRef.current?.pause();
+    setPlaying(false);
+    setPaused(false);
+    setChatOpen(true);
+  }
+
+  function boardMarkup(item: LessonStep, visibleUnits: string[]) {
+    const expression = displayText(item.draw?.expression);
+    const content = displayText(item.draw?.content);
+    const kind = String(item.draw?.type || "").toLowerCase();
+    const sequence = Array.isArray(item.sequence) ? item.sequence : [];
+    if (sequence.length && visibleUnits.length < sequence.length) {
+      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>;
+    }
+    const source = kind === "graph" ? content : expression || content;
+    if (!source) return null;
+    if (["math", "equation", "formula"].includes(kind)) {
+      const html = katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false });
+      return <div className="board-math" dangerouslySetInnerHTML={{ __html: html }} />;
+    }
+    return <pre>{source}</pre>;
+  }
 
   return (
     <main className={`workspace${chatOpen ? "" : " chat-closed"}`}>
@@ -344,45 +523,33 @@ export default function Home() {
         </footer>
       </aside>}
 
-      <section className="teaching-stage" aria-label="Teaching board">
-        <header className={`board-toolbar${lesson?.lesson ? "" : " board-toolbar-empty"}`}>
-          {!chatOpen && <button type="button" className="chat-toggle" onClick={() => setChatOpen(true)} aria-label="সাইডবার খুলুন" title="সাইডবার খুলুন">☰</button>}
-          {lesson?.lesson && <><div><span className="live-dot" /> TEACHING BOARD <span className="toolbar-divider">/</span> {lesson?.route?.subject || "LESSON"}</div>
-          <div className="board-toolbar-right">
-            {lesson?.saved && <span className="saved-label">পাঠ সংরক্ষিত</span>}
-            {lesson && <span className="step-counter">{Math.min(step + 1, total)} / {total} ধাপ</span>}
-          </div></>}
-        </header>
-
-        {lesson?.lesson && (
+      <section className="teaching-stage" aria-label="শেখার বোর্ড">
+        {!chatOpen && <button type="button" className="chat-toggle board-sidebar-toggle" onClick={() => setChatOpen(true)} aria-label="সাইডবার খুলুন" title="সাইডবার খুলুন">☰</button>}
+        {lesson?.lesson && current && (
           <div className="board-content">
-            <div className="lesson-heading">
-              <p className="eyebrow">{lesson.route?.subject || "LESSON"} · {lesson.route?.level || "BEGINNER"}</p>
-              <h2>{displayText(lesson.lesson.title) || "তোমার পাঠ"}</h2>
-              <div className="lesson-progress"><i style={{ width: `${progressPercent}%` }} /></div>
-            </div>
             <div className="chalkboard" aria-live="polite">
-              {boardLines.map((item, index) => (
-                <article className={index === step ? "board-line active-line" : "board-line"} key={index}>
-                  <span className="line-number">{String(index + 1).padStart(2, "0")}</span>
-                  <div className="line-body">
-                    <p>{displayText(item.say)}</p>
-                    {displayText(item.draw?.content || item.draw?.expression) ? <pre>{displayText(item.draw?.content || item.draw?.expression)}</pre> : null}
-                  </div>
-                </article>
-              ))}
-              {playing && <span className="writing-cursor" aria-label="লেখা চলছে" />}
+              <article className="board-line active-line">
+                <div className="line-body">
+                  {captionsEnabled && <p>{playing || paused ? revealedSay : currentSay}</p>}
+                  {boardMarkup(current, revealedBoardUnits)}
+                </div>
+              </article>
             </div>
             <div className="board-controls">
+              {error && <p className="inline-error" role="alert">{error}</p>}
+              {audioLoading && <span className="subtle" role="status">শিক্ষকের কণ্ঠ ও শব্দের সময় প্রস্তুত হচ্ছে…</span>}
               <div className="playback-controls">
-                <button className="control-button play-control" onClick={togglePlayback}>{playing ? "বিরতি" : step >= total - 1 ? "আবার চালাও" : "চালু করো"}</button>
-                <button className="control-button" disabled={step === 0} onClick={() => { setPlaying(false); setStep((v) => Math.max(0, v - 1)); }}>আগের ধাপ</button>
-                <button className="control-button" disabled={step >= total - 1} onClick={() => { setPlaying(false); setStep((v) => Math.min(total - 1, v + 1)); }}>পরের ধাপ</button>
-                <label className="speed-control">লেখার গতি
+                <button className="control-button play-control" onClick={togglePlayback} disabled={!audioReady}>{audioLoading ? "ভয়েস প্রস্তুত হচ্ছে…" : !audioReady ? "ভয়েস প্রস্তুত নয়" : playing ? paused ? "চালিয়ে যাও" : "বিরতি" : step >= total - 1 ? "আবার চালাও" : "শুরু করো"}</button>
+                <button className="control-button" onClick={stopPlayback} disabled={!audioReady}>বন্ধ</button>
+                <button className="control-button" disabled={step === 0} onClick={() => changeStep(Math.max(0, step - 1))}>আগের ধাপ</button>
+                <button className="control-button" disabled={step >= total - 1} onClick={() => changeStep(Math.min(total - 1, step + 1))}>পরের ধাপ</button>
+                <label className="speed-control">কথা ও লেখার গতি
                   <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-                    <option value={3.2}>ধীর</option><option value={2.2}>স্বাভাবিক</option><option value={1.4}>দ্রুত</option>
+                    <option value={0.75}>ধীর</option><option value={1}>স্বাভাবিক</option><option value={1.25}>দ্রুত</option><option value={1.5}>খুব দ্রুত</option>
                   </select>
                 </label>
+                <button className="control-button" onClick={() => setCaptionsEnabled((value) => !value)} aria-pressed={captionsEnabled}>{captionsEnabled ? "লেখা লুকাও" : "লেখা দেখাও"}</button>
+                <button className="control-button" onClick={askAboutCurrentStep}>এই অংশ বুঝিনি</button>
               </div>
               <div className="lesson-actions">
                 {lesson.session?.status !== "completed" && lesson.session && <button className="control-button finish-control" onClick={() => void complete()}>পাঠ সম্পন্ন</button>}

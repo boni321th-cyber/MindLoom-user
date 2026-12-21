@@ -6,13 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:voice": "node --test web/tests/lesson-voice.test.mjs"
+    "test:voice": "node --test web/tests/lesson-voice.test.mjs app/tests/lesson-audio.test.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
     "react": "19.1.10",
     "react-dom": "19.1.10",
-    "@supabase/supabase-js": "2.120.1"
+    "@supabase/supabase-js": "2.120.1",
+    "katex": "^0.16.22"
   },
   "devDependencies": {
     "@types/node": "22.19.1",

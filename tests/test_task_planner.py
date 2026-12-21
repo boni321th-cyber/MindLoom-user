@@ -23,6 +23,17 @@ class TaskPlannerTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["question"], question)
         self.assertIn("response_generation", result["capabilities"])
+        self.assertTrue(result["manifest_hash"])
+        self.assertEqual(result["subject"], "science")
+
+    def test_legacy_route_without_intent_infers_calculation_from_explicit_expression(self):
+        result = self.planner.plan({
+            "ok": True, "subject": "math",
+            "original_question": "Calculate 12 * 3", "expression": "12 * 3",
+        })
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["intent"], "calculate")
+        self.assertIn("safe_arithmetic", result["capabilities"])
 
     def test_missing_equation_does_not_create_a_fake_symbolic_candidate(self):
         result = self.planner.plan({
@@ -38,7 +49,7 @@ class TaskPlannerTests(unittest.TestCase):
             "original_question": "Solve x² - 4 = 0", "equation": "x² - 4 = 0",
         })
         action = next(a for a in result["actions"] if a["capability"] == "symbolic_math")
-        self.assertEqual(action["status"], "ready_to_execute")
+        self.assertEqual(action["status"], "planned")
 
     def test_shared_math_tool_is_planned_without_math_subject_label(self):
         result = self.planner.plan({
@@ -70,7 +81,7 @@ class TaskPlannerTests(unittest.TestCase):
         })
         action = next(a for a in result["actions"]
                       if a["capability"] == "dna_sequence_analysis")
-        self.assertEqual(action["status"], "ready_to_execute")
+        self.assertEqual(action["status"], "planned")
         self.assertIn("dna_sequence_analysis", result["capabilities"])
 
     def test_graph_expression_plans_real_graph_engine(self):
@@ -80,7 +91,17 @@ class TaskPlannerTests(unittest.TestCase):
             "graph_expression": "x^2 - 4",
         })
         action = next(a for a in result["actions"] if a["capability"] == "graph_engine")
-        self.assertEqual(action["status"], "ready_to_execute")
+        self.assertEqual(action["status"], "planned")
+
+    def test_planner_rejects_capability_not_declared_for_subject(self):
+        result = self.planner.plan({
+            "ok": True, "subject": "biology", "intent": "calculate",
+            "original_question": "Run an imaginary operation",
+            "engine_capability": "imaginary_unregistered_capability",
+            "engine_payload": {"value": 1},
+        })
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "capability_not_declared")
 
     def test_ai_prompt_changes_instruction_for_each_task_intent(self):
         engine = AIEngine.__new__(AIEngine)
@@ -99,9 +120,12 @@ class TaskPlannerTests(unittest.TestCase):
 
         lesson_json = (
             '{"title":"Photosynthesis","steps":['
-            '{"say":"Plants use light energy to make food.","draw":{"type":"text","content":"Photosynthesis"}},'
-            '{"say":"Chlorophyll absorbs light in green plant cells.","draw":{"type":"text","content":"Chlorophyll"}},'
-            '{"say":"The process supports plant growth.","draw":{"type":"text","content":"Plant growth"}}]}'
+            '{"say":"Plants use light energy to make food.","draw":{"type":"text","content":"Photosynthesis"},'
+            '"sequence":[{"write":"Photosynthesis","pronounce":"photo synthesis","explain":"The name describes how plants make food."}]},'
+            '{"say":"Chlorophyll absorbs light in green plant cells.","draw":{"type":"text","content":"Chlorophyll"},'
+            '"sequence":[{"write":"Chlorophyll","pronounce":"chlorophyll","explain":"This pigment absorbs light."}]},'
+            '{"say":"The process supports plant growth.","draw":{"type":"text","content":"Plant growth"},'
+            '"sequence":[{"write":"Plant growth","pronounce":"plant growth","explain":"The process supports plant growth."}]}]}'
         )
         message = SimpleNamespace(content=lesson_json)
         choice = SimpleNamespace(message=message, finish_reason="stop")
@@ -125,9 +149,10 @@ class TaskPlannerTests(unittest.TestCase):
         engine.client = None
         engine.models = []
         result = engine.generate_lesson("general", "Explain the water cycle", "Bengali", "beginner")
-        self.assertEqual(result.get("_reason"), "generation_failed")
-        self.assertFalse(result.get("_grounded"))
-        self.assertIn("নির্ভরযোগ্য", result["steps"][0]["say"])
+        self.assertEqual(result.get("reason"), "generation_failed")
+        self.assertFalse(result.get("ok"))
+        self.assertNotIn("steps", result)
+        self.assertNotIn("_model", result)
 
     def test_unknown_intent_is_safely_normalized(self):
         result = self.planner.plan({

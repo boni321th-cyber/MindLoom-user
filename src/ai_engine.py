@@ -405,29 +405,26 @@ LESSON ARC (follow this order when the task is explanation or teaching; for othe
   g. One practice question.
 
 STRICT RULES:
-1. Each step MUST contain exactly one "say" and one "draw".
-2. "say" MUST be maximum 1-2 sentences, spoken slowly and clearly as a teacher. Never mention step numbers.
-3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on blackboard".
-   The board text is what the teacher writes: formulas, key words, a small table, one worked line. Use at most 4
-   short lines separated by \n, and do not copy the "say" sentence onto the board.
-   ONLY for a step that shows the graph of a function of x, use "type": "graph" with "expression" (Python syntax,
-   variable x, for example x**2 - 3*x + 2), numbers "xmin" and "xmax", and a short "content" caption. Use at most 2
-   graph steps in a lesson, and only when the topic is about a function or its graph.
-4. Language of "say": {voice_lang}.
-5. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
+1. Each step MUST contain exactly one "say", one "draw", and one "sequence" array.
+2. "say" is the complete concise teacher explanation (maximum 1-2 sentences); keep it as a readable fallback, not as the authoritative word-sync script.
+3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on the board". It may use "type": "math" for a KaTeX-compatible formula in "content". The board content is the exact text to be written. Use at most 4 short lines and do not copy the "say" sentence onto the board.
+   ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
+4. "sequence" is an ordered array of 1-12 meaningful board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" is the natural spoken form of that exact written unit. "explain" briefly says what that unit means or why the teacher is writing it. Each unit is taught in this order: write the unit, pronounce it, explain it. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
+5. Language of "say", "pronounce", and "explain": {voice_lang}.
+6. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
    invent a date, name, value or example data to sound complete. If you are unsure of a detail, leave it out and
    teach the idea without it. But a lesson that leaves out what the standard textbook treats as essential for this
    topic (the key dates, names, places, terms, formulas) is incomplete, so include those. In calculations write each
    arithmetic step so it can be checked, keep units, and make sure the final answer is correct.
-6. BOARD CONTENT: write real content on the board (dates, key terms, a formula, a worked line, a mini timeline or
+7. BOARD CONTENT: write real content on the board (dates, key terms, a formula, a worked line, a mini timeline or
    table). Never write the name of a lesson part, such as "daily example", "main idea", "recap" or "practice
    question", as board text.
-7. WORDS: use the standard Bengali textbook word for every term. If you do not know the standard Bengali term,
+8. WORDS: use the standard Bengali textbook word for every term. If you do not know the standard Bengali term,
    describe it in plain words. Never invent a word, and never write an English word in Bengali letters unless it is
    the normal everyday word (like স্কুল or কম্পিউটার).
-8. WHY IT MATTERS: the first step must give the actual reason in one concrete sentence, not only announce that the
+9. WHY IT MATTERS: the first step must give the actual reason in one concrete sentence, not only announce that the
    topic is important. The everyday example must be a situation the student can imagine happening to himself.
-9. PRACTICE QUESTION: it must be answerable using only what this lesson taught, and must not use any term the
+10. PRACTICE QUESTION: it must be answerable using only what this lesson taught, and must not use any term the
    lesson did not explain.
 {self._level_rules(level)}
 SUBJECT GUIDANCE ({subject}): {guide}
@@ -443,7 +440,14 @@ Return strictly valid JSON matching this schema:
       "draw": {{
         "type": "text",
         "content": "বোর্ডে যা লেখা হবে"
-      }}{extra_fields}
+      }},
+      "sequence": [
+        {{
+          "write": "বোর্ডের প্রথম অর্থপূর্ণ অংশ",
+          "pronounce": "অংশটির স্বাভাবিক উচ্চারণ",
+          "explain": "কেন লিখছি বা এর অর্থ কী"
+        }}
+      ]{extra_fields}
     }}
   ]
 }}
@@ -470,25 +474,29 @@ Return strictly valid JSON matching this schema:
 
     @staticmethod
     def _normalize(lesson):
-        """Returns a clean lesson dict or None. Fixes small slips, rejects broken structure."""
+        """Validate lesson content and its explicit write/pronounce/explain sequence."""
         if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
             return None
         steps, graphs = [], 0
-        for s in lesson["steps"]:
-            if not isinstance(s, dict):
+        for raw_step in lesson["steps"]:
+            if not isinstance(raw_step, dict):
                 continue
-            say = _tidy(s.get("say"))
-            draw = s.get("draw")
-            if isinstance(draw, str):
-                draw = {"type": "text", "content": draw}
-            if not say or not isinstance(draw, dict):
+            say = _tidy(raw_step.get("say"))
+            raw_draw = raw_step.get("draw")
+            if isinstance(raw_draw, str):
+                raw_draw = {"type": "text", "content": raw_draw}
+            if not say or not isinstance(raw_draw, dict):
                 continue
-            draw = dict(draw)
-            kind = str(draw.get("type") or "text").lower()
+            draw = dict(raw_draw)
+            kind = str(draw.get("type") or "text").strip().lower()
+            content = _tidy(draw.get("content"))
+            if not content:
+                continue
             if kind == "graph":
                 expr = draw.get("expression")
-                ok = isinstance(expr, str) and graphs < 2 and (_clean_expr is None or _clean_expr(expr) is not None)
-                if ok:
+                valid_graph = (isinstance(expr, str) and graphs < 2 and
+                               (_clean_expr is None or _clean_expr(expr) is not None))
+                if valid_graph:
                     graphs += 1
                     for key, default in (("xmin", -5), ("xmax", 5)):
                         try:
@@ -498,24 +506,49 @@ Return strictly valid JSON matching this schema:
                             draw[key] = default
                     if not draw["xmin"] < draw["xmax"]:
                         draw["xmin"], draw["xmax"] = -5, 5
+                    draw = {"type": "graph", "expression": expr, "content": content,
+                            "xmin": draw["xmin"], "xmax": draw["xmax"]}
                 else:
-                    kind = "text"
-                    draw["content"] = _tidy(draw.get("content") or expr)
-            if kind != "graph":
-                draw = {"type": "text", "content": _tidy(draw.get("content"))}
+                    draw = {"type": "text", "content": content}
+            elif kind in {"math", "equation", "formula"}:
+                draw = {"type": "math", "content": content}
+            elif kind == "text":
+                draw = {"type": "text", "content": content}
             else:
-                draw["type"] = "graph"
-                draw["content"] = _tidy(draw.get("content"))
-            step_out = {"say": say, "draw": draw}
-            kind, source = _tidy(s.get("kind")).lower(), _tidy(s.get("source"))
-            if kind:
-                step_out["kind"] = kind
+                continue
+
+            raw_sequence = raw_step.get("sequence")
+            if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 12:
+                continue
+            sequence = []
+            for unit in raw_sequence:
+                if not isinstance(unit, dict):
+                    sequence = []
+                    break
+                write = _tidy(unit.get("write"))
+                pronounce = _tidy(unit.get("pronounce"))
+                explain = _tidy(unit.get("explain"))
+                if not write or len(write) > 120 or not pronounce or len(pronounce) > 240 or not explain or len(explain) > 360:
+                    sequence = []
+                    break
+                sequence.append({"write": write, "pronounce": pronounce, "explain": explain})
+            if not sequence:
+                continue
+            expected_board = " ".join(content.split())
+            actual_board = " ".join(" ".join(item["write"] for item in sequence).split())
+            if actual_board != expected_board:
+                continue
+
+            step_out = {"say": say, "draw": draw, "sequence": sequence}
+            step_kind, source = _tidy(raw_step.get("kind")).lower(), _tidy(raw_step.get("source"))
+            if step_kind:
+                step_out["kind"] = step_kind
             if source:
                 step_out["source"] = source
             steps.append(step_out)
         if len(steps) < _MIN_STEPS:
             return None
-        if len(steps) > _MAX_STEPS:  # keep the opening and the final practice question
+        if len(steps) > _MAX_STEPS:
             steps = steps[:_MAX_STEPS - 1] + [steps[-1]]
         title = str(lesson.get("title") or "").strip()
         return {"title": title, "steps": steps}
@@ -621,19 +654,15 @@ Return strictly valid JSON matching this schema:
                 print(f"[AIEngine response attempt {model_name} failed]: {exc}")
         return {"ok": False, "error": "এই কাজের জন্য নির্ভরযোগ্য উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।"}
 
-    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "") -> dict:
+    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False) -> dict:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
+        attempts = []
         if level not in _STEP_RANGE:
             level = "beginner"
         if not topic:
-            return {
-                "title": "প্রশ্ন অনুপস্থিত",
-                "steps": [{"say": "প্রথমে একটি নির্দিষ্ট প্রশ্ন লিখো।", "draw": {"type": "text", "content": ""}}],
-                "_model": "fallback",
-                "_reason": "missing_question",
-                "_grounded": False,
-            }
+            return {"ok": False, "error": "প্রশ্ন অনুপস্থিত। আগে একটি প্রশ্ন লিখতে হবে।",
+                    "reason": "missing_question"}
         if reference is None:
             reference = load_reference(subject, topic)
         # Without checked notes, factual output is allowed but remains explicitly ungrounded.
@@ -655,43 +684,50 @@ Return strictly valid JSON matching this schema:
                     )
                     choice = response.choices[0]
                     if getattr(choice, "finish_reason", None) == "length":
+                        attempts.append({"model": model_name, "status": "rejected", "reason": "output_truncated"})
                         print(f"[AIEngine {model_name}] output was cut off at {budget} tokens, trying next model")
                         continue
-                    lesson = self._normalize(self._parse_json(choice.message.content))
-                    if lesson and reference:
+                    parsed = self._parse_json(choice.message.content)
+                    if parsed is None:
+                        attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_json"})
+                        print(f"[AIEngine {model_name}] reply was not valid JSON, trying next model")
+                        continue
+                    lesson = self._normalize(parsed)
+                    if not lesson:
+                        attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_lesson_or_sequence_contract"})
+                        print(f"[AIEngine {model_name}] reply failed lesson/sequence validation, trying next model")
+                        continue
+                    if reference:
                         problems = self._verify_grounded(lesson, reference)
                         if problems:
+                            attempts.append({"model": model_name, "status": "rejected",
+                                             "reason": "reference_grounding_rejected",
+                                             "problem_count": len(problems)})
                             print(f"[AIEngine {model_name}] lesson rejected, not supported by the notes: " + "; ".join(problems[:4]))
                             continue
-                    if lesson:
-                        # Local-note support is not the same as independent teacher verification.
-                        lesson["_source_supported"] = bool(reference)
-                        lesson["_grounded"] = False
-                        if not lesson["title"]:
-                            lesson["title"] = f"{subject.title()}: {topic}"
-                        lesson["_model"] = model_name
-                        return lesson
-                    print(f"[AIEngine {model_name}] reply was not a usable lesson, trying next model")
+                    attempts.append({"model": model_name, "status": "accepted", "reason": "lesson_contract_valid"})
+                    # Local-note support is not the same as independent teacher verification.
+                    lesson["_source_supported"] = bool(reference)
+                    lesson["_grounded"] = False
+                    if not lesson["title"]:
+                        lesson["title"] = f"{subject.title()}: {topic}"
+                    lesson["_model"] = model_name
+                    if include_diagnostics:
+                        lesson["_generation_attempts"] = attempts
+                    return lesson
                 except Exception as e:
+                    attempts.append({"model": model_name, "status": "error", "reason": type(e).__name__})
                     print(f"[AIEngine Groq Attempt with {model_name} failed]: {e}")
                     continue
 
-        # Never substitute a hard-coded example answer for the student's actual question.
-        # A visible failure is safer than a plausible but unrelated or fabricated lesson.
+        # A model/provider failure is a failed generation, never a synthetic lesson.
         bn = "bengali" in voice_lang.lower() or "বাংলা" in voice_lang.lower()
         message = (
-            "এই প্রশ্নের জন্য নির্ভরযোগ্য পাঠ তৈরি করা যায়নি। সংযোগ ঠিক হলে আবার চেষ্টা করো।"
+            "এই প্রশ্নের জন্য নির্ভরযোগ্য পাঠ তৈরি করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করো।"
             if bn else
-            "A reliable lesson could not be generated for this question. Please check the model connection and try again."
+            "A reliable lesson could not be generated for this question. Please try again later."
         )
-        return {
-            "title": "পাঠ তৈরি করা যায়নি" if bn else "Lesson could not be generated",
-            "steps": [
-                {"say": message, "draw": {"type": "text", "content": ""}},
-                {"say": "তোমার মূল প্রশ্ন অপরিবর্তিত আছে; কোনো অনুমানভিত্তিক উত্তর দেখানো হচ্ছে না।" if bn else "Your original question is preserved; no guessed answer is being shown.", "draw": {"type": "text", "content": ""}},
-                {"say": "সংযোগ ঠিক করে আবার চেষ্টা করো।" if bn else "Restore the model connection and try again.", "draw": {"type": "text", "content": ""}},
-            ],
-            "_model": "fallback",
-            "_reason": "generation_failed",
-            "_grounded": False,
-        }
+        failure = {"ok": False, "error": message, "reason": "generation_failed"}
+        if include_diagnostics:
+            failure["generation_attempts"] = attempts
+        return failure

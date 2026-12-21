@@ -1,0 +1,62 @@
+import json
+import unittest
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+from src.ai_engine import AIEngine
+
+
+def response(content, finish_reason="stop"):
+    return SimpleNamespace(choices=[SimpleNamespace(
+        finish_reason=finish_reason,
+        message=SimpleNamespace(content=content),
+    )])
+
+
+def valid_model_lesson():
+    step = {
+        "say": "We identify the unknown.",
+        "draw": {"type": "math", "content": "x = 2"},
+        "sequence": [{
+            "write": "x = 2",
+            "pronounce": "এক্স সমান দুই",
+            "explain": "সমীকরণটি জানায় অজানা মান দুই।",
+        }],
+    }
+    return {"title": "Solve the equation", "steps": [dict(step) for _ in range(3)]}
+
+
+class LessonGenerationDiagnosticsTests(unittest.TestCase):
+    def test_benchmark_diagnostics_capture_rejected_primary_then_accepted_fallback(self):
+        engine = AIEngine()
+        engine.client = MagicMock()
+        engine.models = ["primary-model", "fallback-model"]
+        engine.client.chat.completions.create.side_effect = [
+            response("not json"),
+            response(json.dumps(valid_model_lesson(), ensure_ascii=False)),
+        ]
+        with patch.object(engine, "_build_prompt", return_value=("system", "prompt")), \
+             patch("src.ai_engine.load_reference", return_value=None):
+            lesson = engine.generate_lesson(
+                "mathematics", "Solve x = 2", include_diagnostics=True
+            )
+
+        self.assertEqual(lesson["_model"], "fallback-model")
+        self.assertEqual(
+            lesson["_generation_attempts"],
+            [
+                {"model": "primary-model", "status": "rejected", "reason": "invalid_json"},
+                {"model": "fallback-model", "status": "accepted", "reason": "lesson_contract_valid"},
+            ],
+        )
+
+    def test_generation_diagnostics_are_opt_in(self):
+        engine = AIEngine()
+        engine.client = None
+        with patch("src.ai_engine.load_reference", return_value=None):
+            lesson = engine.generate_lesson("mathematics", "Solve x = 2")
+        self.assertNotIn("generation_attempts", lesson)
+
+
+if __name__ == "__main__":
+    unittest.main()
