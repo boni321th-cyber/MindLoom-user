@@ -79,6 +79,33 @@ jobs:
       - name: Run independent mathematics and statistics oracles
         run: python -m unittest discover -s tests -p test_math_statistics_independent_oracles.py -v
 
+
+  assessment-subject-migration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: mindloom_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: mindloom-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mindloom_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply and verify the real subject allowlist migration
+        env:
+          PGPASSWORD: mindloom-test-only
+        run: |
+          psql -h 127.0.0.1 -U postgres -d mindloom_test -v ON_ERROR_STOP=1 -f tests/sql/test_25_engine_subject_allowlist_migration.sql
+
   language-pronunciation:
     runs-on: ubuntu-latest
     steps:
