@@ -90,7 +90,7 @@ class DemandDrivenSubjectEngine:
                 raise ValueError(f"Capability already declared: {key}")
             self._specs[key] = spec
 
-    def capability_manifest(self) -> list[dict[str, str]]:
+    def capability_manifest(self) -> list[dict[str, Any]]:
         with self._lock:
             rows = []
             for key, spec in sorted(self._specs.items()):
