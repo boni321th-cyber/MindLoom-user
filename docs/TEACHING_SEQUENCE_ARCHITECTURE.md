@@ -1,0 +1,52 @@
+# Teaching Sequence Architecture
+
+## Design goal
+
+A lesson is not a paragraph plus a formula shown at the same time. Each step needs an ordered, inspectable teaching timeline so the learner can see a meaningful board unit, hear its pronunciation, and then hear why it matters.
+
+## Required sequence contract (next implementation gate)
+
+The model-produced lesson should carry a typed sequence for each step. The sequence is authoritative; the UI must not invent missing teaching content from say or draw.
+
+A sequence item must represent real content from the generated step and carry:
+- a board/write unit that can be rendered safely as text or KaTeX;
+- the spoken pronunciation of that exact board unit;
+- a short explanation of its meaning or the reason for writing it;
+- a stable order within the step.
+
+Validation must reject malformed or contradictory sequences, unsupported board units, missing pronunciation, and missing explanations. Do not silently synthesize a sequence from a topic template. If an older lesson lacks the sequence, keep the original lesson readable but do not claim word-level teacher synchronization for its formula.
+
+## Runtime
+
+1. Validate lesson and sequence before audio synthesis.
+2. Construct narration from sequence pronunciation and explanation fields, retaining exact source spans for each segment.
+3. Request one narration track per step (or a measured bounded chunk strategy); return provider word-boundary events plus source-span mapping.
+4. Render the board from the validated sequence, not from an unrelated whole-step draw field.
+5. Reveal each write unit only at its corresponding spoken boundary; explanation text follows its own actual word boundaries.
+6. Derive playback, seeking, pause/resume, speed and active-step state from the audio element timeline.
+7. If mapping is incomplete, use an honest step-level fallback and show no false word-sync indicator.
+8. Keep learner follow-up anchored to the exact sequence item/step and preserve the student's question.
+
+## Quality and safety gates
+
+- No generated text or formula is executed as code. KaTeX remains trust-disabled; graph computation continues through the existing validated graph path.
+- The model must not create new mathematical facts solely to make the animation smoother. The sequence may only reorganize content already present in the step.
+- A deterministic validator checks sequence ordering, required fields, length limits, and consistency with the step's existing board content.
+- Native Bengali educators review textbook terminology, pronunciation, prosody, and teaching order. Code-mixed English, numerals, operators, units and abbreviations are separate evaluation strata.
+- Timing quality is measured against human-labelled reference audio: word coverage, median/95th-percentile onset error, and segment-to-board onset error.
+- UI evaluation includes reduced motion, keyboard controls, screen-reader semantics, mobile low-memory devices, interruption, network failure and audio cache limits.
+
+## Why this architecture is more professional
+
+It separates pedagogical intent from rendering and audio mechanics. The model authors the lesson; a strict contract validates it; the voice provider supplies timing evidence; the player schedules visual changes against the audio timeline. This prevents the UI from guessing what a formula means, and lets the same lesson sequence power captions, board writing, replay, accessibility and learner questions.
+
+## Research references
+
+- Microsoft Speech synthesis WordBoundary events provide audio offsets and input character positions; the service notes that synthesis events can arrive before playback and must be synchronized by the caller: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis
+- Web Audio currentTime is an audio timeline intended for scheduling and visualization, not a wall-clock timer: https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/currentTime
+- W3C WebVTT defines timed cues and time-aligned metadata, a useful interoperable model for captions and segment metadata: https://www.w3.org/TR/webvtt/
+- MDN documents track as a way to associate timed text tracks with audio/video: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track
+
+## Current status
+
+This document specifies the contract and acceptance gates. It does not claim that the full sequence contract or segment-level player is implemented yet. The current application still needs the model schema, validator, voice mapping, and board renderer changes described above.
