@@ -14,6 +14,22 @@ export function lessonSpeechConfig(step) {
   };
 }
 
+function chooseVoice(voices, language) {
+  const prefix = language.slice(0, 2).toLowerCase();
+  const matches = voices.filter((voice) =>
+    typeof voice.lang === "string" && voice.lang.toLowerCase().startsWith(prefix)
+  );
+  const score = (voice) => {
+    const name = String(voice.name || "").toLowerCase();
+    return (name.includes("google") ? 4 : 0) +
+      (name.includes("natural") ? 3 : 0) +
+      (name.includes("neural") ? 3 : 0) +
+      (name.includes("microsoft") ? 1 : 0) +
+      (voice.localService === false ? 1 : 0) +
+      (voice.lang.toLowerCase() === language.toLowerCase() ? 2 : 0);
+  };
+  return matches.sort((a, b) => score(b) - score(a))[0] || null;
+}
 
 export function createLessonSpeechController(synthesis, createUtterance, callbacks = {}) {
   if (!synthesis || typeof synthesis.speak !== "function" || typeof synthesis.cancel !== "function") {
@@ -25,6 +41,8 @@ export function createLessonSpeechController(synthesis, createUtterance, callbac
   let activeUtterance = null;
   const onState = typeof callbacks.onState === "function" ? callbacks.onState : () => {};
   const onError = typeof callbacks.onError === "function" ? callbacks.onError : () => {};
+  const onBoundary = typeof callbacks.onBoundary === "function" ? callbacks.onBoundary : () => {};
+  const onComplete = typeof callbacks.onComplete === "function" ? callbacks.onComplete : () => {};
 
   function stop() {
     synthesis.cancel();
@@ -36,19 +54,28 @@ export function createLessonSpeechController(synthesis, createUtterance, callbac
     const config = lessonSpeechConfig(step);
     stop();
     onError("");
+    const voices = typeof synthesis.getVoices === "function" ? synthesis.getVoices() : [];
+    const voice = chooseVoice(voices, config.language);
+    if (!voice) {
+      const languageName = config.language === "bn-BD" ? "বাংলা" : "ইংরেজি";
+      throw new Error(`এই browser-এ উপযুক্ত ${languageName} voice পাওয়া যায়নি। অন্য voice যোগ করে আবার চেষ্টা করো।`);
+    }
+
     const utterance = createUtterance(config.text);
     utterance.lang = config.language;
-    utterance.rate = 0.88;
-    const voices = typeof synthesis.getVoices === "function" ? synthesis.getVoices() : [];
-    const preferred = voices.find((voice) =>
-      typeof voice.lang === "string" &&
-      voice.lang.toLowerCase().startsWith(config.language.slice(0, 2))
-    );
-    if (preferred) utterance.voice = preferred;
+    utterance.voice = voice;
+    utterance.rate = 0.92;
+    utterance.pitch = 1;
+    utterance.volume = 1;
     utterance.onstart = () => onState("speaking");
+    utterance.onboundary = (event) => {
+      if (activeUtterance !== utterance) return;
+      onBoundary(event, config.text);
+    };
     utterance.onend = () => {
       if (activeUtterance !== utterance) return;
       activeUtterance = null;
+      onComplete(config.text);
       onState("idle");
     };
     utterance.onerror = (event = {}) => {
