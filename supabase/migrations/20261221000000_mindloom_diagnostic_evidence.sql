@@ -1,4 +1,4 @@
--- Append-only diagnostic evidence. Server-side service_role only.
+-- Diagnostic evidence: no direct UPDATE/DELETE for application roles; account cleanup cascades.
 CREATE TABLE IF NOT EXISTS public.diagnostic_evidence (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
