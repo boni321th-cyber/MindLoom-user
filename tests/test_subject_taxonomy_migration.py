@@ -15,6 +15,7 @@ CONSTRAINTS = {
     "error_patterns": "error_patterns_subject_check",
     "learning_recommendations": "learning_recommendations_subject_check",
     "assessment_questions": "assessment_questions_subject_check",
+    "learning_sessions": "learning_sessions_subject_check",
 }
 
 
