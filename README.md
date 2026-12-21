@@ -78,6 +78,14 @@ Student data is stored in Supabase with Row Level Security. Use only publishable
 keys in browser code; service-role/secret keys must remain server-side. Admin
 authorization must use trusted server-side roles, never user-editable metadata.
 
+## Adaptive capability runtime
+
+The proposed device-adaptive execution architecture, technology feasibility assessment,
+resource-budget contract and cross-device benchmark protocol are documented in
+[`docs/ADAPTIVE_CAPABILITY_RUNTIME.md`](docs/ADAPTIVE_CAPABILITY_RUNTIME.md). This is a
+research/architecture contract; WASM, ONNX local inference, edge routing and performance
+SLOs are not claimed as implemented or achieved.
+
 ## Benchmarking
 
 The live lesson benchmark covers 190 ephemeral prompts across all 25 registered subject contexts (10 prompts for each of the original ten contexts and 3 for each of the additional fifteen). It requires the GitHub Actions secret `GROQ_API_KEY`. It exercises the shared lesson generator, not each subject engine implementation; a valid structured response is not verified factual accuracy.
