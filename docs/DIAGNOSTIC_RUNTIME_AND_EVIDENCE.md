@@ -73,9 +73,10 @@ hide this gap and is not an acceptable verification.
 
 To complete real database verification, first restore the authoritative schema
 baseline as versioned migrations (or obtain an authorized read-only schema
-dump and reconcile it into migrations). Then run the migrations against a clean
-local Supabase stack, add pgTAP assertions for RLS/grants/FKs/constraints, and
-run supabase db lint. A hosted schema comparison must remain read-only until
+dump and reconcile it into migrations). The pgTAP assertions currently staged
+under supabase/tests/database cover RLS/grants/FKs/constraints; execute them
+against a clean local Supabase stack and run supabase db lint only after the
+baseline is restored. A hosted schema comparison must remain read-only until
 the user explicitly approves any mutation. No remote project was linked or
 modified in this batch.
 
