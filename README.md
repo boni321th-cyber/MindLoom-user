@@ -1028,3 +1028,21 @@ The workspace treats API error details as structured data: validation-error arra
 ## Evidence-gated assessment diagnosis
 
 Assessment submissions use a conservative, topic-independent evidence gate documented in [Cross-subject diagnostic reasoning](docs/CROSS_SUBJECT_DIAGNOSTIC_REASONING.md). A single incorrect answer remains unresolved and requests a discriminating probe; it is not stored or presented as a learner misconception. This is a provisional response label only, not a final diagnosis or mastery proof.
+
+
+## Diagnostic runtime and evidence policy
+
+Diagnostic hypotheses and follow-up probes are generated from the live subject
+engine capability manifest and its exact required input fields. Engines must
+not contain hardcoded topics, chapters, misconception catalogues or fixed probes.
+AI-generated proposals are untrusted. A probe may execute only through a
+registered capability, and is independently validated only when a separately
+maintained domain oracle explicitly verifies it. Missing oracle coverage remains
+unverified; model self-grading is prohibited.
+
+Diagnostic evidence is designed for append-only Supabase storage
+(`supabase/migrations/20261221000000_mindloom_diagnostic_evidence.sql`).
+Direct anon/authenticated table access is revoked; server-side service-role access
+and authenticated API ownership checks are required. Do not claim all 25 subjects
+have complete independent oracle coverage until each capability has evidence-
+backed reference implementations and tests.
