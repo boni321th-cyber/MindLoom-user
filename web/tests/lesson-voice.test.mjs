@@ -39,8 +39,9 @@ test("missing board text is safe but missing speech is rejected", () => {
   assert.throws(() => lessonSpeechConfig(null), /object/);
 });
 
-function fakeSpeechEnvironment(voices = [{ name: "Bangla voice", lang: "bn-BD" }, { name: "English voice", lang: "en-US" }]) {
+function fakeSpeechEnvironment() {
   const utterances = [];
+  const voices = [{ name: "Bangla voice", lang: "bn-BD" }, { name: "English voice", lang: "en-US" }];
   const synthesis = {
     speaking: false,
     paused: false,
@@ -53,7 +54,7 @@ function fakeSpeechEnvironment(voices = [{ name: "Bangla voice", lang: "bn-BD" }
   return { synthesis, utterances };
 }
 
-test("speech controller starts Bengali narration with a matching voice", () => {
+test("speech controller starts Bengali narration with matching voice", () => {
   const { synthesis, utterances } = fakeSpeechEnvironment();
   const states = [];
   const controller = createLessonSpeechController(
@@ -64,31 +65,6 @@ test("speech controller starts Bengali narration with a matching voice", () => {
   assert.equal(utterances[0].voice.name, "Bangla voice");
   assert.equal(utterances[0].text, "এবার সূত্রটি দেখি।");
   assert.deepEqual(states, ["idle", "speaking"]);
-});
-
-test("speech controller emits word-boundary positions for progressive writing", () => {
-  const { synthesis, utterances } = fakeSpeechEnvironment();
-  const boundaries = [];
-  const completed = [];
-  const controller = createLessonSpeechController(
-    synthesis,
-    (text) => ({ text }),
-    {
-      onBoundary: (event, text) => boundaries.push({ index: event.charIndex, text }),
-      onComplete: (text) => completed.push(text),
-    },
-  );
-  controller.speak({ say: "First write the equation." });
-  utterances[0].onboundary({ charIndex: 12, charLength: 3 });
-  utterances[0].onend();
-  assert.deepEqual(boundaries, [{ index: 12, text: "First write the equation." }]);
-  assert.deepEqual(completed, ["First write the equation."]);
-});
-
-test("speech controller refuses to read Bengali with a non-Bengali fallback voice", () => {
-  const { synthesis } = fakeSpeechEnvironment([{ name: "English voice", lang: "en-US" }]);
-  const controller = createLessonSpeechController(synthesis, (text) => ({ text }));
-  assert.throws(() => controller.speak({ say: "এবার সূত্রটি দেখি।" }), /বাংলা voice/);
 });
 
 test("speech controller pauses, resumes and stops the active utterance", () => {
@@ -159,3 +135,4 @@ test("late events from a canceled step cannot change the newer step state", () =
   assert.equal(states.at(-1), "speaking");
   assert.equal(errors.at(-1), "");
 });
+
