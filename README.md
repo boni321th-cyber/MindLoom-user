@@ -1028,3 +1028,38 @@ The workspace treats API error details as structured data: validation-error arra
 ## Evidence-gated assessment diagnosis
 
 Assessment submissions use a conservative, topic-independent evidence gate documented in [Cross-subject diagnostic reasoning](docs/CROSS_SUBJECT_DIAGNOSTIC_REASONING.md). A single incorrect answer remains unresolved and requests a discriminating probe; it is not stored or presented as a learner misconception. This is a provisional response label only, not a final diagnosis or mastery proof.
+
+
+## Autonomous teaching intelligence architecture contract
+
+The research-first, six-layer target architecture and its enforceable contracts are
+documented in
+[`docs/AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md`](docs/AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md).
+This is an implementation contract, not a claim that every capability is already
+implemented or verified.
+
+All future work must research the current code, dependencies, evidence, platform
+constraints and security implications before editing. The 25 subject engines
+must remain topic-independent; topics and questions are runtime inputs and
+evaluation cases only. The runtime capability manifest must become the single
+source of truth for router, planner and orchestrator contracts. A capability
+must not be marked verified merely because it is registered, returns a valid
+shape, or passes a shared smoke test: readiness is per capability and requires
+its own tests plus independent domain evidence appropriate to its risk.
+
+Planning and execution must be distinct. The orchestrator must revalidate the
+manifest and enforce resource budgets, timeouts, bounded retries, cancellation
+and stop conditions. Structural validation, deterministic oracle checks,
+metamorphic checks, source support and human review must be reported as
+different evidence classes. Learner mastery, retention and misconception
+hypotheses must remain separate; a single wrong answer is not a diagnosis.
+Practice must use hints and discriminating probes without leaking the complete
+answer prematurely. Voice, board writing and captions must share a canonical
+step/segment contract, with real browser and native-speaker evaluation before
+claiming natural Bangla pronunciation or word-level synchronization.
+
+Do not add dummy implementations, fabricated data, fake oracles, unnecessary
+dependencies, topic-specific engine branches, or parallel registries. Do not
+merge, run production migrations, or deploy without explicit approval. Every
+batch must include research, a scoped diff, real tests, a review for regressions,
+and README updates containing only verified facts.
