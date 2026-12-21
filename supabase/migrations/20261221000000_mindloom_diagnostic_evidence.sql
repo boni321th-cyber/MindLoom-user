@@ -22,11 +22,11 @@ CREATE INDEX IF NOT EXISTS diagnostic_evidence_student_session_created_idx
   ON public.diagnostic_evidence(student_id, session_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS diagnostic_evidence_subject_capability_created_idx
   ON public.diagnostic_evidence(subject, capability_id, created_at DESC);
-CREATE OR REPLACE FUNCTION public.reject_diagnostic_evidence_mutation()
+CREATE OR REPLACE FUNCTION public.reject_diagnostic_evidence_update()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
-BEGIN RAISE EXCEPTION 'diagnostic_evidence is append-only'; END;
+BEGIN RAISE EXCEPTION 'diagnostic_evidence rows cannot be updated'; END;
 $$;
 DROP TRIGGER IF EXISTS diagnostic_evidence_no_update ON public.diagnostic_evidence;
-CREATE TRIGGER diagnostic_evidence_no_update BEFORE UPDATE OR DELETE
+CREATE TRIGGER diagnostic_evidence_no_update BEFORE UPDATE
   ON public.diagnostic_evidence FOR EACH ROW
-  EXECUTE FUNCTION public.reject_diagnostic_evidence_mutation();
+  EXECUTE FUNCTION public.reject_diagnostic_evidence_update();
