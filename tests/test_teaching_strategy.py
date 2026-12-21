@@ -94,6 +94,42 @@ class TeachingStrategyTests(unittest.TestCase):
         self.assertIn('"strategy_id":"worked_example"', prompt)
         self.assertIn("Treat rationale and learner-history signals as limited evidence", prompt)
 
+
+    def test_generate_lesson_uses_selector_in_real_provider_request_path(self):
+        from types import SimpleNamespace
+        from src.ai_engine import AIEngine
+
+        lesson = {
+            "title": "Runtime lesson",
+            "steps": [
+                {"say": "We begin with the known values. This gives us a clear starting point.",
+                 "draw": {"type": "text", "content": "Known values"}},
+                {"say": "Now we apply the relevant relationship. Each substitution follows from the given information.",
+                 "draw": {"type": "text", "content": "Formula → substitution"}},
+                {"say": "We check the result against the original question. That check helps catch an arithmetic slip.",
+                 "draw": {"type": "text", "content": "Check the result"}},
+            ],
+        }
+        captured = {}
+        engine = AIEngine.__new__(AIEngine)
+        engine.client = object()
+        engine.models = ["test-model"]
+
+        def provider_call(**kwargs):
+            captured.update(kwargs)
+            message = SimpleNamespace(content=json.dumps(lesson))
+            choice = SimpleNamespace(message=message, finish_reason="stop")
+            return SimpleNamespace(choices=[choice])
+
+        result = engine.generate_lesson(
+            "mathematics", "Runtime-provided question", "English", "beginner",
+            reference="", intent="solve", provider_call=provider_call,
+        )
+        self.assertEqual(result.get("_reason"), None)
+        prompt = captured["messages"][1]["content"]
+        self.assertIn("TEACHING STRATEGY DECISION", prompt)
+        self.assertIn('"strategy_id":"worked_example"', prompt)
+
     def test_selector_is_topic_independent(self):
         first = select_teaching_strategy("explain", "beginner")
         second = select_teaching_strategy("explain", "beginner")
