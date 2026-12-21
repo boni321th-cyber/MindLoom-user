@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main, "feature/diagnostic-runtime-and-evidence"]
   push:
-    branches: [main, "work/**", "vercel-native-migration"]
+    branches: [main, "work/**", "feature/**", "vercel-native-migration"]
 
 jobs:
   unit-tests:
