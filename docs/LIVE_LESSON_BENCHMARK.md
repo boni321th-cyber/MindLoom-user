@@ -24,7 +24,7 @@ For every step, the report checks:
 4. explain is not a verbatim copy of either write or pronounce.
 5. Each lesson has at least three steps.
 
-A live case passes only if generation returns a lesson and every step passes the sequence checks. The workflow exits non-zero if any of the 215 cases fails. It uploads the JSON report even when the benchmark fails.
+A live case passes only if generation returns a lesson and every step passes the sequence checks. The workflow exits non-zero if any of the 215 cases fails. It uploads the JSON report even when the benchmark fails. The report also captures each attempted Groq model and its outcome, so a later fallback model cannot hide a rejected first-model response.
 
 ## What this does not prove
 
