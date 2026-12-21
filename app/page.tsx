@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { activeStepAtTime, buildStepRanges, revealAlignedText } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
@@ -78,11 +79,18 @@ export default function Home() {
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [revealedSay, setRevealedSay] = useState("");
-  const [speed, setSpeed] = useState(2.2);
-  const speedRef = useRef(speed);
-  const pausedRef = useRef(paused);
-  speedRef.current = speed;
-  pausedRef.current = paused;
+  const [speed, setSpeed] = useState(1);
+  const [audioReady, setAudioReady] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [captionsEnabled, setCaptionsEnabled] = useState(true);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+  const wordBoundariesRef = useRef<Array<{text:string;start:number;end:number;source_start:number|null;source_end:number|null}>>([]);
+  const stepRangesRef = useRef<ReturnType<typeof buildStepRanges>>([]);
+  const narrationTextRef = useRef("");
+  const alignmentCompleteRef = useRef(false);
+  const activeStepRef = useRef(0);
+  const animationFrameRef = useRef<number | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -98,6 +106,10 @@ export default function Home() {
   const current = steps[step];
   const currentSay = displayText(current?.say);
   const total = steps.length;
+  const narrationText = useMemo(() => steps.map((item) => displayText(item.say)).join("\n\n"), [steps]);
+  const stepRanges = useMemo(() => buildStepRanges(steps), [steps]);
+  stepRangesRef.current = stepRanges;
+  narrationTextRef.current = narrationText;
   const supabaseReady = Boolean(sb);
 
   async function load(token: string) {
@@ -128,123 +140,103 @@ export default function Home() {
   }, [sb]);
 
   useEffect(() => {
-    if (!playing || !currentSay) return;
-    if (!("speechSynthesis" in window)) {
-      setError("এই browser-এ voice playback সমর্থিত নয়।");
-      setPlaying(false);
-      setPaused(false);
-      return;
-    }
+    if (!narrationText || !steps.length) return;
     let cancelled = false;
-    let started = false;
-    let fallbackTimer: number | undefined;
-    let voiceTimer: number | undefined;
-    let advanceTimer: number | undefined;
-    let revealedWords = 1;
-    const words = currentSay.match(/\S+\s*/gu) || [currentSay];
-    const speech = window.speechSynthesis;
-    const targetLanguage = /[\u0980-\u09FF]/.test(currentSay) ? "bn-BD" : "en-US";
-    const languagePrefix = targetLanguage.slice(0, 2);
+    let audio: HTMLAudioElement | null = null;
+    let objectUrl: string | null = null;
+    const controller = new AbortController();
+    setAudioReady(false); setAudioLoading(true); setPlaying(false); setPaused(false); setRevealedSay("");
 
-    const startWithAvailableVoice = () => {
-      if (cancelled || started) return;
-      const voices = speech.getVoices().filter((voice) =>
-        typeof voice.lang === "string" && voice.lang.toLowerCase().startsWith(languagePrefix)
-      );
-      voices.sort((a, b) => {
-        const score = (voice: SpeechSynthesisVoice) => {
-          const name = voice.name.toLowerCase();
-          return (name.includes("google") ? 4 : 0) +
-            (name.includes("natural") || name.includes("neural") ? 3 : 0) +
-            (name.includes("microsoft") ? 1 : 0) +
-            (voice.lang.toLowerCase() === targetLanguage.toLowerCase() ? 2 : 0);
-        };
-        return score(b) - score(a);
-      });
-      const voice = voices[0];
-      if (!voice) return;
-      started = true;
-      if (voiceTimer) window.clearTimeout(voiceTimer);
-      speech.removeEventListener("voiceschanged", startWithAvailableVoice);
-
-      const utterance = new SpeechSynthesisUtterance(currentSay);
-      utterance.lang = targetLanguage;
-      utterance.voice = voice;
-      utterance.rate = speedRef.current === 3.2 ? 0.76 : speedRef.current === 1.4 ? 1.06 : 0.9;
-      utterance.pitch = 1;
-      utterance.volume = 1;
-      const startFallbackWriting = () => {
-        if (fallbackTimer) window.clearInterval(fallbackTimer);
-        fallbackTimer = window.setInterval(() => {
-          if (pausedRef.current) return;
-          if (revealedWords < words.length) {
-            revealedWords += 1;
-            setRevealedSay(words.slice(0, revealedWords).join(""));
-          }
-        }, Math.max(180, 340 / utterance.rate));
-      };
-      utterance.onstart = () => {
-        if (cancelled) return;
-        setRevealedSay(words[0] || "");
-        startFallbackWriting();
-      };
-      utterance.onboundary = (event) => {
-        if (cancelled || !Number.isFinite(event.charIndex)) return;
-        const startIndex = Math.max(0, event.charIndex || 0);
-        let endIndex = Math.min(currentSay.length, startIndex + Math.max(1, event.charLength || 1));
-        while (endIndex < currentSay.length && !/\s/u.test(currentSay[endIndex])) endIndex += 1;
-        const prefix = currentSay.slice(0, endIndex).trimStart();
-        revealedWords = Math.max(revealedWords, (prefix.match(/\S+/gu) || []).length);
-        setRevealedSay(prefix);
-        startFallbackWriting();
-      };
-      utterance.onend = () => {
-        if (cancelled) return;
-        if (fallbackTimer) window.clearInterval(fallbackTimer);
-        setRevealedSay(currentSay);
-        if (step < total - 1) {
-          advanceTimer = window.setTimeout(() => {
-            if (!cancelled) setStep((value) => Math.min(value + 1, total - 1));
-          }, 450);
+    const sync = () => {
+      if (!audio || cancelled || audio.paused || audio.ended) return;
+      const boundaries = wordBoundariesRef.current;
+      const ranges = stepRangesRef.current;
+      const next = activeStepAtTime(ranges, boundaries, audio.currentTime);
+      const range = ranges[next];
+      if (range) {
+        if (activeStepRef.current !== next) { activeStepRef.current = next; setStep(next); }
+        let visible = "";
+        if (alignmentCompleteRef.current) {
+          visible = revealAlignedText(narrationTextRef.current, boundaries, audio.currentTime)
+            .slice(range.start, range.end).trim();
         } else {
-          setPlaying(false);
-          setPaused(false);
+          const started = boundaries.some((item) =>
+            Number.isInteger(item.source_start) && item.source_start >= range.start &&
+            item.source_start < range.end && item.start <= audio!.currentTime + 0.12
+          );
+          if (started) visible = range.text;
         }
-      };
-      utterance.onerror = (event) => {
-        if (cancelled || event.error === "canceled" || event.error === "interrupted") return;
-        setError("Voice playback চালানো যায়নি। browser-এর বাংলা/ইংরেজি voice settings যাচাই করো।");
-        setPlaying(false);
-        setPaused(false);
-      };
-      speech.speak(utterance);
+        setRevealedSay((previous) => previous === visible ? previous : visible);
+      }
+      animationFrameRef.current = window.requestAnimationFrame(sync);
     };
 
-    setRevealedSay(firstWordForBoard(currentSay));
-    startWithAvailableVoice();
-    if (!started) {
-      speech.addEventListener("voiceschanged", startWithAvailableVoice);
-      voiceTimer = window.setTimeout(() => {
-        if (!started && !cancelled) {
-          speech.removeEventListener("voiceschanged", startWithAvailableVoice);
-          setError(targetLanguage === "bn-BD"
-            ? "এই browser-এ ব্যবহারযোগ্য বাংলা voice পাওয়া যায়নি। বাংলা voice যোগ করে আবার চেষ্টা করো।"
-            : "এই browser-এ ব্যবহারযোগ্য ইংরেজি voice পাওয়া যায়নি। ইংরেজি voice যোগ করে আবার চেষ্টা করো।");
-          setPlaying(false);
-          setPaused(false);
-        }
-      }, 2500);
-    }
-
+    const prepare = async () => {
+      const response = await fetch(apiUrl("/api/lesson/voice"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          text: narrationText,
+          language: /[\\u0980-\\u09FF]/.test(narrationText) ? "bengali" : "english",
+        }),
+        signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok || !data?.ok || typeof data.audio_base64 !== "string") {
+        throw new Error(apiErrorMessage(data, "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি।"));
+      }
+      if (cancelled) return;
+      const binary = window.atob(data.audio_base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      objectUrl = URL.createObjectURL(new Blob([bytes], { type: data.audio_mime || "audio/mpeg" }));
+      audio = new Audio(objectUrl);
+      audio.preload = "auto"; audio.playbackRate = speed;
+      audioRef.current = audio; audioUrlRef.current = objectUrl;
+      wordBoundariesRef.current = Array.isArray(data.word_boundaries) ? data.word_boundaries : [];
+      alignmentCompleteRef.current = Boolean(data.alignment_complete);
+      activeStepRef.current = 0;
+      audio.onplay = () => {
+        setPlaying(true); setPaused(false);
+        if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = window.requestAnimationFrame(sync);
+      };
+      audio.onpause = () => {
+        if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+        if (!audio?.ended && !cancelled) setPaused(true);
+      };
+      audio.onended = () => {
+        if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+        setStep(steps.length - 1); setRevealedSay(displayText(steps[steps.length - 1]?.say));
+        setPlaying(false); setPaused(false);
+      };
+      audio.onerror = () => {
+        if (!cancelled) { setError("অডিও চালানো যায়নি। আবার চেষ্টা করো।"); setPlaying(false); setPaused(false); }
+      };
+      setAudioReady(true); setAudioLoading(false);
+      setError(data.alignment_complete ? "" : "কিছু শব্দের সময় নির্ভুলভাবে মেলানো যায়নি; তাই ভুল synchronization দেখানো হবে না।");
+    };
+    prepare().catch((error) => {
+      if (cancelled || error?.name === "AbortError") return;
+      setAudioLoading(false); setAudioReady(false);
+      setError(error instanceof Error ? error.message : "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি।");
+    });
     return () => {
-      cancelled = true;
-      speech.removeEventListener("voiceschanged", startWithAvailableVoice);
-      if (voiceTimer) window.clearTimeout(voiceTimer);
-      if (fallbackTimer) window.clearInterval(fallbackTimer);
-      if (advanceTimer) window.clearTimeout(advanceTimer);
-      speech.cancel();
+      cancelled = true; controller.abort();
+      if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+      if (audio) { audio.pause(); audio.onplay = null; audio.onpause = null; audio.onended = null; audio.onerror = null; audio.src = ""; }
+      if (audioRef.current === audio) audioRef.current = null;
+      if (audioUrlRef.current === objectUrl) audioUrlRef.current = null;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [step, playing, currentSay, total]);
+  }, [narrationText, stepRanges, session?.access_token, steps.length]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = speed;
+  }, [speed, audioReady]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
@@ -282,8 +274,9 @@ export default function Home() {
     event.preventDefault();
     if (!question.trim()) return;
     // Guest lessons are public and are not attached to a student profile.
+    audioRef.current?.pause();
     setChatOpen(false);
-    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false); setRevealedSay("");
+    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false); setRevealedSay(""); setAudioReady(false); setAudioLoading(false);
     setQuiz([]); setFeedback(null);
     try {
       const token = session?.access_token;
@@ -297,7 +290,7 @@ export default function Home() {
       if (!response.ok) throw new Error(apiErrorMessage(raw, "পাঠ তৈরি করা যায়নি"));
       if (!data?.ok || !data.lesson?.steps?.length)
         throw new Error(apiErrorMessage(raw, "পাঠ তৈরি করা যায়নি"));
-      setLesson({ ...data, lesson: { ...data.lesson, title: displayText(data.lesson.title), steps: data.lesson.steps.map((item) => ({ ...item, say: displayText(item.say), draw: item.draw ? { type: item.draw.type, content: displayText(item.draw.content), expression: displayText(item.draw.expression) } : undefined })) } }); setStep(0); setRevealedSay(""); setPaused(false); setPlaying(true);
+      setLesson({ ...data, lesson: { ...data.lesson, title: displayText(data.lesson.title), steps: data.lesson.steps.map((item) => ({ ...item, say: displayText(item.say), draw: item.draw ? { type: item.draw.type, content: displayText(item.draw.content), expression: displayText(item.draw.expression) } : undefined })) } }); setStep(0); setRevealedSay(""); setPaused(false); setPlaying(false);
       if (token) await load(token);
     } catch (e) {
       setError(e instanceof Error ? e.message : displayText(e) || "সংযোগ সমস্যা");
@@ -351,30 +344,47 @@ export default function Home() {
   }
 
   function togglePlayback() {
-    if (playing && !paused) {
-      window.speechSynthesis?.pause();
-      setPaused(true);
-    } else if (playing && paused) {
-      window.speechSynthesis?.resume();
-      setPaused(false);
-    } else {
-      if (step >= total - 1) setStep(0);
-      setError("");
-      setPaused(false);
-      setPlaying(true);
+    const audio = audioRef.current;
+    if (!audioReady || !audio) return;
+    if (!audio.paused) { audio.pause(); setPaused(true); return; }
+    if (audio.ended || (step >= total - 1 && audio.currentTime >= audio.duration)) {
+      audio.currentTime = 0; setStep(0); activeStepRef.current = 0; setRevealedSay("");
+    } else if (!playing && step > 0) {
+      const range = stepRangesRef.current[step];
+      const first = wordBoundariesRef.current.find((item) =>
+        range && Number.isInteger(item.source_start) &&
+        item.source_start >= range.start && item.source_start < range.end
+      );
+      if (first) audio.currentTime = first.start;
     }
+    audio.play().then(() => { setPlaying(true); setPaused(false); })
+      .catch(() => setError("অডিও চালু করা যায়নি। আবার শুরু করার বোতাম চাপো।"));
+  }
+
+  function stopPlayback() {
+    const audio = audioRef.current;
+    if (audio) { audio.pause(); audio.currentTime = 0; }
+    setPlaying(false); setPaused(false); setStep(0); activeStepRef.current = 0; setRevealedSay("");
   }
 
   function changeStep(next: number) {
-    window.speechSynthesis?.cancel();
-    setPlaying(false);
-    setPaused(false);
-    setStep(next);
-    setRevealedSay(firstWordForBoard(displayText(steps[next]?.say)));
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      const range = stepRangesRef.current[next];
+      const first = wordBoundariesRef.current.find((item) =>
+        range && Number.isInteger(item.source_start) &&
+        item.source_start >= range.start && item.source_start < range.end
+      );
+      audio.currentTime = first ? first.start : 0;
+    }
+    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay("");
   }
 
-  function firstWordForBoard(value: string) {
-    return value.match(/^\s*\S+/u)?.[0] || "";
+  function askAboutCurrentStep() {
+    setQuestion(`এই অংশটি বুঝিনি:\\n${currentSay || "এই ধাপটি"}\\n\\nআরও সহজভাবে, অন্য উদাহরণ দিয়ে বুঝিয়ে বলো।`);
+    setChatOpen(true);
+    stopPlayback();
   }
 
   function boardMarkup(item: LessonStep) {
@@ -491,21 +501,26 @@ export default function Home() {
             <div className="chalkboard" aria-live="polite">
               <article className="board-line active-line">
                 <div className="line-body">
-                  <p>{revealedSay || firstWordForBoard(currentSay)}</p>
+                  {captionsEnabled && <p>{revealedSay}</p>}
                   {boardMarkup(current)}
                 </div>
               </article>
             </div>
             <div className="board-controls">
+              {error && <p className="inline-error" role="alert">{error}</p>}
+              {audioLoading && <span className="subtle" role="status">শিক্ষকের কণ্ঠ ও শব্দের সময় প্রস্তুত হচ্ছে…</span>}
               <div className="playback-controls">
-                <button className="control-button play-control" onClick={togglePlayback}>{playing ? paused ? "চালিয়ে যাও" : "বিরতি" : step >= total - 1 ? "আবার চালাও" : "শুরু করো"}</button>
+                <button className="control-button play-control" onClick={togglePlayback} disabled={!audioReady}>{audioLoading ? "ভয়েস প্রস্তুত হচ্ছে…" : !audioReady ? "ভয়েস প্রস্তুত নয়" : playing ? paused ? "চালিয়ে যাও" : "বিরতি" : step >= total - 1 ? "আবার চালাও" : "শুরু করো"}</button>
+                <button className="control-button" onClick={stopPlayback} disabled={!audioReady}>বন্ধ</button>
                 <button className="control-button" disabled={step === 0} onClick={() => changeStep(Math.max(0, step - 1))}>আগের ধাপ</button>
                 <button className="control-button" disabled={step >= total - 1} onClick={() => changeStep(Math.min(total - 1, step + 1))}>পরের ধাপ</button>
                 <label className="speed-control">কথা ও লেখার গতি
                   <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-                    <option value={3.2}>ধীর</option><option value={2.2}>স্বাভাবিক</option><option value={1.4}>দ্রুত</option>
+                    <option value={0.75}>ধীর</option><option value={1}>স্বাভাবিক</option><option value={1.25}>দ্রুত</option><option value={1.5}>খুব দ্রুত</option>
                   </select>
                 </label>
+                <button className="control-button" onClick={() => setCaptionsEnabled((value) => !value)} aria-pressed={captionsEnabled}>{captionsEnabled ? "লেখা লুকাও" : "লেখা দেখাও"}</button>
+                <button className="control-button" onClick={askAboutCurrentStep}>এই অংশ বুঝিনি</button>
               </div>
               <div className="lesson-actions">
                 {lesson.session?.status !== "completed" && lesson.session && <button className="control-button finish-control" onClick={() => void complete()}>পাঠ সম্পন্ন</button>}
