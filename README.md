@@ -88,7 +88,7 @@ SLOs are not claimed as implemented or achieved.
 
 ## Benchmarking
 
-The live lesson benchmark covers 190 ephemeral prompts across all 25 registered subject contexts (10 prompts for each of the original ten contexts and 3 for each of the additional fifteen). It requires the GitHub Actions secret `GROQ_API_KEY`. It exercises the shared lesson generator, not each subject engine implementation; a valid structured response is not verified factual accuracy.
+The live lesson benchmark covers 190 real Groq-generated lesson prompts across all 25 registered subject contexts (10 prompts for each of the original ten contexts and 6 for each of the additional fifteen). Run it manually from GitHub Actions → **MindLoom core tests** → **Run workflow**; it requires the repository secret `GROQ_API_KEY`. The benchmark now fails unless every generated lesson passes the mechanical `write → pronounce → explain` sequence contract and exact board reconstruction. It records per-step failures and per-subject results. This tests the shared lesson generator, not subject-engine execution. It cannot judge native pronunciation, semantic teaching quality or factual truth; those still require Bangladeshi educator review and independent subject oracles. Voice-provider failure isolation is covered by a separate API regression test, not by the live generation benchmark.
 
 ## Supabase migration and environment
 
