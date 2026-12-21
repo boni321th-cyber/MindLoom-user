@@ -1127,3 +1127,10 @@ See [docs/VOICE_ENGINE_RELIABILITY.md](docs/VOICE_ENGINE_RELIABILITY.md) for pro
 ## No synthetic lessons on generation failure
 
 MindLoom does not present a placeholder or canned three-step lesson when the AI provider is unavailable, the question is empty, or generation fails. The lesson generator returns an explicit failure result; the API surfaces that failure and preserves the learner's original question. Tests may use isolated provider doubles to exercise failure and cache behavior, but those doubles are not production implementations or learner-facing lesson content.
+
+
+## Structured teacher-writing sequence
+
+Newly generated lessons now require a validated per-step sequence of exact board units with their spoken pronunciation and explanation. The API rejects steps whose sequence is missing, malformed, or does not reconstruct the board content. The browser builds narration from those sequence segments and reveals each written unit at its provider-supplied pronunciation boundary; the explanation caption then follows its own word boundaries. Older persisted lessons remain readable using their existing narration and board content, but no synthetic word-level sequence is generated for them.
+
+See docs/TEACHING_SEQUENCE_ARCHITECTURE.md for the contract and outstanding evaluation gates.
