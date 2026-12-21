@@ -5,7 +5,7 @@
 - The API uses Edge-TTS WordBoundary metadata and preserves each event's provider offset, duration, and text.
 - Audio and raw boundary metadata are cached together under a content-addressed SHA-256 key. Cache writes use temporary files and atomic renames.
 - Provider offsets are expressed in 100-nanosecond ticks and converted to seconds only at the API boundary.
-- Word events are mapped to exact source-text spans. Unmatched events receive no fabricated source span; alignment_complete is false if any source token cannot be mapped.
+- Word events are mapped to exact source-text spans. The API converts Python Unicode code-point offsets to browser UTF-16 code-unit offsets before returning them. Unmatched events receive no fabricated source span; alignment_complete is false if any source token cannot be mapped.
 - The learner UI preloads one lesson narration track before playback, so the first play action is initiated by a direct user click. Writing progress is derived from the audio element's current playback time and actual word timestamps.
 - Bengali defaults to Microsoft's Bangladesh-locale bn-BD-NabanitaNeural; English defaults to en-US-AriaNeural. The existing generate_voice interface remains available for older callers.
 - The voice route has a separate guest/user rate limit and stores its cache under /tmp by default for serverless filesystem compatibility.
