@@ -53,7 +53,7 @@ def _orchestrator() -> ExecutionOrchestrator:
 
 @lru_cache(maxsize=1)
 def _voice_engine() -> VoiceEngine:
-    return VoiceEngine(os.getenv("MINDLOOM_AUDIO_CACHE_DIR", "cache/audio"))
+    return VoiceEngine(os.getenv("MINDLOOM_AUDIO_CACHE_DIR", "/tmp/mindloom-audio"))
 
 
 class LessonRequest(BaseModel):
