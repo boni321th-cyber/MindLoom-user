@@ -100,6 +100,14 @@ def execute_and_validate_probe(*, core: Any, oracles: DiagnosticOracleRegistry,
     capability, probe_input=hypothesis.get("capability_id"),hypothesis.get("probe_input")
     if not isinstance(capability,str) or not capability.strip() or not isinstance(probe_input,dict):
         return {"status":"invalid_probe_contract","independently_validated":False}
+    manifest = core.capability_manifest(subject)
+    contracts = {row.get("capability_id"): row for row in manifest.get("capabilities", [])
+                 if isinstance(row, dict)}
+    contract = contracts.get(capability) if manifest.get("ok") else None
+    if (not contract or contract.get("diagnostic_safe") is not True
+        or set(probe_input) != set(contract.get("required_fields", []))
+        or len(json.dumps(probe_input, ensure_ascii=False, default=str)) > 4000):
+        return {"status":"invalid_probe_contract","independently_validated":False}
     execution=core.route(subject,capability,probe_input)
     if not execution.get("ok"):
         return {"status":"engine_execution_failed","independently_validated":False,
