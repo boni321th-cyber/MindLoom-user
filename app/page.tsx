@@ -126,23 +126,113 @@ export default function Home() {
   }, [sb]);
 
   useEffect(() => {
-    if (!playing || !total || step >= total - 1) {
-      if (playing && total && step >= total - 1) setPlaying(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setStep((value) => Math.min(value + 1, total - 1)), speed * 1000);
-    return () => window.clearTimeout(timer);
-  }, [playing, step, total, speed]);
-
-  useEffect(() => {
     if (!playing || !currentSay || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(currentSay);
-    utterance.lang = /[\u0980-\u09FF]/.test(currentSay) ? "bn-BD" : "en-US";
-    utterance.rate = 0.82;
-    window.speechSynthesis.speak(utterance);
-    return () => window.speechSynthesis.cancel();
-  }, [step, playing, currentSay]);
+    let cancelled = false;
+    let started = false;
+    let fallbackTimer: number | undefined;
+    let voiceTimer: number | undefined;
+    let advanceTimer: number | undefined;
+    let revealedWords = 1;
+    const words = currentSay.match(/\S+\s*/gu) || [currentSay];
+    const speech = window.speechSynthesis;
+    const targetLanguage = /[\u0980-\u09FF]/.test(currentSay) ? "bn-BD" : "en-US";
+    const languagePrefix = targetLanguage.slice(0, 2);
+
+    const startWithAvailableVoice = () => {
+      if (cancelled || started) return;
+      const voices = speech.getVoices().filter((voice) =>
+        typeof voice.lang === "string" && voice.lang.toLowerCase().startsWith(languagePrefix)
+      );
+      voices.sort((a, b) => {
+        const score = (voice: SpeechSynthesisVoice) => {
+          const name = voice.name.toLowerCase();
+          return (name.includes("google") ? 4 : 0) +
+            (name.includes("natural") || name.includes("neural") ? 3 : 0) +
+            (name.includes("microsoft") ? 1 : 0) +
+            (voice.lang.toLowerCase() === targetLanguage.toLowerCase() ? 2 : 0);
+        };
+        return score(b) - score(a);
+      });
+      const voice = voices[0];
+      if (!voice) return;
+      started = true;
+      if (voiceTimer) window.clearTimeout(voiceTimer);
+      speech.removeEventListener("voiceschanged", startWithAvailableVoice);
+
+      const utterance = new SpeechSynthesisUtterance(currentSay);
+      utterance.lang = targetLanguage;
+      utterance.voice = voice;
+      utterance.rate = speedRef.current === 3.2 ? 0.76 : speedRef.current === 1.4 ? 1.06 : 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      utterance.onstart = () => {
+        if (cancelled) return;
+        setRevealedSay(words[0] || "");
+        fallbackTimer = window.setInterval(() => {
+          if (revealedWords < words.length) {
+            revealedWords += 1;
+            setRevealedSay(words.slice(0, revealedWords).join(""));
+          }
+        }, Math.max(180, 310 / utterance.rate));
+      };
+      utterance.onboundary = (event) => {
+        if (cancelled || !Number.isFinite(event.charIndex)) return;
+        if (fallbackTimer) {
+          window.clearInterval(fallbackTimer);
+          fallbackTimer = undefined;
+        }
+        const startIndex = Math.max(0, event.charIndex || 0);
+        let endIndex = Math.min(currentSay.length, startIndex + Math.max(1, event.charLength || 1));
+        while (endIndex < currentSay.length && !/\s/u.test(currentSay[endIndex])) endIndex += 1;
+        setRevealedSay(currentSay.slice(0, endIndex).trimStart());
+      };
+      utterance.onend = () => {
+        if (cancelled) return;
+        if (fallbackTimer) window.clearInterval(fallbackTimer);
+        setRevealedSay(currentSay);
+        if (step < total - 1) {
+          advanceTimer = window.setTimeout(() => {
+            if (!cancelled) setStep((value) => Math.min(value + 1, total - 1));
+          }, 450);
+        } else {
+          setPlaying(false);
+          setPaused(false);
+        }
+      };
+      utterance.onerror = (event) => {
+        if (cancelled || event.error === "canceled" || event.error === "interrupted") return;
+        setError("Voice playback চালানো যায়নি। browser-এর বাংলা/ইংরেজি voice settings যাচাই করো।");
+        setPlaying(false);
+        setPaused(false);
+      };
+      speech.speak(utterance);
+    };
+
+    setRevealedSay(firstWordForBoard(currentSay));
+    startWithAvailableVoice();
+    if (!started) {
+      speech.addEventListener("voiceschanged", startWithAvailableVoice);
+      voiceTimer = window.setTimeout(() => {
+        if (!started && !cancelled) {
+          speech.removeEventListener("voiceschanged", startWithAvailableVoice);
+          setError(targetLanguage === "bn-BD"
+            ? "এই browser-এ ব্যবহারযোগ্য বাংলা voice পাওয়া যায়নি। বাংলা voice যোগ করে আবার চেষ্টা করো।"
+            : "এই browser-এ ব্যবহারযোগ্য ইংরেজি voice পাওয়া যায়নি। ইংরেজি voice যোগ করে আবার চেষ্টা করো।");
+          setPlaying(false);
+          setPaused(false);
+        }
+      }, 2500);
+    }
+
+    return () => {
+      cancelled = true;
+      speech.removeEventListener("voiceschanged", startWithAvailableVoice);
+      if (voiceTimer) window.clearTimeout(voiceTimer);
+      if (fallbackTimer) window.clearInterval(fallbackTimer);
+      if (advanceTimer) window.clearTimeout(advanceTimer);
+      speech.cancel();
+    };
+  }, [step, playing, currentSay, total]);
 
   async function auth(event: FormEvent) {
     event.preventDefault();
