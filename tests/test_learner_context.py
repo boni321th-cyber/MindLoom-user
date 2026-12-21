@@ -15,7 +15,7 @@ class LearnerContextTests(unittest.TestCase):
             {"subject":"physics","skill_key":"vectors","error_code":"unit","occurrences":8},
         ]))
         self.assertEqual(result["revisit_gently"], [{"skill":"fractions","mastery_percent":40,"attempts":4}])
-        self.assertEqual(result["recurring_misconceptions"], [{"skill":"fractions","pattern":"concept","occurrences":3}])
+        self.assertEqual(result["recurring_error_signals"], [{"skill":"fractions","pattern":"concept","occurrences":3}])
         self.assertEqual(result["already_confident"], [
             {"skill": "strong", "mastery_percent": 90.0, "attempts": 8}
         ])
@@ -36,7 +36,7 @@ class LearnerContextTests(unittest.TestCase):
             {"subject":"math","skill_key":"good","mastery_score":30,"attempts_total":2},
         ], [{"subject":"math","skill_key":"x","error_code":"logic","occurrences":float("inf")}]))
         self.assertEqual([item["skill"] for item in result["revisit_gently"]], ["good"])
-        self.assertEqual(result["recurring_misconceptions"], [])
+        self.assertEqual(result["recurring_error_signals"], [])
 
     def test_bounds_count_and_label_length(self):
         rows = [{"subject":"math","skill_key":"x"*500,"mastery_score":20,"attempts_total":2} for _ in range(30)]
