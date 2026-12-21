@@ -97,7 +97,7 @@ def _learner_signals(value: Any) -> tuple[bool, bool, bool]:
     if not isinstance(data, dict):
         return False, False, False
     low = bool(_bounded_items(data, "revisit_gently"))
-    recurring = bool(_bounded_items(data, "recurring_misconceptions"))
+    recurring = bool(_bounded_items(data, "recurring_error_signals"))
     confident = bool(_bounded_items(data, "already_confident"))
     return low, recurring, confident
 
