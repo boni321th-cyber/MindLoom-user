@@ -109,7 +109,7 @@ class VoiceEngineTests(unittest.TestCase):
              patch.object(self.engine, "_generate_with_alignment") as edge:
             generated = self.engine.generate_voice_with_alignment(long_text, "bengali")
 
-        self.assertIsNotNone(generated)
+        self.assertIsNotNone(generated, self.engine.last_error)
         self.assertGreater(piper.call_count, 1)
         edge.assert_not_called()
         self.assertEqual(self.engine.last_provider, "piper")
