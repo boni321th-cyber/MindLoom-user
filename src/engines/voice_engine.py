@@ -396,7 +396,7 @@ class VoiceEngine:
     def _generate_gemini_tts(self, text, lang):
         """Serialize same-text requests so concurrent lesson jobs do not duplicate cloud synthesis."""
         model, voice, location, style = self.gemini_tts_settings(lang)
-        identity = "\\0".join((text, lang, model, voice, location, style))
+        identity = "\0".join((text, lang, model, voice, location, style))
         key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
         with self._lock_for(key):
             return self._generate_gemini_tts_cached(text, lang)
@@ -407,7 +407,7 @@ class VoiceEngine:
         if not project:
             raise RuntimeError("gemini_tts_google_cloud_project_missing")
         model, voice, location, style = self.gemini_tts_settings(lang)
-        identity = "\\0".join((text, lang, model, voice, location, style))
+        identity = "\0".join((text, lang, model, voice, location, style))
         key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
         target = self.cache_dir / (key + ".wav")
         if target.is_file() and target.stat().st_size >= 44:
@@ -510,7 +510,7 @@ class VoiceEngine:
             "edge-tts-chunked-v1" if use_chunked_edge else
             "edge-tts-word-boundary-v1"
         )
-        identity="\\0".join((clean,voice,self.rate,self.pitch,self.volume,generator_version))
+        identity="\0".join((clean,voice,self.rate,self.pitch,self.volume,generator_version))
         key=hashlib.sha256(identity.encode("utf-8")).hexdigest()
         target=self.cache_dir/(key+".mp3"); meta_target=self.cache_dir/(key+".json")
         with self._lock_for(key):
@@ -592,7 +592,7 @@ class VoiceEngine:
         clean=self.prepare_text(text)
         if not clean: self.last_error="empty_text"; return None
         voice=self._language_voice(lang)
-        key=hashlib.sha256("\\0".join((clean,voice,self.rate,self.pitch,self.volume,"edge-tts-v1")).encode("utf-8")).hexdigest()
+        key=hashlib.sha256("\0".join((clean,voice,self.rate,self.pitch,self.volume,"edge-tts-v1")).encode("utf-8")).hexdigest()
         target=self.cache_dir/(key+".mp3")
         with self._lock_for(key):
             try:
