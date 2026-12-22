@@ -33,6 +33,7 @@ class LessonGenerationDiagnosticsTests(unittest.TestCase):
         engine.models = ["primary-model", "fallback-model"]
         engine.client.chat.completions.create.side_effect = [
             response("not json"),
+            response("still not json"),
             response(json.dumps(valid_model_lesson(), ensure_ascii=False)),
         ]
         with patch.object(engine, "_build_prompt", return_value=("system", "prompt")), \
