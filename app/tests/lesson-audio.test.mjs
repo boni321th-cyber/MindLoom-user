@@ -130,7 +130,7 @@ test("does not render a draw expression again when the sequence already writes i
 test("partial provider alignment keeps exact word times and estimates only missing words", () => {
   const timeline = buildTeachingTimeline(lesson);
   const target = timeline.segments[1];
-  const firstWord = target.text.match(/\\S+/u)[0];
+  const firstWord = target.text.trim().split(" ")[0];
   const exactStart = 1.25;
   const partial = mergeTeachingBoundaries(timeline.segments, [{
     text: firstWord,
