@@ -43,7 +43,7 @@ export function buildTeachingTimeline(steps) {
         const pronounce = typeof unit?.pronounce === "string" ? unit.pronounce.trim() : "";
         const explain = typeof unit?.explain === "string" ? unit.explain.trim() : "";
         if (!pronounce || !explain) throw new TypeError("A teaching sequence contains an empty spoken segment.");
-        const separator = /[\\u0980-\\u09FF]/u.test(pronounce + explain) ? "। " : ". ";
+        const separator = /[\u0980-\u09FF]/u.test(pronounce + explain) ? "। " : ". ";
         const value = `${pronounce.replace(/[।.!?]+$/u, "")}${separator}${explain}`;
         const segmentStart = cursor;
         const end = segmentStart + value.length;
