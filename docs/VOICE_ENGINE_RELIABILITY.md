@@ -49,3 +49,14 @@ Microsoft's current voice catalogue identifies bn-BD-NabanitaNeural and bn-BD-Pr
 ## Honest status
 
 The backend and learner UI now carry provider word timestamps into the browser and use them for writing progression when source-token alignment is complete. This does not establish natural pronunciation, zero-latency playback, perfect timing on every device, or an always-available free voice provider. Human listening tests and device/browser validation remain open.
+
+
+## Teacher-paced board presentation and voice fallback
+
+The lesson board does not present the complete generated `say` paragraph as its default display when a structured sequence is available. It begins with the first small `write / pronounce / explain` unit. If voice playback is unavailable or word alignment is incomplete, the learner can move through the units manually; the interface does not reveal an entire step as though it were word-synchronized. When provider word-boundary alignment is complete, playback reveals the written unit and its spoken explanation from the returned timestamps.
+
+The generation prompt now requests short board fragments (normally one word, at most four whitespace-separated words), followed by a short spoken explanation. This is a generation instruction, not a claim that every model output will obey it; sequence validation still checks the exact board reconstruction contract.
+
+The Bangladesh Bengali primary voice remains `bn-BD-NabanitaNeural`. If Edge-TTS explicitly reports that this voice is not found, the voice engine retries once with Microsoft's listed Bangladesh Bengali alternative `bn-BD-PradeepNeural`. The chosen voice is stored in the content-addressed cache metadata. Other provider/network errors do not trigger voice switching. The API exposes a safe failure category instead of raw provider exception text, so server logs can distinguish voice-not-found, missing dependency, timeout, alignment and provider-unavailable conditions without leaking internal exception details.
+
+Microsoft's current language-support catalogue lists both Bangladesh Bengali voices. This confirms the IDs are published voices; it does not guarantee the community Edge-TTS endpoint is available or that the voices sound like a professional teacher. Native-speaker pronunciation and prosody review remains required.
