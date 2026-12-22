@@ -70,3 +70,12 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
     assert len(engine.client.completions.calls) == 2
     assert "CORRECTION REQUIRED" in engine.client.completions.calls[1]["messages"][1]["content"]
     assert any(item["status"] == "repaired" for item in result["_generation_attempts"])
+
+
+def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_reading():
+    engine = AIEngine.__new__(AIEngine)
+    system, prompt = engine._build_prompt("math", "x^2", "Bengali", "beginner")
+    assert "natural, expressive teacher speech" in system
+    assert "raw caret notation" in system
+    assert "2-3 short spoken sentences" in prompt
+    assert "connect this step to the previous result" in prompt
