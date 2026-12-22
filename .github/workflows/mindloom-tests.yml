@@ -35,6 +35,8 @@ jobs:
               "/api/health",
               "/api/lesson",
               "/api/lesson/voice",
+              "/api/lesson/voice/jobs",
+              "/api/lesson/voice/jobs/{job_id}",
               "/api/progress",
               "/api/assessment/generate",
               "/api/assessment/submit",
