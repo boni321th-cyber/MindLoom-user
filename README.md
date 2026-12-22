@@ -1134,3 +1134,8 @@ MindLoom does not present a placeholder or canned three-step lesson when the AI 
 Newly generated lessons now require a validated per-step sequence of exact board units with their spoken pronunciation and explanation. The API rejects steps whose sequence is missing, malformed, or does not reconstruct the board content. Backend character spans are converted to browser UTF-16 offsets so Unicode text remains aligned. The browser builds narration from those sequence segments and reveals each written unit at its provider-supplied pronunciation boundary; the explanation caption then follows its own word boundaries. Older persisted lessons remain readable using their existing narration and board content, but no synthetic word-level sequence is generated for them.
 
 See docs/TEACHING_SEQUENCE_ARCHITECTURE.md for the contract and outstanding evaluation gates.
+
+
+### Teacher-paced lesson board and voice reliability
+
+The lesson board uses a structured `write → pronounce → explain` sequence rather than displaying the complete AI narration paragraph by default. Learners see one small board unit at a time; when precise voice word-boundary data is unavailable, manual unit navigation remains available instead of pretending the whole step is synchronized. Board typography uses Noto Sans Bengali with tighter, more compact spacing. The Bengali voice engine retries the documented Bangladesh Bengali alternate only when the primary voice is explicitly reported as not found; provider failures are surfaced as safe categories. See [docs/VOICE_ENGINE_RELIABILITY.md](docs/VOICE_ENGINE_RELIABILITY.md).
