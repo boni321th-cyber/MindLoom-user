@@ -43,6 +43,32 @@ class VoiceEngineTests(unittest.TestCase):
         self.assertIn("provider offline", self.engine.last_error)
         self.assertEqual(list(Path(self.temp.name).glob("*.mp3")), [])
 
+
+    def test_missing_bangla_voice_retries_supported_alternate(self):
+        calls = []
+        def synthesize(text, voice, destination):
+            calls.append(voice)
+            if voice == "bn-BD-NabanitaNeural":
+                raise RuntimeError("Voice not found")
+            destination.write_bytes(b"ID3-fallback")
+            return [
+                {"text": "প্রথমে", "offset": 0, "duration": 10},
+                {"text": "কারণটি", "offset": 10, "duration": 10},
+                {"text": "বুঝি।", "offset": 20, "duration": 10},
+            ]
+        with patch.object(self.engine, "_generate_with_alignment", side_effect=synthesize):
+            result = self.engine.generate_voice_with_alignment("প্রথমে কারণটি বুঝি।", "bengali")
+        self.assertIsNotNone(result)
+        self.assertEqual(calls, ["bn-BD-NabanitaNeural", "bn-BD-PradeepNeural"])
+        self.assertEqual(self.engine.last_voice, "bn-BD-PradeepNeural")
+        self.assertIsNone(self.engine.last_error_code)
+
+    def test_voice_not_found_is_classified_without_exposing_provider_message(self):
+        self.assertEqual(
+            self.engine._error_code(RuntimeError("Voice not found: bn-BD-NabanitaNeural")),
+            "voice_not_found",
+        )
+
     def test_language_aliases(self):
         with patch.object(self.engine, "_generate", side_effect=lambda text, voice, path: path.write_bytes(b"audio")) as generate:
             self.engine.generate_voice("হ্যালো", "বাংলা")

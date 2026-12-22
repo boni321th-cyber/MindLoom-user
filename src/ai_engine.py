@@ -409,7 +409,14 @@ STRICT RULES:
 2. "say" is the complete concise teacher explanation (maximum 1-2 sentences); keep it as a readable fallback, not as the authoritative word-sync script.
 3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on the board". It may use "type": "math" for a KaTeX-compatible formula in "content". The board content is the exact text to be written. Use at most 4 short lines and do not copy the "say" sentence onto the board.
    ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
-4. "sequence" is an ordered array of 1-12 meaningful board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" is the natural spoken form of that exact written unit. "explain" briefly says what that unit means or why the teacher is writing it. Each unit is taught in this order: write the unit, pronounce it, explain it. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
+4. "sequence" is an ordered array of 1-12 small teaching units. Every item MUST have exactly these fields: "write", "pronounce", and "explain".
+   - Each "write" must be a short board fragment, normally ONE word and never more than FOUR whitespace-separated words. Never put a full sentence or paragraph in one unit.
+   - "write" is an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization.
+   - "pronounce" is the natural spoken form of only that exact written fragment; keep it short enough to say immediately after writing it.
+   - "explain" is one simple, conversational teacher sentence (normally 8-18 words) explaining the meaning or reason for writing this fragment. Do not repeat the whole lesson or write a paragraph.
+   - The learner experience is strictly incremental: write one small fragment, pronounce it, pause briefly, then explain it before moving to the next fragment. Each unit is taught in this order: write, pronounce, explain.
+   - Keep each step focused on one small idea. Split long derivations, definitions and calculations across separate steps rather than compressing them into dense board content.
+   - Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
 5. Language of "say", "pronounce", and "explain": {voice_lang}.
 6. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
    invent a date, name, value or example data to sound complete. If you are unsure of a detail, leave it out and

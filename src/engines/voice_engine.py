@@ -14,6 +14,8 @@ class VoiceEngine:
         self.voices={"bengali":"bn-BD-NabanitaNeural","english":"en-US-AriaNeural"}
         self.rate,self.pitch,self.volume="+0%","+0Hz","+0%"
         self.last_error=None
+        self.last_error_code=None
+        self.last_voice=None
         self._guard=threading.Lock()
         self._key_locks={}
     def prepare_text(self,text):
@@ -31,6 +33,18 @@ class VoiceEngine:
     def _language_voice(self,lang):
         language=str(lang or "bengali").strip().lower()
         return self.voices["bengali" if any(x in language for x in ("bn","bengali","bangla","বাংলা")) else "english"]
+    @staticmethod
+    def _is_voice_not_found(error):
+        message=str(error).lower()
+        return "voice not found" in message or "unknown voice" in message or "voice id not found" in message
+    @staticmethod
+    def _error_code(error):
+        message=str(error).lower()
+        if VoiceEngine._is_voice_not_found(error): return "voice_not_found"
+        if "timeout" in message or "timed out" in message: return "voice_generation_timeout"
+        if "edge_tts" in message or "no module named" in message: return "voice_dependency_unavailable"
+        if "wordboundary" in message or "word boundary" in message: return "voice_alignment_unavailable"
+        return "voice_provider_unavailable"
     def _generate(self,text,voice,destination):
         import edge_tts
         async def save():
@@ -83,25 +97,44 @@ class VoiceEngine:
     def generate_voice_with_alignment(self,text:str,lang:str="bengali"):
         """Return (audio_path, mapped_word_boundaries, alignment_complete), or None."""
         source=str(text or "").strip(); clean=self.prepare_text(source)
-        if not clean: self.last_error="empty_text"; return None
+        if not clean: self.last_error="empty_text"; self.last_error_code="empty_text"; return None
         voice=self._language_voice(lang)
-        identity="\\0".join((clean,voice,self.rate,self.pitch,self.volume,"edge-tts-word-boundary-v1"))
+        voice_candidates=[voice]
+        if voice == "bn-BD-NabanitaNeural":
+            voice_candidates.append("bn-BD-PradeepNeural")
+        identity="\\0".join((clean,*voice_candidates,self.rate,self.pitch,self.volume,"edge-tts-word-boundary-v2"))
         key=hashlib.sha256(identity.encode("utf-8")).hexdigest()
         target=self.cache_dir/(key+".mp3"); meta_target=self.cache_dir/(key+".json")
         with self._lock_for(key):
             temporary=None; meta_temporary=None; thread=None
             try:
                 raw=None
+                actual_voice=voice
                 if target.is_file() and target.stat().st_size>0 and meta_target.is_file():
-                    try: raw=json.loads(meta_target.read_text(encoding="utf-8"))
+                    try:
+                        cached=json.loads(meta_target.read_text(encoding="utf-8"))
+                        if isinstance(cached,dict) and isinstance(cached.get("boundaries"),list):
+                            raw=cached["boundaries"]
+                            actual_voice=cached.get("voice") or voice
+                        elif isinstance(cached,list):
+                            raw=cached
                     except (OSError,ValueError,TypeError): raw=None
                 if not isinstance(raw,list) or not raw:
                     fd,tmp_name=tempfile.mkstemp(prefix=key+".",suffix=".part",dir=str(self.cache_dir))
                     os.close(fd); temporary=Path(tmp_name)
-                    results=[]; errors=[]; timed_out=threading.Event()
+                    results=[]; errors=[]; used_voices=[]; timed_out=threading.Event()
                     def worker():
-                        try: results.append(self._generate_with_alignment(clean,voice,temporary))
-                        except Exception as exc: errors.append(exc)
+                        try:
+                            for candidate in voice_candidates:
+                                try:
+                                    results.append(self._generate_with_alignment(clean,candidate,temporary))
+                                    used_voices.append(candidate)
+                                    return
+                                except Exception as exc:
+                                    if self._is_voice_not_found(exc) and candidate != voice_candidates[-1]:
+                                        continue
+                                    errors.append(exc)
+                                    return
                         finally:
                             if timed_out.is_set():
                                 try: temporary.unlink(missing_ok=True)
@@ -109,22 +142,26 @@ class VoiceEngine:
                     thread=threading.Thread(target=worker,name="mindloom-edge-tts-aligned",daemon=True)
                     thread.start(); thread.join(self.timeout)
                     if thread.is_alive():
-                        timed_out.set(); self.last_error="voice_generation_timeout"; return None
+                        timed_out.set(); self.last_error="voice_generation_timeout"; self.last_error_code="voice_generation_timeout"; return None
                     if errors: raise RuntimeError(f"{type(errors[0]).__name__}: {str(errors[0])[:200]}")
                     if not results or not temporary.is_file() or temporary.stat().st_size==0:
                         raise RuntimeError("voice_provider_returned_empty_audio")
                     raw=results[0]
+                    actual_voice=used_voices[0] if used_voices else voice
                     fd,meta_name=tempfile.mkstemp(prefix=key+".",suffix=".json.part",dir=str(self.cache_dir))
                     meta_temporary=Path(meta_name)
                     with os.fdopen(fd,"w",encoding="utf-8") as stream_file:
-                        json.dump(raw,stream_file,ensure_ascii=False)
+                        json.dump({"voice":actual_voice,"boundaries":raw},stream_file,ensure_ascii=False)
                     os.replace(temporary,target); temporary=None
                     os.replace(meta_temporary,meta_target); meta_temporary=None
                 mapped,complete=self._map_word_boundaries(source,raw)
                 self.last_error=None
+                self.last_error_code=None
+                self.last_voice=actual_voice
                 return target,mapped,complete
             except Exception as exc:
                 self.last_error=f"{type(exc).__name__}: {str(exc)[:240]}"
+                self.last_error_code=self._error_code(exc)
                 return None
             finally:
                 if thread is None or not thread.is_alive():
