@@ -142,7 +142,7 @@ class VoiceEngine:
                     thread=threading.Thread(target=worker,name="mindloom-edge-tts-aligned",daemon=True)
                     thread.start(); thread.join(self.timeout)
                     if thread.is_alive():
-                        timed_out.set(); self.last_error="voice_generation_timeout"; return None
+                        timed_out.set(); self.last_error="voice_generation_timeout"; self.last_error_code="voice_generation_timeout"; return None
                     if errors: raise RuntimeError(f"{type(errors[0]).__name__}: {str(errors[0])[:200]}")
                     if not results or not temporary.is_file() or temporary.stat().st_size==0:
                         raise RuntimeError("voice_provider_returned_empty_audio")
