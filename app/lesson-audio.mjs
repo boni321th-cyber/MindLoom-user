@@ -132,3 +132,11 @@ export function revealedWriteUnits(segments, currentTime, stepIndex, leadSeconds
   return revealedBoardByStep(segments, currentTime, leadSeconds)
     .find((item) => item.stepIndex === stepIndex)?.units ?? [];
 }
+
+/** Avoid rendering a full draw expression a second time when the writing sequence already spells it out. */
+export function isDuplicateBoardSource(sequence, source) {
+  if (!Array.isArray(sequence) || sequence.length === 0 || typeof source !== "string" || !source.trim()) return false;
+  const normalize = (value) => value.normalize("NFKC").replace(/\s+/gu, "").replace(/\\(?:left|right)\b/g, "").replace(/[${}]/g, "");
+  const written = sequence.map((unit) => typeof unit?.write === "string" ? unit.write : "").filter(Boolean).join("");
+  return Boolean(written) && normalize(source) === normalize(written);
+}

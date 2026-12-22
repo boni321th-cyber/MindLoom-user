@@ -21,3 +21,4 @@ export type RevealedBoardStep = { stepIndex: number; units: string[] };
 export function estimateTeachingBoundaries(segments: LessonTimelineSegment[], duration: number): LessonTimelineSegment[];
 export function revealedBoardByStep(segments: LessonTimelineSegment[], currentTime: number, leadSeconds?: number): RevealedBoardStep[];
 export function revealedWriteUnits(segments: LessonTimelineSegment[], currentTime: number, stepIndex: number, leadSeconds?: number): string[];
+export function isDuplicateBoardSource(sequence: Array<{ write?: string }>, source: string): boolean;

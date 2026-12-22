@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, indexTeachingBoundaries, revealSegmentText, revealedBoardByStep } from "./lesson-audio.mjs";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, indexTeachingBoundaries, isDuplicateBoardSource, revealSegmentText, revealedBoardByStep } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
@@ -419,7 +419,8 @@ export default function Home() {
     const kind = String(item.draw?.type || "").toLowerCase();
     const sequence = Array.isArray(item.sequence) ? item.sequence : [];
     const source = kind === "graph" ? content : expression || content;
-    const renderedSource = !source ? null : ["math", "equation", "formula"].includes(kind)
+    const duplicateSource = sequence.length > 0 && isDuplicateBoardSource(sequence, source);
+    const renderedSource = !source || duplicateSource ? null : ["math", "equation", "formula"].includes(kind)
       ? <div className="board-math" dangerouslySetInnerHTML={{ __html: katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false }) }} />
       : <pre>{source}</pre>;
     if (sequence.length) {

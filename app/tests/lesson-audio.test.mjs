@@ -116,3 +116,11 @@ test("unaligned audio receives a duration-based teaching timeline", () => {
   assert.ok(estimated.every((segment) => segment.boundaries.length > 0));
   assert.ok(estimated.at(-1).boundaries.at(-1).end <= 12.001);
 });
+
+test("does not render a draw expression again when the sequence already writes it", async () => {
+  const { isDuplicateBoardSource } = await import("../lesson-audio.mjs");
+  const sequence = [{ write: "z = x + iy" }, { write: "|z| = √(x² + y²)" }];
+  assert.equal(isDuplicateBoardSource(sequence, "z = x + iy |z| = √(x² + y²)"), true);
+  assert.equal(isDuplicateBoardSource(sequence, "x² + y² = 4"), false);
+  assert.equal(isDuplicateBoardSource([], "z = x + iy"), false);
+});
