@@ -75,6 +75,65 @@ class VoiceEngine:
             chunks.append(current)
         return chunks
 
+    def _generate_chunked_piper_with_alignment(self, text, destination):
+        """Use the preferred Bengali Piper model in bounded pieces, then join one MP3 track."""
+        import lameenc
+        import miniaudio
+
+        chunks = self._split_narration_chunks(
+            text, max_chars=max(250, int(os.getenv("PIPER_CHUNK_CHARS", "350")))
+        )
+        if not chunks:
+            raise RuntimeError("empty_voice_chunks")
+        encoder = None
+        sample_rate = None
+        channels = None
+        elapsed_frames = 0
+        boundaries = []
+        output = bytearray()
+
+        with tempfile.TemporaryDirectory(prefix="mindloom-piper-chunks-", dir=str(self.cache_dir)) as temp_dir:
+            for index, chunk in enumerate(chunks):
+                chunk_path, chunk_boundaries, _ = self._generate_piper_with_alignment(chunk)
+                decoded = miniaudio.decode_file(
+                    str(chunk_path), output_format=miniaudio.SampleFormat.SIGNED16
+                )
+                if encoder is None:
+                    sample_rate = decoded.sample_rate
+                    channels = decoded.nchannels
+                    encoder = lameenc.Encoder()
+                    encoder.set_bit_rate(96)
+                    encoder.set_in_sample_rate(sample_rate)
+                    encoder.set_channels(channels)
+                    encoder.set_quality(5)
+                elif decoded.sample_rate != sample_rate or decoded.nchannels != channels:
+                    raise RuntimeError("voice_chunk_audio_format_mismatch")
+
+                samples = decoded.samples
+                output.extend(encoder.encode(samples.tobytes()))
+                base_ticks = int(elapsed_frames * 10_000_000 / sample_rate)
+                for item in chunk_boundaries:
+                    event = dict(item)
+                    event.pop("source_start", None)
+                    event.pop("source_end", None)
+                    event["offset"] = int(event["offset"]) + base_ticks
+                    boundaries.append(event)
+
+                frames = len(samples) // channels
+                elapsed_frames += frames
+                if index < len(chunks) - 1:
+                    pause_frames = int(sample_rate * 0.22)
+                    output.extend(encoder.encode(bytes(pause_frames * channels * 2)))
+                    elapsed_frames += pause_frames
+
+        if encoder is None:
+            raise RuntimeError("voice_encoder_not_initialized")
+        output.extend(encoder.flush())
+        if not output:
+            raise RuntimeError("voice_chunked_audio_empty")
+        Path(destination).write_bytes(output)
+        return boundaries
+
     def _generate_chunked_edge_with_alignment(self, text, voice, destination):
         """Synthesize short Edge-TTS chunks, join PCM once, and preserve global word times."""
         import lameenc
@@ -336,8 +395,15 @@ class VoiceEngine:
             self.last_error="piper_skipped_for_long_narration"
         voice=self._language_voice(lang)
         use_chunked_edge = len(clean) > piper_max_chars
-        edge_generator = self._generate_chunked_edge_with_alignment if use_chunked_edge else self._generate_with_alignment
-        generator_version = "edge-tts-chunked-v1" if use_chunked_edge else "edge-tts-word-boundary-v1"
+        use_chunked_piper = is_bengali and use_chunked_edge
+        edge_generator = self._generate_chunked_piper_with_alignment if use_chunked_piper else (
+            self._generate_chunked_edge_with_alignment if use_chunked_edge else self._generate_with_alignment
+        )
+        generator_version = (
+            "piper-chunked-v1" if use_chunked_piper else
+            "edge-tts-chunked-v1" if use_chunked_edge else
+            "edge-tts-word-boundary-v1"
+        )
         identity="\\0".join((clean,voice,self.rate,self.pitch,self.volume,generator_version))
         key=hashlib.sha256(identity.encode("utf-8")).hexdigest()
         target=self.cache_dir/(key+".mp3"); meta_target=self.cache_dir/(key+".json")
@@ -378,8 +444,8 @@ class VoiceEngine:
                     os.replace(meta_temporary,meta_target); meta_temporary=None
                 mapped,complete=self._map_word_boundaries(source,raw)
                 self.last_error=None
-                self.last_provider="edge-tts"
-                self.last_model=voice
+                self.last_provider="piper" if use_chunked_piper else "edge-tts"
+                self.last_model="bn_BD-google-medium" if use_chunked_piper else voice
                 return target,mapped,complete
             except Exception as exc:
                 self.last_error=f"{type(exc).__name__}: {str(exc)[:240]}"
