@@ -87,7 +87,7 @@ export function estimateTeachingBoundaries(segments, duration) {
     const segmentDuration = duration * weights[index] / total;
     const segmentStart = elapsed;
     elapsed += segmentDuration;
-    const boundaries = [...segment.text.matchAll(/\\S+/gu)].map((match) => {
+    const boundaries = [...segment.text.matchAll(/\S+/gu)].map((match) => {
       const offset = match.index ?? 0;
       const endOffset = offset + match[0].length;
       return {
