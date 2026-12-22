@@ -76,7 +76,8 @@ def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_readi
     engine = AIEngine.__new__(AIEngine)
     system, prompt = engine._build_prompt("math", "x^2", "Bengali", "beginner")
     assert "natural, expressive teacher speech" in system
-    assert "raw caret notation" in system
+    assert "raw formulas" in system
+    assert "caret powers" in system
     assert "2-3 short spoken sentences" in prompt
     assert "connect this step to the previous result" in prompt
 
