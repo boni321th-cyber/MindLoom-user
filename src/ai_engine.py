@@ -781,7 +781,9 @@ Return strictly valid JSON matching this schema:
                     provider_policy = classify_provider_error(e)
                     category = provider_policy["category"]
                     attempt = {"model": model_name, "status": "error", "reason": category,
-                               "quota_scope": provider_policy["quota_scope"]}
+                               "quota_scope": provider_policy["quota_scope"],
+                               **{key: value for key, value in provider_policy.items()
+                                  if key.startswith("provider_")}}
                     if provider_policy.get("http_status") is not None:
                         attempt["http_status"] = provider_policy["http_status"]
                     if provider_policy.get("retry_after_seconds") is not None:
