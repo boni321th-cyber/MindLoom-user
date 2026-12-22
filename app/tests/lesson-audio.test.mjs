@@ -95,7 +95,7 @@ test("legacy lesson without sequence stays readable without inventing write unit
 test("board writing accumulates across lesson steps and never exposes spoken pronunciation", () => {
   const timeline = buildTeachingTimeline(lesson);
   const boundaries = timeline.segments.map((segment, index) => ({
-    text: segment.text.split(/\\s+/)[0],
+    text: segment.text.split(/\s+/)[0],
     start: index * 0.8 + 0.2,
     end: index * 0.8 + 0.7,
     source_start: segment.start,
