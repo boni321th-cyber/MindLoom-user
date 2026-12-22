@@ -78,6 +78,19 @@ export function revealSegmentText(segment, currentTime, leadSeconds = 0) {
   return segment.text.slice(0, Math.max(0, end - segment.start)).trimEnd();
 }
 
+
+export function revealedBoardUnitsByStep(segments, currentTime, stepCount, leadSeconds = 0) {
+  const visible = Array.from({ length: stepCount }, () => []);
+  for (const segment of segments) {
+    if (segment.kind !== "pronounce" || !segment.write || segment.startTime === null) continue;
+    if (segment.startTime > currentTime + leadSeconds) break;
+    if (segment.stepIndex >= 0 && segment.stepIndex < stepCount) {
+      visible[segment.stepIndex].push(segment.write);
+    }
+  }
+  return visible;
+}
+
 export function revealedWriteUnits(segments, currentTime, stepIndex, leadSeconds = 0) {
   const visible = [];
   for (const segment of segments) {
