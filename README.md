@@ -1115,6 +1115,15 @@ Actions run #2353 on the prior code head passed `web-build` but `unit-tests` fou
 The research and evidence-based migration plan for unifying subject manifests, router input contracts, shared tool declarations, output validation, execution policy and telemetry is documented in [`docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md`](docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md). It records the current duplication and a safe staged migration; it does not claim that the unified typed contract is already implemented.
 
 
+
+### Board persistence and voice retry correction (in progress)
+
+The current learner board had two concrete rendering defects: it replaced the progressive sequence with optional draw content as soon as the final write unit appeared (so a step with no draw payload could become blank), and it rendered only the active step. The working branch now keeps validated write units visible after completion and accumulates earlier steps above the active step. Board layout starts at the top so new work follows the teacher's top-to-bottom flow.
+
+The audio route remains the existing Edge-TTS provider path with real provider word-boundary metadata; this change does not invent audio or timestamps. A failed synthesis can be retried from the lesson controls. The browser still requires the learner to press Start after audio preparation because playback may be blocked when initiated after an asynchronous network request.
+
+Verification status: regression tests were added for cumulative board history and pre-audio empty state. These changes are not yet CI-verified, browser-tested, or confirmed against a live voice provider. Provider availability, Bengali pronunciation quality, and measured timing accuracy remain open gates.
+
 ## Teacher-style writing and synchronized voice
 
 The learner board now preloads a lesson narration track and uses provider word-boundary timestamps with the audio playback clock to reveal spoken text progressively. Bengali defaults to a Bangladesh-locale voice. Students can pause/resume, stop, change playback speed, hide/show captions, navigate steps, and open a follow-up about the current part they did not understand. Playback starts only after an explicit student click.
