@@ -443,6 +443,8 @@ async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
         "audio_mime": "audio/wav" if audio_path.suffix.lower()==".wav" else "audio/mpeg",
         "word_boundaries": word_boundaries,
         "alignment_complete": bool(alignment_complete),
+        "voice_provider": getattr(voice_engine, "last_provider", None) or "unknown",
+        "voice_model": getattr(voice_engine, "last_model", None) or "unknown",
         "voice_locale": "bn-BD" if payload.language.lower() in {"bengali", "bangla", "bn", "bn-bd"} else "en-US",
     }
 
