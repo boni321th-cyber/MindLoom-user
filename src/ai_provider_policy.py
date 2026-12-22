@@ -41,7 +41,7 @@ def model_token_budgets(level: str) -> dict[str, int]:
         "openai/gpt-oss-120b": {"beginner": 2800, "intermediate": 2400, "advanced": 2000},
         "openai/gpt-oss-20b": {"beginner": 2800, "intermediate": 2400, "advanced": 2000},
         # Observed account OTPM limit was 1,000; leave headroom for provider accounting.
-        "qwen/qwen3.8-27b": {"beginner": 850, "intermediate": 800, "advanced": 700},
+        "qwen/qwen3.8-27b": {"beginner": 780, "intermediate": 760, "advanced": 700},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
     raw = os.getenv("MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS", "").strip()
