@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .ai_provider_policy import classify_provider_error
+    from .ai_provider_policy import classify_provider_error, model_request_options
 except ImportError:  # direct-module compatibility
     from ai_provider_policy import classify_provider_error, model_request_options
 
