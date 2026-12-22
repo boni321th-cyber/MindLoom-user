@@ -149,6 +149,7 @@ test("partial provider alignment keeps exact word times and estimates only missi
 
 test("plain-text mathematical powers display as proper superscripts", () => {
   assert.equal(formatBoardNotation("x^2 + y^{10} = a^n"), "x² + y¹⁰ = aⁿ");
+  assert.equal(formatBoardNotation("x^2+y^2=4"), "x²+y²=4");
   assert.equal(formatBoardNotation("(x+1)^2 - x^-2"), "(x+1)² - x⁻²");
   assert.equal(formatBoardNotation("ordinary text stays unchanged"), "ordinary text stays unchanged");
 });
