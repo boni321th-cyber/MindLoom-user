@@ -238,7 +238,8 @@ export default function Home() {
         if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
         const lastSegment = [...segmentsRef.current].reverse().find((item) => item.kind === "explain");
         setStep(steps.length - 1); setRevealedSay(lastSegment?.text || "");
-        setRevealedBoardUnits(revealedBoardByStep(segmentsRef.current, Number.isFinite(audio?.duration) ? audio.duration : Number.MAX_SAFE_INTEGER));
+        const finalTime = audio && Number.isFinite(audio.duration) ? audio.duration : Number.MAX_SAFE_INTEGER;
+        setRevealedBoardUnits(revealedBoardByStep(segmentsRef.current, finalTime));
         setPlaying(false); setPaused(false);
       };
       audio.onerror = () => {
