@@ -440,7 +440,7 @@ class VoiceEngine:
                     thread=threading.Thread(target=worker,name="mindloom-edge-tts-aligned",daemon=True)
                     thread.start()
                     chunk_count = len(self._split_narration_chunks(clean)) if use_chunked_edge else 1
-                    generation_timeout = min(240, max(self.timeout, self.timeout * min(chunk_count, 4)))
+                    generation_timeout = min(300, max(self.timeout, self.timeout * min(chunk_count, 6)))
                     thread.join(generation_timeout)
                     if thread.is_alive():
                         timed_out.set(); self.last_error="voice_generation_timeout"; return None
