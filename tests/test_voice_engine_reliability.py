@@ -86,7 +86,7 @@ class VoiceEngineTests(unittest.TestCase):
         audio = Path(self.temp.name) / "piper-chunk.mp3"
 
         def fake_piper_chunk(text):
-            words = list(re.finditer(r"\\S+", text))
+            words = list(re.finditer(r"\S+", text))
             frames = max(1, len(words) * 2400)
             with wave.open(str(audio), "wb") as output:
                 output.setnchannels(1)
