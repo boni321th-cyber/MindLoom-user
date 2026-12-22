@@ -418,8 +418,21 @@ class VoiceEngine:
                     os.close(fd); temporary=Path(tmp_name)
                     results=[]; errors=[]; timed_out=threading.Event()
                     def worker():
-                        try: results.append(edge_generator(clean,voice,temporary))
-                        except Exception as exc: errors.append(exc)
+                        try:
+                            try:
+                                results.append(edge_generator(clean,voice,temporary))
+                                if use_chunked_piper:
+                                    self.last_provider="piper"
+                                    self.last_model="bn_BD-google-medium"
+                            except Exception as piper_exc:
+                                if not use_chunked_piper:
+                                    raise
+                                self.last_error=f"Piper chunk fallback: {type(piper_exc).__name__}: {str(piper_exc)[:160]}"
+                                results.append(self._generate_chunked_edge_with_alignment(clean,voice,temporary))
+                                self.last_provider="edge-tts"
+                                self.last_model=voice
+                        except Exception as exc:
+                            errors.append(exc)
                         finally:
                             if timed_out.is_set():
                                 try: temporary.unlink(missing_ok=True)
@@ -443,8 +456,9 @@ class VoiceEngine:
                     os.replace(meta_temporary,meta_target); meta_temporary=None
                 mapped,complete=self._map_word_boundaries(source,raw)
                 self.last_error=None
-                self.last_provider="piper" if use_chunked_piper else "edge-tts"
-                self.last_model="bn_BD-google-medium" if use_chunked_piper else voice
+                if not self.last_provider:
+                    self.last_provider="piper" if use_chunked_piper else "edge-tts"
+                    self.last_model="bn_BD-google-medium" if use_chunked_piper else voice
                 return target,mapped,complete
             except Exception as exc:
                 self.last_error=f"{type(exc).__name__}: {str(exc)[:240]}"
