@@ -245,7 +245,7 @@ export default function Home() {
         if (!cancelled) { setError("অডিও চালানো যায়নি। আবার চেষ্টা করো।"); setPlaying(false); setPaused(false); }
       };
       setAudioReady(true); setAudioLoading(false);
-      setError(data.alignment_complete ? "" : "কিছু শব্দের সময় নির্ভুলভাবে মেলানো যায়নি; তাই ভুল synchronization দেখানো হবে না।");
+      setError(data.alignment_complete ? "" : "শব্দের নির্ভুল সময় পাওয়া যায়নি; অডিওর মোট দৈর্ঘ্য ধরে বোর্ডের লেখা আনুমানিকভাবে মেলানো হবে।");
     };
     prepare().catch((error) => {
       if (cancelled || error?.name === "AbortError") return;
@@ -378,12 +378,10 @@ export default function Home() {
     if (audio.ended || (step >= total - 1 && audio.currentTime >= audio.duration)) {
       audio.currentTime = 0; setStep(0); activeStepRef.current = 0; setRevealedSay(""); setRevealedBoardUnits([]);
     } else if (!playing && step > 0) {
-      const range = stepRangesRef.current[step];
-      const first = wordBoundariesRef.current.find((item) =>
-        range && typeof item.source_start === "number" && Number.isInteger(item.source_start) &&
-        item.source_start >= range.start && item.source_start < range.end
-      );
-      if (first) audio.currentTime = first.start;
+      const firstSegment = segmentsRef.current.find((item) => item.stepIndex === step && Number.isFinite(item.startTime));
+      if (firstSegment?.startTime !== null && firstSegment?.startTime !== undefined) {
+        audio.currentTime = firstSegment.startTime;
+      }
     }
     audio.play().then(() => { setPlaying(true); setPaused(false); })
       .catch(() => setError("অডিও চালু করা যায়নি। আবার শুরু করার বোতাম চাপো।"));
@@ -399,12 +397,8 @@ export default function Home() {
     const audio = audioRef.current;
     if (audio) {
       audio.pause();
-      const range = stepRangesRef.current[next];
-      const first = wordBoundariesRef.current.find((item) =>
-        range && typeof item.source_start === "number" && Number.isInteger(item.source_start) &&
-        item.source_start >= range.start && item.source_start < range.end
-      );
-      audio.currentTime = first ? first.start : 0;
+      const firstSegment = segmentsRef.current.find((item) => item.stepIndex === next && Number.isFinite(item.startTime));
+      audio.currentTime = firstSegment?.startTime ?? 0;
     }
     setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits(audio ? revealedBoardByStep(segmentsRef.current, audio.currentTime) : []); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
   }
