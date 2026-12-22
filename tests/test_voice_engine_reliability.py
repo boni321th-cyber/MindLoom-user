@@ -79,5 +79,22 @@ class VoiceEngineTests(unittest.TestCase):
 
 
 
+    def test_long_bengali_narration_uses_fast_edge_voice_instead_of_slow_piper(self):
+        audio = Path(self.temp.name) / "long.mp3"
+        with patch.dict("os.environ", {"PIPER_MAX_TEXT_CHARS": "200"}), \
+             patch.object(self.engine, "_generate_piper_with_alignment") as piper, \
+             patch.object(self.engine, "_generate_with_alignment",
+                           side_effect=lambda text, voice, path: (
+                               path.write_bytes(b"ID3-long-audio") and
+                               [{"text": "প্রথমে", "offset": 0, "duration": 100}]
+                           )) as edge:
+            generated = self.engine.generate_voice_with_alignment("বাংলা পাঠের বাক্য। " * 20, "bengali")
+        self.assertIsNotNone(generated)
+        piper.assert_not_called()
+        self.assertEqual(edge.call_args.args[1], "bn-BD-NabanitaNeural")
+        self.assertEqual(self.engine.last_provider, "edge-tts")
+        self.assertEqual(self.engine.last_model, "bn-BD-NabanitaNeural")
+
+
 if __name__ == "__main__":
     unittest.main()
