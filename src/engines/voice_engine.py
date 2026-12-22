@@ -134,7 +134,7 @@ class VoiceEngine:
             try: samples=max(0,int(samples))
             except (TypeError,ValueError,OverflowError): samples=0
             start=sample_cursor; sample_cursor+=samples
-            if phoneme and phoneme not in {"\\x00","\\x01","\\x02"} and not phoneme.isspace():
+            if phoneme and phoneme not in {"\x00","\x01","\x02"} and not phoneme.isspace():
                 rows.append((phoneme,start,sample_cursor))
         cursor=0; mapped=[]
         for token in tokens:
@@ -143,7 +143,7 @@ class VoiceEngine:
                 continue
             try:
                 phonemes=[p for group in voice.phonemize(word) for p in group
-                          if p and not p.isspace() and p not in {"\\x00","\\x01","\\x02"}]
+                          if p and not p.isspace() and p not in {"\x00","\x01","\x02"}]
             except Exception:
                 phonemes=[]
             if not phonemes:
@@ -178,7 +178,7 @@ class VoiceEngine:
             noise_scale=0.667,noise_w_scale=0.333,
             normalize_audio=True,
         )
-        identity="\\0".join((source,"piper-bn_BD-google-medium-v1",str(speaker),str(length_scale)))
+        identity="\0".join((source,"piper-bn_BD-google-medium-v1",str(speaker),str(length_scale)))
         key=hashlib.sha256(identity.encode("utf-8")).hexdigest()
         target=self.cache_dir/(key+".mp3"); meta=self.cache_dir/(key+".json")
         if target.is_file() and target.stat().st_size>0 and meta.is_file():
