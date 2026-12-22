@@ -417,8 +417,8 @@ export default function Home() {
     const content = displayText(item.draw?.content);
     const kind = String(item.draw?.type || "").toLowerCase();
     const sequence = Array.isArray(item.sequence) ? item.sequence : [];
-    if (sequence.length && visibleUnits.length < sequence.length) {
-      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>;
+    if (sequence.length) {
+      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit}</span>)}</div>;
     }
     const source = kind === "graph" ? content : expression || content;
     if (!source) return null;
@@ -530,7 +530,7 @@ export default function Home() {
             <div className="chalkboard" aria-live="polite">
               <article className="board-line active-line">
                 <div className="line-body">
-                  {captionsEnabled && <p>{playing || paused ? revealedSay : currentSay}</p>}
+                  {captionsEnabled && (Array.isArray(current?.sequence) && current.sequence.length > 0 ? ((playing || paused) ? <p>{revealedSay}</p> : null) : <p>{playing || paused ? revealedSay : currentSay}</p>)}
                   {boardMarkup(current, revealedBoardUnits)}
                 </div>
               </article>
