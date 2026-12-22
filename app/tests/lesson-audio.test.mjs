@@ -71,7 +71,7 @@ test("board unit appears at its corresponding spoken-word boundary", () => {
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
   assert.deepEqual(revealedWriteUnits(indexed, 0.3, 0), []);
   assert.deepEqual(revealedWriteUnits(indexed, 1.1, 0), ["x"]);
-  assert.deepEqual(revealedWriteUnits(indexed, 2.0, 0), ["x", "+"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 2.0, 0), ["x", "+ 2"]);
   assert.deepEqual(revealedWriteUnits(indexed, 2.3, 0), ["x", "+ 2"]);
 });
 
