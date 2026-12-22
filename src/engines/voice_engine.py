@@ -246,7 +246,9 @@ class VoiceEngine:
         self.last_provider=None
         self.last_model=None
         if not clean: self.last_error="empty_text"; return None
-        if any(x in str(lang or "").lower() for x in ("bn","bengali","bangla","বাংলা")):
+        is_bengali = any(x in str(lang or "").lower() for x in ("bn","bengali","bangla","বাংলা"))
+        piper_max_chars = max(200, int(os.getenv("PIPER_MAX_TEXT_CHARS", "900")))
+        if is_bengali and len(source) <= piper_max_chars:
             try:
                 result=self._generate_piper_with_alignment(source)
                 self.last_error=None
@@ -255,6 +257,11 @@ class VoiceEngine:
                 return result
             except Exception as exc:
                 self.last_error=f"Piper {type(exc).__name__}: {str(exc)[:200]}"
+        elif is_bengali:
+            # Keep long lessons responsive on small instances; the Bengali neural
+            # Edge voice supplies exact word events while Piper remains preferred
+            # for short passages where its on-device synthesis is fast.
+            self.last_error="piper_skipped_for_long_narration"
         voice=self._language_voice(lang)
         identity="\\0".join((clean,voice,self.rate,self.pitch,self.volume,"edge-tts-word-boundary-v1"))
         key=hashlib.sha256(identity.encode("utf-8")).hexdigest()
