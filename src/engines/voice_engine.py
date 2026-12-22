@@ -1,6 +1,6 @@
 """Cached Edge-TTS narration with real word-boundary metadata."""
 from __future__ import annotations
-import asyncio, hashlib, json, math, os, re, tempfile, threading, unicodedata
+import asyncio, hashlib, json, math, os, re, tempfile, threading, unicodedata, urllib.request, wave, io
 from pathlib import Path
 
 class VoiceEngine:
@@ -16,6 +16,8 @@ class VoiceEngine:
         self.last_error=None
         self._guard=threading.Lock()
         self._key_locks={}
+        self._piper_lock=threading.Lock()
+        self._piper_voice=None
     def prepare_text(self,text):
         clean=str(text or "").strip()
         for symbol,spoken in self.SYMBOLS.items(): clean=clean.replace(symbol,spoken)
@@ -80,10 +82,169 @@ class VoiceEngine:
                 matched.add(found); cursor=found+1
             mapped.append(item)
         return mapped,len(matched)==len(tokens) and bool(tokens)
+    def _load_piper_voice(self):
+        """Load the official Bangladesh Bengali Piper model, downloading it once per warm instance."""
+        if self._piper_voice is not None:
+            return self._piper_voice
+        with self._piper_lock:
+            if self._piper_voice is not None:
+                return self._piper_voice
+            from piper_tts import PiperVoice
+            model_dir=self.cache_dir/"models"
+            model_dir.mkdir(parents=True,exist_ok=True)
+            model_path=model_dir/"bn_BD-google-medium.onnx"
+            config_path=Path(str(model_path)+".json")
+            assets=(
+                (model_path,os.getenv("PIPER_MODEL_URL","https://huggingface.co/rhasspy/piper-voices/resolve/main/bn/bn_BD/google/medium/bn_BD-google-medium.onnx")),
+                (config_path,os.getenv("PIPER_CONFIG_URL","https://huggingface.co/rhasspy/piper-voices/resolve/main/bn/bn_BD/google/medium/bn_BD-google-medium.onnx.json")),
+            )
+            for destination,url in assets:
+                if destination.is_file() and destination.stat().st_size>1024:
+                    continue
+                temporary=destination.with_suffix(destination.suffix+".part")
+                try:
+                    request=urllib.request.Request(url,headers={"User-Agent":"MindLoom/1.0"})
+                    with urllib.request.urlopen(request,timeout=60) as response, temporary.open("wb") as output:
+                        total=0
+                        while True:
+                            chunk=response.read(1024*1024)
+                            if not chunk:
+                                break
+                            total+=len(chunk)
+                            if total>200*1024*1024:
+                                raise RuntimeError("piper_model_download_too_large")
+                            output.write(chunk)
+                    if total<1024:
+                        raise RuntimeError("piper_model_download_empty")
+                    os.replace(temporary,destination)
+                finally:
+                    try: temporary.unlink(missing_ok=True)
+                    except OSError: pass
+            self._piper_voice=PiperVoice.load(str(model_path),include_alignments=True)
+            return self._piper_voice
+
+    @staticmethod
+    def _piper_sentence_boundaries(voice,text,alignments,sample_rate,source_offset,time_offset):
+        """Map Piper's phoneme sample alignments to source words without timing by character count."""
+        tokens=list(re.finditer(r"\\S+",text,flags=re.UNICODE))
+        rows=[]; sample_cursor=0
+        for item in alignments or []:
+            phoneme=str(getattr(item,"phoneme","") or "")
+            samples=getattr(item,"num_samples",0)
+            try: samples=max(0,int(samples))
+            except (TypeError,ValueError,OverflowError): samples=0
+            start=sample_cursor; sample_cursor+=samples
+            if phoneme and phoneme not in {"\\x00","\\x01","\\x02"} and not phoneme.isspace():
+                rows.append((phoneme,start,sample_cursor))
+        cursor=0; mapped=[]
+        for token in tokens:
+            word=token.group().strip(".,!?;:।()[]{}\\\"'“”‘’")
+            if not word:
+                continue
+            try:
+                phonemes=[p for group in voice.phonemize(word) for p in group
+                          if p and not p.isspace() and p not in {"\\x00","\\x01","\\x02"}]
+            except Exception:
+                phonemes=[]
+            if not phonemes:
+                continue
+            found=None
+            for index in range(cursor,max(cursor,len(rows)-len(phonemes)+1)):
+                if [row[0] for row in rows[index:index+len(phonemes)]]==phonemes:
+                    found=index
+                    break
+            if found is None:
+                continue
+            first,last=rows[found],rows[found+len(phonemes)-1]
+            mapped.append({
+                "text":token.group(),
+                "offset":int((time_offset+first[1]/sample_rate)*10_000_000),
+                "duration":int(max(0,last[2]-first[1])/sample_rate*10_000_000),
+                "source_start":source_offset+token.start(),
+                "source_end":source_offset+token.end(),
+            })
+            cursor=found+len(phonemes)
+        return mapped,len(mapped)==len(tokens) and bool(tokens)
+
+    def _generate_piper_with_alignment(self,source):
+        """Synthesize Bengali with Piper and retain phoneme-derived word timestamps."""
+        import lameenc
+        from piper_tts import SynthesisConfig
+        voice=self._load_piper_voice()
+        speaker=int(os.getenv("PIPER_SPEAKER_ID","0"))
+        length_scale=float(os.getenv("PIPER_LENGTH_SCALE","1.12"))
+        syn_config=SynthesisConfig(
+            speaker_id=speaker,length_scale=length_scale,
+            noise_scale=0.667,noise_w_scale=0.333,
+            normalize_audio=True,
+        )
+        identity="\\0".join((source,"piper-bn_BD-google-medium-v1",str(speaker),str(length_scale)))
+        key=hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        target=self.cache_dir/(key+".mp3"); meta=self.cache_dir/(key+".json")
+        if target.is_file() and target.stat().st_size>0 and meta.is_file():
+            try:
+                stored=json.loads(meta.read_text(encoding="utf-8"))
+                return target,stored["boundaries"],bool(stored["complete"])
+            except (OSError,ValueError,KeyError,TypeError):
+                pass
+        sentence_spans=list(re.finditer(r"[^.!?।]+[.!?।]*",source,flags=re.UNICODE))
+        chunks=list(voice.synthesize(source,syn_config=syn_config,include_alignments=True))
+        if not chunks:
+            raise RuntimeError("piper_provider_returned_empty_audio")
+        encoder=lameenc.Encoder()
+        sample_rate=int(chunks[0].sample_rate)
+        encoder.set_in_sample_rate(sample_rate)
+        encoder.set_channels(1)
+        encoder.set_bit_rate(96)
+        encoder.set_quality(2)
+        mp3_parts=[]; boundaries=[]; elapsed=0.0; complete=(len(chunks)==len(sentence_spans))
+        for index,chunk in enumerate(chunks):
+            pcm=chunk.audio_int16_bytes
+            if not pcm:
+                continue
+            mp3_parts.append(encoder.encode(pcm))
+            sentence=sentence_spans[index] if index<len(sentence_spans) else None
+            if sentence is not None and getattr(chunk,"phoneme_alignments",None):
+                local,matched=self._piper_sentence_boundaries(
+                    voice,sentence.group(),chunk.phoneme_alignments,
+                    sample_rate,sentence.start(),elapsed,
+                )
+                boundaries.extend(local)
+                complete=complete and matched
+            else:
+                complete=False
+            elapsed+=len(pcm)/(2*sample_rate)
+            if index<len(chunks)-1:
+                silence=bytes(int(sample_rate*0.16)*2)
+                mp3_parts.append(encoder.encode(silence))
+                elapsed+=0.16
+        mp3_parts.append(encoder.flush())
+        audio=b"".join(part for part in mp3_parts if part)
+        if not audio:
+            raise RuntimeError("piper_provider_returned_empty_audio")
+        fd,temp_name=tempfile.mkstemp(prefix=key+".",suffix=".mp3.part",dir=str(self.cache_dir))
+        temporary=Path(temp_name)
+        try:
+            with os.fdopen(fd,"wb") as output:
+                output.write(audio)
+            os.replace(temporary,target)
+            meta.write_text(json.dumps({"boundaries":boundaries,"complete":complete},ensure_ascii=False),encoding="utf-8")
+        finally:
+            try: temporary.unlink(missing_ok=True)
+            except OSError: pass
+        return target,boundaries,complete
+
     def generate_voice_with_alignment(self,text:str,lang:str="bengali"):
         """Return (audio_path, mapped_word_boundaries, alignment_complete), or None."""
         source=str(text or "").strip(); clean=self.prepare_text(source)
         if not clean: self.last_error="empty_text"; return None
+        if any(x in str(lang or "").lower() for x in ("bn","bengali","bangla","বাংলা")):
+            try:
+                result=self._generate_piper_with_alignment(source)
+                self.last_error=None
+                return result
+            except Exception as exc:
+                self.last_error=f"Piper {type(exc).__name__}: {str(exc)[:200]}"
         voice=self._language_voice(lang)
         identity="\\0".join((clean,voice,self.rate,self.pitch,self.volume,"edge-tts-word-boundary-v1"))
         key=hashlib.sha256(identity.encode("utf-8")).hexdigest()

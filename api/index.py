@@ -440,7 +440,7 @@ async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
     return {
         "ok": True,
         "audio_base64": base64.b64encode(audio_bytes).decode("ascii"),
-        "audio_mime": "audio/mpeg",
+        "audio_mime": "audio/wav" if audio_path.suffix.lower()==".wav" else "audio/mpeg",
         "word_boundaries": word_boundaries,
         "alignment_complete": bool(alignment_complete),
         "voice_locale": "bn-BD" if payload.language.lower() in {"bengali", "bangla", "bn", "bn-bd"} else "en-US",
