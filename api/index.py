@@ -397,7 +397,7 @@ async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
             status_code=503,
             detail={
                 "message": "এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
-                "reason": _voice_failure_reason(voice_engine.last_error),
+                "reason": _voice_failure_reason(getattr(voice_engine, "last_error", None)),
             },
         )
     audio_path, boundaries, alignment_complete = generated
