@@ -68,7 +68,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .example-prompts button{border:1px solid var(--line);border-radius:999px;background:#fff;padding:9px 13px;color:#56645b;font-size:11px}
 .example-prompts button:hover{border-color:#a8c0ad;color:var(--green)}
 .example-prompts span{margin-left:7px;color:#83a18b}
-.board-content{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center;padding:34px clamp(22px,5vw,80px) 40px}
+.board-content{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:34px clamp(22px,5vw,80px) 40px}
 .chalkboard{width:100%;max-width:1000px;min-height:300px;margin:0 auto;background:transparent;border:0;border-radius:0;padding:clamp(18px,3vw,34px) 0;box-shadow:none;position:relative}
 .board-line{display:block;padding:5px 0;animation:write-in .45s ease both}
 .line-body{min-width:0}
@@ -76,7 +76,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .line-body pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(18px,2vw,25px);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;margin:12px 0 4px;color:#202820}
 .board-math{max-width:100%;overflow-x:auto;padding:4px 0;font-size:clamp(21px,2.5vw,30px);color:#202820}
 .board-math .katex-display{margin:0;text-align:left}
-.board-writing{display:flex;align-items:baseline;gap:.18em;flex-wrap:wrap;min-height:1.5em;padding:4px 0;color:#202820;font-size:clamp(20px,2.5vw,28px);line-height:1.5;white-space:pre-wrap}
+.board-writing{display:flex;align-items:baseline;gap:.18em;flex-wrap:wrap;min-height:1.5em;padding:4px 0;color:#202820;font-size:clamp(18px,2vw,24px);line-height:1.5;white-space:pre-wrap}
 .board-writing span{animation:write-in .22s ease both}
 .active-line .line-body p{color:#17271c}
 @keyframes write-in{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
