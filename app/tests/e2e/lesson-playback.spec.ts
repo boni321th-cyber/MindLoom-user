@@ -1,0 +1,114 @@
+import { test, expect } from '@playwright/test';
+
+const lesson = {
+  ok: true,
+  lesson: {
+    title: 'এক চলকের সমীকরণ',
+    steps: [
+      {
+        say: 'প্রথমে অজানা রাশিটিকে চিনে নিই।',
+        sequence: [
+          { write: 'x', pronounce: 'এক্স', explain: 'এটি অজানা মান।' },
+          { write: '+ 2', pronounce: 'যোগ দুই', explain: 'এখানে দুই যোগ করা হয়েছে।' },
+        ],
+      },
+      {
+        say: 'এবার সমীকরণটি সম্পূর্ণ করি।',
+        sequence: [
+          { write: '= 5', pronounce: 'সমান পাঁচ', explain: 'দুই পাশের মান সমান।' },
+        ],
+      },
+    ],
+  },
+};
+
+function boundariesFor(text: string) {
+  const result: Array<{ text: string; start: number; end: number; source_start: number; source_end: number }> = [];
+  const words = [...text.matchAll(/\\S+/gu)];
+  words.forEach((match, index) => {
+    const start = match.index ?? 0;
+    result.push({
+      text: match[0], start: 0.25 + index * 0.32, end: 0.5 + index * 0.32,
+      source_start: start, source_end: start + match[0].length,
+    });
+  });
+  return result;
+}
+
+test('complete lesson playback reveals captions and cumulative board writing in sync', async ({ page }) => {
+  await page.addInitScript(() => {
+    class FakeAudio {
+      src = '';
+      preload = 'auto';
+      playbackRate = 1;
+      currentTime = 0;
+      duration = 20;
+      paused = true;
+      ended = false;
+      onloadedmetadata: (() => void) | null = null;
+      onplay: (() => void) | null = null;
+      onpause: (() => void) | null = null;
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      timer: number | undefined;
+      constructor(src?: string) {
+        this.src = src || '';
+        setTimeout(() => this.onloadedmetadata?.(), 0);
+      }
+      play() {
+        this.paused = false;
+        this.ended = false;
+        this.onplay?.();
+        if (this.timer) clearInterval(this.timer);
+        this.timer = window.setInterval(() => {
+          this.currentTime += 0.08 * this.playbackRate;
+          if (this.currentTime >= this.duration) {
+            this.currentTime = this.duration;
+            this.paused = true;
+            this.ended = true;
+            if (this.timer) clearInterval(this.timer);
+            this.onended?.();
+          }
+        }, 20);
+        return Promise.resolve();
+      }
+      pause() {
+        this.paused = true;
+        if (this.timer) clearInterval(this.timer);
+        this.onpause?.();
+      }
+    }
+    Object.defineProperty(window, 'Audio', { configurable: true, value: FakeAudio });
+  });
+
+  await page.route('**/api/lesson', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(lesson) });
+  });
+  await page.route('**/api/lesson/voice', async (route) => {
+    const request = route.request().postDataJSON() as { text: string };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true, audio_base64: 'UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=',
+        audio_mime: 'audio/wav', voice_provider: 'piper', voice_model: 'bn_BD-google-medium',
+        alignment_complete: true, word_boundaries: boundariesFor(request.text),
+      }),
+    });
+  });
+
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'বার্তা লিখুন' }).fill('এক চলকের সমীকরণ বুঝিয়ে দাও');
+  await page.getByRole('button', { name: 'পাঠান' }).click();
+  await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'বোর্ডের সেটিংস' })).toBeVisible();
+  await page.getByRole('button', { name: 'বোর্ডের সেটিংস' }).click();
+  await page.getByRole('menuitem', { name: 'চালিয়ে যাও' }).click();
+
+  await expect(page.locator('.board-writing').first()).toContainText('x', { timeout: 8_000 });
+  await expect(page.locator('.voice-caption p')).not.toHaveText('ক্যাপশন চালু আছে। অডিও শুরু হলে এখানে শিক্ষকের কথা দেখা যাবে।');
+  await expect(page.getByText('ধাপ 2 / 2')).toBeVisible({ timeout: 8_000 });
+  await expect(page.locator('.board-writing').nth(1)).toContainText('= 5', { timeout: 8_000 });
+  await expect(page.locator('.board-writing').first()).toContainText('+ 2');
+  await expect(page.locator('.voice-caption p')).toContainText('দুই পাশের মান সমান', { timeout: 8_000 });
+});
