@@ -192,19 +192,35 @@ export default function Home() {
     };
 
     const prepare = async () => {
-      const response = await fetch(apiUrl("/api/lesson/voice"), {
+      const headers = {
+        "Content-Type": "application/json",
+        ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+      };
+      let response = await fetch(apiUrl("/api/lesson/voice/jobs"), {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
-        },
+        headers,
         body: JSON.stringify({
           text: narrationText,
           language: /[\u0980-\u09FF]/.test(narrationText) ? "bengali" : "english",
         }),
         signal: controller.signal,
       });
-      const data = await response.json();
+      let data = await response.json();
+      if (response.status === 202 && typeof data?.job_id === "string") {
+        const jobId = encodeURIComponent(data.job_id);
+        const deadline = Date.now() + 180_000;
+        while (Date.now() < deadline) {
+          await new Promise((resolve) => window.setTimeout(resolve, 800));
+          if (cancelled) return;
+          response = await fetch(apiUrl(`/api/lesson/voice/jobs/${jobId}`), {
+            headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+            signal: controller.signal,
+          });
+          data = await response.json();
+          if (response.status !== 202) break;
+        }
+        if (response.status === 202) throw new Error("শিক্ষকের কণ্ঠ তৈরি হতে বেশি সময় লাগছে। আবার চেষ্টা করো।");
+      }
       if (!response.ok || !data?.ok || typeof data.audio_base64 !== "string") {
         throw new Error(apiErrorMessage(data, "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি।"));
       }
