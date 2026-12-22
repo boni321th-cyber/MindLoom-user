@@ -12,6 +12,7 @@ export type LessonTimelineSegment = {
 export type LessonStepRange = { index: number; start: number; end: number; text: string };
 export type LessonWordBoundary = { text: string; start: number; end: number; source_start: number | null; source_end: number | null };
 export type TeachingTimeline = { text: string; segments: LessonTimelineSegment[]; stepRanges: LessonStepRange[] };
+export function formatBoardNotation(value: unknown): string;
 export function buildTeachingTimeline(steps: Array<{ say?: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string }> }>): TeachingTimeline;
 export function indexTeachingBoundaries(segments: LessonTimelineSegment[], boundaries: LessonWordBoundary[]): LessonTimelineSegment[];
 export function activeStepAtTime(stepRanges: LessonStepRange[], boundaries: LessonWordBoundary[], currentTime: number, leadSeconds?: number): number;
