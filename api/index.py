@@ -170,6 +170,7 @@ _GUEST_LESSON_LIMIT_MESSAGES = {
     "day": "আজকের জন্য অতিথি হিসেবে পাঠ তৈরির সীমা শেষ হয়েছে। সাইন ইন করলে বেশি সীমা পাবে, অথবা কাল আবার চেষ্টা করো।",
 }
 _VOICE_LIMIT_MESSAGES = {
+_MAX_VOICE_AUDIO_BYTES = 10 * 1024 * 1024
     "minute": "অডিও তৈরির অনুরোধ বেশি হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করো।",
     "day": "আজকের জন্য ভয়েস তৈরির সীমা শেষ হয়েছে। পরে আবার চেষ্টা করো।",
 }
@@ -424,7 +425,7 @@ async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
         audio_bytes = audio_path.read_bytes()
     except OSError as exc:
         raise HTTPException(status_code=503, detail="তৈরি করা অডিও পড়া যায়নি।") from exc
-    if not audio_bytes or len(audio_bytes) > 5 * 1024 * 1024:
+    if not audio_bytes or len(audio_bytes) > _MAX_VOICE_AUDIO_BYTES:
         raise HTTPException(status_code=502, detail="অডিও ফাইলের আকার গ্রহণযোগ্য সীমার বাইরে।")
     ticks_per_second = 10_000_000
     word_boundaries = []
