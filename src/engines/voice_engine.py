@@ -375,9 +375,9 @@ class VoiceEngine:
         """Return bounded, environment-configurable Gemini TTS settings."""
         language = str(lang or "bengali").strip().lower()
         is_bengali = any(token in language for token in ("bn", "bengali", "bangla", "বাংলা"))
-        model = os.getenv("MINDLOOM_GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts").strip()
+        model = os.getenv("MINDLOOM_GEMINI_TTS_MODEL", "gemini-3.8-flash-tts").strip()
         if model not in {"gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"}:
-            model = "gemini-3.8-flash-lite-tts"
+            model = "gemini-3.8-flash-tts"
         voice = os.getenv("MINDLOOM_GEMINI_TTS_VOICE", "Kore").strip()[:80] or "Kore"
         location = os.getenv("GOOGLE_CLOUD_LOCATION", "global").strip().lower()
         if location not in {"global", "us", "eu"}:
@@ -402,7 +402,7 @@ class VoiceEngine:
             return self._generate_gemini_tts_cached(text, lang)
 
     def _generate_gemini_tts_cached(self, text, lang):
-        """Generate expressive WAV audio with Gemini 3.8 TTS; alignment is estimated downstream."""
+        """Generate expressive WAV audio with Gemini 3.8 TTS; provider supplies no word timestamps."""
         project = os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
         if not project:
             raise RuntimeError("gemini_tts_google_cloud_project_missing")
