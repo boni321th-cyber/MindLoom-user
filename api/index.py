@@ -294,6 +294,8 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
                 "diagnostic_summary": failure_reasons,
                 "route": route, "plan": plan, "engine_execution": execution}
 
+    # Diagnostics are server-side only; never persist or return provider/model details.
+    lesson.pop("_generation_attempts", None)
     result = {"ok": True, "route": route, "plan": plan, "engine_execution": execution,
               "lesson": lesson, "engine_architecture": "twenty_five_subject_engines_plus_shared_global_ai_and_tools"}
     if token and user:
