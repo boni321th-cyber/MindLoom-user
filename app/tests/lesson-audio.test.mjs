@@ -4,8 +4,10 @@ import {
   activeSegmentAtTime,
   activeStepAtTime,
   buildTeachingTimeline,
+  estimateTeachingBoundaries,
   indexTeachingBoundaries,
   revealSegmentText,
+  revealedBoardByStep,
   revealedWriteUnits,
 } from "../lesson-audio.mjs";
 
@@ -68,7 +70,8 @@ test("board unit appears at its corresponding spoken-word boundary", () => {
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
   assert.deepEqual(revealedWriteUnits(indexed, 0.3, 0), []);
   assert.deepEqual(revealedWriteUnits(indexed, 0.6, 0), ["x"]);
-  assert.deepEqual(revealedWriteUnits(indexed, 1.6, 0), ["x", "+ 2"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 1.6, 0), ["x", "+"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 1.8, 0), ["x", "+ 2"]);
 });
 
 test("caption text reveals only words whose boundaries have started", () => {
@@ -86,4 +89,30 @@ test("legacy lesson without sequence stays readable without inventing write unit
   const timeline = buildTeachingTimeline([{ say: "Legacy narration", draw: { content: "Existing board content" } }]);
   assert.equal(timeline.text, "Legacy narration");
   assert.equal(timeline.segments[0].write, null);
+});
+
+
+test("board writing accumulates across lesson steps and never exposes spoken pronunciation", () => {
+  const timeline = buildTeachingTimeline(lesson);
+  const boundaries = timeline.segments.map((segment, index) => ({
+    text: segment.text.split(/\\s+/)[0],
+    start: index * 0.8 + 0.2,
+    end: index * 0.8 + 0.7,
+    source_start: segment.start,
+    source_end: segment.end,
+  }));
+  const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
+  const visible = revealedBoardByStep(indexed, 99);
+  assert.deepEqual(visible.map((item) => item.stepIndex), [0, 1]);
+  assert.deepEqual(visible[0].units, ["x", "+ 2", "= 5"]);
+  assert.deepEqual(visible[1].units, ["x = 5 - 2"]);
+  assert.ok(indexed.filter((item) => item.kind === "explain").every((item) => item.write === null));
+});
+
+test("unaligned audio receives a duration-based teaching timeline", () => {
+  const timeline = buildTeachingTimeline(lesson);
+  const estimated = estimateTeachingBoundaries(timeline.segments, 12);
+  assert.ok(estimated.every((segment) => Number.isFinite(segment.startTime)));
+  assert.ok(estimated.every((segment) => segment.boundaries.length > 0));
+  assert.ok(estimated.at(-1).boundaries.at(-1).end <= 12.001);
 });
