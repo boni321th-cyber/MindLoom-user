@@ -49,10 +49,6 @@ class VoiceEngineTests(unittest.TestCase):
         self.assertEqual(generate.call_args.args[1], "bn-BD-NabanitaNeural")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_provider_metadata_is_set_for_edge_tts_fallback(self):
         with patch.object(self.engine, "_generate_with_alignment",
                           side_effect=lambda text, voice, path: (path.write_bytes(b"ID3-audio") and
@@ -80,3 +76,8 @@ if __name__ == "__main__":
         self.assertIsNotNone(generated)
         self.assertEqual(self.engine.last_provider, "piper")
         self.assertEqual(self.engine.last_model, "bn_BD-google-medium")
+
+
+
+if __name__ == "__main__":
+    unittest.main()
