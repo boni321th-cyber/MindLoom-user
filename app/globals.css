@@ -113,3 +113,9 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .auth-config-notice .subtle{color:#81704b}
 
 @media (prefers-reduced-motion:reduce){.board-writing span,.board-line{animation:none!important;transition:none!important}}
+
+/* Spoken captions live below the board, independently from board writing. */
+.voice-caption{width:100%;max-width:1000px;margin:0 auto 12px;padding:12px 16px;border:1px solid #dfe7df;border-left:3px solid var(--green);border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(25,45,32,.035)}
+.voice-caption-label{display:block;margin-bottom:4px;color:#66806d;font-size:10px;font-weight:700;letter-spacing:.04em}
+.voice-caption p{min-height:1.5em;margin:0;color:#26372c;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:680px){.voice-caption{margin:0 0 10px;padding:10px 12px}.voice-caption p{font-size:13px}}
