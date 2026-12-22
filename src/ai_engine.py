@@ -654,7 +654,7 @@ Return strictly valid JSON matching this schema:
                 print(f"[AIEngine response attempt {model_name} failed]: {exc}")
         return {"ok": False, "error": "এই কাজের জন্য নির্ভরযোগ্য উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।"}
 
-    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False, model_token_budgets: dict | None = None, blocked_models=None, stop_on_daily_quota: bool = False) -> dict:
+    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False, model_token_budgets: dict | None = None, blocked_models=None) -> dict:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
         attempts = []
