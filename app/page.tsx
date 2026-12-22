@@ -177,15 +177,14 @@ export default function Home() {
       const range = ranges[next];
       if (range) {
         if (activeStepRef.current !== next) { activeStepRef.current = next; setStep(next); }
-        if (alignmentCompleteRef.current) {
-          const visible = segment?.kind === "explain" ? revealSegmentText(segment, audio.currentTime) : "";
-          activeSegmentTextRef.current = segment?.kind === "explain" ? segment.text : "";
-          activeWriteRef.current = segment?.write || "";
-          setRevealedSay((previous) => previous === visible ? previous : visible);
-          const visibleUnits = revealedBoardByStep(segmentsRef.current, audio.currentTime);
-          setRevealedBoardUnits((previous) =>
-            JSON.stringify(previous) === JSON.stringify(visibleUnits) ? previous : visibleUnits
-          );
+        const visible = segment?.kind === "explain" ? revealSegmentText(segment, audio.currentTime) : "";
+        activeSegmentTextRef.current = segment?.kind === "explain" ? segment.text : "";
+        activeWriteRef.current = segment?.write || "";
+        setRevealedSay((previous) => previous === visible ? previous : visible);
+        const visibleUnits = revealedBoardByStep(segmentsRef.current, audio.currentTime);
+        setRevealedBoardUnits((previous) =>
+          JSON.stringify(previous) === JSON.stringify(visibleUnits) ? previous : visibleUnits
+        );
       }
       animationFrameRef.current = window.requestAnimationFrame(sync);
     };
