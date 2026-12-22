@@ -131,6 +131,30 @@ class VoiceEngineTests(unittest.TestCase):
         self.assertTrue(complete)
         self.assertEqual(len(boundaries), len(long_text.strip().split()))
         self.assertEqual(boundaries, sorted(boundaries, key=lambda item: item["offset"]))
+        self.assertTrue(all(item["source_start"] is not None and item["source_end"] > item["source_start"]
+                            for item in boundaries))
+
+        # Decode the final artifact, not just its byte length: this catches invalid
+        # MP3 framing, encoder flush errors, and channel/sample-rate drift.
+        import miniaudio
+        merged_info = miniaudio.get_file_info(str(audio_path))
+        self.assertGreater(merged_info.sample_rate, 0)
+        self.assertGreater(merged_info.nchannels, 0)
+        merged = miniaudio.decode_file(
+            str(audio_path), output_format=miniaudio.SampleFormat.SIGNED16,
+            nchannels=1, sample_rate=24000,
+        )
+        self.assertEqual(merged.sample_rate, 24000)
+        self.assertEqual(merged.nchannels, 1)
+        self.assertGreater(len(merged.samples), 24000)
+        self.assertGreater(merged.duration, 1.0)
+
+        # Chunk-local timestamps must be translated to the cumulative audio timeline.
+        self.assertGreater(boundaries[-1]["offset"], boundaries[0]["offset"])
+        self.assertTrue(all(
+            right["offset"] >= left["offset"]
+            for left, right in zip(boundaries, boundaries[1:])
+        ))
 
 
 if __name__ == "__main__":

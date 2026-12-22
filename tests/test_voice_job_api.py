@@ -86,6 +86,39 @@ class VoiceJobApiTests(unittest.TestCase):
         self.assertEqual(failed.status_code, 503)
         self.assertEqual(failed.json()["detail"]["reason"], "voice_provider_unreachable")
 
+    def test_processing_job_poll_returns_accepted_without_audio(self):
+        client = TestClient(index.app)
+        job_id = "00000000-0000-0000-0000-000000000001"
+        with patch.object(index, "_get_voice_job", return_value={"status": "processing"}):
+            response = client.get(f"/api/lesson/voice/jobs/{job_id}")
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.json(), {"ok": True, "job_id": job_id, "status": "processing"})
+
+    def test_worker_persists_processing_then_completed_transitions(self):
+        audio = Path(tempfile.gettempdir()) / "mindloom-job-transition.mp3"
+        audio.write_bytes(b"ID3-transition-audio")
+
+        class Engine:
+            last_provider = "piper"
+            last_model = "bn_BD-google-medium"
+            last_error = None
+
+            def generate_voice_with_alignment(self, text, language):
+                return audio, [], True
+
+        transitions = []
+        with patch.object(index, "_update_voice_job",
+                          side_effect=lambda job_id, values: transitions.append(dict(values))):
+            with patch.object(index, "_voice_engine", return_value=Engine()):
+                with patch.object(index, "_voice_result_payload",
+                                  return_value={"ok": True, "audio_base64": "YXVkaW8="}):
+                    index._run_voice_job("job-transition", "বাংলা পাঠ", "bengali")
+
+        self.assertEqual([item["status"] for item in transitions], ["processing", "completed"])
+        self.assertTrue(transitions[-1]["result"]["ok"])
+        self.assertIsNone(transitions[-1]["error"])
+        audio.unlink(missing_ok=True)
+
     def test_unknown_voice_job_is_not_found(self):
         client = TestClient(index.app)
         with patch.object(index, "_sb_request", return_value=([], None)):

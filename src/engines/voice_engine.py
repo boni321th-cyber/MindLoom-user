@@ -420,10 +420,14 @@ class VoiceEngine:
                     def worker():
                         try:
                             try:
-                                results.append(edge_generator(clean,voice,temporary))
                                 if use_chunked_piper:
+                                    # Piper's chunked generator accepts (text, destination);
+                                    # Edge generators additionally require the selected voice.
+                                    results.append(edge_generator(clean,temporary))
                                     self.last_provider="piper"
                                     self.last_model="bn_BD-google-medium"
+                                else:
+                                    results.append(edge_generator(clean,voice,temporary))
                             except Exception as piper_exc:
                                 if not use_chunked_piper:
                                     raise
@@ -439,7 +443,15 @@ class VoiceEngine:
                                 except OSError: pass
                     thread=threading.Thread(target=worker,name="mindloom-edge-tts-aligned",daemon=True)
                     thread.start()
-                    chunk_count = len(self._split_narration_chunks(clean)) if use_chunked_edge else 1
+                    if use_chunked_edge:
+                        configured_chunk_chars = (
+                            os.getenv("PIPER_CHUNK_CHARS", "350")
+                            if use_chunked_piper else os.getenv("EDGE_TTS_CHUNK_CHARS", "600")
+                        )
+                        chunk_size = max(250, int(configured_chunk_chars))
+                        chunk_count = len(self._split_narration_chunks(clean, max_chars=chunk_size))
+                    else:
+                        chunk_count = 1
                     generation_timeout = min(300, max(self.timeout, self.timeout * min(chunk_count, 6)))
                     thread.join(generation_timeout)
                     if thread.is_alive():
