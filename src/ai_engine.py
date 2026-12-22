@@ -217,6 +217,16 @@ def _tidy(v):
     return t.strip()
 
 
+_SPOKEN_MATH_NOTATION = re.compile(
+    r"(?<![\\w])(?:[A-Za-z][A-Za-z0-9₀-₉]*|[0-9০-৯]+)\\s*(?:=|\\+|−|-|×|÷|\\*|/|\\^|→|⇌)\\s*(?:[A-Za-z][A-Za-z0-9₀-₉]*|[0-9০-৯]+|\\([^)]*\\))"
+)
+
+
+def _contains_raw_math_notation(text):
+    """Spoken fields must verbalize formulas instead of reading board notation literally."""
+    return bool(_SPOKEN_MATH_NOTATION.search(str(text or "")))
+
+
 # ---------------------------------------------------------------- teacher-checked source material
 
 _KNOWLEDGE_DIR = Path(__file__).resolve().parent.parent / "knowledge"
@@ -371,7 +381,8 @@ class AIEngine:
                 "addressed to one learner. Use varied transitions, gentle rhetorical questions, complete explanations, and "
                 "natural punctuation that creates short pauses. Never sound like a person reading a worksheet or a list. "
                 "Say mathematical notation in spoken Bengali words (for example, describe a superscript as বর্গ or ঘন); "
-                "do not put raw caret notation, LaTeX commands, or isolated symbol names into spoken text. "
+                "do not put raw formulas, board notation, caret powers, LaTeX commands, or isolated symbol names into any spoken field. "
+                "Keep formulas only in draw/sequence.write; say, pronounce, and explain must express them as natural Bengali words. "
                 "Use Bengali digits where natural. The draw content is only what is written on the board. "
                 "Output strictly valid JSON following the exact rules."
             )
@@ -381,8 +392,9 @@ class AIEngine:
                 "student's stated level and actual subject; do not assume a country, curriculum, grade, or exam board. "
                 "Explain clearly so beginners can understand. Write every say value in natural, expressive teacher speech addressed "
                 "to one learner. Use varied transitions, complete reasoning, and punctuation for short pauses; never read "
-                "a worksheet or list aloud. Verbalize mathematical notation in spoken words instead of raw caret notation, "
-                "LaTeX commands, or isolated symbol names. The draw content is only what is written on the board. "
+                "a worksheet or list aloud. Verbalize mathematical notation in spoken words instead of copying any raw "
+                "formula, board notation, caret notation, LaTeX command, or isolated symbol name into spoken fields. "
+                "Keep formulas only in draw/sequence.write. The draw content is only what is written on the board. "
                 "Output strictly valid JSON following the exact rules."
             )
 
@@ -418,8 +430,8 @@ STRICT RULES:
 2. "say" is a natural spoken introduction to this step (2-3 complete sentences, usually 20-45 words). Explicitly connect it to the previous step, say what we are doing now, and explain why this step is needed. Do not merely announce the topic or repeat the board formula.
 3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on the board". It may use "type": "math" for a KaTeX-compatible formula in "content". The board content is the exact text to be written. Use at most 3 short lines; never put a paragraph, a full spoken explanation, or the "say" sentence on the board.
    ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
-4. "sequence" is an ordered array of 1-8 meaningful, SMALL board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is one short consecutive unit (usually a term, a few words, one symbol, or one compact formula fragment), never a paragraph; it must be an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" must be a complete, natural spoken rendering of that exact written unit, not isolated letter/symbol reading; verbalize powers, operators, fractions, and units in the lesson language. Add a short conversational lead-in only where it helps the teaching flow. Never say raw caret notation, LaTeX commands, or punctuation names. "explain" must be 2-3 short spoken sentences (about 15-30 words total) that explain what the unit means, why this step is valid or needed, and how it connects to the previous result. Avoid generic repeated phrases. Each unit is taught in this order: write the unit, say its natural spoken form, explain its meaning and reasoning; only then move to the next unit. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
-5. TEACHER PACING AND REASONING: sound like a patient, encouraging teacher explaining to one learner, not a narrator reading a worksheet. The step-level "say" introduction must be 2-4 natural spoken sentences (roughly 25-45 words): connect this step to the previous result, tell the learner what we are about to do, and explain why it helps. Do not repeat the formula or the unit's full pronunciation in the introduction. Use varied transitions and natural sentence rhythm; add punctuation for brief pauses, not excessive filler. For every transformation, explain what changed, why it is valid, what it tells us, and why the next step follows. Never skip an algebraic or logical bridge. The board remains concise; the voice supplies the full reasoning.
+4. "sequence" is an ordered array of 1-8 meaningful, SMALL board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is one short consecutive unit (usually a term, a few words, one symbol, or one compact formula fragment), never a paragraph; it must be an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" must be a complete, natural spoken rendering of that exact written unit, not isolated letter/symbol reading; verbalize powers, operators, fractions, and units in the lesson language. Add a short conversational lead-in only where it helps the teaching flow. Never copy raw formula strings, caret notation, LaTeX commands, or punctuation names into spoken fields. "explain" must be 2-3 short spoken sentences (about 15-30 words total) that explain what the unit means, why this step is valid or needed, and how it connects to the previous result. Avoid generic repeated phrases. Each unit is taught in this order: write the unit, say its natural spoken form, explain its meaning and reasoning; only then move to the next unit. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
+5. TEACHER PACING AND REASONING: sound like a patient, encouraging teacher explaining to one learner, not a narrator reading a worksheet. The step-level "say" introduction must be 2-4 natural spoken sentences (roughly 25-45 words): connect this step to the previous result, tell the learner what we are about to do, and explain why it helps. Do not repeat or copy the formula in board notation into the introduction; say its meaning in natural words instead. Use varied transitions and natural sentence rhythm; add punctuation for brief pauses, not excessive filler. For every transformation, explain what changed, why it is valid, what it tells us, and why the next step follows. Never skip an algebraic or logical bridge. The board remains concise; the voice supplies the full reasoning.
 6. Language of "say", "pronounce", and "explain": {voice_lang}.
 7. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
    invent a date, name, value or example data to sound complete. If you are unsure of a detail, leave it out and
@@ -495,7 +507,7 @@ Return strictly valid JSON matching this schema:
             raw_draw = raw_step.get("draw")
             if isinstance(raw_draw, str):
                 raw_draw = {"type": "text", "content": raw_draw}
-            if not say or not isinstance(raw_draw, dict):
+            if not say or _contains_raw_math_notation(say) or not isinstance(raw_draw, dict):
                 continue
             draw = dict(raw_draw)
             kind = str(draw.get("type") or "text").strip().lower()
@@ -542,7 +554,10 @@ Return strictly valid JSON matching this schema:
                     sequence = []
                     break
                 sequence.append({"write": write, "pronounce": pronounce, "explain": explain})
-            if not sequence:
+            if not sequence or any(
+                _contains_raw_math_notation(unit[field])
+                for unit in sequence for field in ("pronounce", "explain")
+            ):
                 continue
             expected_board = " ".join(content.split())
             actual_board = " ".join(" ".join(item["write"] for item in sequence).split())
@@ -724,9 +739,9 @@ Return strictly valid JSON matching this schema:
                                 "Regenerate the complete lesson from scratch as valid JSON. Do not explain the error. "
                                 "Return at least 3 and no more than 14 steps. Every step must contain say, draw, and sequence. "
                                 "Each sequence item must contain non-empty write, pronounce, and explain strings. "
-                                "The say introduction must contain 2-4 natural teacher-style sentences. "
+                                "The say introduction must contain 2-4 natural teacher-style sentences and must never copy raw board formulas. "
                                 "Explain must contain 2-3 short spoken sentences with the reason and connection to the previous result. "
-                                "Pronounce must verbalize mathematical notation naturally; never read raw caret notation or LaTeX aloud. "
+                                "Pronounce and explain must verbalize mathematical notation naturally; never read raw formulas, caret notation, or LaTeX aloud. "
                                 "Joining sequence.write values with single spaces must reproduce draw.content exactly after whitespace normalization. "
                                 "Use one small teachable idea per step and explain why every transformation is valid."
                             )
