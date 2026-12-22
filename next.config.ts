@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  experimental: { cpus: 1 },
   // Keep the existing Vercel variable name. This value is a Supabase
   // publishable key (safe for browser use), not a secret/service-role key.
   // Next.js substitutes this public build-time value into the client bundle.
