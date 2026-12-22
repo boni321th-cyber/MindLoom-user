@@ -654,10 +654,12 @@ Return strictly valid JSON matching this schema:
                 print(f"[AIEngine response attempt {model_name} failed]: {exc}")
         return {"ok": False, "error": "এই কাজের জন্য নির্ভরযোগ্য উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।"}
 
-    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False) -> dict:
+    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False, model_token_budgets: dict | None = None, blocked_models=None, stop_on_daily_quota: bool = False) -> dict:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
         attempts = []
+        model_token_budgets = model_token_budgets if isinstance(model_token_budgets, dict) else {}
+        blocked_models = set(blocked_models or ())
         if level not in _STEP_RANGE:
             level = "beginner"
         if not topic:
@@ -669,8 +671,14 @@ Return strictly valid JSON matching this schema:
         # 1. Groq AI Generation
         if self.client:
             system, prompt = self._build_prompt(subject, topic, voice_lang, level, reference, intent, engine_context)
-            budget = _TOKEN_BUDGET[level]
             for model_name in self.models:
+                if model_name in blocked_models:
+                    attempts.append({"model": model_name, "status": "skipped", "reason": "model_quota_blocked"})
+                    continue
+                budget = model_token_budgets.get(model_name, _TOKEN_BUDGET[level])
+                if not isinstance(budget, int) or budget < 256 or budget > 8192:
+                    attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_model_token_budget"})
+                    continue
                 try:
                     response = self.client.chat.completions.create(
                         model=model_name,
@@ -716,8 +724,34 @@ Return strictly valid JSON matching this schema:
                         lesson["_generation_attempts"] = attempts
                     return lesson
                 except Exception as e:
-                    attempts.append({"model": model_name, "status": "error", "reason": type(e).__name__})
-                    print(f"[AIEngine Groq Attempt with {model_name} failed]: {e}")
+                    response_error = getattr(e, "response", None)
+                    status_code = getattr(e, "status_code", None) or getattr(response_error, "status_code", None)
+                    headers = getattr(response_error, "headers", None) or getattr(e, "headers", None) or {}
+                    try:
+                        retry_after = float(headers.get("retry-after")) if headers.get("retry-after") is not None else None
+                    except (TypeError, ValueError):
+                        retry_after = None
+                    error_text = str(e).lower()
+                    if status_code == 429 and any(term in error_text for term in ("tokens per day", "token per day", "tpd", "daily token")):
+                        category, quota_scope = "daily_quota_exhausted", "daily"
+                    elif status_code == 429 and any(term in error_text for term in ("tokens per minute", "token per minute", "otpm", "tpm")):
+                        category, quota_scope = "minute_token_limit", "minute"
+                    elif status_code == 429:
+                        category, quota_scope = "rate_limit", "unknown"
+                    elif status_code in (400, 401, 403, 404, 422):
+                        category, quota_scope = "request_rejected", "request"
+                    else:
+                        category, quota_scope = "provider_error", "unknown"
+                    attempt = {"model": model_name, "status": "error", "reason": category,
+                               "quota_scope": quota_scope}
+                    if isinstance(status_code, int):
+                        attempt["http_status"] = status_code
+                    if retry_after is not None and retry_after >= 0:
+                        attempt["retry_after_seconds"] = retry_after
+                    attempts.append(attempt)
+                    print(f"[AIEngine Groq Attempt with {model_name} failed]: {category}")
+                    if stop_on_daily_quota and category == "daily_quota_exhausted":
+                        break
                     continue
 
         # A model/provider failure is a failed generation, never a synthetic lesson.
