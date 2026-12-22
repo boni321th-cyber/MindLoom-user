@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 
 def classify_provider_error(exc: Exception) -> dict:
@@ -15,6 +16,29 @@ def classify_provider_error(exc: Exception) -> dict:
     except (TypeError, ValueError):
         retry_after = None
     message = str(exc).lower()
+    # Groq/OpenAI-compatible exceptions expose a structured error body. Keep only
+    # bounded diagnostic fields so production logs reveal the rejection cause
+    # without recording prompts, credentials, or arbitrary response payloads.
+    error_body = getattr(exc, "body", None)
+    if not isinstance(error_body, dict):
+        try:
+            error_body = response.json() if response is not None else {}
+        except Exception:
+            error_body = {}
+    if not isinstance(error_body, dict):
+        error_body = {}
+    provider_error = error_body.get("error", error_body)
+    if not isinstance(provider_error, dict):
+        provider_error = {}
+    diagnostic = {}
+    for field in ("code", "type", "param"):
+        value = provider_error.get(field)
+        if isinstance(value, str) and value.strip():
+            diagnostic["provider_" + field] = re.sub(r"[^A-Za-z0-9_.:/-]", "_", value.strip())[:120]
+    provider_message = provider_error.get("message")
+    if isinstance(provider_message, str) and provider_message.strip():
+        safe_message = re.sub(r"(?i)(gsk_[A-Za-z0-9_-]+|sk-[A-Za-z0-9_-]+)", "[REDACTED]", provider_message)
+        diagnostic["provider_message"] = safe_message[:240]
     if status == 429 and any(term in message for term in ("tokens per day", "token per day", "tpd", "daily token")):
         category, scope = "daily_quota_exhausted", "daily"
     elif status == 429 and any(term in message for term in ("tokens per minute", "token per minute", "otpm", "tpm")):
@@ -30,6 +54,7 @@ def classify_provider_error(exc: Exception) -> dict:
         "quota_scope": scope,
         "http_status": status if isinstance(status, int) else None,
         "retry_after_seconds": retry_after if retry_after is not None and retry_after >= 0 else None,
+        **diagnostic,
     }
 
 
