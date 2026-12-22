@@ -126,7 +126,7 @@ class VoiceEngine:
     @staticmethod
     def _piper_sentence_boundaries(voice,text,alignments,sample_rate,source_offset,time_offset):
         """Map Piper's phoneme sample alignments to source words without timing by character count."""
-        tokens=list(re.finditer(r"\\S+",text,flags=re.UNICODE))
+        tokens=list(re.finditer(r"\S+",text,flags=re.UNICODE))
         rows=[]; sample_cursor=0
         for item in alignments or []:
             phoneme=str(getattr(item,"phoneme","") or "")

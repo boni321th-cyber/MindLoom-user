@@ -716,7 +716,7 @@ Return strictly valid JSON matching this schema:
                             retry_budget = min(8192, max(budget, int(budget * 1.25)))
                             retry_prompt = (
                                 prompt
-                                + "\\n\\nCORRECTION REQUIRED: Your previous response did not pass MindLoom's lesson validator. "
+                                + "\n\nCORRECTION REQUIRED: Your previous response did not pass MindLoom's lesson validator. "
                                 "Regenerate the complete lesson from scratch as valid JSON. Do not explain the error. "
                                 "Return at least 3 and no more than 14 steps. Every step must contain say, draw, and sequence. "
                                 "Each sequence item must contain non-empty write, pronounce, and explain strings. "
