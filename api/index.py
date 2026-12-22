@@ -373,9 +373,21 @@ async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
         ip = client_ip(request.headers.get("x-forwarded-for"), peer)
         bucket = guest_bucket("voice:" + ip)
     await run_in_threadpool(_enforce_rate_limits, bucket, voice_limits(bool(user)), _VOICE_LIMIT_MESSAGES)
-    generated = await run_in_threadpool(_voice_engine().generate_voice_with_alignment, payload.text, payload.language)
+    voice_engine = _voice_engine()
+    generated = await run_in_threadpool(voice_engine.generate_voice_with_alignment, payload.text, payload.language)
     if not generated:
-        raise HTTPException(status_code=503, detail="এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।")
+        failure_code = getattr(voice_engine, "last_error_code", None) or "voice_provider_unavailable"
+        safe_messages = {
+            "voice_not_found": "প্রধান বাংলা কণ্ঠটি পাওয়া যায়নি এবং বিকল্প কণ্ঠও কাজ করেনি। কিছুক্ষণ পরে আবার চেষ্টা করো।",
+            "voice_dependency_unavailable": "সার্ভারে ভয়েস তৈরির প্রয়োজনীয় প্যাকেজ পাওয়া যাচ্ছে না।",
+            "voice_generation_timeout": "ভয়েস তৈরি করতে বেশি সময় লাগছে। একটু পরে আবার চেষ্টা করো।",
+            "voice_alignment_unavailable": "কণ্ঠ তৈরি হয়েছে, কিন্তু শব্দের সময় নির্ভুলভাবে পাওয়া যায়নি। আবার চেষ্টা করো।",
+            "voice_provider_unavailable": "বাহ্যিক ভয়েস সেবা এই মুহূর্তে সাড়া দিচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
+        }
+        print(f"[MindLoom voice] synthesis failed: {failure_code}")
+        raise HTTPException(status_code=503, detail=safe_messages.get(
+            failure_code, safe_messages["voice_provider_unavailable"]
+        ))
     audio_path, boundaries, alignment_complete = generated
     try:
         audio_bytes = audio_path.read_bytes()
