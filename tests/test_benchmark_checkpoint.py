@@ -3,10 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmark_checkpoint import (
-    atomic_write_json, case_id, classify_provider_error, load_checkpoint,
-    model_token_budgets, reusable_cases,
-)
+from benchmark_checkpoint import atomic_write_json, case_id, load_checkpoint, reusable_cases
+from src.ai_provider_policy import classify_provider_error, model_token_budgets
 
 
 class FakeResponse:
