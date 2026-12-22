@@ -220,12 +220,16 @@ def _tidy(v):
 _SPOKEN_MATH_NOTATION = re.compile(
     r"(?<![\w])(?:[A-Za-z][A-Za-z0-9₀-₉]*|[0-9০-৯]+)\s*(?:=|\+|−|-|×|÷|\*|/|\^|→|⇌)\s*(?:[A-Za-z][A-Za-z0-9₀-₉]*|[0-9০-৯]+|\([^)]*\))"
 )
+_SPOKEN_LATIN_VARIABLE = re.compile(r"(?<![A-Za-z])[xyz](?![A-Za-z])", re.IGNORECASE)
 
 
 def _contains_raw_math_notation(text):
-    """Spoken fields must verbalize formulas instead of reading board notation literally."""
-    return bool(_SPOKEN_MATH_NOTATION.search(str(text or "")))
-
+    """Spoken fields must verbalize formulas and variable names instead of reading board notation literally."""
+    value = str(text or "")
+    has_bengali = bool(re.search(r"[\u0980-\u09FF]", value))
+    return bool(_SPOKEN_MATH_NOTATION.search(value) or (
+        has_bengali and _SPOKEN_LATIN_VARIABLE.search(value)
+    ))
 
 # ---------------------------------------------------------------- teacher-checked source material
 
@@ -383,6 +387,7 @@ class AIEngine:
                 "Say mathematical notation in spoken Bengali words (for example, describe a superscript as বর্গ or ঘন); "
                 "do not put raw formulas, board notation, caret powers, LaTeX commands, or isolated symbol names into any spoken field. "
                 "Keep formulas only in draw/sequence.write; say, pronounce, and explain must express them as natural Bengali words. "
+                "Never insert Latin variable letters such as x, y, or z into a Bengali sentence; say এক্স/ওয়াই/জেড or describe the unknown quantity in words. "
                 "Use Bengali digits where natural. The draw content is only what is written on the board. "
                 "Output strictly valid JSON following the exact rules."
             )
