@@ -87,3 +87,41 @@ test("legacy lesson without sequence stays readable without inventing write unit
   assert.equal(timeline.text, "Legacy narration");
   assert.equal(timeline.segments[0].write, null);
 });
+
+test("Bengali captions never reveal a partial grapheme or matra", () => {
+  const timeline = buildTeachingTimeline([{ say: "কি" }]);
+  const segment = timeline.segments[0];
+  const indexed = indexTeachingBoundaries([segment], [{
+    text: "ক", start: 0.1, end: 0.2,
+    source_start: segment.start, source_end: segment.start + 1,
+  }])[0];
+  assert.equal(revealSegmentText(indexed, 0.15), "");
+  const complete = indexTeachingBoundaries([segment], [{
+    text: "কি", start: 0.1, end: 0.2,
+    source_start: segment.start, source_end: segment.end,
+  }])[0];
+  assert.equal(revealSegmentText(complete, 0.15), "কি");
+});
+
+test("board writing reveals Bengali grapheme clusters against real word-boundary duration", () => {
+  const timeline = buildTeachingTimeline([{
+    say: "শব্দটি লিখি।",
+    sequence: [{ write: "লিখন", pronounce: "লিখন", explain: "এটি লেখা।" }],
+  }]);
+  const segment = timeline.segments[0];
+  const indexed = indexTeachingBoundaries([segment], [{
+    text: "লিখন", start: 0.5, end: 1.1,
+    source_start: segment.start, source_end: segment.end,
+  }]);
+  assert.deepEqual(revealedWriteUnits(indexed, 0.4, 0), []);
+  assert.equal(Array.from(revealedWriteUnits(indexed, 0.7, 0)[0]).length, 2);
+  assert.equal(revealedWriteUnits(indexed, 1.1, 0)[0], "লিখন");
+});
+
+test("board writing does not invent progress when provider timing is absent", () => {
+  const timeline = buildTeachingTimeline([{
+    say: "Write it.", sequence: [{ write: "x + 1", pronounce: "এক্স যোগ এক", explain: "যোগ করি।" }],
+  }]);
+  const indexed = indexTeachingBoundaries(timeline.segments, []);
+  assert.deepEqual(revealedWriteUnits(indexed, 10, 0), []);
+});
