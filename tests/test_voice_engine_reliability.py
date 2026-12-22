@@ -105,6 +105,18 @@ class VoiceEngineTests(unittest.TestCase):
             "PIPER_MAX_TEXT_CHARS": "200",
             "PIPER_CHUNK_CHARS": "250",
         }), patch.object(self.engine, "_generate_piper_with_alignment",
+                         side_effect=fake_piper_chunk):
+            try:
+                self.engine._generate_chunked_piper_with_alignment(
+                    long_text, Path(self.temp.name) / "direct-merged.mp3"
+                )
+            except Exception as exc:
+                self.fail(f"chunked Piper helper failed: {type(exc).__name__}: {exc}")
+
+        with patch.dict("os.environ", {
+            "PIPER_MAX_TEXT_CHARS": "200",
+            "PIPER_CHUNK_CHARS": "250",
+        }), patch.object(self.engine, "_generate_piper_with_alignment",
                          side_effect=fake_piper_chunk) as piper, \
              patch.object(self.engine, "_generate_with_alignment") as edge:
             generated = self.engine.generate_voice_with_alignment(long_text, "bengali")
