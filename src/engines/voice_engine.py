@@ -149,7 +149,7 @@ class VoiceEngine:
             if not phonemes:
                 continue
             found=None
-            for index in range(cursor,max(cursor,len(rows)-len(phonemes)+1)):
+            for index in range(cursor,len(rows)-len(phonemes)+1):
                 if [row[0] for row in rows[index:index+len(phonemes)]]==phonemes:
                     found=index
                     break

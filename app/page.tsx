@@ -427,7 +427,7 @@ export default function Home() {
       : <pre>{source}</pre>;
     if (sequence.length) {
       return <>
-        <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>
+        <div className="board-writing" aria-live="polite">{visibleUnits.length ? visibleUnits.map((unit, index) => <span key={index}>{unit} </span>) : <span className="board-writing-placeholder">শিক্ষকের ব্যাখ্যার সঙ্গে সঙ্গে লেখা এখানে আসবে…</span>}</div>
         {renderedSource}
       </>;
     }
