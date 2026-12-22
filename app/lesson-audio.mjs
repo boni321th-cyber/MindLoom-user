@@ -9,7 +9,7 @@ const SUPERSCRIPT_CHARACTERS = {
 /** Render plain-text powers as typographic superscripts without changing speech text. */
 export function formatBoardNotation(value) {
   return String(value ?? "").replace(
-    /(\([^()]+\)|[A-Za-zΑ-Ωα-ω0-9])\^(?:\{([^{}]+)\}|([A-Za-z0-9+=()-]+))/gu,
+    /(\([^()]+\)|[A-Za-zΑ-Ωα-ω0-9])\^(?:\{([^{}]+)\}|(-?\d+|[A-Za-z]))/gu,
     (match, base, bracedExponent, plainExponent) => {
       const exponent = bracedExponent ?? plainExponent ?? "";
       const superscript = [...exponent].map((character) => SUPERSCRIPT_CHARACTERS[character]);
