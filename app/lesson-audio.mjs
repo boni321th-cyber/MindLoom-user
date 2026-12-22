@@ -118,7 +118,7 @@ export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
     const charCount = progress >= 1
       ? segment.write.length
       : Math.min(segment.write.length, Math.max(1, Math.ceil(segment.write.length * progress)));
-    const partial = segment.write.slice(0, charCount);
+    const partial = segment.write.slice(0, charCount).trimEnd();
     const units = byStep.get(segment.stepIndex) || [];
     units[segment.unitIndex] = partial;
     byStep.set(segment.stepIndex, units);
