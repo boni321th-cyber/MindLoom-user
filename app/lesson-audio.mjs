@@ -78,13 +78,57 @@ export function revealSegmentText(segment, currentTime, leadSeconds = 0) {
   return segment.text.slice(0, Math.max(0, end - segment.start)).trimEnd();
 }
 
-export function revealedWriteUnits(segments, currentTime, stepIndex, leadSeconds = 0) {
-  const visible = [];
+export function estimateTeachingBoundaries(segments, duration) {
+  if (!Number.isFinite(duration) || duration <= 0) return segments;
+  const weights = segments.map((segment) => Math.max(1, segment.text.length));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  let elapsed = 0;
+  return segments.map((segment, index) => {
+    const segmentDuration = duration * weights[index] / total;
+    const segmentStart = elapsed;
+    elapsed += segmentDuration;
+    const boundaries = [...segment.text.matchAll(/\\S+/gu)].map((match) => {
+      const offset = match.index ?? 0;
+      const endOffset = offset + match[0].length;
+      return {
+        text: match[0],
+        start: segmentStart + segmentDuration * offset / Math.max(1, segment.text.length),
+        end: segmentStart + segmentDuration * endOffset / Math.max(1, segment.text.length),
+        source_start: segment.start + offset,
+        source_end: segment.start + endOffset,
+      };
+    });
+    return { ...segment, startTime: segmentStart, boundaries };
+  });
+}
+
+export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
+  const byStep = new Map();
   for (const segment of segments) {
-    if (segment.startTime !== null && segment.startTime > currentTime + leadSeconds) break;
-    if (segment.kind === "pronounce" && segment.stepIndex === stepIndex && segment.write) {
-      if (segment.startTime !== null) visible.push(segment.write);
-    }
+    if (segment.kind !== "pronounce" || !segment.write || segment.startTime === null) continue;
+    if (segment.startTime > currentTime + leadSeconds) break;
+    const boundaries = segment.boundaries.filter((item) =>
+      Number.isFinite(item.start) && Number.isFinite(item.end) && item.end >= item.start
+    );
+    if (!boundaries.length) continue;
+    const firstStart = Math.min(...boundaries.map((item) => item.start));
+    const lastEnd = Math.max(...boundaries.map((item) => item.end));
+    const duration = Math.max(0.12, lastEnd - firstStart);
+    const progress = Math.max(0, Math.min(1, (currentTime + leadSeconds - firstStart) / duration));
+    const charCount = progress >= 1
+      ? segment.write.length
+      : Math.min(segment.write.length, Math.max(1, Math.ceil(segment.write.length * progress)));
+    const partial = segment.write.slice(0, charCount);
+    const units = byStep.get(segment.stepIndex) || [];
+    units[segment.unitIndex] = partial;
+    byStep.set(segment.stepIndex, units);
   }
-  return visible;
+  return [...byStep.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([stepIndex, units]) => ({ stepIndex, units: units.filter((unit) => typeof unit === "string" && unit.length > 0) }));
+}
+
+export function revealedWriteUnits(segments, currentTime, stepIndex, leadSeconds = 0) {
+  return revealedBoardByStep(segments, currentTime, leadSeconds)
+    .find((item) => item.stepIndex === stepIndex)?.units ?? [];
 }
