@@ -112,6 +112,21 @@ export function estimateTeachingBoundaries(segments, duration) {
   });
 }
 
+/** Keep exact provider word timings where available and estimate only unmatched words. */
+export function mergeTeachingBoundaries(segments, boundaries, duration) {
+  const estimated = estimateTeachingBoundaries(segments, duration);
+  const exact = indexTeachingBoundaries(segments, Array.isArray(boundaries) ? boundaries : []);
+  return estimated.map((segment, index) => {
+    const exactBySpan = new Map(
+      exact[index].boundaries.map((item) => [`${item.source_start}:${item.source_end}`, item]),
+    );
+    const merged = segment.boundaries.map((item) =>
+      exactBySpan.get(`${item.source_start}:${item.source_end}`) ?? item,
+    );
+    return { ...segment, boundaries: merged };
+  });
+}
+
 export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
   const byStep = new Map();
   for (const segment of segments) {

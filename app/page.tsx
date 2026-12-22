@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, indexTeachingBoundaries, isDuplicateBoardSource, revealSegmentText, revealedBoardByStep } from "./lesson-audio.mjs";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, indexTeachingBoundaries, isDuplicateBoardSource, mergeTeachingBoundaries, revealSegmentText, revealedBoardByStep } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
@@ -98,6 +98,7 @@ export default function Home() {
   const [audioReady, setAudioReady] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
   const [captionsEnabled, setCaptionsEnabled] = useState(true);
+  const [alignmentNotice, setAlignmentNotice] = useState("");
   const [boardOptionsOpen, setBoardOptionsOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
@@ -223,7 +224,7 @@ export default function Home() {
       activeStepRef.current = 0;
       audio.onloadedmetadata = () => {
         if (!alignmentCompleteRef.current && audio && Number.isFinite(audio.duration) && audio.duration > 0) {
-          segmentsRef.current = estimateTeachingBoundaries(timeline.segments, audio.duration);
+          segmentsRef.current = mergeTeachingBoundaries(timeline.segments, wordBoundariesRef.current, audio.duration);
         }
       };
       audio.onplay = () => {
@@ -247,7 +248,7 @@ export default function Home() {
         if (!cancelled) { setError("অডিও চালানো যায়নি। আবার চেষ্টা করো।"); setPlaying(false); setPaused(false); }
       };
       setAudioReady(true); setAudioLoading(false);
-      setError(data.alignment_complete ? "" : "শব্দের নির্ভুল সময় পাওয়া যায়নি; অডিওর মোট দৈর্ঘ্য ধরে বোর্ডের লেখা আনুমানিকভাবে মেলানো হবে।");
+      setAlignmentNotice(data.alignment_complete ? "" : "কিছু শব্দের সময় পাওয়া যায়নি; পাওয়া সময়গুলো রেখে বাকিগুলো বাক্যভিত্তিকভাবে মেলানো হচ্ছে।");
     };
     prepare().catch((error) => {
       if (cancelled || error?.name === "AbortError") return;
@@ -306,7 +307,7 @@ export default function Home() {
     // Guest lessons are public and are not attached to a student profile.
     audioRef.current?.pause();
     setChatOpen(false);
-    setBusy(true); setError(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false); setRevealedSay(""); setAudioReady(false); setAudioLoading(false);
+    setBusy(true); setError(""); setAlignmentNotice(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false); setRevealedSay(""); setAudioReady(false); setAudioLoading(false);
     setQuiz([]); setFeedback(null);
     try {
       const token = session?.access_token;
@@ -532,7 +533,17 @@ export default function Home() {
         <div className="board-options">
           <button type="button" className="board-options-trigger" onClick={() => setBoardOptionsOpen((open) => !open)}
             aria-label="বোর্ডের সেটিংস" aria-expanded={boardOptionsOpen} aria-haspopup="true" title="বোর্ডের সেটিংস">⋮</button>
-          {boardOptionsOpen && <div className="board-options-menu">
+          {boardOptionsOpen && <div className="board-options-menu" role="menu" aria-label="পাঠ ও বোর্ডের নিয়ন্ত্রণ">
+            <button type="button" className="board-option-action primary" role="menuitem" onClick={() => { togglePlayback(); setBoardOptionsOpen(false); }} disabled={!audioReady}>
+              {playing ? paused ? "চালিয়ে যাও" : "বিরতি" : "চালিয়ে যাও"}
+            </button>
+            <button type="button" className="board-option-action" role="menuitem" onClick={() => { stopPlayback(); setBoardOptionsOpen(false); }} disabled={!audioReady}>বন্ধ</button>
+            <button type="button" className="board-option-action" role="menuitem" disabled={step === 0} onClick={() => { changeStep(Math.max(0, step - 1)); setBoardOptionsOpen(false); }}>আগের ধাপ</button>
+            <button type="button" className="board-option-action" role="menuitem" disabled={step >= total - 1} onClick={() => { changeStep(Math.min(total - 1, step + 1)); setBoardOptionsOpen(false); }}>পরের ধাপ</button>
+            <button type="button" className="board-option-action" role="menuitem" onClick={() => { askAboutCurrentStep(); setBoardOptionsOpen(false); }}>এই অংশ বুঝিনি</button>
+            {lesson?.session?.status !== "completed" && lesson?.session && <button type="button" className="board-option-action" role="menuitem" onClick={() => { void complete(); setBoardOptionsOpen(false); }}>পাঠ সম্পন্ন</button>}
+            {lesson?.session && session && <button type="button" className="board-option-action" role="menuitem" disabled={quizBusy} onClick={() => { void generateQuiz(); setBoardOptionsOpen(false); }}>{quizBusy ? "অনুশীলনী তৈরি হচ্ছে…" : "অনুশীলনী"}</button>}
+            <div className="board-option-separator" />
             <label className="board-option-row">কথা ও লেখার গতি
               <select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
                 <option value={0.75}>ধীর</option><option value={1}>স্বাভাবিক</option>
@@ -547,6 +558,7 @@ export default function Home() {
         {lesson?.lesson && current && (
           <div className="board-content">
             <div className="chalkboard" aria-live="polite">
+              <div className="board-step-indicator">ধাপ {step + 1} / {total}</div>
               {steps.slice(0, step + 1).map((boardStep, index) => {
                 const visible = revealedBoardUnits.find((item) => item.stepIndex === index)?.units ?? [];
                 return <article className={`board-line${index === step ? " active-line" : ""}`} key={index}>
@@ -563,17 +575,7 @@ export default function Home() {
             <div className="board-controls">
               {error && <p className="inline-error" role="alert">{error}</p>}
               {audioLoading && <span className="subtle" role="status">শিক্ষকের কণ্ঠ ও শব্দের সময় প্রস্তুত হচ্ছে…</span>}
-              <div className="playback-controls">
-                <button className="control-button play-control" onClick={togglePlayback} disabled={!audioReady}>{audioLoading ? "ভয়েস প্রস্তুত হচ্ছে…" : !audioReady ? "ভয়েস প্রস্তুত নয়" : playing ? paused ? "চালিয়ে যাও" : "বিরতি" : step >= total - 1 ? "আবার চালাও" : "শুরু করো"}</button>
-                <button className="control-button" onClick={stopPlayback} disabled={!audioReady}>বন্ধ</button>
-                <button className="control-button" disabled={step === 0} onClick={() => changeStep(Math.max(0, step - 1))}>আগের ধাপ</button>
-                <button className="control-button" disabled={step >= total - 1} onClick={() => changeStep(Math.min(total - 1, step + 1))}>পরের ধাপ</button>
-                <button className="control-button" onClick={askAboutCurrentStep}>এই অংশ বুঝিনি</button>
-              </div>
-              <div className="lesson-actions">
-                {lesson.session?.status !== "completed" && lesson.session && <button className="control-button finish-control" onClick={() => void complete()}>পাঠ সম্পন্ন</button>}
-                {lesson.session && session && <button className="control-button" disabled={quizBusy} onClick={() => void generateQuiz()}>{quizBusy ? "তৈরি হচ্ছে…" : "অনুশীলনী"}</button>}
-              </div>
+              {alignmentNotice && <span className="subtle" role="status">{alignmentNotice}</span>}
             </div>
             {quiz.length > 0 && <section className="quiz-panel">
               <div className="section-heading"><strong>পাঠভিত্তিক অনুশীলন</strong><span>{quizIndex < quiz.length ? `প্রশ্ন ${quizIndex + 1}/${quiz.length}` : "সম্পন্ন"} · সঠিক {quizScore}</span></div>

@@ -19,6 +19,7 @@ export function activeSegmentAtTime(segments: LessonTimelineSegment[], currentTi
 export function revealSegmentText(segment: LessonTimelineSegment, currentTime: number, leadSeconds?: number): string;
 export type RevealedBoardStep = { stepIndex: number; units: string[] };
 export function estimateTeachingBoundaries(segments: LessonTimelineSegment[], duration: number): LessonTimelineSegment[];
+export function mergeTeachingBoundaries(segments: LessonTimelineSegment[], boundaries: LessonWordBoundary[], duration: number): LessonTimelineSegment[];
 export function revealedBoardByStep(segments: LessonTimelineSegment[], currentTime: number, leadSeconds?: number): RevealedBoardStep[];
 export function revealedWriteUnits(segments: LessonTimelineSegment[], currentTime: number, stepIndex: number, leadSeconds?: number): string[];
 export function isDuplicateBoardSource(sequence: Array<{ write?: string }>, source: string): boolean;

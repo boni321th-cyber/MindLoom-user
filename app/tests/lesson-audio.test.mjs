@@ -6,6 +6,7 @@ import {
   buildTeachingTimeline,
   estimateTeachingBoundaries,
   indexTeachingBoundaries,
+  mergeTeachingBoundaries,
   revealSegmentText,
   revealedBoardByStep,
   revealedWriteUnits,
@@ -122,4 +123,24 @@ test("does not render a draw expression again when the sequence already writes i
   assert.equal(isDuplicateBoardSource(sequence, "z = x + iy |z| = √(x² + y²)"), true);
   assert.equal(isDuplicateBoardSource(sequence, "x² + y² = 4"), false);
   assert.equal(isDuplicateBoardSource([], "z = x + iy"), false);
+});
+
+
+test("partial provider alignment keeps exact word times and estimates only missing words", () => {
+  const timeline = buildTeachingTimeline(lesson);
+  const target = timeline.segments[1];
+  const firstWord = target.text.match(/\\S+/u)[0];
+  const exactStart = 1.25;
+  const partial = mergeTeachingBoundaries(timeline.segments, [{
+    text: firstWord,
+    start: exactStart,
+    end: exactStart + 0.2,
+    source_start: target.start,
+    source_end: target.start + firstWord.length,
+  }], 12);
+  const mergedTarget = partial[1];
+  assert.equal(mergedTarget.boundaries[0].start, exactStart);
+  assert.ok(mergedTarget.boundaries.length > 1);
+  assert.ok(mergedTarget.boundaries.slice(1).every((item) => Number.isFinite(item.start)));
+  assert.ok(partial.every((segment) => Number.isFinite(segment.startTime)));
 });
