@@ -87,16 +87,22 @@ test('complete lesson playback reveals captions and cumulative board writing in 
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(lesson) });
   });
   let voiceRequestSeen = false;
-  await page.route('**/api/lesson/voice', async (route) => {
+  let narrationText = '';
+  await page.route('**/api/lesson/voice/jobs', async (route) => {
     voiceRequestSeen = true;
-    const request = route.request().postDataJSON() as { text: string };
+    narrationText = (route.request().postDataJSON() as { text: string }).text;
     await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
+      status: 202, contentType: 'application/json',
+      body: JSON.stringify({ ok: true, job_id: 'c3a1e24b-5d1e-4e2a-9f5b-5f1a4f7b2a11', status: 'queued' }),
+    });
+  });
+  await page.route('**/api/lesson/voice/jobs/*', async (route) => {
+    await route.fulfill({
+      status: 200, contentType: 'application/json',
       body: JSON.stringify({
         ok: true, audio_base64: 'UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=',
         audio_mime: 'audio/wav', voice_provider: 'piper', voice_model: 'bn_BD-google-medium',
-        alignment_complete: true, word_boundaries: boundariesFor(request.text),
+        alignment_complete: true, word_boundaries: boundariesFor(narrationText),
       }),
     });
   });
