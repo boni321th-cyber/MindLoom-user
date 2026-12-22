@@ -222,7 +222,7 @@ export default function Home() {
         : timeline.segments;
       activeStepRef.current = 0;
       audio.onloadedmetadata = () => {
-        if (!alignmentCompleteRef.current && Number.isFinite(audio?.duration) && audio.duration > 0) {
+        if (!alignmentCompleteRef.current && audio && Number.isFinite(audio.duration) && audio.duration > 0) {
           segmentsRef.current = estimateTeachingBoundaries(timeline.segments, audio.duration);
         }
       };
