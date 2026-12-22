@@ -8,6 +8,29 @@ from fastapi.testclient import TestClient
 from api import index
 
 
+def fake_voice_job_store():
+    rows = {}
+
+    def request(path, token, *, method="GET", body=None, service=False, prefer=None):
+        if method == "DELETE":
+            return None, None
+        if method == "POST":
+            row = dict(body or {})
+            rows[row["id"]] = row
+            return None, None
+        if method == "PATCH":
+            job_id = path.split("id=eq.", 1)[1].split("&", 1)[0]
+            rows.setdefault(job_id, {}).update(body or {})
+            return None, None
+        if method == "GET":
+            job_id = path.split("id=eq.", 1)[1].split("&", 1)[0]
+            row = rows.get(job_id)
+            return ([dict(row)] if row else []), None
+        raise AssertionError(f"Unexpected voice job store method: {method}")
+
+    return request
+
+
 class VoiceJobApiTests(unittest.TestCase):
     def test_long_voice_request_returns_job_then_completed_audio(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -26,7 +49,9 @@ class VoiceJobApiTests(unittest.TestCase):
                     }], True
 
             client = TestClient(index.app)
-            with patch.object(index, "_enforce_rate_limits"), patch.object(index, "_voice_engine", return_value=Engine()):
+            with patch.object(index, "_enforce_rate_limits"), \
+                 patch.object(index, "_voice_engine", return_value=Engine()), \
+                 patch.object(index, "_sb_request", side_effect=fake_voice_job_store()):
                 queued = client.post("/api/lesson/voice/jobs", json={
                     "text": "বাংলা পাঠের বাক্য। " * 80, "language": "bengali",
                 })
@@ -49,7 +74,9 @@ class VoiceJobApiTests(unittest.TestCase):
                 return None
 
         client = TestClient(index.app)
-        with patch.object(index, "_enforce_rate_limits"), patch.object(index, "_voice_engine", return_value=Engine()):
+        with patch.object(index, "_enforce_rate_limits"), \
+             patch.object(index, "_voice_engine", return_value=Engine()), \
+             patch.object(index, "_sb_request", side_effect=fake_voice_job_store()):
             queued = client.post("/api/lesson/voice/jobs", json={
                 "text": "বাংলা পাঠের বাক্য। " * 80, "language": "bengali",
             })
@@ -61,7 +88,8 @@ class VoiceJobApiTests(unittest.TestCase):
 
     def test_unknown_voice_job_is_not_found(self):
         client = TestClient(index.app)
-        response = client.get("/api/lesson/voice/jobs/00000000-0000-0000-0000-000000000000")
+        with patch.object(index, "_sb_request", return_value=([], None)):
+            response = client.get("/api/lesson/voice/jobs/00000000-0000-0000-0000-000000000000")
         self.assertEqual(response.status_code, 404)
 
 
