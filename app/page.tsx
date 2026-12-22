@@ -410,7 +410,11 @@ export default function Home() {
   }
 
   function askAboutCurrentStep() {
-    const anchor = [activeWriteRef.current, activeSegmentTextRef.current || currentSay].filter(Boolean).join(" — ");
+    const manualUnit = currentSequence[manualUnitIndex];
+    const anchor = [
+      activeWriteRef.current || displayText(manualUnit?.write),
+      activeSegmentTextRef.current || displayText(manualUnit?.explain) || currentSay,
+    ].filter(Boolean).join(" — ");
     setQuestion(`এই অংশটি বুঝিনি:\n${anchor || currentSay || "এই ধাপটি"}\n\nআরও সহজভাবে, অন্য উদাহরণ দিয়ে বুঝিয়ে বলো।`);
     audioRef.current?.pause();
     setPlaying(false);
