@@ -24,7 +24,7 @@ const lesson = {
 
 function boundariesFor(text: string) {
   const result: Array<{ text: string; start: number; end: number; source_start: number; source_end: number }> = [];
-  const words = [...text.matchAll(/\\S+/gu)];
+  const words = [...text.matchAll(/\S+/gu)];
   words.forEach((match, index) => {
     const start = match.index ?? 0;
     result.push({
