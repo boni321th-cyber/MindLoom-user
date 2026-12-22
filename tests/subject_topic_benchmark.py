@@ -438,6 +438,10 @@ def main() -> int:
     expected_total = sum(len(questions) for questions in all_cases.values())
     checkpoint = load_checkpoint(args.resume_from)
     saved_valid = reusable_cases(checkpoint)
+    checkpoint["cases"] = checkpoint.get("cases", {})
+    for identifier, saved_case in saved_valid.items():
+        checkpoint["cases"][identifier] = saved_case
+    atomic_write_json(args.checkpoint, checkpoint)
     report = {
         "created_at": datetime.now(timezone.utc).isoformat(),
         "benchmark_version": "5.0",
