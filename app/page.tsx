@@ -416,8 +416,8 @@ export default function Home() {
   }
 
   function boardMarkup(item: LessonStep, visibleUnits: string[]) {
-    const expression = formatBoardNotation(displayText(item.draw?.expression));
-    const content = formatBoardNotation(displayText(item.draw?.content));
+    const expression = displayText(item.draw?.expression);
+    const content = displayText(item.draw?.content);
     const kind = String(item.draw?.type || "").toLowerCase();
     const sequence = Array.isArray(item.sequence) ? item.sequence : [];
     const source = kind === "graph" ? content : expression || content;
