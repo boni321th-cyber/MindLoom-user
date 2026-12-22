@@ -28,17 +28,16 @@ const lesson = [
   },
 ];
 
-test("timeline orders pronunciation then explanation for each written unit", () => {
+test("timeline uses a step introduction and complete conversational sentence per board unit", () => {
   const timeline = buildTeachingTimeline(lesson);
   assert.deepEqual(timeline.segments.map((item) => [item.kind, item.write]), [
-    ["pronounce", "x"], ["explain", null],
-    ["pronounce", "+ 2"], ["explain", null],
-    ["pronounce", "= 5"], ["explain", null],
-    ["pronounce", "x = 5 - 2"], ["explain", null],
+    ["explain", null], ["pronounce", "x"], ["pronounce", "+ 2"],
+    ["pronounce", "= 5"], ["explain", null], ["pronounce", "x = 5 - 2"],
   ]);
   assert.equal(timeline.stepRanges.length, 2);
-  assert.ok(timeline.text.includes("এক্স"));
-  assert.ok(timeline.text.includes("অজানা মান"));
+  assert.ok(timeline.text.includes("একটি সমীকরণ সমাধান করি।"));
+  assert.ok(timeline.text.includes("এক্স। এটি অজানা মান।"));
+  assert.ok(timeline.text.includes("এবার দুই বিয়োগ করি।"));
 });
 
 test("active step and active segment follow provider audio timestamps", () => {
@@ -54,7 +53,7 @@ test("active step and active segment follow provider audio timestamps", () => {
   assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 5.9), 1);
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
   assert.equal(activeSegmentAtTime(indexed, 0.3)?.kind, "pronounce");
-  assert.equal(activeSegmentAtTime(indexed, 1.1)?.kind, "explain");
+  assert.equal(activeSegmentAtTime(indexed, 1.1)?.kind, "pronounce");
 });
 
 test("board unit appears at its corresponding spoken-word boundary", () => {
@@ -76,13 +75,13 @@ test("board unit appears at its corresponding spoken-word boundary", () => {
 
 test("caption text reveals only words whose boundaries have started", () => {
   const timeline = buildTeachingTimeline(lesson);
-  const segment = timeline.segments[0];
+  const segment = timeline.segments[1];
   const boundaries = [
     { text: "এক্স", start: 0.2, end: 0.5, source_start: segment.start, source_end: segment.start + segment.text.length },
   ];
   const indexed = indexTeachingBoundaries([segment], boundaries)[0];
   assert.equal(revealSegmentText(indexed, 0.05), "");
-  assert.equal(revealSegmentText(indexed, 0.3), "এক্স");
+  assert.equal(revealSegmentText(indexed, 0.3), "এক্স। এটি অজানা মান।");
 });
 
 test("legacy lesson without sequence stays readable without inventing write units", () => {
