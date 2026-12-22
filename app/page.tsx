@@ -417,8 +417,8 @@ export default function Home() {
     const content = displayText(item.draw?.content);
     const kind = String(item.draw?.type || "").toLowerCase();
     const sequence = Array.isArray(item.sequence) ? item.sequence : [];
-    if (sequence.length) {
-      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit}</span>)}</div>;
+    if (sequence.length && visibleUnits.length < sequence.length) {
+      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>;
     }
     const source = kind === "graph" ? content : expression || content;
     if (!source) return null;
