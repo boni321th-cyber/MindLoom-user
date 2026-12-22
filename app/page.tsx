@@ -76,6 +76,7 @@ export default function Home() {
   const [selectedSubject, setSelectedSubject] = useState("general");
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [step, setStep] = useState(0);
+  const [manualUnitIndex, setManualUnitIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [revealedSay, setRevealedSay] = useState("");
@@ -109,6 +110,7 @@ export default function Home() {
   const steps = lesson?.lesson?.steps ?? [];
   const current = steps[step];
   const currentSay = displayText(current?.say);
+  const currentSequence = Array.isArray(current?.sequence) ? current.sequence : [];
   const total = steps.length;
   const timeline = useMemo(() => buildTeachingTimeline(steps), [steps]);
   const narrationText = timeline.text;
@@ -180,7 +182,10 @@ export default function Home() {
           activeWriteRef.current = "";
           setRevealedSay("");
           const stepSequence = steps[next]?.sequence;
-          const visibleUnits = Array.isArray(stepSequence) ? stepSequence.map((unit) => unit.write) : [];
+          const firstUnit = Array.isArray(stepSequence) ? stepSequence[0] : null;
+          const visibleUnits = firstUnit && typeof firstUnit.write === "string" ? [firstUnit.write] : [];
+          setRevealedSay(typeof firstUnit?.explain === "string" ? firstUnit.explain : displayText(steps[next]?.say));
+          setManualUnitIndex(0);
           setRevealedBoardUnits((previous) =>
             previous.length === visibleUnits.length && previous.every((value, index) => value === visibleUnits[index])
               ? previous : visibleUnits
@@ -368,9 +373,10 @@ export default function Home() {
   function togglePlayback() {
     const audio = audioRef.current;
     if (!audioReady || !audio) return;
+    setManualUnitIndex(0);
     if (!audio.paused) { audio.pause(); setPaused(true); return; }
     if (audio.ended || (step >= total - 1 && audio.currentTime >= audio.duration)) {
-      audio.currentTime = 0; setStep(0); activeStepRef.current = 0; setRevealedSay("");
+      audio.currentTime = 0; setStep(0); activeStepRef.current = 0; setManualUnitIndex(0); setRevealedSay("");
     } else if (!playing && step > 0) {
       const range = stepRangesRef.current[step];
       const first = wordBoundariesRef.current.find((item) =>
@@ -400,7 +406,7 @@ export default function Home() {
       );
       audio.currentTime = first ? first.start : 0;
     }
-    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
+    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setManualUnitIndex(0); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
   }
 
   function askAboutCurrentStep() {
@@ -417,8 +423,8 @@ export default function Home() {
     const content = displayText(item.draw?.content);
     const kind = String(item.draw?.type || "").toLowerCase();
     const sequence = Array.isArray(item.sequence) ? item.sequence : [];
-    if (sequence.length && visibleUnits.length < sequence.length) {
-      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>;
+    if (sequence.length && (!["math", "equation", "formula"].includes(kind) || visibleUnits.length < sequence.length)) {
+      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit}{index < visibleUnits.length - 1 ? " " : ""}</span>)}</div>;
     }
     const source = kind === "graph" ? content : expression || content;
     if (!source) return null;
@@ -530,8 +536,28 @@ export default function Home() {
             <div className="chalkboard" aria-live="polite">
               <article className="board-line active-line">
                 <div className="line-body">
-                  {captionsEnabled && <p>{playing || paused ? revealedSay : currentSay}</p>}
-                  {boardMarkup(current, revealedBoardUnits)}
+                  {captionsEnabled && <p>{playing || paused
+                    ? revealedSay
+                    : currentSequence.length
+                      ? displayText(currentSequence[Math.min(manualUnitIndex, currentSequence.length - 1)]?.explain)
+                      : currentSay}</p>}
+                  {boardMarkup(
+                    current,
+                    playing || paused
+                      ? revealedBoardUnits
+                      : currentSequence.length
+                        ? currentSequence.slice(0, manualUnitIndex + 1).map((unit) => displayText(unit.write))
+                        : revealedBoardUnits
+                  )}
+                  {!playing && !paused && currentSequence.length > 1 && (
+                    <div className="manual-unit-controls" aria-label="বোর্ডের অংশ নিয়ন্ত্রণ">
+                      <button type="button" className="control-button" disabled={manualUnitIndex === 0}
+                        onClick={() => setManualUnitIndex((value) => Math.max(0, value - 1))}>আগের অংশ</button>
+                      <span>{manualUnitIndex + 1} / {currentSequence.length} অংশ</span>
+                      <button type="button" className="control-button" disabled={manualUnitIndex >= currentSequence.length - 1}
+                        onClick={() => setManualUnitIndex((value) => Math.min(currentSequence.length - 1, value + 1))}>পরের অংশ</button>
+                    </div>
+                  )}
                 </div>
               </article>
             </div>
