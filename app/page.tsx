@@ -431,8 +431,12 @@ export default function Home() {
     const content = displayText(item.draw?.content);
     const kind = String(item.draw?.type || "").toLowerCase();
     const sequence = Array.isArray(item.sequence) ? item.sequence : [];
-    if (sequence.length && visibleUnits.length < sequence.length) {
-      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>;
+    if (sequence.length) {
+      return (
+        <div className="board-writing" aria-live="off">
+          {visibleUnits.map((unit, index) => <span key={index}>{unit}</span>)}
+        </div>
+      );
     }
     const source = kind === "graph" ? content : expression || content;
     if (!source) return null;
@@ -541,10 +545,16 @@ export default function Home() {
         {!chatOpen && <button type="button" className="chat-toggle board-sidebar-toggle" onClick={() => setChatOpen(true)} aria-label="সাইডবার খুলুন" title="সাইডবার খুলুন">☰</button>}
         {lesson?.lesson && current && (
           <div className="board-content">
-            <div className="chalkboard" aria-live="polite">
+            {captionsEnabled && (
+              <div className="narration-caption" aria-live="polite" aria-atomic="true">
+                {Array.isArray(current?.sequence) && current.sequence.length > 0
+                  ? ((playing || paused) ? revealedSay : "")
+                  : (playing || paused ? revealedSay : currentSay)}
+              </div>
+            )}
+            <div className="chalkboard" aria-label="শিক্ষকের বোর্ড">
               <article className="board-line active-line">
                 <div className="line-body">
-                  {captionsEnabled && (Array.isArray(current?.sequence) && current.sequence.length > 0 ? ((playing || paused) ? <p>{revealedSay}</p> : null) : <p>{playing || paused ? revealedSay : currentSay}</p>)}
                   {boardMarkup(current, revealedBoardUnits)}
                 </div>
               </article>

@@ -57,3 +57,11 @@ Implemented in the current branch: AI lesson prompts now request ordered write/p
 New lesson prompts explicitly prohibit chat-style paragraph dumps. They require short board lines, small ordered write units, pronunciation of the exact unit, and one brief explanation of why that unit is being written before proceeding. The player does not show the complete `say` fallback before playback for sequence-based lessons; it reveals only the active narration segment. The final board display retains the existing KaTeX rendering for complete math expressions. The board uses a smaller Bengali type scale and tighter line spacing. Legacy lessons without a sequence remain readable, but do not claim progressive word-level teaching.
 
 Voice IDs are not guessed: the current Bangladesh Bengali voice IDs are verified against Microsoft's published voice catalogue. A voice-generation failure now returns a safe diagnostic category (dependency missing, timeout, unavailable voice ID, provider unreachable, missing alignment, empty audio, or generic provider error) without exposing raw provider exception text or credentials. The actual runtime cause still needs to be checked against the returned diagnostic and deployment logs.
+
+
+## Batch 1 — presentation correction
+
+- Narration captions render in a dedicated region outside the board; the board renders only sequence write units or legacy `draw` content.
+- When a validated sequence exists, it is the authoritative board source. The player no longer replaces the sequence with the full-step `draw` payload after the last unit appears.
+- Caption reveal respects Bengali grapheme boundaries. Sequence write units reveal progressively using the provider's real word-boundary start/end times; missing timing produces no fabricated progress.
+- This batch does not change the voice endpoint, provider, cache, authentication, guest access, or lesson API contract.
