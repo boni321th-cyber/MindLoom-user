@@ -394,6 +394,14 @@ class VoiceEngine:
         return model, voice, location, style
 
     def _generate_gemini_tts(self, text, lang):
+        """Serialize same-text requests so concurrent lesson jobs do not duplicate cloud synthesis."""
+        model, voice, location, style = self.gemini_tts_settings(lang)
+        identity = "\\0".join((text, lang, model, voice, location, style))
+        key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        with self._lock_for(key):
+            return self._generate_gemini_tts_cached(text, lang)
+
+    def _generate_gemini_tts_cached(self, text, lang):
         """Generate expressive WAV audio with Gemini 3.8 TTS; alignment is estimated downstream."""
         project = os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
         if not project:
