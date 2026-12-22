@@ -1,0 +1,107 @@
+import unittest
+
+from src.ai_engine import AIEngine
+
+
+class FakeMessage:
+    content = "{}"
+
+
+class FakeChoice:
+    finish_reason = "stop"
+    message = FakeMessage()
+
+
+class FakeResponse:
+    choices = [FakeChoice()]
+
+
+class FakeError(Exception):
+    status_code = 429
+
+    def __init__(self, message):
+        super().__init__(message)
+        self.response = type("Response", (), {"status_code": 429, "headers": {"retry-after": "9"}})()
+
+
+class FakeCompletions:
+    def __init__(self, failures=None):
+        self.failures = failures or {}
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        model = kwargs["model"]
+        if model in self.failures:
+            raise self.failures[model]
+        return FakeResponse()
+
+
+class FakeClient:
+    def __init__(self, failures=None):
+        self.chat = type("Chat", (), {})()
+        self.chat.completions = FakeCompletions(failures)
+
+
+def configured_engine(models, failures=None):
+    engine = AIEngine.__new__(AIEngine)
+    engine.client = FakeClient(failures)
+    engine.models = models
+    engine._build_prompt = lambda *args, **kwargs: ("system", "prompt")
+    engine._parse_json = lambda content: {}
+    engine._normalize = lambda payload: {
+        "title": "Validated lesson",
+        "steps": [{"say": "A", "draw": {"content": "A"}}],
+    }
+    return engine
+
+
+class AIEngineModelPolicyTests(unittest.TestCase):
+    def test_per_model_token_budget_is_sent_to_the_matching_model(self):
+        engine = configured_engine(["model-a"])
+        engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"model-a": 777},
+        )
+        self.assertEqual(engine.client.chat.completions.calls[0]["max_completion_tokens"], 777)
+
+    def test_blocked_model_is_skipped_without_provider_call(self):
+        engine = configured_engine(["model-a", "model-b"])
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", blocked_models={"model-a"},
+            model_token_budgets={"model-b": 888}, include_diagnostics=True,
+        )
+        self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-b"])
+        self.assertEqual(result["_model"], "model-b")
+        self.assertEqual(engine.client.chat.completions.calls[0]["max_completion_tokens"], 888)
+        self.assertEqual(result["_generation_attempts"][0]["reason"], "model_quota_blocked")
+
+    def test_daily_quota_is_classified_and_fallback_continues(self):
+        engine = configured_engine(
+            ["model-a", "model-b"],
+            failures={"model-a": FakeError("TPD tokens per day quota exceeded")},
+        )
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"model-a": 500, "model-b": 600},
+        )
+        attempts = result["_generation_attempts"]
+        self.assertEqual(attempts[0]["reason"], "daily_quota_exhausted")
+        self.assertEqual(attempts[0]["quota_scope"], "daily")
+        self.assertEqual(attempts[0]["retry_after_seconds"], 9)
+        self.assertEqual(result["_model"], "model-b")
+        self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-a", "model-b"])
+
+    def test_invalid_token_budget_is_rejected_before_provider_call(self):
+        engine = configured_engine(["model-a"])
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"model-a": 99999},
+        )
+        self.assertEqual(engine.client.chat.completions.calls, [])
+        self.assertEqual(result["reason"], "generation_failed")
+        self.assertEqual(result["generation_attempts"][0]["reason"], "invalid_model_token_budget")
+
+
+if __name__ == "__main__":
+    unittest.main()

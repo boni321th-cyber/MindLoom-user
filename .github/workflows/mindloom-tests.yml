@@ -2,10 +2,19 @@ name: MindLoom core tests
 
 on:
   workflow_dispatch:
+    inputs:
+      resume_run_id:
+        description: "Optional previous Actions run ID whose benchmark artifact should seed valid checkpoint cases"
+        required: false
+        type: string
   pull_request:
     branches: [main]
   push:
     branches: [main, "work/**", "vercel-native-migration"]
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   unit-tests:
@@ -47,18 +56,33 @@ jobs:
           python-version: "3.12"
       - name: Install runtime dependencies
         run: python -m pip install groq python-dotenv sympy numpy Pint pymunk pypdf python-docx
-      - name: Run 215 live Groq lesson sequence-contract tests across all 25 subjects
+      - name: Download prior benchmark report when resuming
+        if: ${{ inputs.resume_run_id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+        run: |
+          gh run download "$RESUME_RUN_ID" --repo "${{ github.repository }}" --name mindloom-subject-topic-benchmark --dir resume-artifact
+          test -s resume-artifact/subject-topic-benchmark.json
+      - name: Run resumable model-aware Groq benchmark across all 25 subject contexts
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS: ${{ vars.MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY secret is required for live benchmark."; exit 1; fi
-          python tests/subject_topic_benchmark.py --output subject-topic-benchmark.json
-      - name: Upload topic benchmark report
+          if [ -s resume-artifact/subject-topic-benchmark.json ]; then
+            python tests/subject_topic_benchmark.py --resume-from resume-artifact/subject-topic-benchmark.json --output subject-topic-benchmark.json --checkpoint subject-topic-benchmark.checkpoint.json
+          else
+            python tests/subject_topic_benchmark.py --output subject-topic-benchmark.json --checkpoint subject-topic-benchmark.checkpoint.json
+          fi
+      - name: Upload topic benchmark report and checkpoint
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mindloom-subject-topic-benchmark
-          path: subject-topic-benchmark.json
+          path: |
+            subject-topic-benchmark.json
+            subject-topic-benchmark.checkpoint.json
           if-no-files-found: warn
 
   web-build:

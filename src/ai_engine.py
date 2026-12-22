@@ -6,6 +6,11 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+try:
+    from .ai_provider_policy import classify_provider_error
+except ImportError:  # direct-module compatibility
+    from ai_provider_policy import classify_provider_error
+
 # Safe .env loader (Works with or without python-dotenv library)
 def _load_env_fallback():
     for candidate in [".env", os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")]:
@@ -654,10 +659,12 @@ Return strictly valid JSON matching this schema:
                 print(f"[AIEngine response attempt {model_name} failed]: {exc}")
         return {"ok": False, "error": "এই কাজের জন্য নির্ভরযোগ্য উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।"}
 
-    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False) -> dict:
+    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False, model_token_budgets: dict | None = None, blocked_models=None) -> dict:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
         attempts = []
+        model_token_budgets = model_token_budgets if isinstance(model_token_budgets, dict) else {}
+        blocked_models = set(blocked_models or ())
         if level not in _STEP_RANGE:
             level = "beginner"
         if not topic:
@@ -669,8 +676,14 @@ Return strictly valid JSON matching this schema:
         # 1. Groq AI Generation
         if self.client:
             system, prompt = self._build_prompt(subject, topic, voice_lang, level, reference, intent, engine_context)
-            budget = _TOKEN_BUDGET[level]
             for model_name in self.models:
+                if model_name in blocked_models:
+                    attempts.append({"model": model_name, "status": "skipped", "reason": "model_quota_blocked"})
+                    continue
+                budget = model_token_budgets.get(model_name, _TOKEN_BUDGET[level])
+                if not isinstance(budget, int) or budget < 256 or budget > 8192:
+                    attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_model_token_budget"})
+                    continue
                 try:
                     response = self.client.chat.completions.create(
                         model=model_name,
@@ -716,8 +729,18 @@ Return strictly valid JSON matching this schema:
                         lesson["_generation_attempts"] = attempts
                     return lesson
                 except Exception as e:
-                    attempts.append({"model": model_name, "status": "error", "reason": type(e).__name__})
-                    print(f"[AIEngine Groq Attempt with {model_name} failed]: {e}")
+                    provider_policy = classify_provider_error(e)
+                    category = provider_policy["category"]
+                    attempt = {"model": model_name, "status": "error", "reason": category,
+                               "quota_scope": provider_policy["quota_scope"]}
+                    if provider_policy.get("http_status") is not None:
+                        attempt["http_status"] = provider_policy["http_status"]
+                    if provider_policy.get("retry_after_seconds") is not None:
+                        attempt["retry_after_seconds"] = provider_policy["retry_after_seconds"]
+                    attempts.append(attempt)
+                    print(f"[AIEngine Groq Attempt with {model_name} failed]: {category}")
+                    if category == "daily_quota_exhausted":
+                        blocked_models.add(model_name)
                     continue
 
         # A model/provider failure is a failed generation, never a synthetic lesson.
