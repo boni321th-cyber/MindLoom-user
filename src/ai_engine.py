@@ -750,8 +750,8 @@ Return strictly valid JSON matching this schema:
                         attempt["retry_after_seconds"] = retry_after
                     attempts.append(attempt)
                     print(f"[AIEngine Groq Attempt with {model_name} failed]: {category}")
-                    if stop_on_daily_quota and category == "daily_quota_exhausted":
-                        break
+                    if category == "daily_quota_exhausted":
+                        blocked_models.add(model_name)
                     continue
 
         # A model/provider failure is a failed generation, never a synthetic lesson.
