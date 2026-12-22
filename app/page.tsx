@@ -208,7 +208,7 @@ export default function Home() {
       let data = await response.json();
       if (response.status === 202 && typeof data?.job_id === "string") {
         const jobId = encodeURIComponent(data.job_id);
-        const deadline = Date.now() + 180_000;
+        const deadline = Date.now() + 300_000;
         while (Date.now() < deadline) {
           await new Promise((resolve) => window.setTimeout(resolve, 800));
           if (cancelled) return;
