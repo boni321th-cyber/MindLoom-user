@@ -49,14 +49,15 @@ available for expressive narration:
   Application Default Credentials on the backend host only.
 - Set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_APPLICATION_CREDENTIALS`,
   `GOOGLE_CLOUD_LOCATION=global`, and `MINDLOOM_VOICE_PROVIDER=gemini`.
-- The default model is `gemini-3.8-flash-lite-tts`; use
-  `MINDLOOM_GEMINI_TTS_MODEL=gemini-3.8-flash-tts` when higher acoustic fidelity is preferred.
+- The default model is `gemini-3.8-flash-tts` for expressive narration and stronger acoustic fidelity;
+  set `MINDLOOM_GEMINI_TTS_MODEL=gemini-3.8-flash-lite-tts` for faster, more cost-efficient workloads.
 - The default voice is `Kore`. Adjust it with `MINDLOOM_GEMINI_TTS_VOICE`; narration style
   can be customized with `MINDLOOM_GEMINI_TTS_STYLE`.
 
-Gemini TTS returns WAV audio without word-level timestamps. MindLoom therefore uses its
-existing duration-based timeline estimate for this provider; Piper/Edge word-boundary
-synchronization remains available as the fallback. Gemini is opt-in and does not make any
+Gemini TTS returns WAV audio without word-level timestamps. MindLoom marks this provider's
+word alignment as incomplete and does not fabricate word-boundary events. Piper/Edge remain
+the production fallback when word-level board synchronization is required. A separately
+validated Bengali forced-alignment model is needed before Gemini can replace that synchronized path. Gemini is opt-in and does not make any
 cloud request unless `MINDLOOM_VOICE_PROVIDER=gemini` is explicitly configured. Google
 Cloud usage may incur charges under the project's billing settings.
 
