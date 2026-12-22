@@ -5,17 +5,19 @@ import json
 import os
 import re
 from datetime import datetime, timezone
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from functools import lru_cache
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
+from starlette.responses import JSONResponse
 
 from src.ai_engine import AIEngine, format_engine_context
 from src.ai_provider_policy import model_token_budgets
@@ -174,6 +176,8 @@ _VOICE_LIMIT_MESSAGES = {
     "day": "আজকের জন্য ভয়েস তৈরির সীমা শেষ হয়েছে। পরে আবার চেষ্টা করো।",
 }
 _MAX_VOICE_AUDIO_BYTES = 10 * 1024 * 1024
+_VOICE_JOB_TTL_SECONDS = 600
+_VOICE_JOBS: dict[str, dict[str, Any]] = {}
 _ASSESSMENT_LIMIT_MESSAGES = {
     "cooldown": "নতুন অনুশীলনী তৈরির আগে কিছুক্ষণ অপেক্ষা করো।",
     "day": "আজকের জন্য নতুন অনুশীলনী তৈরির সীমা শেষ হয়েছে। কাল আবার চেষ্টা করো।",
