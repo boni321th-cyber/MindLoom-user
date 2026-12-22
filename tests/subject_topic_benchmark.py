@@ -502,7 +502,6 @@ def main() -> int:
                     include_diagnostics=True,
                     model_token_budgets=model_token_budgets(level),
                     blocked_models=blocked_models,
-                    stop_on_daily_quota=True,
                 )
                 attempts_for_case = lesson.get("_generation_attempts", lesson.get("generation_attempts", [])) if isinstance(lesson, dict) else []
                 for attempt in attempts_for_case:
