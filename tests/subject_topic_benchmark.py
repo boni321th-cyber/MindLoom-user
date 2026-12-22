@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.ai_engine import AIEngine
 from src.engines.global_core import GlobalCore
+from benchmark_checkpoint import atomic_write_json, case_id, load_checkpoint, model_token_budgets, reusable_cases
 
 TOPIC_CASES = {
     "biology": [
@@ -415,96 +416,245 @@ def human_review_template():
 
 
 def main() -> int:
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--output",default="subject-topic-benchmark.json")
-    args=parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default="subject-topic-benchmark.json")
+    parser.add_argument("--checkpoint", default="subject-topic-benchmark.checkpoint.json")
+    parser.add_argument("--resume-from", default=None,
+                        help="Resume only mechanically valid cases from a prior report or checkpoint.")
+    parser.add_argument("--max-rate-limit-wait", type=int,
+                        default=int(os.getenv("MINDLOOM_BENCHMARK_MAX_RATE_LIMIT_WAIT_SECONDS", "60")))
+    args = parser.parse_args()
     if not os.getenv("GROQ_API_KEY"):
         raise SystemExit("GROQ_API_KEY is required; no live benchmark was run.")
-    ai=AIEngine()
+    ai = AIEngine()
     if not ai.client:
         raise SystemExit("Groq client initialization failed; no live benchmark was run.")
-    core=GlobalCore()
-    all_cases={subject: questions + [SEQUENCE_STRESS_CASES[subject]] for subject, questions in {**TOPIC_CASES,**ADDITIONAL_SUBJECT_CASES}.items()}
-    report={"created_at":datetime.now(timezone.utc).isoformat(),
-      "benchmark_version":"4.0","mode":"live_groq_teaching_sequence_contract_plus_human_review",
-      "prompt_count":sum(len(questions) for questions in all_cases.values()),
-      "sequence_stress_cases":len(SEQUENCE_STRESS_CASES),
-      "language_coverage":"Each subject includes English and Bengali-output prompts; one Bengali notation/number/unit stress case is included per subject.",
-      "subjects_with_prompt_coverage":sorted(all_cases),
-      "subjects_without_prompt_coverage":sorted(set(core.subjects)-set(all_cases)),
-      "subject_count":len(all_cases),"registered_engine_count":len(core.subjects),
-      "registered_engines":list(core.subjects),"lesson_generator":"AIEngine.generate_lesson",
-      "scope_note":"This measures real Groq-backed shared lesson generation across all 25 subject contexts. Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth. Those require native-speaker, subject-expert and independent-oracle review. Voice endpoint failure isolation is evaluated separately from this generation run.",
-      "test_inputs_persisted_as_knowledge":False,"human_review_rubric":human_review_template(),"cases":[]}
-    for subject,questions in all_cases.items():
-      for index,question in enumerate(questions,1):
-        level=("beginner","intermediate","advanced")[(index-1)%3]
-        language="Bengali" if subject=="bangla" or index == len(questions) or index % 2 == 0 else "English"
-        started=time.monotonic()
-        lesson=ai.generate_lesson(subject=subject,topic=question,voice_lang=language,
-                                  level=level,reference=None,
-                                  intent="analyze" if index%3==0 else "explain",
-                                  include_diagnostics=True)
-        elapsed=round(time.monotonic()-started,3)
-        usable=isinstance(lesson,dict) and isinstance(lesson.get("steps"),list)
-        assessment=assess_lesson_structure(lesson,level) if usable else {
-          "checks":{},"score":0,"max_score":5,
-          "score_semantics":"structure_only_not_factual_accuracy_or_learning_gain","step_count":0}
-        sequence_assessment=assess_teaching_sequence(lesson) if usable else {
-          "checks":{},"score":0,"max_score":2,"contract_valid":False,
-          "step_results":[],"human_pronunciation_review_required":True,
-          "semantic_explanation_review_required":True,
-          "factual_board_grounding_review_required":True,
-          "score_semantics":"mechanical_contract_only_not_pronunciation_accuracy_or_factual_truth"}
-        fallback=not usable
-        contract_valid=bool(usable and sequence_assessment["contract_valid"])
-        report["cases"].append({"subject":subject,"round":index,"question":question,
-          "level":level,"language":language,"registered_subject_engine":subject in core.subjects,
-          "subject_engine_executed_for_lesson":False,"lesson_generated":usable,
-          "fallback_or_unavailable":bool(fallback),"model":lesson.get("_model") if usable else None,
-          "source_supported":bool(lesson.get("_source_supported",False)) if usable else False,
-          "grounded":bool(lesson.get("_grounded",False)) if usable else False,
-          "structure_assessment":assessment,"teaching_sequence_assessment":sequence_assessment,
-          "teaching_sequence_contract_valid":contract_valid,
-          "generation_attempts":lesson.get("_generation_attempts", lesson.get("generation_attempts", [])) if isinstance(lesson,dict) else [],
-          "elapsed_seconds":elapsed,
-          "lesson":lesson if usable else None,"human_review":human_review_template()})
-        print(f"[{subject} {index}/{len(questions)}] {'CONTRACT PASS' if contract_valid else 'CONTRACT FAIL'}; sequence {sequence_assessment['score']}/{sequence_assessment['max_score']}; structure {assessment['score']}/5 ({elapsed}s)",flush=True)
-    cases=report["cases"]
-    attempts=[attempt for case in cases for attempt in case.get("generation_attempts", [])]
-    first_attempts=[case["generation_attempts"][0] for case in cases if case.get("generation_attempts")]
-    model_names=sorted({str(attempt.get("model") or "unknown") for attempt in attempts})
-    report["summary"]={"total":len(cases),"generated":sum(c["lesson_generated"] for c in cases),
-      "failed":sum(not c["lesson_generated"] for c in cases),
-      "sequence_contract_passed":sum(c["teaching_sequence_contract_valid"] for c in cases),
-      "sequence_contract_failed":sum(not c["teaching_sequence_contract_valid"] for c in cases),
-      "fallback_or_unavailable":sum(c["fallback_or_unavailable"] for c in cases),
-      "average_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases)/len(cases),3) if cases else 0,
-      "average_sequence_contract_score":round(sum(c["teaching_sequence_assessment"]["score"] for c in cases)/len(cases),3) if cases else 0,
-      "sequence_contract_score_max":2,
-      "model_attempts":{"total":len(attempts),
-        "accepted":sum(a.get("status")=="accepted" for a in attempts),
-        "rejected":sum(a.get("status")=="rejected" for a in attempts),
-        "errors":sum(a.get("status")=="error" for a in attempts),
-        "first_attempts":len(first_attempts),
-        "first_attempt_accepted":sum(a.get("status")=="accepted" for a in first_attempts),
-        "first_attempt_rejected":sum(a.get("status")=="rejected" for a in first_attempts),
-        "first_attempt_errors":sum(a.get("status")=="error" for a in first_attempts),
-        "by_model":{m:{"accepted":sum(a.get("model")==m and a.get("status")=="accepted" for a in attempts),
-                       "rejected":sum(a.get("model")==m and a.get("status")=="rejected" for a in attempts),
-                       "errors":sum(a.get("model")==m and a.get("status")=="error" for a in attempts)}
-                    for m in model_names}},
-      "human_review_completed":0,"learning_gain_measured":False,
-      "per_subject":{s:{"total":sum(c["subject"]==s for c in cases),
-       "generated":sum(c["subject"]==s and c["lesson_generated"] for c in cases),
-       "sequence_contract_passed":sum(c["subject"]==s and c["teaching_sequence_contract_valid"] for c in cases),
-       "sequence_contract_failed":sum(c["subject"]==s and not c["teaching_sequence_contract_valid"] for c in cases),
-       "mean_structure_score":round(sum(c["structure_assessment"]["score"] for c in cases if c["subject"]==s)/max(1,sum(c["subject"]==s for c in cases)),3)}
-       for s in all_cases},
-      "pass_semantics":"Exit code 0 requires all 215 live lessons to generate and pass mechanical sequence-contract checks. This does not certify pronunciation, factual accuracy, teaching quality, voice resilience or learning gain."}
-    Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps(report["summary"],ensure_ascii=False,indent=2))
-    return 0 if report["summary"]["failed"]==0 and report["summary"]["sequence_contract_failed"]==0 else 1
+
+    core = GlobalCore()
+    all_cases = {
+        subject: questions + [SEQUENCE_STRESS_CASES[subject]]
+        for subject, questions in {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}.items()
+    }
+    expected_total = sum(len(questions) for questions in all_cases.values())
+    checkpoint = load_checkpoint(args.resume_from)
+    saved_valid = reusable_cases(checkpoint)
+    report = {
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "benchmark_version": "5.0",
+        "mode": "live_groq_model_aware_resumable_teaching_sequence_contract",
+        "prompt_count": expected_total,
+        "sequence_stress_cases": len(SEQUENCE_STRESS_CASES),
+        "language_coverage": "Each subject includes English and Bengali-output prompts; one Bengali notation/number/unit stress case is included per subject.",
+        "subjects_with_prompt_coverage": sorted(all_cases),
+        "subjects_without_prompt_coverage": sorted(set(core.subjects) - set(all_cases)),
+        "subject_count": len(all_cases),
+        "registered_engine_count": len(core.subjects),
+        "registered_engines": list(core.subjects),
+        "lesson_generator": "AIEngine.generate_lesson",
+        "scope_note": "This measures real Groq-backed shared lesson generation across all 25 subject contexts. Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth.",
+        "test_inputs_persisted_as_knowledge": False,
+        "checkpoint_semantics": "Benchmark evaluation cache only; never learner lesson history, curriculum or student data.",
+        "model_token_budget_policy": "Per-model caps are supplied to AIEngine; Qwen defaults below the observed 1,000 OTPM account limit. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
+        "concurrency": 1,
+        "human_review_rubric": human_review_template(),
+        "cases": [],
+    }
+
+    # A prior report/checkpoint contributes only cases that passed the strict contract.
+    report["cases"].extend(saved_valid.values())
+    completed_ids = set(saved_valid)
+    blocked_models = set()
+    for saved in saved_valid.values():
+        for attempt in saved.get("generation_attempts", []):
+            if attempt.get("reason") == "daily_quota_exhausted":
+                blocked_models.add(attempt.get("model"))
+
+    paused = False
+    pause_reason = None
+    max_wait = max(0, args.max_rate_limit_wait)
+
+    for subject, questions in all_cases.items():
+        for index, question in enumerate(questions, 1):
+            level = ("beginner", "intermediate", "advanced")[(index - 1) % 3]
+            language = "Bengali" if subject == "bangla" or index == len(questions) or index % 2 == 0 else "English"
+            identifier = case_id(subject, index, question, level, language)
+            if identifier in completed_ids:
+                print(f"[{subject} {index}/{len(questions)}] RESUME SKIP (validated checkpoint)", flush=True)
+                continue
+            available_models = [name for name in ai.models if name not in blocked_models]
+            if not available_models:
+                paused = True
+                pause_reason = "all_models_daily_quota_exhausted"
+                break
+
+            started = time.monotonic()
+            lesson = None
+            attempts_for_case = []
+            retry_count = 0
+            while True:
+                lesson = ai.generate_lesson(
+                    subject=subject,
+                    topic=question,
+                    voice_lang=language,
+                    level=level,
+                    reference=None,
+                    intent="analyze" if index % 3 == 0 else "explain",
+                    include_diagnostics=True,
+                    model_token_budgets=model_token_budgets(level),
+                    blocked_models=blocked_models,
+                    stop_on_daily_quota=True,
+                )
+                attempts_for_case = lesson.get("_generation_attempts", lesson.get("generation_attempts", [])) if isinstance(lesson, dict) else []
+                for attempt in attempts_for_case:
+                    if attempt.get("reason") == "daily_quota_exhausted":
+                        blocked_models.add(attempt.get("model"))
+                usable = isinstance(lesson, dict) and isinstance(lesson.get("steps"), list)
+                if usable:
+                    break
+
+                rate_attempts = [
+                    item for item in attempts_for_case
+                    if item.get("reason") in ("minute_token_limit", "rate_limit")
+                ]
+                if not rate_attempts:
+                    break
+                retry_values = [
+                    item.get("retry_after_seconds") for item in rate_attempts
+                    if isinstance(item.get("retry_after_seconds"), (int, float))
+                ]
+                if not retry_values:
+                    paused = True
+                    pause_reason = "rate_limit_without_retry_after"
+                    break
+                wait_seconds = max(retry_values)
+                if wait_seconds > max_wait or retry_count >= 2:
+                    paused = True
+                    pause_reason = "retry_after_exceeds_safe_wait_or_retry_budget"
+                    break
+                # Respect the provider's Retry-After; do not guess a delay.
+                time.sleep(wait_seconds + 0.25)
+                retry_count += 1
+            if paused:
+                break
+
+            elapsed = round(time.monotonic() - started, 3)
+            usable = isinstance(lesson, dict) and isinstance(lesson.get("steps"), list)
+            assessment = assess_lesson_structure(lesson, level) if usable else {
+                "checks": {}, "score": 0, "max_score": 5,
+                "score_semantics": "structure_only_not_factual_accuracy_or_learning_gain", "step_count": 0
+            }
+            sequence_assessment = assess_teaching_sequence(lesson) if usable else {
+                "checks": {}, "score": 0, "max_score": 2, "contract_valid": False,
+                "step_results": [], "human_pronunciation_review_required": True,
+                "semantic_explanation_review_required": True,
+                "factual_board_grounding_review_required": True,
+                "score_semantics": "mechanical_contract_only_not_pronunciation_accuracy_or_factual_truth"
+            }
+            contract_valid = bool(usable and sequence_assessment["contract_valid"])
+            failure_classes = sorted({
+                item.get("reason", "provider_error")
+                for item in attempts_for_case
+                if item.get("status") in ("error", "rejected")
+            })
+            case = {
+                "case_id": identifier,
+                "subject": subject,
+                "round": index,
+                "question": question,
+                "level": level,
+                "language": language,
+                "registered_subject_engine": subject in core.subjects,
+                "subject_engine_executed_for_lesson": False,
+                "lesson_generated": usable,
+                "fallback_or_unavailable": not usable,
+                "failure_classes": failure_classes,
+                "model": lesson.get("_model") if usable else None,
+                "source_supported": bool(lesson.get("_source_supported", False)) if usable else False,
+                "grounded": bool(lesson.get("_grounded", False)) if usable else False,
+                "structure_assessment": assessment,
+                "teaching_sequence_assessment": sequence_assessment,
+                "teaching_sequence_contract_valid": contract_valid,
+                "generation_attempts": attempts_for_case,
+                "elapsed_seconds": elapsed,
+                "lesson": lesson if usable else None,
+                "human_review": human_review_template(),
+            }
+            report["cases"].append(case)
+            checkpoint.setdefault("cases", {})[identifier] = case
+            atomic_write_json(args.checkpoint, checkpoint)
+            print(
+                f"[{subject} {index}/{len(questions)}] "
+                f"{'CONTRACT PASS' if contract_valid else 'CONTRACT FAIL'}; "
+                f"sequence {sequence_assessment['score']}/{sequence_assessment['max_score']}; "
+                f"structure {assessment['score']}/5 ({elapsed}s)",
+                flush=True,
+            )
+        if paused:
+            break
+
+    cases = report["cases"]
+    attempts = [attempt for case in cases for attempt in case.get("generation_attempts", [])]
+    first_attempts = [case["generation_attempts"][0] for case in cases if case.get("generation_attempts")]
+    model_names = sorted({str(attempt.get("model") or "unknown") for attempt in attempts})
+    summary = {
+        "expected_total": expected_total,
+        "total": len(cases),
+        "completed": sum(bool(case.get("lesson_generated")) for case in cases),
+        "generated": sum(bool(case.get("lesson_generated")) for case in cases),
+        "failed": sum(not case.get("lesson_generated") for case in cases),
+        "pending": max(0, expected_total - sum(
+            1 for case in cases if case.get("teaching_sequence_contract_valid") is True
+        )),
+        "sequence_contract_passed": sum(case.get("teaching_sequence_contract_valid") is True for case in cases),
+        "sequence_contract_failed": sum(case.get("teaching_sequence_contract_valid") is not True for case in cases),
+        "fallback_or_unavailable": sum(bool(case.get("fallback_or_unavailable")) for case in cases),
+        "average_structure_score": round(sum(case["structure_assessment"]["score"] for case in cases) / len(cases), 3) if cases else 0,
+        "average_sequence_contract_score": round(sum(case["teaching_sequence_assessment"]["score"] for case in cases) / len(cases), 3) if cases else 0,
+        "sequence_contract_score_max": 2,
+        "paused": paused,
+        "pause_reason": pause_reason,
+        "blocked_daily_quota_models": sorted(blocked_models),
+        "model_attempts": {
+            "total": len(attempts),
+            "accepted": sum(item.get("status") == "accepted" for item in attempts),
+            "rejected": sum(item.get("status") == "rejected" for item in attempts),
+            "errors": sum(item.get("status") == "error" for item in attempts),
+            "first_attempts": len(first_attempts),
+            "first_attempt_accepted": sum(item.get("status") == "accepted" for item in first_attempts),
+            "first_attempt_rejected": sum(item.get("status") == "rejected" for item in first_attempts),
+            "first_attempt_errors": sum(item.get("status") == "error" for item in first_attempts),
+            "by_model": {
+                model: {
+                    "accepted": sum(item.get("model") == model and item.get("status") == "accepted" for item in attempts),
+                    "rejected": sum(item.get("model") == model and item.get("status") == "rejected" for item in attempts),
+                    "errors": sum(item.get("model") == model and item.get("status") == "error" for item in attempts),
+                } for model in model_names
+            },
+        },
+        "human_review_completed": sum(bool(case.get("human_review", {}).get("reviewer_notes")) for case in cases),
+        "learning_gain_measured": False,
+        "per_subject": {
+            subject: {
+                "total": sum(case.get("subject") == subject for case in cases),
+                "generated": sum(case.get("subject") == subject and case.get("lesson_generated") for case in cases),
+                "sequence_contract_passed": sum(case.get("subject") == subject and case.get("teaching_sequence_contract_valid") is True for case in cases),
+                "sequence_contract_failed": sum(case.get("subject") == subject and case.get("teaching_sequence_contract_valid") is not True for case in cases),
+                "mean_structure_score": round(
+                    sum(case["structure_assessment"]["score"] for case in cases if case.get("subject") == subject)
+                    / max(1, sum(case.get("subject") == subject for case in cases)), 3
+                ),
+            } for subject in all_cases
+        },
+        "pass_semantics": "Exit code 0 requires all expected live lessons to generate and pass mechanical sequence-contract checks. This does not certify pronunciation, factual accuracy, teaching quality, voice resilience or learning gain.",
+    }
+    report["summary"] = summary
+    report["incomplete"] = paused or summary["sequence_contract_passed"] < expected_total
+    report["checkpoint_file"] = args.checkpoint
+    atomic_write_json(args.output, report)
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if paused:
+        return 2
+    return 0 if summary["sequence_contract_passed"] == expected_total else 1
 
 if __name__ == "__main__":
     raise SystemExit(main())
