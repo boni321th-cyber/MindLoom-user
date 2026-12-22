@@ -32,6 +32,34 @@ Configure secrets in the Vercel project settings; never commit them to Git:
 - `GROQ_API_KEY` — required when using the Groq-backed AI provider.
 - `MINDLOOM_ALLOWED_ORIGINS` — comma-separated allowed frontend origins for the API. Set this to the deployed site origin.
 
+## Lesson writing and voice quality
+
+Lesson generation includes an editorial-quality contract for clear, natural teaching prose,
+consistent Bangladesh Bengali (চলিতভাষা), concise board content, non-repetitive explanations,
+and a final silent edit for grammar, continuity and spoken rhythm. These are model instructions
+and regression-tested prompt requirements; they are not a substitute for educator review or
+independent subject verification.
+
+The default voice path remains the existing Piper Bengali / Edge-TTS fallback, preserving
+its word-boundary alignment where available. An optional Google Gemini 3.8 TTS provider is
+available for expressive narration:
+
+- Install the API requirements with `pip install -r requirements.txt`.
+- Enable the Google Gemini platform API for a Google Cloud project and configure billing and
+  Application Default Credentials on the backend host only.
+- Set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_APPLICATION_CREDENTIALS`,
+  `GOOGLE_CLOUD_LOCATION=global`, and `MINDLOOM_VOICE_PROVIDER=gemini`.
+- The default model is `gemini-3.8-flash-lite-tts`; use
+  `MINDLOOM_GEMINI_TTS_MODEL=gemini-3.8-flash-tts` when higher acoustic fidelity is preferred.
+- The default voice is `Kore`. Adjust it with `MINDLOOM_GEMINI_TTS_VOICE`; narration style
+  can be customized with `MINDLOOM_GEMINI_TTS_STYLE`.
+
+Gemini TTS returns WAV audio without word-level timestamps. MindLoom therefore uses its
+existing duration-based timeline estimate for this provider; Piper/Edge word-boundary
+synchronization remains available as the fallback. Gemini is opt-in and does not make any
+cloud request unless `MINDLOOM_VOICE_PROVIDER=gemini` is explicitly configured. Google
+Cloud usage may incur charges under the project's billing settings.
+
 ## Local development
 
 Install dependencies and run the frontend:
