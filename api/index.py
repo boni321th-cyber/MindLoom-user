@@ -35,7 +35,10 @@ def _ai() -> AIEngine:
 @lru_cache(maxsize=1)
 def _voice() -> VoiceEngine:
     cache = os.getenv("MINDLOOM_AUDIO_CACHE_DIR") or os.path.join(tempfile.gettempdir(), "mindloom-audio")
-    timeout = int(os.getenv("MINDLOOM_VOICE_TIMEOUT_SECONDS", "45"))
+    try:
+        timeout = int(os.getenv("MINDLOOM_VOICE_TIMEOUT_SECONDS", "45"))
+    except (TypeError, ValueError):
+        timeout = 45
     return VoiceEngine(cache_dir=cache, timeout=max(10, min(timeout, 90)))
 
 class LessonVoiceRequest(BaseModel):
