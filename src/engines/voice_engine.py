@@ -398,9 +398,23 @@ class VoiceEngine:
         project = os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
         if not project:
             raise RuntimeError("gemini_tts_google_cloud_project_missing")
-        from google import genai
-
         model, voice, location, style = self.gemini_tts_settings(lang)
+        identity = "\\0".join((text, lang, model, voice, location, style))
+        key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        target = self.cache_dir / (key + ".wav")
+        if target.is_file() and target.stat().st_size >= 44:
+            try:
+                with wave.open(str(target), "rb") as cached:
+                    if (cached.getnchannels() == 1 and cached.getsampwidth() == 2
+                            and cached.getframerate() in (24000, 48000) and cached.getnframes() > 0):
+                        self.last_provider = "google-gemini-tts"
+                        self.last_model = model
+                        self.last_error = None
+                        return target, [], False
+            except (wave.Error, OSError, EOFError):
+                pass
+
+        from google import genai
         client = genai.Client(enterprise=True, project=project, location=location)
         response = client.models.generate_content(
             model=model,
@@ -431,23 +445,19 @@ class VoiceEngine:
         except (wave.Error, EOFError) as exc:
             raise RuntimeError("gemini_tts_invalid_wav") from exc
 
-        identity = "\\0".join((text, lang, model, voice, location, style))
-        key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
-        target = self.cache_dir / (key + ".wav")
-        if not target.is_file() or target.stat().st_size != len(audio):
-            fd, temporary_name = tempfile.mkstemp(
-                prefix=key + ".", suffix=".wav.part", dir=str(self.cache_dir)
-            )
-            temporary = Path(temporary_name)
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=key + ".", suffix=".wav.part", dir=str(self.cache_dir)
+        )
+        temporary = Path(temporary_name)
+        try:
+            with os.fdopen(fd, "wb") as output:
+                output.write(audio)
+            os.replace(temporary, target)
+        finally:
             try:
-                with os.fdopen(fd, "wb") as output:
-                    output.write(audio)
-                os.replace(temporary, target)
-            finally:
-                try:
-                    temporary.unlink(missing_ok=True)
-                except OSError:
-                    pass
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
         self.last_provider = "google-gemini-tts"
         self.last_model = model
         self.last_error = None
