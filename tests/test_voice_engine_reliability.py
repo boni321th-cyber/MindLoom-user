@@ -83,7 +83,7 @@ class VoiceEngineTests(unittest.TestCase):
         import re
         import wave
 
-        audio = Path(self.temp.name) / "piper-chunk.mp3"
+        audio = Path(self.temp.name) / "piper-chunk.wav"
 
         def fake_piper_chunk(text):
             words = list(re.finditer(r"\S+", text))
