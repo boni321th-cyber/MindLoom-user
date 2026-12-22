@@ -92,39 +92,38 @@ class VoiceEngine:
         boundaries = []
         output = bytearray()
 
-        with tempfile.TemporaryDirectory(prefix="mindloom-piper-chunks-", dir=str(self.cache_dir)) as temp_dir:
-            for index, chunk in enumerate(chunks):
-                chunk_path, chunk_boundaries, _ = self._generate_piper_with_alignment(chunk)
-                decoded = miniaudio.decode_file(
-                    str(chunk_path), output_format=miniaudio.SampleFormat.SIGNED16
-                )
-                if encoder is None:
-                    sample_rate = decoded.sample_rate
-                    channels = decoded.nchannels
-                    encoder = lameenc.Encoder()
-                    encoder.set_bit_rate(96)
-                    encoder.set_in_sample_rate(sample_rate)
-                    encoder.set_channels(channels)
-                    encoder.set_quality(5)
-                elif decoded.sample_rate != sample_rate or decoded.nchannels != channels:
-                    raise RuntimeError("voice_chunk_audio_format_mismatch")
+        for index, chunk in enumerate(chunks):
+            chunk_path, chunk_boundaries, _ = self._generate_piper_with_alignment(chunk)
+            decoded = miniaudio.decode_file(
+                str(chunk_path), output_format=miniaudio.SampleFormat.SIGNED16
+            )
+            if encoder is None:
+                sample_rate = decoded.sample_rate
+                channels = decoded.nchannels
+                encoder = lameenc.Encoder()
+                encoder.set_bit_rate(96)
+                encoder.set_in_sample_rate(sample_rate)
+                encoder.set_channels(channels)
+                encoder.set_quality(5)
+            elif decoded.sample_rate != sample_rate or decoded.nchannels != channels:
+                raise RuntimeError("voice_chunk_audio_format_mismatch")
 
-                samples = decoded.samples
-                output.extend(encoder.encode(samples.tobytes()))
-                base_ticks = int(elapsed_frames * 10_000_000 / sample_rate)
-                for item in chunk_boundaries:
-                    event = dict(item)
-                    event.pop("source_start", None)
-                    event.pop("source_end", None)
-                    event["offset"] = int(event["offset"]) + base_ticks
-                    boundaries.append(event)
+            samples = decoded.samples
+            output.extend(encoder.encode(samples.tobytes()))
+            base_ticks = int(elapsed_frames * 10_000_000 / sample_rate)
+            for item in chunk_boundaries:
+                event = dict(item)
+                event.pop("source_start", None)
+                event.pop("source_end", None)
+                event["offset"] = int(event["offset"]) + base_ticks
+                boundaries.append(event)
 
-                frames = len(samples) // channels
-                elapsed_frames += frames
-                if index < len(chunks) - 1:
-                    pause_frames = int(sample_rate * 0.22)
-                    output.extend(encoder.encode(bytes(pause_frames * channels * 2)))
-                    elapsed_frames += pause_frames
+            frames = len(samples) // channels
+            elapsed_frames += frames
+            if index < len(chunks) - 1:
+                pause_frames = int(sample_rate * 0.22)
+                output.extend(encoder.encode(bytes(pause_frames * channels * 2)))
+                elapsed_frames += pause_frames
 
         if encoder is None:
             raise RuntimeError("voice_encoder_not_initialized")
