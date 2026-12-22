@@ -51,3 +51,20 @@ class VoiceEngineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_provider_metadata_is_set_for_edge_tts_fallback(self):
+        with patch.object(self.engine, "_generate_with_alignment",
+                          side_effect=lambda text, voice, path: (path.write_bytes(b"ID3-audio") and
+                          [{"text": "Hello", "offset": 0, "duration": 100}])):
+            generated = self.engine.generate_voice_with_alignment("Hello", "english")
+        self.assertIsNotNone(generated)
+        self.assertEqual(self.engine.last_provider, "edge-tts")
+        self.assertEqual(self.engine.last_model, "en-US-AriaNeural")
+
+    def test_provider_metadata_is_reset_when_text_is_empty(self):
+        self.engine.last_provider = "piper"
+        self.engine.last_model = "bn_BD-google-medium"
+        self.assertIsNone(self.engine.generate_voice_with_alignment(" ", "bengali"))
+        self.assertIsNone(self.engine.last_provider)
+        self.assertIsNone(self.engine.last_model)
