@@ -41,7 +41,9 @@ class LessonVoiceFailureIsolationTests(unittest.TestCase):
         self.assertEqual(lesson_response.status_code, 200)
         self.assertEqual(lesson_response.json()["lesson"]["steps"][0]["draw"]["content"], "Core idea")
         self.assertEqual(voice_response.status_code, 503)
-        self.assertIn("লেখা পড়া যাবে", voice_response.json()["detail"])
+        detail = voice_response.json()["detail"]
+        self.assertIn("লেখা পড়া যাবে", detail["message"])
+        self.assertEqual(detail["reason"], "voice_provider_error")
 
 
 if __name__ == "__main__":
