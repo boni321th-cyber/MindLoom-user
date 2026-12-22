@@ -79,3 +79,22 @@ def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_readi
     assert "raw caret notation" in system
     assert "2-3 short spoken sentences" in prompt
     assert "connect this step to the previous result" in prompt
+
+
+def test_lesson_normalizer_rejects_raw_equations_in_spoken_fields():
+    lesson = _valid_lesson()
+    lesson["steps"][0]["say"] = "এখন আমরা x + 2 = 5 সমীকরণটি সমাধান করব।"
+    assert AIEngine._normalize(lesson) is None
+
+    lesson = _valid_lesson()
+    lesson["steps"][0]["sequence"][0]["pronounce"] = "x + 2 = 5"
+    assert AIEngine._normalize(lesson) is None
+
+
+def test_lesson_normalizer_accepts_verbalized_math_in_spoken_fields():
+    lesson = _valid_lesson()
+    lesson["steps"][0]["say"] = "এবার অজানা রাশিটির সঙ্গে দুই যোগ করার ফল পাঁচের সমান।"
+    lesson["steps"][0]["sequence"][0]["pronounce"] = "এক্সের সঙ্গে এক যোগ করলে দুই হয়"
+    normalized = AIEngine._normalize(lesson)
+    assert normalized is not None
+    assert len(normalized["steps"]) == 3
