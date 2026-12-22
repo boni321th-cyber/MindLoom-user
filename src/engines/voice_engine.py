@@ -14,6 +14,8 @@ class VoiceEngine:
         self.voices={"bengali":"bn-BD-NabanitaNeural","english":"en-US-AriaNeural"}
         self.rate,self.pitch,self.volume="+0%","+0Hz","+0%"
         self.last_error=None
+        self.last_provider=None
+        self.last_model=None
         self._guard=threading.Lock()
         self._key_locks={}
         self._piper_lock=threading.Lock()
@@ -184,6 +186,8 @@ class VoiceEngine:
         if target.is_file() and target.stat().st_size>0 and meta.is_file():
             try:
                 stored=json.loads(meta.read_text(encoding="utf-8"))
+                self.last_provider="piper"
+                self.last_model="bn_BD-google-medium"
                 return target,stored["boundaries"],bool(stored["complete"])
             except (OSError,ValueError,KeyError,TypeError):
                 pass
@@ -232,16 +236,22 @@ class VoiceEngine:
         finally:
             try: temporary.unlink(missing_ok=True)
             except OSError: pass
+        self.last_provider="piper"
+        self.last_model="bn_BD-google-medium"
         return target,boundaries,complete
 
     def generate_voice_with_alignment(self,text:str,lang:str="bengali"):
         """Return (audio_path, mapped_word_boundaries, alignment_complete), or None."""
         source=str(text or "").strip(); clean=self.prepare_text(source)
+        self.last_provider=None
+        self.last_model=None
         if not clean: self.last_error="empty_text"; return None
         if any(x in str(lang or "").lower() for x in ("bn","bengali","bangla","বাংলা")):
             try:
                 result=self._generate_piper_with_alignment(source)
                 self.last_error=None
+                self.last_provider="piper"
+                self.last_model="bn_BD-google-medium"
                 return result
             except Exception as exc:
                 self.last_error=f"Piper {type(exc).__name__}: {str(exc)[:200]}"
@@ -283,6 +293,8 @@ class VoiceEngine:
                     os.replace(meta_temporary,meta_target); meta_temporary=None
                 mapped,complete=self._map_word_boundaries(source,raw)
                 self.last_error=None
+                self.last_provider="edge-tts"
+                self.last_model=voice
                 return target,mapped,complete
             except Exception as exc:
                 self.last_error=f"{type(exc).__name__}: {str(exc)[:240]}"
