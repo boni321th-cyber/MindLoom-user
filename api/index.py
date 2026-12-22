@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import base64
 import os
 import tempfile
 from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -34,7 +35,12 @@ def _ai() -> AIEngine:
 @lru_cache(maxsize=1)
 def _voice() -> VoiceEngine:
     cache = os.getenv("MINDLOOM_AUDIO_CACHE_DIR") or os.path.join(tempfile.gettempdir(), "mindloom-audio")
-    return VoiceEngine(cache_dir=cache, timeout=24)
+    timeout = int(os.getenv("MINDLOOM_VOICE_TIMEOUT_SECONDS", "45"))
+    return VoiceEngine(cache_dir=cache, timeout=max(10, min(timeout, 90)))
+
+class LessonVoiceRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=12000)
+    language: str = Field(default="bengali", pattern="^(bengali|bangla|bn|bn-BD|english|en|en-US)$")
 
 class LessonRequest(BaseModel):
     question: str = Field(min_length=1, max_length=6000)
@@ -611,6 +617,91 @@ async def create_voice(payload: VoiceRequest):
         raise
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Voice service unavailable ({type(exc).__name__}).") from exc
+
+
+def _utf16_code_unit_offset(text: str, codepoint_index: Any) -> int | None:
+    """Convert Python code-point offsets to browser UTF-16 code-unit offsets."""
+    if not isinstance(codepoint_index, int) or isinstance(codepoint_index, bool):
+        return None
+    if codepoint_index < 0 or codepoint_index > len(text):
+        return None
+    return len(text[:codepoint_index].encode("utf-16-le")) // 2
+
+
+def _voice_failure_reason(last_error: str | None) -> str:
+    """Expose a stable client reason without leaking provider diagnostics."""
+    message = str(last_error or "").lower()
+    if "modulenotfounderror" in message or "no module named edge_tts" in message:
+        return "voice_dependency_missing"
+    if "timeout" in message or "timed out" in message:
+        return "voice_generation_timeout"
+    if "no_word_boundaries" in message:
+        return "voice_alignment_unavailable"
+    if "voice" in message and any(term in message for term in ("not found", "unknown", "invalid")):
+        return "voice_id_unavailable"
+    if any(term in message for term in ("connect", "network", "websocket", "handshake", "403", "429")):
+        return "voice_provider_unreachable"
+    if "empty_audio" in message or "empty audio" in message:
+        return "voice_empty_audio"
+    return "voice_provider_error"
+
+
+@app.post("/api/lesson/voice")
+async def create_lesson_voice(
+    payload: LessonVoiceRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    """Generate actual Edge-TTS audio plus provider word-boundary timestamps."""
+    if not payload.text.strip():
+        raise HTTPException(status_code=422, detail="পাঠের কথাগুলো খালি রাখা যাবে না।")
+    if authorization is not None:
+        await run_in_threadpool(_verified_student, authorization)
+
+    voice_engine = _voice()
+    generated = await run_in_threadpool(
+        voice_engine.generate_voice_with_alignment, payload.text, payload.language
+    )
+    if not generated:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "message": "এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
+                "reason": _voice_failure_reason(getattr(voice_engine, "last_error", None)),
+            },
+        )
+
+    audio_path, boundaries, alignment_complete = generated
+    try:
+        audio_bytes = audio_path.read_bytes()
+    except OSError as exc:
+        raise HTTPException(status_code=503, detail="তৈরি করা অডিও পড়া যায়নি।") from exc
+    if not audio_bytes or len(audio_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=502, detail="অডিও ফাইলের আকার গ্রহণযোগ্য সীমার বাইরে।")
+
+    ticks_per_second = 10_000_000
+    word_boundaries = []
+    for item in boundaries:
+        offset, duration = item.get("offset"), item.get("duration")
+        if not isinstance(offset, (int, float)) or not isinstance(duration, (int, float)):
+            continue
+        word_boundaries.append({
+            "text": item.get("text", ""),
+            "start": max(0.0, float(offset) / ticks_per_second),
+            "end": max(0.0, float(offset + duration) / ticks_per_second),
+            "source_start": _utf16_code_unit_offset(payload.text, item.get("source_start")),
+            "source_end": _utf16_code_unit_offset(payload.text, item.get("source_end")),
+        })
+
+    return {
+        "ok": True,
+        "audio_base64": base64.b64encode(audio_bytes).decode("ascii"),
+        "audio_mime": "audio/mpeg",
+        "word_boundaries": word_boundaries,
+        "alignment_complete": bool(alignment_complete),
+        "voice_locale": "bn-BD" if payload.language.lower() in {"bengali", "bangla", "bn", "bn-bd"} else "en-US",
+    }
+
 
 @app.post("/api/lesson")
 async def create_lesson(
