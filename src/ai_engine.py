@@ -416,21 +416,21 @@ STRICT RULES:
    ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
 4. "sequence" is an ordered array of 1-12 meaningful, SMALL board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is one short consecutive unit (usually a term, a few words, one symbol, or one compact formula fragment), never a paragraph; it must be an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" is the natural spoken form of that exact written unit, not a reading of the whole board. "explain" is one short spoken teacher sentence (preferably under 16 words) explaining only this unit or why it is being written; do not dump the whole step explanation into every unit. Each unit is taught in this order: write the unit, pronounce it, explain it; only then move to the next unit. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
 5. TEACHER PACING: teach one small idea at a time. Use short pauses between ideas. Never output chat-style multi-paragraph prose, long bullet lists, or a finished answer all at once. The board is a physical teacher's board: write a small unit, pronounce it, explain why it matters, then continue. The learner should be able to follow each action before the next one appears.
-5. Language of "say", "pronounce", and "explain": {voice_lang}.
-6. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
+6. Language of "say", "pronounce", and "explain": {voice_lang}.
+7. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
    invent a date, name, value or example data to sound complete. If you are unsure of a detail, leave it out and
    teach the idea without it. But a lesson that leaves out what the standard textbook treats as essential for this
    topic (the key dates, names, places, terms, formulas) is incomplete, so include those. In calculations write each
    arithmetic step so it can be checked, keep units, and make sure the final answer is correct.
-7. BOARD CONTENT: write real content on the board (dates, key terms, a formula, a worked line, a mini timeline or
+8. BOARD CONTENT: write real content on the board (dates, key terms, a formula, a worked line, a mini timeline or
    table). Never write the name of a lesson part, such as "daily example", "main idea", "recap" or "practice
    question", as board text.
-8. WORDS: use the standard Bengali textbook word for every term. If you do not know the standard Bengali term,
+9. WORDS: use the standard Bengali textbook word for every term. If you do not know the standard Bengali term,
    describe it in plain words. Never invent a word, and never write an English word in Bengali letters unless it is
    the normal everyday word (like স্কুল or কম্পিউটার).
-9. WHY IT MATTERS: the first step must give the actual reason in one concrete sentence, not only announce that the
+10. WHY IT MATTERS: the first step must give the actual reason in one concrete sentence, not only announce that the
    topic is important. The everyday example must be a situation the student can imagine happening to himself.
-10. PRACTICE QUESTION: it must be answerable using only what this lesson taught, and must not use any term the
+11. PRACTICE QUESTION: it must be answerable using only what this lesson taught, and must not use any term the
    lesson did not explain.
 {self._level_rules(level)}
 SUBJECT GUIDANCE ({subject}): {guide}
