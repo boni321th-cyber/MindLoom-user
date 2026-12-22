@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from src.ai_engine import AIEngine, format_engine_context
+from src.ai_provider_policy import model_token_budgets
 from src.engines.diagnostic_reasoning import diagnose_response_evidence
 from src.api_rate_limit import (
     Limit, assessment_limits, client_ip, guest_bucket, lesson_limits,
@@ -276,6 +277,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
         intent=route.get("intent", "explain"),
         engine_context=format_engine_context(execution),
         include_diagnostics=True,
+        model_token_budgets=model_token_budgets(level),
     )
     if not isinstance(lesson, dict) or len(lesson.get("steps", [])) < 3:
         attempts = (lesson.get("_generation_attempts") or lesson.get("generation_attempts") or []) if isinstance(lesson, dict) else []
