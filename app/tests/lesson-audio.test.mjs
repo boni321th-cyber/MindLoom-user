@@ -7,6 +7,7 @@ import {
   indexTeachingBoundaries,
   revealSegmentText,
   revealedWriteUnits,
+  revealedBoardUnitsByStep,
 } from "../lesson-audio.mjs";
 
 const lesson = [
@@ -86,4 +87,26 @@ test("legacy lesson without sequence stays readable without inventing write unit
   const timeline = buildTeachingTimeline([{ say: "Legacy narration", draw: { content: "Existing board content" } }]);
   assert.equal(timeline.text, "Legacy narration");
   assert.equal(timeline.segments[0].write, null);
+});
+
+test("board writing accumulates completed units from earlier steps", () => {
+  const timeline = buildTeachingTimeline(lesson);
+  const boundaries = timeline.segments
+    .filter((segment) => segment.kind === "pronounce")
+    .map((segment, index) => ({
+      text: segment.text.split(/\\s+/)[0],
+      start: 0.5 + index,
+      end: 0.8 + index,
+      source_start: segment.start,
+      source_end: segment.end,
+    }));
+  const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
+  assert.deepEqual(revealedBoardUnitsByStep(indexed, 2.6, 2), [["x", "+ 2"], []]);
+  assert.deepEqual(revealedBoardUnitsByStep(indexed, 5.6, 2), [["x", "+ 2", "= 5"], ["x = 5 - 2"]]);
+});
+
+test("board unit history is empty before the first spoken boundary", () => {
+  const timeline = buildTeachingTimeline(lesson);
+  const indexed = indexTeachingBoundaries(timeline.segments, []);
+  assert.deepEqual(revealedBoardUnitsByStep(indexed, 0, 2), [[], []]);
 });
