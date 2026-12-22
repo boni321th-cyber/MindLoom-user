@@ -98,6 +98,7 @@ export default function Home() {
   const [audioReady, setAudioReady] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
   const [captionsEnabled, setCaptionsEnabled] = useState(true);
+  const [boardOptionsOpen, setBoardOptionsOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const wordBoundariesRef = useRef<Array<{text:string;start:number;end:number;source_start:number|null;source_end:number|null}>>([]);
@@ -528,6 +529,21 @@ export default function Home() {
 
       <section className="teaching-stage" aria-label="শেখার বোর্ড">
         {!chatOpen && <button type="button" className="chat-toggle board-sidebar-toggle" onClick={() => setChatOpen(true)} aria-label="সাইডবার খুলুন" title="সাইডবার খুলুন">☰</button>}
+        <div className="board-options">
+          <button type="button" className="board-options-trigger" onClick={() => setBoardOptionsOpen((open) => !open)}
+            aria-label="বোর্ডের সেটিংস" aria-expanded={boardOptionsOpen} aria-haspopup="true" title="বোর্ডের সেটিংস">⋮</button>
+          {boardOptionsOpen && <div className="board-options-menu">
+            <label className="board-option-row">কথা ও লেখার গতি
+              <select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+                <option value={0.75}>ধীর</option><option value={1}>স্বাভাবিক</option>
+                <option value={1.25}>দ্রুত</option><option value={1.5}>খুব দ্রুত</option>
+              </select>
+            </label>
+            <button type="button" className="board-option-toggle" onClick={() => setCaptionsEnabled((value) => !value)} aria-pressed={captionsEnabled}>
+              <span>Voice caption</span><strong>{captionsEnabled ? "On" : "Off"}</strong>
+            </button>
+          </div>}
+        </div>
         {lesson?.lesson && current && (
           <div className="board-content">
             <div className="chalkboard" aria-live="polite">
@@ -552,12 +568,6 @@ export default function Home() {
                 <button className="control-button" onClick={stopPlayback} disabled={!audioReady}>বন্ধ</button>
                 <button className="control-button" disabled={step === 0} onClick={() => changeStep(Math.max(0, step - 1))}>আগের ধাপ</button>
                 <button className="control-button" disabled={step >= total - 1} onClick={() => changeStep(Math.min(total - 1, step + 1))}>পরের ধাপ</button>
-                <label className="speed-control">কথা ও লেখার গতি
-                  <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-                    <option value={0.75}>ধীর</option><option value={1}>স্বাভাবিক</option><option value={1.25}>দ্রুত</option><option value={1.5}>খুব দ্রুত</option>
-                  </select>
-                </label>
-                <button className="control-button" onClick={() => setCaptionsEnabled((value) => !value)} aria-pressed={captionsEnabled}>{captionsEnabled ? "Caption Off" : "Caption On"}</button>
                 <button className="control-button" onClick={askAboutCurrentStep}>এই অংশ বুঝিনি</button>
               </div>
               <div className="lesson-actions">

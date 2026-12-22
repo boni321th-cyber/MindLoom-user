@@ -119,3 +119,14 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .voice-caption-label{display:block;margin-bottom:4px;color:#66806d;font-size:10px;font-weight:700;letter-spacing:.04em}
 .voice-caption p{min-height:1.5em;margin:0;color:#26372c;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 @media(max-width:680px){.voice-caption{margin:0 0 10px;padding:10px 12px}.voice-caption p{font-size:13px}}
+
+/* Compact settings menu anchored to the board's upper-right corner. */
+.board-options{position:absolute;top:14px;right:18px;z-index:35}
+.board-options-trigger{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#526158;font-size:25px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 12px rgba(20,40,28,.06)}
+.board-options-trigger:hover{border-color:#b8c8bb;color:var(--green)}
+.board-options-menu{position:absolute;top:48px;right:0;width:230px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(20,40,28,.13);display:grid;gap:4px}
+.board-option-row,.board-option-toggle{min-height:42px;padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:8px;background:#fff;color:#4d5b51;font-size:12px;text-align:left}
+.board-option-row select{max-width:108px;border:1px solid var(--line);border-radius:7px;padding:6px 7px;background:#fff;color:var(--ink);font-size:11px}
+.board-option-toggle:hover{background:#f5f8f5}
+.board-option-toggle strong{color:var(--green);font-size:11px}
+@media(max-width:680px){.board-options{top:10px;right:12px}.board-options-trigger{width:36px;height:36px}.board-options-menu{top:43px}}

@@ -278,15 +278,19 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
         include_diagnostics=True,
     )
     if not isinstance(lesson, dict) or len(lesson.get("steps", [])) < 3:
-        attempts = lesson.get("_generation_attempts", []) if isinstance(lesson, dict) else []
+        attempts = (lesson.get("_generation_attempts") or lesson.get("generation_attempts") or []) if isinstance(lesson, dict) else []
         failure_reasons = sorted({
             str(item.get("reason")) for item in attempts
             if isinstance(item, dict) and item.get("reason")
         })
         # Keep provider/model details in server logs only; return a safe stage summary.
+        attempt_statuses = [
+            f"{item.get('status')}:{item.get('reason')}"
+            for item in attempts if isinstance(item, dict)
+        ]
         print("[MindLoom lesson generation failed] stage=lesson_generation "
               f"reason={lesson.get('reason') if isinstance(lesson, dict) else 'invalid_lesson'} "
-              f"attempt_reasons={failure_reasons}")
+              f"attempts={attempt_statuses}")
         return {"ok": False, "stage": "lesson_generation",
                 "error": str(lesson.get("error") or "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।")
                 if isinstance(lesson, dict) else "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।",

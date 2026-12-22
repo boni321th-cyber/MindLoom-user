@@ -43,6 +43,10 @@ class LessonGenerationDiagnosticsTests(unittest.TestCase):
 
         self.assertEqual(lesson["_model"], "fallback-model")
         self.assertEqual(
+            engine.client.chat.completions.create.call_args_list[0].kwargs["reasoning_format"],
+            "hidden",
+        )
+        self.assertEqual(
             lesson["_generation_attempts"],
             [
                 {"model": "primary-model", "status": "rejected", "reason": "invalid_json"},

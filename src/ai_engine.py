@@ -42,7 +42,7 @@ except Exception:  # graph module unavailable: every graph step becomes a text s
 # How many steps a lesson of each level should have, and how many output tokens to allow.
 # Reasoning models spend part of the budget on thinking, so these are deliberately generous.
 _STEP_RANGE = {"beginner": (8, 11), "intermediate": (6, 8), "advanced": (5, 7)}
-_TOKEN_BUDGET = {"beginner": 6000, "intermediate": 5000, "advanced": 4500}
+_TOKEN_BUDGET = {"beginner": 8192, "intermediate": 7000, "advanced": 6000}
 _MIN_STEPS = 3
 _MAX_STEPS = 14
 
@@ -411,10 +411,10 @@ LESSON ARC (follow this order when the task is explanation or teaching; for othe
 
 STRICT RULES:
 1. Each step MUST contain exactly one "say", one "draw", and one "sequence" array.
-2. "say" is a natural spoken introduction to this step (2-4 complete sentences, usually 25-65 words). Explicitly connect it to the previous step, say what we are doing now, and explain why this step is needed. Do not merely announce the topic or repeat the board formula.
+2. "say" is a natural spoken introduction to this step (2-3 complete sentences, usually 20-45 words). Explicitly connect it to the previous step, say what we are doing now, and explain why this step is needed. Do not merely announce the topic or repeat the board formula.
 3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on the board". It may use "type": "math" for a KaTeX-compatible formula in "content". The board content is the exact text to be written. Use at most 3 short lines; never put a paragraph, a full spoken explanation, or the "say" sentence on the board.
    ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
-4. "sequence" is an ordered array of 1-12 meaningful, SMALL board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is one short consecutive unit (usually a term, a few words, one symbol, or one compact formula fragment), never a paragraph; it must be an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" is a natural spoken lead-in to that exact written unit. Use conversational connecting words where helpful (for example, "এবার লিখি..." / "Now we write..."); do not sound like reading isolated symbols from a list. "explain" is a clear spoken explanation (1-2 complete sentences, usually 12-30 words) explaining what this unit means, why it is written now, and how it follows from the previous unit. Avoid repeating the same generic phrase for every unit. Each unit is taught in this order: write the unit, pronounce it, explain it; only then move to the next unit. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
+4. "sequence" is an ordered array of 1-8 meaningful, SMALL board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is one short consecutive unit (usually a term, a few words, one symbol, or one compact formula fragment), never a paragraph; it must be an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" is a natural spoken lead-in to that exact written unit. Use conversational connecting words where helpful (for example, "এবার লিখি..." / "Now we write..."); do not sound like reading isolated symbols from a list. "explain" is a clear spoken explanation (one complete sentence, usually 8-18 words) explaining what this unit means and why it follows from the previous unit. Avoid repeating the same generic phrase for every unit. Each unit is taught in this order: write the unit, pronounce it, explain it; only then move to the next unit. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
 5. TEACHER PACING AND REASONING: sound like a patient teacher explaining to one learner, not a narrator reading a worksheet. Use natural sentence rhythm and varied transitions (আচ্ছা, এবার দেখো, কারণ, তাই, সুতরাং; or natural English equivalents), without repeating filler mechanically. Teach one small idea at a time. For every transformation, state (a) what changed, (b) why that change is valid, (c) what it tells us, and (d) why the next step follows. When moving to a new step, explicitly connect it to the result of the previous step. Never skip an algebraic or logical bridge. Use short pauses between complete thoughts. The board remains concise; the voice supplies the detailed reasoning.
 6. Language of "say", "pronounce", and "explain": {voice_lang}.
 7. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
@@ -694,7 +694,8 @@ Return strictly valid JSON matching this schema:
                         ],
                         temperature=0.2,
                         max_completion_tokens=budget,
-                        response_format={"type": "json_object"}
+                        response_format={"type": "json_object"},
+                        reasoning_format="hidden"
                     )
                     choice = response.choices[0]
                     if getattr(choice, "finish_reason", None) == "length":
