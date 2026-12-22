@@ -370,12 +370,101 @@ class VoiceEngine:
         self.last_model="bn_BD-google-medium"
         return target,boundaries,complete
 
+    @staticmethod
+    def gemini_tts_settings(lang):
+        """Return bounded, environment-configurable Gemini TTS settings."""
+        language = str(lang or "bengali").strip().lower()
+        is_bengali = any(token in language for token in ("bn", "bengali", "bangla", "বাংলা"))
+        model = os.getenv("MINDLOOM_GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts").strip()
+        if model not in {"gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"}:
+            model = "gemini-3.8-flash-lite-tts"
+        voice = os.getenv("MINDLOOM_GEMINI_TTS_VOICE", "Kore").strip()[:80] or "Kore"
+        location = os.getenv("GOOGLE_CLOUD_LOCATION", "global").strip().lower()
+        if location not in {"global", "us", "eu"}:
+            location = "global"
+        default_style = (
+            "Speak in natural Bangladeshi Bengali as a skilled, patient classroom teacher. "
+            "Use a warm, clear, confident voice, measured moderately-slow pace, crisp consonants, "
+            "natural sentence pauses, and gentle emphasis on important ideas. Do not sound theatrical."
+            if is_bengali else
+            "Speak as a skilled, patient classroom teacher. Use a warm, clear, confident voice, "
+            "measured pace, crisp pronunciation, natural pauses, and gentle emphasis on important ideas."
+        )
+        style = os.getenv("MINDLOOM_GEMINI_TTS_STYLE", default_style).strip()[:1200] or default_style
+        return model, voice, location, style
+
+    def _generate_gemini_tts(self, text, lang):
+        """Generate expressive WAV audio with Gemini 3.8 TTS; alignment is estimated downstream."""
+        project = os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
+        if not project:
+            raise RuntimeError("gemini_tts_google_cloud_project_missing")
+        from google import genai
+
+        model, voice, location, style = self.gemini_tts_settings(lang)
+        client = genai.Client(enterprise=True, project=project, location=location)
+        response = client.models.generate_content(
+            model=model,
+            contents=[{
+                "role": "user",
+                "parts": [{"text": text, "speech_metadata": {"style": style}}],
+            }],
+            config={
+                "response_modalities": ["AUDIO"],
+                "speech_config": {"voice_config": {"voice": voice}},
+            },
+        )
+        candidates = getattr(response, "candidates", None) or []
+        parts = getattr(getattr(candidates[0], "content", None), "parts", None) if candidates else None
+        audio = next(
+            (part.inline_data.data for part in (parts or [])
+             if getattr(part, "inline_data", None) and getattr(part.inline_data, "data", None)),
+            None,
+        )
+        if not isinstance(audio, bytes) or len(audio) < 44:
+            raise RuntimeError("gemini_tts_returned_empty_audio")
+        try:
+            with wave.open(io.BytesIO(audio), "rb") as wav:
+                if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or wav.getframerate() not in (24000, 48000):
+                    raise RuntimeError("gemini_tts_unexpected_wav_format")
+                if wav.getnframes() <= 0:
+                    raise RuntimeError("gemini_tts_empty_wav")
+        except (wave.Error, EOFError) as exc:
+            raise RuntimeError("gemini_tts_invalid_wav") from exc
+
+        identity = "\\0".join((text, lang, model, voice, location, style))
+        key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        target = self.cache_dir / (key + ".wav")
+        if not target.is_file() or target.stat().st_size != len(audio):
+            fd, temporary_name = tempfile.mkstemp(
+                prefix=key + ".", suffix=".wav.part", dir=str(self.cache_dir)
+            )
+            temporary = Path(temporary_name)
+            try:
+                with os.fdopen(fd, "wb") as output:
+                    output.write(audio)
+                os.replace(temporary, target)
+            finally:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    pass
+        self.last_provider = "google-gemini-tts"
+        self.last_model = model
+        self.last_error = None
+        return target, [], False
+
     def generate_voice_with_alignment(self,text:str,lang:str="bengali"):
         """Return (audio_path, mapped_word_boundaries, alignment_complete), or None."""
         source=str(text or "").strip(); clean=self.prepare_text(source)
         self.last_provider=None
         self.last_model=None
         if not clean: self.last_error="empty_text"; return None
+        if os.getenv("MINDLOOM_VOICE_PROVIDER", "").strip().lower() == "gemini":
+            try:
+                return self._generate_gemini_tts(clean, lang)
+            except Exception as exc:
+                # Keep the existing Piper/Edge providers as a safe fallback.
+                self.last_error=f"Gemini TTS {type(exc).__name__}: {str(exc)[:180]}"
         is_bengali = any(x in str(lang or "").lower() for x in ("bn","bengali","bangla","বাংলা"))
         piper_max_chars = max(200, int(os.getenv("PIPER_MAX_TEXT_CHARS", "900")))
         if is_bengali and len(source) <= piper_max_chars:
