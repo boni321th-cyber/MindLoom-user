@@ -10,7 +10,6 @@ def _text_profile(p):
         return {"ok": False, "error": "text_required_or_too_long"}
     words = re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", text)
     sentences = [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
-    syllable_estimate = None
     try:
         import spacy
         # Use an installed model only; never download one implicitly.
@@ -26,7 +25,7 @@ def _text_profile(p):
     return {"ok": True, "word_count": len(words), "sentence_count": len(sentences),
             "average_words_per_sentence": round(len(words) / len(sentences), 2) if sentences else 0,
             "unique_word_count": len({w.casefold() for w in words}),
-            "syllable_estimate": syllable_estimate, "method": "standard-library lexical profile"}
+            "method": "standard-library lexical profile"}
 
 class EnglishEngine(SourceGroundedSubjectEngine):
     def __init__(self):
