@@ -1143,3 +1143,36 @@ The live Groq benchmark is a separate, manually dispatched evaluation—not a pr
 The benchmark runs sequentially, uses per-model output-token caps, blocks models whose daily quota is exhausted, and respects a provider `Retry-After` value only within a bounded wait window. An incomplete quota-paused run is reported separately from a completed run with invalid lessons. It never weakens the lesson sequence validator to improve the pass rate.
 
 See [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md) for the exact budgets, resume procedure, failure categories and limitations. The checkpoint is not learner-facing lesson persistence.
+
+
+## Teacher-like lesson player: implementation contract
+
+The lesson player must preserve the current voice provider, real word-boundary metadata,
+audio cache, timeline, guest lesson access and Supabase authentication. Improve it in
+small, reviewable batches; do not rewrite the player wholesale.
+
+**Research before implementation is mandatory.** Before changing a player subsystem,
+inspect the current implementation, trace its data and event lifecycle, review relevant
+browser/provider standards and failure modes, and record evidence in the relevant
+architecture document. Do not duplicate an existing capability or add a dependency
+without a demonstrated need.
+
+Implementation order:
+
+1. **Presentation correction:** separate narration (`say`) from board content (`draw` /
+   validated sequence writes); render only board content on the board; reveal Bengali
+   grapheme clusters safely; keep sequence writing aligned to actual provider timestamps.
+2. **Visual board:** lazy-load JSXGraph only when required; retain KaTeX; add safe SVG
+   diagrams, erase/highlight operations and board pagination.
+3. **Voice synchronization:** verify the existing word-boundary pipeline; test audio
+   failure fallback and pause/seek/speed synchronization.
+4. **Beat model and streaming:** add strict Pydantic validation for small teaching beats;
+   start presentation when the first valid beat is ready.
+5. **Real browser evaluation:** use Playwright to test Bengali graphemes, mobile autoplay,
+   audio/board timing, interruption and accessibility.
+
+Non-negotiable constraints: no dummy player, synthetic audio or fabricated timestamps;
+no topic/chapter hardcoding inside subject engines; no mandatory paid speech service;
+no unnecessary heavy dependency; and no regression to guest access, Supabase auth,
+student data isolation or existing lesson APIs. Missing provider timing must be shown as
+missing—not replaced with invented synchronization.
