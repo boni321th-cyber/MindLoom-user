@@ -17,4 +17,7 @@ export function indexTeachingBoundaries(segments: LessonTimelineSegment[], bound
 export function activeStepAtTime(stepRanges: LessonStepRange[], boundaries: LessonWordBoundary[], currentTime: number, leadSeconds?: number): number;
 export function activeSegmentAtTime(segments: LessonTimelineSegment[], currentTime: number, leadSeconds?: number): LessonTimelineSegment | null;
 export function revealSegmentText(segment: LessonTimelineSegment, currentTime: number, leadSeconds?: number): string;
+export type RevealedBoardStep = { stepIndex: number; units: string[] };
+export function estimateTeachingBoundaries(segments: LessonTimelineSegment[], duration: number): LessonTimelineSegment[];
+export function revealedBoardByStep(segments: LessonTimelineSegment[], currentTime: number, leadSeconds?: number): RevealedBoardStep[];
 export function revealedWriteUnits(segments: LessonTimelineSegment[], currentTime: number, stepIndex: number, leadSeconds?: number): string[];
