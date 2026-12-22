@@ -250,7 +250,7 @@ export default function Home() {
         setPlaying(false); setPaused(false);
       };
       audio.onerror = () => {
-        if (!cancelled) { setError("অডিও চালানো যায়নি। আবার চেষ্টা করো।"); setPlaying(false); setPaused(false); }
+        if (!cancelled) { setError("অডিও চালানো যায়নি। ভয়েস আবার তৈরি করে চেষ্টা করো।"); setAudioReady(false); setPlaying(false); setPaused(false); }
       };
       setAudioReady(true); setAudioLoading(false);
       setError(data.alignment_complete ? "" : "কিছু শব্দের সময় নির্ভুলভাবে মেলানো যায়নি; তাই ভুল synchronization দেখানো হবে না।");
@@ -394,7 +394,7 @@ export default function Home() {
       if (first) audio.currentTime = first.start;
     }
     audio.play().then(() => { setPlaying(true); setPaused(false); })
-      .catch(() => setError("অডিও চালু করা যায়নি। আবার শুরু করার বোতাম চাপো।"));
+      .catch(() => { setError("অডিও চালু করা যায়নি। ভয়েস আবার তৈরি করে চেষ্টা করো।"); setAudioReady(false); setPlaying(false); setPaused(false); });
   }
 
   function retryVoice() {
