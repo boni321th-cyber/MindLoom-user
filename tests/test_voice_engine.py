@@ -33,6 +33,43 @@ class VoiceEngineAudioValidationTests(unittest.TestCase):
         self.assertEqual(self.engine.last_error, "voice_provider_returned_invalid_mpeg_audio")
         self.assertEqual(list(Path(self.temp.name).glob("*.mp3")), [])
 
+
+    def test_alignment_maps_bengali_and_english_word_boundaries(self):
+        text = "বাংলা learning is useful"
+        provider_events = [
+            {"text": "বাংলা", "offset": 0, "duration": 2_000_000},
+            {"text": "learning", "offset": 2_100_000, "duration": 3_000_000},
+            {"text": "is", "offset": 5_200_000, "duration": 1_000_000},
+            {"text": "useful", "offset": 6_300_000, "duration": 2_000_000},
+        ]
+
+        def generate(source, voice, destination):
+            destination.write_bytes(self.valid_mp3)
+            return provider_events
+
+        with patch.object(self.engine, "_generate_with_alignment", side_effect=generate):
+            result = self.engine.generate_voice_with_alignment(text, "bengali")
+
+        self.assertIsNotNone(result)
+        audio_path, boundaries, complete = result
+        self.assertEqual(audio_path.read_bytes(), self.valid_mp3)
+        self.assertTrue(complete)
+        self.assertEqual([item["text"] for item in boundaries], ["বাংলা", "learning", "is", "useful"])
+        self.assertEqual([text[item["source_start"]:item["source_end"]] for item in boundaries],
+                         ["বাংলা", "learning", "is", "useful"])
+
+    def test_missing_provider_word_boundaries_fails_without_fabricating_alignment(self):
+        def generate(source, voice, destination):
+            destination.write_bytes(self.valid_mp3)
+            raise RuntimeError("voice_provider_returned_no_word_boundaries")
+
+        with patch.object(self.engine, "_generate_with_alignment", side_effect=generate):
+            result = self.engine.generate_voice_with_alignment("বাংলা learning", "bengali")
+
+        self.assertIsNone(result)
+        self.assertIn("voice_provider_returned_no_word_boundaries", self.engine.last_error)
+        self.assertEqual(list(Path(self.temp.name).glob("*.mp3")), [])
+
     def test_corrupt_existing_cache_entry_is_removed_and_regenerated(self):
         text = "বাংলা পাঠ"
         voice = self.engine.voices["bengali"]
