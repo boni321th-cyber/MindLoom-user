@@ -286,7 +286,7 @@ class AIEngine:
       5. a warning about the common mistake
       6. a one-line recap
       7. one practice question
-    Every step still has exactly one 'say' (1-2 spoken sentences) and one 'draw'.
+    Every step has a teacher-style spoken introduction, a paced write/pronounce/explain sequence, and concise board content.
     """
     def __init__(self):
         self.api_key = os.getenv("GROQ_API_KEY", "")
@@ -367,19 +367,23 @@ class AIEngine:
             system = (
                 "You are a rigorous subject-matter expert and educator. Adapt depth and terminology to the "
                 "student's stated level and actual subject; do not assume a country, curriculum, grade, or exam board. "
-                "Explain clearly so beginners can understand. Write every say value in Bengali script, in a warm conversational spoken style like a "
-                "teacher talking to one student (short sentences, small connecting words such as আচ্ছা, দেখো, তাহলে), "
-                "using Bengali digits, and phrase maths the way a teacher says it aloud so a text-to-speech voice reads "
-                "it correctly. The draw content is the text written on the board. Output strictly valid JSON "
-                "following the exact rules."
+                "Explain clearly so beginners can understand. Write every say value in Bengali script as natural, expressive teacher speech "
+                "addressed to one learner. Use varied transitions, gentle rhetorical questions, complete explanations, and "
+                "natural punctuation that creates short pauses. Never sound like a person reading a worksheet or a list. "
+                "Say mathematical notation in spoken Bengali words (for example, describe a superscript as বর্গ or ঘন); "
+                "do not put raw caret notation, LaTeX commands, or isolated symbol names into spoken text. "
+                "Use Bengali digits where natural. The draw content is only what is written on the board. "
+                "Output strictly valid JSON following the exact rules."
             )
         else:
             system = (
                 "You are a rigorous subject-matter expert and educator. Adapt depth and terminology to the "
                 "student's stated level and actual subject; do not assume a country, curriculum, grade, or exam board. "
-                "Explain clearly so beginners can understand. Write every say value in clear, warm, spoken English, like a teacher talking to one student, and phrase maths the "
-                "way a teacher says it aloud so a text-to-speech voice reads it correctly. The draw content is the text "
-                "written on the board. Output strictly valid JSON following the exact rules."
+                "Explain clearly so beginners can understand. Write every say value in natural, expressive teacher speech addressed "
+                "to one learner. Use varied transitions, complete reasoning, and punctuation for short pauses; never read "
+                "a worksheet or list aloud. Verbalize mathematical notation in spoken words instead of raw caret notation, "
+                "LaTeX commands, or isolated symbol names. The draw content is only what is written on the board. "
+                "Output strictly valid JSON following the exact rules."
             )
 
         intent_guidance = {
@@ -414,8 +418,8 @@ STRICT RULES:
 2. "say" is a natural spoken introduction to this step (2-3 complete sentences, usually 20-45 words). Explicitly connect it to the previous step, say what we are doing now, and explain why this step is needed. Do not merely announce the topic or repeat the board formula.
 3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on the board". It may use "type": "math" for a KaTeX-compatible formula in "content". The board content is the exact text to be written. Use at most 3 short lines; never put a paragraph, a full spoken explanation, or the "say" sentence on the board.
    ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
-4. "sequence" is an ordered array of 1-8 meaningful, SMALL board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is one short consecutive unit (usually a term, a few words, one symbol, or one compact formula fragment), never a paragraph; it must be an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" is a natural spoken lead-in to that exact written unit. Use conversational connecting words where helpful (for example, "এবার লিখি..." / "Now we write..."); do not sound like reading isolated symbols from a list. "explain" is a clear spoken explanation (one complete sentence, usually 8-18 words) explaining what this unit means and why it follows from the previous unit. Avoid repeating the same generic phrase for every unit. Each unit is taught in this order: write the unit, pronounce it, explain it; only then move to the next unit. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
-5. TEACHER PACING AND REASONING: sound like a patient teacher explaining to one learner, not a narrator reading a worksheet. Use natural sentence rhythm and varied transitions (আচ্ছা, এবার দেখো, কারণ, তাই, সুতরাং; or natural English equivalents), without repeating filler mechanically. Teach one small idea at a time. For every transformation, state (a) what changed, (b) why that change is valid, (c) what it tells us, and (d) why the next step follows. When moving to a new step, explicitly connect it to the result of the previous step. Never skip an algebraic or logical bridge. Use short pauses between complete thoughts. The board remains concise; the voice supplies the detailed reasoning.
+4. "sequence" is an ordered array of 1-8 meaningful, SMALL board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is one short consecutive unit (usually a term, a few words, one symbol, or one compact formula fragment), never a paragraph; it must be an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" must be a complete, natural spoken rendering of that exact written unit, not isolated letter/symbol reading; verbalize powers, operators, fractions, and units in the lesson language. Add a short conversational lead-in only where it helps the teaching flow. Never say raw caret notation, LaTeX commands, or punctuation names. "explain" must be 2-3 short spoken sentences (about 15-30 words total) that explain what the unit means, why this step is valid or needed, and how it connects to the previous result. Avoid generic repeated phrases. Each unit is taught in this order: write the unit, say its natural spoken form, explain its meaning and reasoning; only then move to the next unit. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
+5. TEACHER PACING AND REASONING: sound like a patient, encouraging teacher explaining to one learner, not a narrator reading a worksheet. The step-level "say" introduction must be 2-4 natural spoken sentences (roughly 25-45 words): connect this step to the previous result, tell the learner what we are about to do, and explain why it helps. Do not repeat the formula or the unit's full pronunciation in the introduction. Use varied transitions and natural sentence rhythm; add punctuation for brief pauses, not excessive filler. For every transformation, explain what changed, why it is valid, what it tells us, and why the next step follows. Never skip an algebraic or logical bridge. The board remains concise; the voice supplies the full reasoning.
 6. Language of "say", "pronounce", and "explain": {voice_lang}.
 7. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
    invent a date, name, value or example data to sound complete. If you are unsure of a detail, leave it out and
@@ -442,7 +446,7 @@ Return strictly valid JSON matching this schema:
   "title": "Lesson Title",
   "steps": [
     {{
-      "say": "আগের ধাপের সঙ্গে সংযোগ, এই ধাপে কী করছি এবং কেন করছি—এমন ২-৪টি স্বাভাবিক কথ্য বাক্য।",
+      "say": "আগের ফলের সঙ্গে সংযোগ রেখে এই ধাপে কী করছি, কেন করছি এবং এতে কী বোঝা যাবে—এমন ২-৪টি স্বাভাবিক শিক্ষকসুলভ বাক্য।",
       "draw": {{
         "type": "text",
         "content": "বোর্ডে যা লেখা হবে"
@@ -720,6 +724,9 @@ Return strictly valid JSON matching this schema:
                                 "Regenerate the complete lesson from scratch as valid JSON. Do not explain the error. "
                                 "Return at least 3 and no more than 14 steps. Every step must contain say, draw, and sequence. "
                                 "Each sequence item must contain non-empty write, pronounce, and explain strings. "
+                                "The say introduction must contain 2-4 natural teacher-style sentences. "
+                                "Explain must contain 2-3 short spoken sentences with the reason and connection to the previous result. "
+                                "Pronounce must verbalize mathematical notation naturally; never read raw caret notation or LaTeX aloud. "
                                 "Joining sequence.write values with single spaces must reproduce draw.content exactly after whitespace normalization. "
                                 "Use one small teachable idea per step and explain why every transformation is valid."
                             )
