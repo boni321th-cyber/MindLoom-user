@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.ai_engine import AIEngine
 from src.engines.global_core import GlobalCore
-from benchmark_checkpoint import atomic_write_json, case_id, load_checkpoint, model_token_budgets, reusable_cases
+from benchmark_checkpoint import atomic_write_json, case_id, load_checkpoint, reusable_cases
+from src.ai_provider_policy import model_token_budgets
 
 TOPIC_CASES = {
     "biology": [
