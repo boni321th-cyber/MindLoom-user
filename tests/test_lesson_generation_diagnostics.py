@@ -30,7 +30,7 @@ class LessonGenerationDiagnosticsTests(unittest.TestCase):
     def test_benchmark_diagnostics_capture_rejected_primary_then_accepted_fallback(self):
         engine = AIEngine()
         engine.client = MagicMock()
-        engine.models = ["primary-model", "fallback-model"]
+        engine.models = ["qwen/qwen3.8-27b", "fallback-model"]
         engine.client.chat.completions.create.side_effect = [
             response("not json"),
             response("still not json"),
