@@ -52,7 +52,7 @@ test("active step and active segment follow provider audio timestamps", () => {
   assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 0.3), 0);
   assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 5.9), 1);
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
-  assert.equal(activeSegmentAtTime(indexed, 0.3)?.kind, "pronounce");
+  assert.equal(activeSegmentAtTime(indexed, 0.3)?.kind, "explain");
   assert.equal(activeSegmentAtTime(indexed, 1.1)?.kind, "pronounce");
 });
 
@@ -68,9 +68,9 @@ test("board unit appears at its corresponding spoken-word boundary", () => {
   }));
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
   assert.deepEqual(revealedWriteUnits(indexed, 0.3, 0), []);
-  assert.deepEqual(revealedWriteUnits(indexed, 0.6, 0), ["x"]);
-  assert.deepEqual(revealedWriteUnits(indexed, 1.6, 0), ["x", "+"]);
-  assert.deepEqual(revealedWriteUnits(indexed, 1.8, 0), ["x", "+ 2"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 1.1, 0), ["x"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 2.0, 0), ["x", "+"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 2.3, 0), ["x", "+ 2"]);
 });
 
 test("caption text reveals only words whose boundaries have started", () => {
