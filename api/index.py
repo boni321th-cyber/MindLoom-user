@@ -393,12 +393,77 @@ def _voice_failure_reason(last_error: str | None) -> str:
         return "voice_empty_audio"
     return "voice_provider_error"
 
-@app.post("/api/lesson/voice")
-async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
-                              authorization: str | None = Header(default=None)) -> dict[str, Any]:
-    """Generate a lesson narration track with provider-supplied word timestamps."""
-    if not payload.text.strip():
-        raise HTTPException(status_code=422, detail="পাঠের কথাগুলো খালি রাখা যাবে না।")
+
+def _voice_result_payload(text: str, language: str, voice_engine: VoiceEngine,
+                          generated: Any) -> dict[str, Any]:
+    audio_path, boundaries, alignment_complete = generated
+    try:
+        audio_bytes = audio_path.read_bytes()
+    except OSError as exc:
+        raise RuntimeError("voice_audio_read_failed") from exc
+    if not audio_bytes or len(audio_bytes) > _MAX_VOICE_AUDIO_BYTES:
+        raise RuntimeError("voice_audio_size_out_of_range")
+    ticks_per_second = 10_000_000
+    word_boundaries = []
+    for item in boundaries:
+        offset, duration = item.get("offset"), item.get("duration")
+        if not isinstance(offset, (int, float)) or not isinstance(duration, (int, float)):
+            continue
+        word_boundaries.append({
+            "text": item.get("text", ""),
+            "start": max(0.0, float(offset) / ticks_per_second),
+            "end": max(0.0, float(offset + duration) / ticks_per_second),
+            "source_start": _utf16_code_unit_offset(text, item.get("source_start")),
+            "source_end": _utf16_code_unit_offset(text, item.get("source_end")),
+        })
+    return {
+        "ok": True,
+        "audio_base64": base64.b64encode(audio_bytes).decode("ascii"),
+        "audio_mime": "audio/wav" if audio_path.suffix.lower() == ".wav" else "audio/mpeg",
+        "word_boundaries": word_boundaries,
+        "alignment_complete": bool(alignment_complete),
+        "voice_provider": getattr(voice_engine, "last_provider", None) or "unknown",
+        "voice_model": getattr(voice_engine, "last_model", None) or "unknown",
+        "voice_locale": "bn-BD" if language.lower() in {"bengali", "bangla", "bn", "bn-bd"} else "en-US",
+    }
+
+
+def _prune_voice_jobs() -> None:
+    cutoff = time.time() - _VOICE_JOB_TTL_SECONDS
+    for job_id, job in list(_VOICE_JOBS.items()):
+        if job.get("created_at", 0) < cutoff:
+            _VOICE_JOBS.pop(job_id, None)
+    while len(_VOICE_JOBS) >= 100:
+        oldest = min(_VOICE_JOBS, key=lambda key: _VOICE_JOBS[key].get("created_at", 0))
+        _VOICE_JOBS.pop(oldest, None)
+
+
+def _run_voice_job(job_id: str, text: str, language: str) -> None:
+    job = _VOICE_JOBS.get(job_id)
+    if job is None:
+        return
+    job["status"] = "processing"
+    try:
+        engine = _voice_engine()
+        generated = engine.generate_voice_with_alignment(text, language)
+        if not generated:
+            job["status"] = "failed"
+            job["detail"] = {
+                "message": "এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
+                "reason": _voice_failure_reason(getattr(engine, "last_error", None)),
+            }
+            return
+        job["result"] = _voice_result_payload(text, language, engine, generated)
+        job["status"] = "completed"
+    except Exception as exc:
+        job["status"] = "failed"
+        job["detail"] = {
+            "message": "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি। লেখা পড়া যাবে; আবার চেষ্টা করো।",
+            "reason": _voice_failure_reason(exc),
+        }
+
+
+async def _voice_request_bucket(request: Request, authorization: str | None) -> None:
     if authorization is None:
         user = None
     else:
@@ -410,46 +475,55 @@ async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
         ip = client_ip(request.headers.get("x-forwarded-for"), peer)
         bucket = guest_bucket("voice:" + ip)
     await run_in_threadpool(_enforce_rate_limits, bucket, voice_limits(bool(user)), _VOICE_LIMIT_MESSAGES)
-    voice_engine = _voice_engine()
-    generated = await run_in_threadpool(voice_engine.generate_voice_with_alignment, payload.text, payload.language)
+
+
+@app.post("/api/lesson/voice")
+async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
+                              authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    """Generate a narration track synchronously for backwards compatibility."""
+    if not payload.text.strip():
+        raise HTTPException(status_code=422, detail="পাঠের কথাগুলো খালি রাখা যাবে না।")
+    await _voice_request_bucket(request, authorization)
+    engine = _voice_engine()
+    generated = await run_in_threadpool(engine.generate_voice_with_alignment, payload.text, payload.language)
     if not generated:
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "message": "এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
-                "reason": _voice_failure_reason(getattr(voice_engine, "last_error", None)),
-            },
-        )
-    audio_path, boundaries, alignment_complete = generated
-    try:
-        audio_bytes = audio_path.read_bytes()
-    except OSError as exc:
-        raise HTTPException(status_code=503, detail="তৈরি করা অডিও পড়া যায়নি।") from exc
-    if not audio_bytes or len(audio_bytes) > _MAX_VOICE_AUDIO_BYTES:
-        raise HTTPException(status_code=502, detail="অডিও ফাইলের আকার গ্রহণযোগ্য সীমার বাইরে।")
-    ticks_per_second = 10_000_000
-    word_boundaries = []
-    for item in boundaries:
-        offset, duration = item.get("offset"), item.get("duration")
-        if not isinstance(offset, (int, float)) or not isinstance(duration, (int, float)):
-            continue
-        word_boundaries.append({
-            "text": item.get("text", ""),
-            "start": max(0.0, float(offset) / ticks_per_second),
-            "end": max(0.0, float(offset + duration) / ticks_per_second),
-            "source_start": _utf16_code_unit_offset(payload.text, item.get("source_start")),
-            "source_end": _utf16_code_unit_offset(payload.text, item.get("source_end")),
+        raise HTTPException(status_code=503, detail={
+            "message": "এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
+            "reason": _voice_failure_reason(getattr(engine, "last_error", None)),
         })
-    return {
-        "ok": True,
-        "audio_base64": base64.b64encode(audio_bytes).decode("ascii"),
-        "audio_mime": "audio/wav" if audio_path.suffix.lower()==".wav" else "audio/mpeg",
-        "word_boundaries": word_boundaries,
-        "alignment_complete": bool(alignment_complete),
-        "voice_provider": getattr(voice_engine, "last_provider", None) or "unknown",
-        "voice_model": getattr(voice_engine, "last_model", None) or "unknown",
-        "voice_locale": "bn-BD" if payload.language.lower() in {"bengali", "bangla", "bn", "bn-bd"} else "en-US",
-    }
+    try:
+        return _voice_result_payload(payload.text, payload.language, engine, generated)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail="অডিও ফাইলের আকার বা তথ্য গ্রহণযোগ্য সীমার বাইরে।") from exc
+
+
+@app.post("/api/lesson/voice/jobs")
+async def create_lesson_voice_job(payload: LessonVoiceRequest, request: Request,
+                                  background_tasks: BackgroundTasks,
+                                  authorization: str | None = Header(default=None)) -> JSONResponse:
+    """Queue voice synthesis and return immediately, avoiding long HTTP timeouts."""
+    if not payload.text.strip():
+        raise HTTPException(status_code=422, detail="পাঠের কথাগুলো খালি রাখা যাবে না।")
+    await _voice_request_bucket(request, authorization)
+    _prune_voice_jobs()
+    job_id = str(uuid4())
+    _VOICE_JOBS[job_id] = {"status": "queued", "created_at": time.time()}
+    background_tasks.add_task(_run_voice_job, job_id, payload.text, payload.language)
+    return JSONResponse(status_code=202, content={"ok": True, "job_id": job_id, "status": "queued"})
+
+
+@app.get("/api/lesson/voice/jobs/{job_id}")
+async def get_lesson_voice_job(job_id: UUID) -> JSONResponse:
+    """Poll an unguessable voice-job ID until the audio track is ready."""
+    _prune_voice_jobs()
+    job = _VOICE_JOBS.get(str(job_id))
+    if job is None:
+        raise HTTPException(status_code=404, detail="অডিও প্রস্তুতির অনুরোধটি পাওয়া যায়নি। আবার চেষ্টা করো।")
+    if job["status"] in {"queued", "processing"}:
+        return JSONResponse(status_code=202, content={"ok": True, "job_id": str(job_id), "status": job["status"]})
+    if job["status"] == "failed":
+        return JSONResponse(status_code=503, content={"ok": False, "detail": job["detail"]})
+    return JSONResponse(status_code=200, content=job["result"])
 
 
 @app.get("/api/progress")
