@@ -68,3 +68,15 @@ if __name__ == "__main__":
         self.assertIsNone(self.engine.generate_voice_with_alignment(" ", "bengali"))
         self.assertIsNone(self.engine.last_provider)
         self.assertIsNone(self.engine.last_model)
+
+
+    def test_piper_provider_metadata_is_reported_on_success(self):
+        audio = Path(self.temp.name) / "piper.mp3"
+        audio.write_bytes(b"ID3-piper-audio")
+        with patch.object(self.engine, "_generate_piper_with_alignment",
+                          return_value=(audio, [{"text": "হ্যালো", "offset": 0,
+                                                 "duration": 100}], True)):
+            generated = self.engine.generate_voice_with_alignment("হ্যালো", "bengali")
+        self.assertIsNotNone(generated)
+        self.assertEqual(self.engine.last_provider, "piper")
+        self.assertEqual(self.engine.last_model, "bn_BD-google-medium")
