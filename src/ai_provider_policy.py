@@ -41,7 +41,7 @@ def model_token_budgets(level: str) -> dict[str, int]:
         "openai/gpt-oss-120b": {"beginner": 2800, "intermediate": 2400, "advanced": 2000},
         "openai/gpt-oss-20b": {"beginner": 2800, "intermediate": 2400, "advanced": 2000},
         # Observed account OTPM limit was 1,000; leave headroom for provider accounting.
-        "qwen/qwen3.8-27b": {"beginner": 780, "intermediate": 760, "advanced": 700},
+        "qwen/qwen3.8-27b": {"beginner": 600, "intermediate": 560, "advanced": 520},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
     raw = os.getenv("MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS", "").strip()
@@ -55,3 +55,12 @@ def model_token_budgets(level: str) -> dict[str, int]:
         except (ValueError, TypeError):
             pass
     return budgets
+
+
+def model_request_options(model_name: str) -> dict:
+    """Return only reasoning parameters supported by the selected Groq model."""
+    if model_name in {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}:
+        return {"include_reasoning": False}
+    if model_name == "qwen/qwen3.8-27b":
+        return {"reasoning_format": "hidden", "reasoning_effort": "medium"}
+    return {}

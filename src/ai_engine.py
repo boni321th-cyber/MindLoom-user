@@ -9,7 +9,7 @@ from typing import Any
 try:
     from .ai_provider_policy import classify_provider_error
 except ImportError:  # direct-module compatibility
-    from ai_provider_policy import classify_provider_error
+    from ai_provider_policy import classify_provider_error, model_request_options
 
 # Safe .env loader (Works with or without python-dotenv library)
 def _load_env_fallback():
@@ -715,6 +715,7 @@ Return strictly valid JSON matching this schema:
                     retry_prompt = prompt
                     retry_budget = budget
                     for correction_round in range(2):
+                        response_options = model_request_options(model_name)
                         response = self.client.chat.completions.create(
                             model=model_name,
                             messages=[
@@ -724,7 +725,7 @@ Return strictly valid JSON matching this schema:
                             temperature=0.15 if correction_round else 0.2,
                             max_completion_tokens=retry_budget,
                             response_format={"type": "json_object"},
-                            reasoning_format="hidden"
+                            **response_options,
                         )
                         choice = response.choices[0]
                         if getattr(choice, "finish_reason", None) == "length":
