@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, indexTeachingBoundaries, revealSegmentText, revealedWriteUnits } from "./lesson-audio.mjs";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, indexTeachingBoundaries, revealSegmentText, revealedBoardByStep } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
@@ -93,7 +93,7 @@ export default function Home() {
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [revealedSay, setRevealedSay] = useState("");
-  const [revealedBoardUnits, setRevealedBoardUnits] = useState<string[]>([]);
+  const [revealedBoardUnits, setRevealedBoardUnits] = useState<Array<{ stepIndex: number; units: string[] }>>([]);
   const [speed, setSpeed] = useState(1);
   const [audioReady, setAudioReady] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
@@ -172,34 +172,20 @@ export default function Home() {
       if (!audio || cancelled || audio.paused || audio.ended) return;
       const boundaries = wordBoundariesRef.current;
       const ranges = stepRangesRef.current;
-      const segment = alignmentCompleteRef.current
-        ? activeSegmentAtTime(segmentsRef.current, audio.currentTime)
-        : null;
+      const segment = activeSegmentAtTime(segmentsRef.current, audio.currentTime);
       const next = segment?.stepIndex ?? activeStepAtTime(ranges, boundaries, audio.currentTime);
       const range = ranges[next];
       if (range) {
         if (activeStepRef.current !== next) { activeStepRef.current = next; setStep(next); }
         if (alignmentCompleteRef.current) {
-          const visible = segment ? revealSegmentText(segment, audio.currentTime) : "";
-          activeSegmentTextRef.current = segment?.text || "";
+          const visible = segment?.kind === "explain" ? revealSegmentText(segment, audio.currentTime) : "";
+          activeSegmentTextRef.current = segment?.kind === "explain" ? segment.text : "";
           activeWriteRef.current = segment?.write || "";
           setRevealedSay((previous) => previous === visible ? previous : visible);
-          const visibleUnits = revealedWriteUnits(segmentsRef.current, audio.currentTime, next);
+          const visibleUnits = revealedBoardByStep(segmentsRef.current, audio.currentTime);
           setRevealedBoardUnits((previous) =>
-            previous.length === visibleUnits.length && previous.every((value, index) => value === visibleUnits[index])
-              ? previous : visibleUnits
+            JSON.stringify(previous) === JSON.stringify(visibleUnits) ? previous : visibleUnits
           );
-        } else {
-          activeSegmentTextRef.current = "";
-          activeWriteRef.current = "";
-          setRevealedSay("");
-          const stepSequence = steps[next]?.sequence;
-          const visibleUnits = Array.isArray(stepSequence) ? stepSequence.map((unit) => unit.write) : [];
-          setRevealedBoardUnits((previous) =>
-            previous.length === visibleUnits.length && previous.every((value, index) => value === visibleUnits[index])
-              ? previous : visibleUnits
-          );
-        }
       }
       animationFrameRef.current = window.requestAnimationFrame(sync);
     };
@@ -231,8 +217,15 @@ export default function Home() {
       audioRef.current = audio; audioUrlRef.current = objectUrl;
       wordBoundariesRef.current = Array.isArray(data.word_boundaries) ? data.word_boundaries : [];
       alignmentCompleteRef.current = Boolean(data.alignment_complete);
-      segmentsRef.current = indexTeachingBoundaries(timeline.segments, wordBoundariesRef.current);
+      segmentsRef.current = alignmentCompleteRef.current
+        ? indexTeachingBoundaries(timeline.segments, wordBoundariesRef.current)
+        : timeline.segments;
       activeStepRef.current = 0;
+      audio.onloadedmetadata = () => {
+        if (!alignmentCompleteRef.current && Number.isFinite(audio?.duration) && audio.duration > 0) {
+          segmentsRef.current = estimateTeachingBoundaries(timeline.segments, audio.duration);
+        }
+      };
       audio.onplay = () => {
         setPlaying(true); setPaused(false);
         if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
@@ -244,9 +237,9 @@ export default function Home() {
       };
       audio.onended = () => {
         if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
-        const last = steps[steps.length - 1];
-        setStep(steps.length - 1); setRevealedSay(displayText(last?.say));
-        setRevealedBoardUnits(Array.isArray(last?.sequence) ? last.sequence.map((unit) => unit.write) : []);
+        const lastSegment = [...segmentsRef.current].reverse().find((item) => item.kind === "explain");
+        setStep(steps.length - 1); setRevealedSay(lastSegment?.text || "");
+        setRevealedBoardUnits(revealedBoardByStep(segmentsRef.current, Number.isFinite(audio?.duration) ? audio.duration : Number.MAX_SAFE_INTEGER));
         setPlaying(false); setPaused(false);
       };
       audio.onerror = () => {
@@ -384,7 +377,7 @@ export default function Home() {
     if (!audioReady || !audio) return;
     if (!audio.paused) { audio.pause(); setPaused(true); return; }
     if (audio.ended || (step >= total - 1 && audio.currentTime >= audio.duration)) {
-      audio.currentTime = 0; setStep(0); activeStepRef.current = 0; setRevealedSay("");
+      audio.currentTime = 0; setStep(0); activeStepRef.current = 0; setRevealedSay(""); setRevealedBoardUnits([]);
     } else if (!playing && step > 0) {
       const range = stepRangesRef.current[step];
       const first = wordBoundariesRef.current.find((item) =>
@@ -414,7 +407,7 @@ export default function Home() {
       );
       audio.currentTime = first ? first.start : 0;
     }
-    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
+    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits(audio ? revealedBoardByStep(segmentsRef.current, audio.currentTime) : []); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
   }
 
   function askAboutCurrentStep() {
@@ -431,16 +424,17 @@ export default function Home() {
     const content = displayText(item.draw?.content);
     const kind = String(item.draw?.type || "").toLowerCase();
     const sequence = Array.isArray(item.sequence) ? item.sequence : [];
-    if (sequence.length && visibleUnits.length < sequence.length) {
-      return <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>;
-    }
     const source = kind === "graph" ? content : expression || content;
-    if (!source) return null;
-    if (["math", "equation", "formula"].includes(kind)) {
-      const html = katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false });
-      return <div className="board-math" dangerouslySetInnerHTML={{ __html: html }} />;
+    const renderedSource = !source ? null : ["math", "equation", "formula"].includes(kind)
+      ? <div className="board-math" dangerouslySetInnerHTML={{ __html: katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false }) }} />
+      : <pre>{source}</pre>;
+    if (sequence.length) {
+      return <>
+        <div className="board-writing" aria-live="polite">{visibleUnits.map((unit, index) => <span key={index}>{unit} </span>)}</div>
+        {renderedSource}
+      </>;
     }
-    return <pre>{source}</pre>;
+    return renderedSource;
   }
 
   return (
@@ -542,12 +536,15 @@ export default function Home() {
         {lesson?.lesson && current && (
           <div className="board-content">
             <div className="chalkboard" aria-live="polite">
-              <article className="board-line active-line">
-                <div className="line-body">
-                  {captionsEnabled && (Array.isArray(current?.sequence) && current.sequence.length > 0 ? ((playing || paused) ? <p>{revealedSay}</p> : null) : <p>{playing || paused ? revealedSay : currentSay}</p>)}
-                  {boardMarkup(current, revealedBoardUnits)}
-                </div>
-              </article>
+              {steps.slice(0, step + 1).map((boardStep, index) => {
+                const visible = revealedBoardUnits.find((item) => item.stepIndex === index)?.units ?? [];
+                return <article className={`board-line${index === step ? " active-line" : ""}`} key={index}>
+                  <div className="line-body">
+                    {captionsEnabled && index === step && (playing || paused) && revealedSay && <p>{revealedSay}</p>}
+                    {boardMarkup(boardStep, visible)}
+                  </div>
+                </article>;
+              })}
             </div>
             <div className="board-controls">
               {error && <p className="inline-error" role="alert">{error}</p>}
