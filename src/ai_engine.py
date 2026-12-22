@@ -6,6 +6,11 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+try:
+    from .ai_provider_policy import classify_provider_error
+except ImportError:  # direct-module compatibility
+    from ai_provider_policy import classify_provider_error
+
 # Safe .env loader (Works with or without python-dotenv library)
 def _load_env_fallback():
     for candidate in [".env", os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")]:
@@ -724,30 +729,14 @@ Return strictly valid JSON matching this schema:
                         lesson["_generation_attempts"] = attempts
                     return lesson
                 except Exception as e:
-                    response_error = getattr(e, "response", None)
-                    status_code = getattr(e, "status_code", None) or getattr(response_error, "status_code", None)
-                    headers = getattr(response_error, "headers", None) or getattr(e, "headers", None) or {}
-                    try:
-                        retry_after = float(headers.get("retry-after")) if headers.get("retry-after") is not None else None
-                    except (TypeError, ValueError):
-                        retry_after = None
-                    error_text = str(e).lower()
-                    if status_code == 429 and any(term in error_text for term in ("tokens per day", "token per day", "tpd", "daily token")):
-                        category, quota_scope = "daily_quota_exhausted", "daily"
-                    elif status_code == 429 and any(term in error_text for term in ("tokens per minute", "token per minute", "otpm", "tpm")):
-                        category, quota_scope = "minute_token_limit", "minute"
-                    elif status_code == 429:
-                        category, quota_scope = "rate_limit", "unknown"
-                    elif status_code in (400, 401, 403, 404, 422):
-                        category, quota_scope = "request_rejected", "request"
-                    else:
-                        category, quota_scope = "provider_error", "unknown"
+                    provider_policy = classify_provider_error(e)
+                    category = provider_policy["category"]
                     attempt = {"model": model_name, "status": "error", "reason": category,
-                               "quota_scope": quota_scope}
-                    if isinstance(status_code, int):
-                        attempt["http_status"] = status_code
-                    if retry_after is not None and retry_after >= 0:
-                        attempt["retry_after_seconds"] = retry_after
+                               "quota_scope": provider_policy["quota_scope"]}
+                    if provider_policy.get("http_status") is not None:
+                        attempt["http_status"] = provider_policy["http_status"]
+                    if provider_policy.get("retry_after_seconds") is not None:
+                        attempt["retry_after_seconds"] = provider_policy["retry_after_seconds"]
                     attempts.append(attempt)
                     print(f"[AIEngine Groq Attempt with {model_name} failed]: {category}")
                     if category == "daily_quota_exhausted":
