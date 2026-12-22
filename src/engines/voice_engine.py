@@ -62,6 +62,78 @@ class VoiceEngine:
             return boundaries
         return asyncio.run(stream())
     @staticmethod
+    def _split_narration_chunks(text, max_chars=600):
+        parts = re.findall(r"\S+\s*", str(text or ""))
+        chunks = []
+        current = ""
+        for part in parts:
+            if current and len(current) + len(part) > max_chars:
+                chunks.append(current)
+                current = ""
+            current += part
+        if current:
+            chunks.append(current)
+        return chunks
+
+    def _generate_chunked_edge_with_alignment(self, text, voice, destination):
+        """Synthesize short Edge-TTS chunks, join PCM once, and preserve global word times."""
+        import lameenc
+        import miniaudio
+
+        chunks = self._split_narration_chunks(
+            text, max_chars=max(250, int(os.getenv("EDGE_TTS_CHUNK_CHARS", "600")))
+        )
+        if not chunks:
+            raise RuntimeError("empty_voice_chunks")
+        encoder = None
+        sample_rate = None
+        channels = None
+        elapsed_frames = 0
+        boundaries = []
+        output = bytearray()
+
+        with tempfile.TemporaryDirectory(prefix="mindloom-voice-chunks-", dir=str(self.cache_dir)) as temp_dir:
+            for index, chunk in enumerate(chunks):
+                chunk_path = Path(temp_dir) / f"chunk-{index:03d}.mp3"
+                chunk_boundaries = self._generate_with_alignment(chunk, voice, chunk_path)
+                decoded = miniaudio.decode_file(
+                    str(chunk_path), output_format=miniaudio.SampleFormat.SIGNED16
+                )
+                if encoder is None:
+                    sample_rate = decoded.sample_rate
+                    channels = decoded.nchannels
+                    encoder = lameenc.Encoder()
+                    encoder.set_bit_rate(96)
+                    encoder.set_in_sample_rate(sample_rate)
+                    encoder.set_channels(channels)
+                    encoder.set_quality(5)
+                elif decoded.sample_rate != sample_rate or decoded.nchannels != channels:
+                    raise RuntimeError("voice_chunk_audio_format_mismatch")
+
+                samples = decoded.samples
+                output.extend(encoder.encode(samples.tobytes()))
+                base_ticks = int(elapsed_frames * 10_000_000 / sample_rate)
+                for item in chunk_boundaries:
+                    event = dict(item)
+                    event["offset"] = int(event["offset"]) + base_ticks
+                    boundaries.append(event)
+
+                frames = len(samples) // channels
+                elapsed_frames += frames
+                if index < len(chunks) - 1:
+                    pause_frames = int(sample_rate * 0.18)
+                    output.extend(encoder.encode(bytes(pause_frames * channels * 2)))
+                    elapsed_frames += pause_frames
+
+        if encoder is None:
+            raise RuntimeError("voice_encoder_not_initialized")
+        output.extend(encoder.flush())
+        if not output:
+            raise RuntimeError("voice_chunked_audio_empty")
+        Path(destination).write_bytes(output)
+        return boundaries
+
+    @staticmethod
     def _normalise_word(value):
         value=unicodedata.normalize("NFKC",str(value or "")).casefold()
         return re.sub(r"[^\w]+","",value,flags=re.UNICODE)
@@ -263,7 +335,10 @@ class VoiceEngine:
             # for short passages where its on-device synthesis is fast.
             self.last_error="piper_skipped_for_long_narration"
         voice=self._language_voice(lang)
-        identity="\\0".join((clean,voice,self.rate,self.pitch,self.volume,"edge-tts-word-boundary-v1"))
+        use_chunked_edge = len(clean) > piper_max_chars
+        edge_generator = self._generate_chunked_edge_with_alignment if use_chunked_edge else self._generate_with_alignment
+        generator_version = "edge-tts-chunked-v1" if use_chunked_edge else "edge-tts-word-boundary-v1"
+        identity="\\0".join((clean,voice,self.rate,self.pitch,self.volume,generator_version))
         key=hashlib.sha256(identity.encode("utf-8")).hexdigest()
         target=self.cache_dir/(key+".mp3"); meta_target=self.cache_dir/(key+".json")
         with self._lock_for(key):
@@ -278,14 +353,17 @@ class VoiceEngine:
                     os.close(fd); temporary=Path(tmp_name)
                     results=[]; errors=[]; timed_out=threading.Event()
                     def worker():
-                        try: results.append(self._generate_with_alignment(clean,voice,temporary))
+                        try: results.append(edge_generator(clean,voice,temporary))
                         except Exception as exc: errors.append(exc)
                         finally:
                             if timed_out.is_set():
                                 try: temporary.unlink(missing_ok=True)
                                 except OSError: pass
                     thread=threading.Thread(target=worker,name="mindloom-edge-tts-aligned",daemon=True)
-                    thread.start(); thread.join(self.timeout)
+                    thread.start()
+                    chunk_count = len(self._split_narration_chunks(clean)) if use_chunked_edge else 1
+                    generation_timeout = min(240, max(self.timeout, self.timeout * min(chunk_count, 4)))
+                    thread.join(generation_timeout)
                     if thread.is_alive():
                         timed_out.set(); self.last_error="voice_generation_timeout"; return None
                     if errors: raise RuntimeError(f"{type(errors[0]).__name__}: {str(errors[0])[:200]}")
