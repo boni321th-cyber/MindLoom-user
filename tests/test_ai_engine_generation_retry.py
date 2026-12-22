@@ -1,0 +1,72 @@
+import json
+from types import SimpleNamespace
+
+from src.ai_engine import AIEngine
+
+
+def _valid_lesson():
+    return {
+        "title": "ধাপে ধাপে সমাধান",
+        "steps": [
+            {
+                "say": f"ধাপ {index}: আগের ফল থেকে এই কাজটি করছি, কারণ এতে পরের সম্পর্কটি পরিষ্কার হবে।",
+                "draw": {"type": "text", "content": f"x = {index}"},
+                "sequence": [
+                    {
+                        "write": f"x = {index}",
+                        "pronounce": f"এক্স সমান {index}",
+                        "explain": "এই মানটি আগের ধাপের ফলকে পরের ধাপে নিয়ে যায়।",
+                    }
+                ],
+            }
+            for index in (1, 2, 3)
+        ],
+    }
+
+
+class _Completions:
+    def __init__(self):
+        self.calls = []
+        self.responses = [
+            '{"title":"অসম্পূর্ণ","steps":[]}',
+            json.dumps(_valid_lesson(), ensure_ascii=False),
+        ]
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        content = self.responses.pop(0)
+        return SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    finish_reason="stop",
+                    message=SimpleNamespace(content=content),
+                )
+            ]
+        )
+
+
+class _Client:
+    def __init__(self):
+        self.completions = _Completions()
+        self.chat = SimpleNamespace(completions=self.completions)
+
+
+def test_lesson_generation_retries_once_when_schema_validation_fails():
+    engine = AIEngine.__new__(AIEngine)
+    engine.client = _Client()
+    engine.models = ["test-model"]
+
+    result = engine.generate_lesson(
+        "math",
+        "x = 1",
+        voice_lang="Bengali",
+        level="beginner",
+        reference="",
+        include_diagnostics=True,
+    )
+
+    assert result["title"] == "ধাপে ধাপে সমাধান"
+    assert len(result["steps"]) == 3
+    assert len(engine.client.completions.calls) == 2
+    assert "CORRECTION REQUIRED" in engine.client.completions.calls[1]["messages"][1]["content"]
+    assert any(item["status"] == "repaired" for item in result["_generation_attempts"])

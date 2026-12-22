@@ -686,32 +686,51 @@ Return strictly valid JSON matching this schema:
                     attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_model_token_budget"})
                     continue
                 try:
-                    response = self.client.chat.completions.create(
-                        model=model_name,
-                        messages=[
-                            {"role": "system", "content": system},
-                            {"role": "user", "content": prompt}
-                        ],
-                        temperature=0.2,
-                        max_completion_tokens=budget,
-                        response_format={"type": "json_object"},
-                        reasoning_format="hidden"
-                    )
-                    choice = response.choices[0]
-                    if getattr(choice, "finish_reason", None) == "length":
-                        attempts.append({"model": model_name, "status": "rejected", "reason": "output_truncated"})
-                        print(f"[AIEngine {model_name}] output was cut off at {budget} tokens, trying next model")
-                        continue
-                    parsed = self._parse_json(choice.message.content)
-                    if parsed is None:
-                        attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_json"})
-                        print(f"[AIEngine {model_name}] reply was not valid JSON, trying next model")
-                        continue
-                    lesson = self._normalize(parsed)
+                    lesson = None
+                    first_failure = None
+                    retry_prompt = prompt
+                    retry_budget = budget
+                    for correction_round in range(2):
+                        response = self.client.chat.completions.create(
+                            model=model_name,
+                            messages=[
+                                {"role": "system", "content": system},
+                                {"role": "user", "content": retry_prompt}
+                            ],
+                            temperature=0.15 if correction_round else 0.2,
+                            max_completion_tokens=retry_budget,
+                            response_format={"type": "json_object"},
+                            reasoning_format="hidden"
+                        )
+                        choice = response.choices[0]
+                        if getattr(choice, "finish_reason", None) == "length":
+                            first_failure = "output_truncated"
+                        else:
+                            parsed = self._parse_json(choice.message.content)
+                            lesson = self._normalize(parsed) if parsed is not None else None
+                            if lesson:
+                                break
+                            first_failure = "invalid_json" if parsed is None else "invalid_lesson_or_sequence_contract"
+
+                        if correction_round == 0:
+                            retry_budget = min(8192, max(budget, int(budget * 1.25)))
+                            retry_prompt = (
+                                prompt
+                                + "\\n\\nCORRECTION REQUIRED: Your previous response did not pass MindLoom's lesson validator. "
+                                "Regenerate the complete lesson from scratch as valid JSON. Do not explain the error. "
+                                "Return at least 3 and no more than 14 steps. Every step must contain say, draw, and sequence. "
+                                "Each sequence item must contain non-empty write, pronounce, and explain strings. "
+                                "Joining sequence.write values with single spaces must reproduce draw.content exactly after whitespace normalization. "
+                                "Use one small teachable idea per step and explain why every transformation is valid."
+                            )
                     if not lesson:
-                        attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_lesson_or_sequence_contract"})
-                        print(f"[AIEngine {model_name}] reply failed lesson/sequence validation, trying next model")
+                        attempts.append({"model": model_name, "status": "rejected",
+                                         "reason": first_failure or "invalid_lesson_or_sequence_contract"})
+                        print(f"[AIEngine {model_name}] lesson validation failed after one correction retry; trying next model")
                         continue
+                    if first_failure:
+                        attempts.append({"model": model_name, "status": "repaired",
+                                         "reason": "schema_correction_retry_succeeded"})
                     if reference:
                         problems = self._verify_grounded(lesson, reference)
                         if problems:
