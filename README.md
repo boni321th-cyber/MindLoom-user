@@ -1134,3 +1134,12 @@ MindLoom does not present a placeholder or canned three-step lesson when the AI 
 Newly generated lessons now require a validated per-step sequence of exact board units with their spoken pronunciation and explanation. The API rejects steps whose sequence is missing, malformed, or does not reconstruct the board content. Backend character spans are converted to browser UTF-16 offsets so Unicode text remains aligned. The browser builds narration from those sequence segments and reveals each written unit at its provider-supplied pronunciation boundary; the explanation caption then follows its own word boundaries. Older persisted lessons remain readable using their existing narration and board content, but no synthetic word-level sequence is generated for them.
 
 See docs/TEACHING_SEQUENCE_ARCHITECTURE.md for the contract and outstanding evaluation gates.
+
+
+## Live lesson benchmark: quota-aware resume
+
+The live Groq benchmark is a separate, manually dispatched evaluation—not a production lesson-save feature. Its checkpoint is an evaluation cache only; it does not save student lessons, learner history or progress. It preserves only cases that pass the strict write/pronounce/explain sequence contract and retries non-passing cases when resumed.
+
+The benchmark runs sequentially, uses per-model output-token caps, blocks models whose daily quota is exhausted, and respects a provider `Retry-After` value only within a bounded wait window. An incomplete quota-paused run is reported separately from a completed run with invalid lessons. It never weakens the lesson sequence validator to improve the pass rate.
+
+See [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md) for the exact budgets, resume procedure, failure categories and limitations. The checkpoint is not learner-facing lesson persistence.
