@@ -23,7 +23,7 @@ class GeminiVoiceProviderTests(unittest.TestCase):
     def test_invalid_model_is_replaced_with_supported_default(self):
         with patch.dict(os.environ, {"MINDLOOM_GEMINI_TTS_MODEL": "retired-model"}):
             model, _, _, _ = VoiceEngine.gemini_tts_settings("English")
-        self.assertEqual(model, "gemini-3.8-flash-lite-tts")
+        self.assertEqual(model, "gemini-3.8-flash-tts")
 
     def test_flash_tts_request_uses_documented_audio_schema(self):
         audio_buffer = io.BytesIO()
