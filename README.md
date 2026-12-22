@@ -163,7 +163,7 @@ Do not delete `package-lock.json`; `npm ci` uses it to install the exact Next.js
 - [ ] Tool execution is only claimed when an actual adapter result is available and validated.
 - [ ] The 100-topic live benchmark is run and its JSON/Markdown reports are reviewed.
 - [ ] Numerical answers, formulas, units, and scientific facts receive expert or deterministic expected-answer checks.
-- [ ] Frontend build, API tests, voice tests, and browser QA are run separately and reported honestly.
+- Automated voice API/engine regression tests now cover response audio encoding, provider timeout reporting, language validation, mixed Bengali/English boundary mapping, missing-boundary failure, and MPEG cache validation. A dedicated GitHub Actions workflow was added; its first run and all live-provider/browser checks remain unverified.
 
 
 ## Student authentication and progress integration
