@@ -356,6 +356,23 @@ def _utf16_code_unit_offset(text: str, codepoint_index: Any) -> int | None:
     return len(text[:codepoint_index].encode("utf-16-le")) // 2
 
 
+def _voice_failure_reason(last_error: str | None) -> str:
+    """Map private provider diagnostics to a safe, stable client error code."""
+    message = str(last_error or "").lower()
+    if "modulenotfounderror" in message or "no module named edge_tts" in message:
+        return "voice_dependency_missing"
+    if "timeout" in message or "timed out" in message:
+        return "voice_generation_timeout"
+    if "no_word_boundaries" in message:
+        return "voice_alignment_unavailable"
+    if "voice" in message and any(term in message for term in ("not found", "unknown", "invalid")):
+        return "voice_id_unavailable"
+    if any(term in message for term in ("connect", "network", "websocket", "handshake", "403", "429")):
+        return "voice_provider_unreachable"
+    if "empty_audio" in message or "empty audio" in message:
+        return "voice_empty_audio"
+    return "voice_provider_error"
+
 @app.post("/api/lesson/voice")
 async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
                               authorization: str | None = Header(default=None)) -> dict[str, Any]:
@@ -373,9 +390,16 @@ async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
         ip = client_ip(request.headers.get("x-forwarded-for"), peer)
         bucket = guest_bucket("voice:" + ip)
     await run_in_threadpool(_enforce_rate_limits, bucket, voice_limits(bool(user)), _VOICE_LIMIT_MESSAGES)
-    generated = await run_in_threadpool(_voice_engine().generate_voice_with_alignment, payload.text, payload.language)
+    voice_engine = _voice_engine()
+    generated = await run_in_threadpool(voice_engine.generate_voice_with_alignment, payload.text, payload.language)
     if not generated:
-        raise HTTPException(status_code=503, detail="এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।")
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "message": "এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
+                "reason": _voice_failure_reason(voice_engine.last_error),
+            },
+        )
     audio_path, boundaries, alignment_complete = generated
     try:
         audio_bytes = audio_path.read_bytes()
