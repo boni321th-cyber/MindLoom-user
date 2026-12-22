@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio, hashlib, json, math, os, re, tempfile, threading, unicodedata
 from pathlib import Path
 
+from src.engines.lesson_pipeline import _contains_mpeg_audio_frame
+
 class VoiceEngine:
     """Generate Bengali/English audio and preserve provider word timestamps."""
     SYMBOLS={"=":" সমান ","+":" যোগ ","×":" গুণ ","÷":" ভাগ ","−":" বিয়োগ ","²":" বর্গ "}
@@ -92,8 +94,11 @@ class VoiceEngine:
             temporary=None; meta_temporary=None; thread=None
             try:
                 raw=None
-                if target.is_file() and target.stat().st_size>0 and meta_target.is_file():
-                    try: raw=json.loads(meta_target.read_text(encoding="utf-8"))
+                if target.is_file() and meta_target.is_file():
+                    try:
+                        cached_audio = target.read_bytes()
+                        raw = json.loads(meta_target.read_text(encoding="utf-8"))
+                        if not _contains_mpeg_audio_frame(cached_audio): raw = None
                     except (OSError,ValueError,TypeError): raw=None
                 if not isinstance(raw,list) or not raw:
                     fd,tmp_name=tempfile.mkstemp(prefix=key+".",suffix=".part",dir=str(self.cache_dir))
@@ -113,6 +118,8 @@ class VoiceEngine:
                     if errors: raise RuntimeError(f"{type(errors[0]).__name__}: {str(errors[0])[:200]}")
                     if not results or not temporary.is_file() or temporary.stat().st_size==0:
                         raise RuntimeError("voice_provider_returned_empty_audio")
+                    if not _contains_mpeg_audio_frame(temporary.read_bytes()):
+                        raise RuntimeError("voice_provider_returned_invalid_mpeg_audio")
                     raw=results[0]
                     fd,meta_name=tempfile.mkstemp(prefix=key+".",suffix=".json.part",dir=str(self.cache_dir))
                     meta_temporary=Path(meta_name)
@@ -156,6 +163,8 @@ class VoiceEngine:
                     timed_out.set(); self.last_error="voice_generation_timeout"; return None
                 if errors: raise RuntimeError(f"{type(errors[0]).__name__}: {str(errors[0])[:200]}")
                 if not temporary.is_file() or temporary.stat().st_size==0: raise RuntimeError("voice_provider_returned_empty_audio")
+                if not _contains_mpeg_audio_frame(temporary.read_bytes()):
+                    raise RuntimeError("voice_provider_returned_invalid_mpeg_audio")
                 os.replace(temporary,target); self.last_error=None; return target
             except Exception as exc:
                 self.last_error=f"{type(exc).__name__}: {str(exc)[:240]}"; return None
