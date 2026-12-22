@@ -70,21 +70,61 @@ export function activeSegmentAtTime(segments, currentTime, leadSeconds = 0) {
   return active;
 }
 
+function splitGraphemes(value) {
+  const text = String(value ?? "");
+  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+    return Array.from(new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(text), item => item.segment);
+  }
+  // Fallback for older browsers: keep Bengali combining marks and virama-linked
+  // consonants attached so a visible update never starts with a broken matra.
+  const result = [];
+  for (const character of Array.from(text)) {
+    if (result.length && (/[\\p{M}]/u.test(character) || result[result.length - 1].endsWith("\\u09CD"))) {
+      result[result.length - 1] += character;
+    } else {
+      result.push(character);
+    }
+  }
+  return result;
+}
+
+function graphemeSafeEnd(value, requestedEnd) {
+  const graphemes = splitGraphemes(value);
+  let safeEnd = 0;
+  let cursor = 0;
+  for (const grapheme of graphemes) {
+    cursor += grapheme.length;
+    if (cursor > requestedEnd) break;
+    safeEnd = cursor;
+  }
+  return safeEnd;
+}
+
 export function revealSegmentText(segment, currentTime, leadSeconds = 0) {
   let end = segment.start;
   for (const item of segment.boundaries) {
     if (item.start <= currentTime + leadSeconds) end = Math.max(end, Math.min(segment.end, item.source_end));
   }
-  return segment.text.slice(0, Math.max(0, end - segment.start)).trimEnd();
+  const requestedEnd = Math.max(0, end - segment.start);
+  return segment.text.slice(0, graphemeSafeEnd(segment.text, requestedEnd)).trimEnd();
 }
 
 export function revealedWriteUnits(segments, currentTime, stepIndex, leadSeconds = 0) {
   const visible = [];
   for (const segment of segments) {
-    if (segment.startTime !== null && segment.startTime > currentTime + leadSeconds) break;
-    if (segment.kind === "pronounce" && segment.stepIndex === stepIndex && segment.write) {
-      if (segment.startTime !== null) visible.push(segment.write);
-    }
+    if (segment.kind !== "pronounce" || segment.stepIndex !== stepIndex || !segment.write) continue;
+    const boundaries = segment.boundaries.filter(item => Number.isFinite(item.start) && Number.isFinite(item.end));
+    if (!boundaries.length) continue;
+    const start = boundaries[0].start;
+    const end = boundaries[boundaries.length - 1].end;
+    const now = currentTime + leadSeconds;
+    if (now < start) break;
+    const graphemes = splitGraphemes(segment.write);
+    if (!graphemes.length) continue;
+    const progress = end > start ? Math.max(0, Math.min(1, (now - start) / (end - start))) : 1;
+    const count = progress >= 1 ? graphemes.length : Math.ceil(graphemes.length * progress);
+    const visibleText = graphemes.slice(0, count).join("");
+    if (visibleText) visible.push(visibleText);
   }
   return visible;
 }
