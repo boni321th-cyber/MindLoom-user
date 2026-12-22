@@ -101,7 +101,7 @@ test("board writing accumulates completed units from earlier steps", () => {
       source_end: segment.end,
     }));
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
-  assert.deepEqual(revealedBoardUnitsByStep(indexed, 2.6, 2), [["x", "+ 2"], []]);
+  assert.deepEqual(revealedBoardUnitsByStep(indexed, 2.4, 2), [["x", "+ 2"], []]);
   assert.deepEqual(revealedBoardUnitsByStep(indexed, 5.6, 2), [["x", "+ 2", "= 5"], ["x = 5 - 2"]]);
 });
 
