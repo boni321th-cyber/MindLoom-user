@@ -121,7 +121,10 @@ The Render service configuration and Supabase project are provisioned. The lates
 - `app/page.tsx` contains the chat and lesson-board experience.
 - `app/globals.css` contains responsive layout and board styling.
 - Board content is progressively revealed while narration plays.
-- The current voice backend is Edge-TTS. Exact word/phoneme timestamp synchronization is not yet implemented; board reveal timing is not guaranteed to align word-for-word with audio.
+- `POST /api/lesson/voice` returns actual Edge-TTS MP3 audio plus provider-supplied WordBoundary offsets and source-text spans. The API route and aligned engine must be deployed together; a missing route returns 404 before Edge-TTS runs. Browser synchronization uses measured word events, not fabricated timestamps.
+- The aligned Edge-TTS engine uses the `bn-BD-NabanitaNeural` Bengali voice and `en-US-AriaNeural` English voice. Mixed-language pronunciation quality still requires listening tests on real generated samples; the provider does not guarantee perfect language switching inside a single utterance.
+- Voice generation is bounded by `MINDLOOM_VOICE_TIMEOUT_SECONDS` (default 45 seconds, clamped to 10–90) and rejects empty/oversized MP3 output. The API response is base64 JSON for the existing frontend contract.
+- [ ] Live Render API deployment, actual Edge-TTS network/provider checks, long-lesson timeout tests, mixed Bengali/English listening review, and browser word/board synchronization remain pending. The Render service currently tracks `fix/global-engine-routing-clarification`, so this working branch is not live until that service is deliberately updated.
 
 ## Local verification
 
