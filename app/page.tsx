@@ -45,6 +45,20 @@ function apiErrorMessage(payload: unknown, fallback: string): string {
   if (!payload || typeof payload !== "object") return fallback;
   const record = payload as Record<string, unknown>;
   const detail = record.detail ?? record.error ?? record.message;
+  if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+    const reason = String((detail as Record<string, unknown>).reason ?? "");
+    const voiceReasons: Record<string, string> = {
+      voice_dependency_missing: "সার্ভারে ভয়েস তৈরির প্রয়োজনীয় প্যাকেজ ইনস্টল নেই।",
+      voice_generation_timeout: "ভয়েস সার্ভার নির্ধারিত সময়ের মধ্যে উত্তর দেয়নি।",
+      voice_alignment_unavailable: "ভয়েস তৈরি হলেও শব্দের সময় পাওয়া যায়নি; সঠিকভাবে বোর্ডের সঙ্গে মেলানো যাচ্ছে না।",
+      voice_id_unavailable: "নির্বাচিত বাংলা কণ্ঠটি ভয়েস সেবায় পাওয়া যায়নি।",
+      voice_provider_unreachable: "বাইরের ভয়েস সেবার সঙ্গে সার্ভারের সংযোগ হচ্ছে না।",
+      voice_empty_audio: "ভয়েস সেবা খালি অডিও ফেরত দিয়েছে।",
+      voice_provider_error: "ভয়েস সেবায় একটি অপ্রত্যাশিত সমস্যা হয়েছে।",
+    };
+    const message = displayText(detail);
+    return [message, voiceReasons[reason]].filter(Boolean).join(" ");
+  }
   if (Array.isArray(detail)) {
     const messages = detail.map((entry) => {
       if (!entry || typeof entry !== "object") return displayText(entry);
