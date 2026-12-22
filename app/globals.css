@@ -1,7 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap");
 :root{color-scheme:light;--ink:#18201d;--muted:#748078;--line:#e4e9e5;--paper:#fff;--canvas:#f5f7f4;--green:#245c45;--green-dark:#184632;--mint:#e9f2eb;--chalk:#f9fbf8;--shadow:0 12px 36px rgba(25,45,32,.06)}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--canvas);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",Arial,sans-serif}
+html,body{margin:0;min-height:100%;background:var(--canvas);color:var(--ink);font-family:"Noto Sans Bengali","Inter",Arial,sans-serif}
 body{min-width:320px}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
@@ -113,3 +113,55 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .auth-config-notice .subtle{color:#81704b}
 
 @media (prefers-reduced-motion:reduce){.board-writing span,.board-line{animation:none!important;transition:none!important}}
+
+
+/* Teacher board: compact, readable typography and calm spacing. */
+.board-content{padding:22px clamp(18px,4vw,56px) 24px}
+.chalkboard{max-width:900px;min-height:220px;padding:12px 0}
+.board-line{padding:4px 0}
+.line-body p{
+  max-width:760px;
+  font-family:"Noto Sans Bengali","Inter",sans-serif;
+  font-size:clamp(16px,1.45vw,19px);
+  font-weight:400;
+  line-height:1.48;
+  letter-spacing:0;
+  margin:0 0 8px;
+  min-height:0;
+  white-space:pre-wrap;
+}
+.line-body pre{
+  font-family:"Noto Sans Bengali","Inter",ui-monospace,sans-serif;
+  font-size:clamp(17px,1.65vw,21px);
+  line-height:1.48;
+  margin:5px 0 2px;
+}
+.board-writing{
+  display:flex;
+  align-items:baseline;
+  gap:.12em;
+  flex-wrap:wrap;
+  min-height:1.45em;
+  padding:3px 0;
+  font-family:"Noto Sans Bengali","Inter",sans-serif;
+  font-size:clamp(19px,2vw,25px);
+  line-height:1.45;
+  letter-spacing:0;
+}
+.board-writing span{animation:write-in .3s ease both}
+.board-math{font-size:clamp(21px,2.5vw,30px);padding:4px 0}
+.manual-unit-controls{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-top:8px;
+  color:var(--muted);
+  font-size:11px;
+}
+.manual-unit-controls .control-button{padding:6px 9px}
+@media(max-width:720px){
+  .board-content{padding:18px 16px 20px}
+  .line-body p{font-size:16px;line-height:1.5}
+  .board-writing{font-size:20px;line-height:1.5}
+  .line-body pre{font-size:18px}
+}
