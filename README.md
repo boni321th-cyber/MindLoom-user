@@ -163,7 +163,7 @@ Do not delete `package-lock.json`; `npm ci` uses it to install the exact Next.js
 - [ ] Tool execution is only claimed when an actual adapter result is available and validated.
 - [ ] The 100-topic live benchmark is run and its JSON/Markdown reports are reviewed.
 - [ ] Numerical answers, formulas, units, and scientific facts receive expert or deterministic expected-answer checks.
-- Automated voice API/engine regression tests now cover response audio encoding, provider timeout reporting, language validation, mixed Bengali/English boundary mapping, missing-boundary failure, and MPEG cache validation. A dedicated GitHub Actions workflow was added; its first run and all live-provider/browser checks remain unverified.
+- Mocked-provider unit tests now cover API response serialization, provider-timeout handling, language validation, mixed Bengali/English boundary mapping, missing-boundary failure, and MPEG cache validation. These fixtures test deterministic code paths only; they do not prove that Edge-TTS is reachable or that generated speech sounds correct. A dedicated GitHub Actions workflow was added, but no run is visible yet. Live-provider, long-text, listening, and browser synchronization checks remain unverified.
 
 
 ## Student authentication and progress integration
