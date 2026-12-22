@@ -69,6 +69,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .example-prompts button:hover{border-color:#a8c0ad;color:var(--green)}
 .example-prompts span{margin-left:7px;color:#83a18b}
 .board-content{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center;padding:34px clamp(22px,5vw,80px) 40px}
+.narration-caption{width:100%;max-width:1000px;min-height:2.2em;margin:0 auto 8px;padding:8px 0;color:#58665c;font-size:clamp(15px,1.35vw,18px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .chalkboard{width:100%;max-width:1000px;min-height:300px;margin:0 auto;background:transparent;border:0;border-radius:0;padding:clamp(18px,3vw,34px) 0;box-shadow:none;position:relative}
 .board-line{display:block;padding:5px 0;animation:write-in .45s ease both}
 .line-body{min-width:0}
