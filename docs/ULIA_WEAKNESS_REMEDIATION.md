@@ -96,7 +96,7 @@ A capability may execute only when its execution and policy gates pass. A learne
 - Never let the model install packages, import arbitrary modules or synthesize production handlers during a learner request.
 - Adding a new taxonomy node must not require a new subject engine. Adding a truly new executable capability requires a reviewed adapter/contract.
 
-## Bouned planning and execution contract
+## Bounded planning and execution contract
 
 The planner emits a DAG, not an unrestricted tool-call transcript. Each node contains capability ID/version, validated input reference, dependencies, expected output schema, risk, resource budget, timeout, idempotency and stop conditions.
 
