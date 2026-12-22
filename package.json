@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:voice": "node --test app/tests/lesson-audio.test.mjs"
+    "test:voice": "node --test app/tests/lesson-audio.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "15.5.29",
@@ -19,6 +20,7 @@
     "@types/node": "22.19.1",
     "@types/react": "19.1.17",
     "@types/react-dom": "19.1.11",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@playwright/test": "^1.66.1"
   }
 }
