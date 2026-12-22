@@ -1,3 +1,25 @@
+const SUPERSCRIPT_CHARACTERS = {
+  "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+  "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+  "+": "⁺", "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾",
+  "a": "ᵃ", "b": "ᵇ", "i": "ⁱ", "n": "ⁿ", "m": "ᵐ",
+  "x": "ˣ", "y": "ʸ", "T": "ᵀ", "k": "ᵏ", "r": "ʳ",
+};
+
+/** Render plain-text powers as typographic superscripts without changing speech text. */
+export function formatBoardNotation(value) {
+  return String(value ?? "").replace(
+    /(\([^()]+\)|[A-Za-zΑ-Ωα-ω0-9])\^(?:\{([^{}]+)\}|([A-Za-z0-9+=()-]+))/gu,
+    (match, base, bracedExponent, plainExponent) => {
+      const exponent = bracedExponent ?? plainExponent ?? "";
+      const superscript = [...exponent].map((character) => SUPERSCRIPT_CHARACTERS[character]);
+      return superscript.length && superscript.every(Boolean)
+        ? base + superscript.join("")
+        : match;
+    },
+  );
+}
+
 export function buildTeachingTimeline(steps) {
   const segments = [];
   const stepRanges = [];
