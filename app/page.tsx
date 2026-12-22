@@ -177,8 +177,8 @@ export default function Home() {
       const range = ranges[next];
       if (range) {
         if (activeStepRef.current !== next) { activeStepRef.current = next; setStep(next); }
-        const visible = segment?.kind === "explain" ? revealSegmentText(segment, audio.currentTime) : "";
-        activeSegmentTextRef.current = segment?.kind === "explain" ? segment.text : "";
+        const visible = segment ? revealSegmentText(segment, audio.currentTime) : "";
+        activeSegmentTextRef.current = segment?.text || "";
         activeWriteRef.current = segment?.write || "";
         setRevealedSay((previous) => previous === visible ? previous : visible);
         const visibleUnits = revealedBoardByStep(segmentsRef.current, audio.currentTime);
@@ -236,7 +236,7 @@ export default function Home() {
       };
       audio.onended = () => {
         if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
-        const lastSegment = [...segmentsRef.current].reverse().find((item) => item.kind === "explain");
+        const lastSegment = [...segmentsRef.current].reverse().find((item) => item.text);
         setStep(steps.length - 1); setRevealedSay(lastSegment?.text || "");
         const finalTime = audio && Number.isFinite(audio.duration) ? audio.duration : Number.MAX_SAFE_INTEGER;
         setRevealedBoardUnits(revealedBoardByStep(segmentsRef.current, finalTime));
@@ -535,12 +535,15 @@ export default function Home() {
                 const visible = revealedBoardUnits.find((item) => item.stepIndex === index)?.units ?? [];
                 return <article className={`board-line${index === step ? " active-line" : ""}`} key={index}>
                   <div className="line-body">
-                    {captionsEnabled && index === step && (playing || paused) && revealedSay && <p>{revealedSay}</p>}
                     {boardMarkup(boardStep, visible)}
                   </div>
                 </article>;
               })}
             </div>
+            {captionsEnabled && <div className="voice-caption" aria-live="polite" aria-label="শিক্ষকের কণ্ঠের ক্যাপশন">
+              <span className="voice-caption-label">শিক্ষকের কথা</span>
+              <p>{(playing || paused) ? revealedSay : "ক্যাপশন চালু আছে। অডিও শুরু হলে এখানে শিক্ষকের কথা দেখা যাবে।"}</p>
+            </div>}
             <div className="board-controls">
               {error && <p className="inline-error" role="alert">{error}</p>}
               {audioLoading && <span className="subtle" role="status">শিক্ষকের কণ্ঠ ও শব্দের সময় প্রস্তুত হচ্ছে…</span>}
@@ -554,7 +557,7 @@ export default function Home() {
                     <option value={0.75}>ধীর</option><option value={1}>স্বাভাবিক</option><option value={1.25}>দ্রুত</option><option value={1.5}>খুব দ্রুত</option>
                   </select>
                 </label>
-                <button className="control-button" onClick={() => setCaptionsEnabled((value) => !value)} aria-pressed={captionsEnabled}>{captionsEnabled ? "লেখা লুকাও" : "লেখা দেখাও"}</button>
+                <button className="control-button" onClick={() => setCaptionsEnabled((value) => !value)} aria-pressed={captionsEnabled}>{captionsEnabled ? "Caption Off" : "Caption On"}</button>
                 <button className="control-button" onClick={askAboutCurrentStep}>এই অংশ বুঝিনি</button>
               </div>
               <div className="lesson-actions">
