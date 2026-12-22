@@ -433,38 +433,52 @@ def _voice_result_payload(text: str, language: str, voice_engine: VoiceEngine,
 
 
 def _prune_voice_jobs() -> None:
-    cutoff = time.time() - _VOICE_JOB_TTL_SECONDS
-    for job_id, job in list(_VOICE_JOBS.items()):
-        if job.get("created_at", 0) < cutoff:
-            _VOICE_JOBS.pop(job_id, None)
-    while len(_VOICE_JOBS) >= 100:
-        oldest = min(_VOICE_JOBS, key=lambda key: _VOICE_JOBS[key].get("created_at", 0))
-        _VOICE_JOBS.pop(oldest, None)
+    cutoff = urllib.parse.quote(datetime.now(timezone.utc).isoformat(), safe="")
+    _sb_request(
+        f"/rest/v1/voice_generation_jobs?expires_at=lt.{cutoff}",
+        "", method="DELETE", service=True,
+    )
+
+
+def _update_voice_job(job_id: str, values: dict[str, Any]) -> None:
+    _sb_request(
+        f"/rest/v1/voice_generation_jobs?id=eq.{job_id}",
+        "", method="PATCH", body=values, service=True, prefer="return=minimal",
+    )
+
+
+def _get_voice_job(job_id: str) -> dict[str, Any] | None:
+    rows, _ = _sb_request(
+        f"/rest/v1/voice_generation_jobs?id=eq.{job_id}&select=status,result,error",
+        "", service=True,
+    )
+    return rows[0] if isinstance(rows, list) and rows else None
 
 
 def _run_voice_job(job_id: str, text: str, language: str) -> None:
-    job = _VOICE_JOBS.get(job_id)
-    if job is None:
-        return
-    job["status"] = "processing"
+    _update_voice_job(job_id, {"status": "processing"})
     try:
         engine = _voice_engine()
         generated = engine.generate_voice_with_alignment(text, language)
         if not generated:
-            job["status"] = "failed"
-            job["detail"] = {
-                "message": "এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
-                "reason": _voice_failure_reason(getattr(engine, "last_error", None)),
-            }
+            _update_voice_job(job_id, {
+                "status": "failed",
+                "error": {
+                    "message": "এই মুহূর্তে শিক্ষকের কণ্ঠ তৈরি করা যাচ্ছে না। লেখা পড়া যাবে; কিছুক্ষণ পরে আবার চেষ্টা করো।",
+                    "reason": _voice_failure_reason(getattr(engine, "last_error", None)),
+                },
+            })
             return
-        job["result"] = _voice_result_payload(text, language, engine, generated)
-        job["status"] = "completed"
+        result = _voice_result_payload(text, language, engine, generated)
+        _update_voice_job(job_id, {"status": "completed", "result": result, "error": None})
     except Exception as exc:
-        job["status"] = "failed"
-        job["detail"] = {
-            "message": "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি। লেখা পড়া যাবে; আবার চেষ্টা করো।",
-            "reason": _voice_failure_reason(exc),
-        }
+        _update_voice_job(job_id, {
+            "status": "failed",
+            "error": {
+                "message": "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি। লেখা পড়া যাবে; আবার চেষ্টা করো।",
+                "reason": _voice_failure_reason(exc),
+            },
+        })
 
 
 async def _voice_request_bucket(request: Request, authorization: str | None) -> None:
@@ -511,7 +525,11 @@ async def create_lesson_voice_job(payload: LessonVoiceRequest, request: Request,
     await _voice_request_bucket(request, authorization)
     _prune_voice_jobs()
     job_id = str(uuid4())
-    _VOICE_JOBS[job_id] = {"status": "queued", "created_at": time.time()}
+    _sb_request(
+        "/rest/v1/voice_generation_jobs",
+        "", method="POST", body={"id": job_id, "status": "queued"},
+        service=True, prefer="return=minimal",
+    )
     background_tasks.add_task(_run_voice_job, job_id, payload.text, payload.language)
     return JSONResponse(status_code=202, content={"ok": True, "job_id": job_id, "status": "queued"})
 
@@ -519,14 +537,15 @@ async def create_lesson_voice_job(payload: LessonVoiceRequest, request: Request,
 @app.get("/api/lesson/voice/jobs/{job_id}")
 async def get_lesson_voice_job(job_id: UUID) -> JSONResponse:
     """Poll an unguessable voice-job ID until the audio track is ready."""
-    _prune_voice_jobs()
-    job = _VOICE_JOBS.get(str(job_id))
+    job = _get_voice_job(str(job_id))
     if job is None:
         raise HTTPException(status_code=404, detail="অডিও প্রস্তুতির অনুরোধটি পাওয়া যায়নি। আবার চেষ্টা করো।")
     if job["status"] in {"queued", "processing"}:
         return JSONResponse(status_code=202, content={"ok": True, "job_id": str(job_id), "status": job["status"]})
     if job["status"] == "failed":
-        return JSONResponse(status_code=503, content={"ok": False, "detail": job["detail"]})
+        return JSONResponse(status_code=503, content={"ok": False, "detail": job["error"]})
+    if not isinstance(job.get("result"), dict):
+        raise HTTPException(status_code=503, detail="অডিও ফলাফল সংরক্ষণ করা যায়নি। আবার চেষ্টা করো।")
     return JSONResponse(status_code=200, content=job["result"])
 
 
