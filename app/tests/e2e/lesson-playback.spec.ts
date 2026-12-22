@@ -37,12 +37,13 @@ function boundariesFor(text: string) {
 
 test('complete lesson playback reveals captions and cumulative board writing in sync', async ({ page }) => {
   await page.addInitScript(() => {
+    (window as unknown as { __mindloomAudioPlayCount: number }).__mindloomAudioPlayCount = 0;
     class FakeAudio {
       src = '';
       preload = 'auto';
       playbackRate = 1;
       currentTime = 0;
-      duration = 20;
+      duration = 30;
       paused = true;
       ended = false;
       onloadedmetadata: (() => void) | null = null;
@@ -56,12 +57,13 @@ test('complete lesson playback reveals captions and cumulative board writing in 
         setTimeout(() => this.onloadedmetadata?.(), 0);
       }
       play() {
+        (window as unknown as { __mindloomAudioPlayCount: number }).__mindloomAudioPlayCount += 1;
         this.paused = false;
         this.ended = false;
         this.onplay?.();
         if (this.timer) clearInterval(this.timer);
         this.timer = window.setInterval(() => {
-          this.currentTime += 0.08 * this.playbackRate;
+          this.currentTime += 0.25 * this.playbackRate;
           if (this.currentTime >= this.duration) {
             this.currentTime = this.duration;
             this.paused = true;
@@ -84,7 +86,9 @@ test('complete lesson playback reveals captions and cumulative board writing in 
   await page.route('**/api/lesson', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(lesson) });
   });
+  let voiceRequestSeen = false;
   await page.route('**/api/lesson/voice', async (route) => {
+    voiceRequestSeen = true;
     const request = route.request().postDataJSON() as { text: string };
     await route.fulfill({
       status: 200,
@@ -101,9 +105,11 @@ test('complete lesson playback reveals captions and cumulative board writing in 
   await page.getByRole('textbox', { name: 'বার্তা লিখুন' }).fill('এক চলকের সমীকরণ বুঝিয়ে দাও');
   await page.getByRole('button', { name: 'পাঠান' }).click();
   await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
+  await expect.poll(() => voiceRequestSeen, { timeout: 20_000 }).toBe(true);
   await expect(page.getByRole('button', { name: 'বোর্ডের সেটিংস' })).toBeVisible();
   await page.getByRole('button', { name: 'বোর্ডের সেটিংস' }).click();
   await page.getByRole('menuitem', { name: 'চালিয়ে যাও' }).click();
+  await page.waitForFunction(() => (window as unknown as { __mindloomAudioPlayCount: number }).__mindloomAudioPlayCount > 0, { timeout: 20_000 });
 
   await expect(page.locator('.board-writing').first()).toContainText('x', { timeout: 8_000 });
   await expect(page.locator('.voice-caption p')).not.toHaveText('ক্যাপশন চালু আছে। অডিও শুরু হলে এখানে শিক্ষকের কথা দেখা যাবে।');
