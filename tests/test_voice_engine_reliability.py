@@ -79,36 +79,41 @@ class VoiceEngineTests(unittest.TestCase):
 
 
 
-    def test_long_bengali_narration_uses_chunked_edge_voice_and_global_timestamps(self):
+    def test_long_bengali_narration_uses_chunked_piper_and_global_timestamps(self):
         import re
         import wave
 
-        def fake_edge_chunk(text, voice, path):
-            words = list(re.finditer(r"\S+", text))
+        audio = Path(self.temp.name) / "piper-chunk.mp3"
+
+        def fake_piper_chunk(text):
+            words = list(re.finditer(r"\\S+", text))
             frames = max(1, len(words) * 2400)
-            with wave.open(str(path), "wb") as output:
+            with wave.open(str(audio), "wb") as output:
                 output.setnchannels(1)
                 output.setsampwidth(2)
                 output.setframerate(24000)
                 output.writeframes(bytes(frames * 2))
-            return [
-                {"text": match.group(), "offset": index * 1_000_000, "duration": 800_000}
+            boundaries = [
+                {"text": match.group(), "offset": index * 1_000_000,
+                 "duration": 800_000, "source_start": match.start(), "source_end": match.end()}
                 for index, match in enumerate(words)
             ]
+            return audio, boundaries, True
 
         long_text = "বাংলা পাঠের বাক্য। " * 70
         with patch.dict("os.environ", {
             "PIPER_MAX_TEXT_CHARS": "200",
-            "EDGE_TTS_CHUNK_CHARS": "250",
-        }), patch.object(self.engine, "_generate_piper_with_alignment") as piper, \
-             patch.object(self.engine, "_generate_with_alignment", side_effect=fake_edge_chunk) as edge:
+            "PIPER_CHUNK_CHARS": "250",
+        }), patch.object(self.engine, "_generate_piper_with_alignment",
+                         side_effect=fake_piper_chunk) as piper, \
+             patch.object(self.engine, "_generate_with_alignment") as edge:
             generated = self.engine.generate_voice_with_alignment(long_text, "bengali")
 
         self.assertIsNotNone(generated)
-        piper.assert_not_called()
-        self.assertGreater(edge.call_count, 1)
-        self.assertEqual(self.engine.last_provider, "edge-tts")
-        self.assertEqual(self.engine.last_model, "bn-BD-NabanitaNeural")
+        self.assertGreater(piper.call_count, 1)
+        edge.assert_not_called()
+        self.assertEqual(self.engine.last_provider, "piper")
+        self.assertEqual(self.engine.last_model, "bn_BD-google-medium")
         audio_path, boundaries, complete = generated
         self.assertGreater(audio_path.stat().st_size, 100)
         self.assertTrue(complete)
