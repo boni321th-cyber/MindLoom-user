@@ -288,13 +288,25 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
             if isinstance(item, dict) and item.get("reason")
         })
         # Keep provider/model details in server logs only; return a safe stage summary.
-        attempt_statuses = [
-            f"{item.get('status')}:{item.get('reason')}"
-            for item in attempts if isinstance(item, dict)
-        ]
+        attempt_statuses = []
+        for item in attempts:
+            if not isinstance(item, dict):
+                continue
+            # Provider fields are already bounded and API-key-redacted by
+            # classify_provider_error(). Keep them in server logs only.
+            detail = {
+                key: item[key]
+                for key in (
+                    "model", "status", "reason", "quota_scope", "http_status",
+                    "retry_after_seconds", "provider_code", "provider_type",
+                    "provider_param", "provider_message",
+                )
+                if item.get(key) is not None
+            }
+            attempt_statuses.append(detail)
         print("[MindLoom lesson generation failed] stage=lesson_generation "
               f"reason={lesson.get('reason') if isinstance(lesson, dict) else 'invalid_lesson'} "
-              f"attempts={attempt_statuses}")
+              f"attempts={json.dumps(attempt_statuses, ensure_ascii=False)}")
         return {"ok": False, "stage": "lesson_generation",
                 "error": str(lesson.get("error") or "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।")
                 if isinstance(lesson, dict) else "এই মুহূর্তে পাঠ তৈরি করা যাচ্ছে না।",
