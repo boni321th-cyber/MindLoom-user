@@ -5,7 +5,6 @@ import json
 import os
 import re
 from datetime import datetime, timezone
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -176,8 +175,6 @@ _VOICE_LIMIT_MESSAGES = {
     "day": "আজকের জন্য ভয়েস তৈরির সীমা শেষ হয়েছে। পরে আবার চেষ্টা করো।",
 }
 _MAX_VOICE_AUDIO_BYTES = 10 * 1024 * 1024
-_VOICE_JOB_TTL_SECONDS = 600
-_VOICE_JOBS: dict[str, dict[str, Any]] = {}
 _ASSESSMENT_LIMIT_MESSAGES = {
     "cooldown": "নতুন অনুশীলনী তৈরির আগে কিছুক্ষণ অপেক্ষা করো।",
     "day": "আজকের জন্য নতুন অনুশীলনী তৈরির সীমা শেষ হয়েছে। কাল আবার চেষ্টা করো।",
@@ -448,8 +445,9 @@ def _update_voice_job(job_id: str, values: dict[str, Any]) -> None:
 
 
 def _get_voice_job(job_id: str) -> dict[str, Any] | None:
+    expires = urllib.parse.quote(datetime.now(timezone.utc).isoformat(), safe="")
     rows, _ = _sb_request(
-        f"/rest/v1/voice_generation_jobs?id=eq.{job_id}&select=status,result,error",
+        f"/rest/v1/voice_generation_jobs?id=eq.{job_id}&expires_at=gt.{expires}&select=status,result,error",
         "", service=True,
     )
     return rows[0] if isinstance(rows, list) and rows else None
