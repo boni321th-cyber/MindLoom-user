@@ -84,7 +84,7 @@ class VoiceEngineTests(unittest.TestCase):
         import wave
 
         def fake_edge_chunk(text, voice, path):
-            words = list(re.finditer(r"\\S+", text))
+            words = list(re.finditer(r"\S+", text))
             frames = max(1, len(words) * 2400)
             with wave.open(str(path), "wb") as output:
                 output.setnchannels(1)
