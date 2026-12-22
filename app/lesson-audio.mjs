@@ -8,17 +8,27 @@ export function buildTeachingTimeline(steps) {
     const start = cursor;
     const sequence = Array.isArray(step?.sequence) ? step.sequence : [];
     if (sequence.length) {
+      const introduction = typeof step?.say === "string" ? step.say.trim() : "";
+      if (introduction) {
+        const segmentStart = cursor;
+        const end = segmentStart + introduction.length;
+        segments.push({ kind: "explain", text: introduction, start: segmentStart, end, stepIndex,
+          unitIndex: -1, write: null, startTime: null, boundaries: [] });
+        parts.push(introduction);
+        cursor = end + 1;
+      }
       sequence.forEach((unit, unitIndex) => {
-        for (const kind of ["pronounce", "explain"]) {
-          const value = typeof unit?.[kind] === "string" ? unit[kind].trim() : "";
-          if (!value) throw new TypeError("A teaching sequence contains an empty spoken segment.");
-          const segmentStart = cursor;
-          const end = segmentStart + value.length;
-          segments.push({ kind, text: value, start: segmentStart, end, stepIndex, unitIndex,
-            write: kind === "pronounce" ? unit.write : null, startTime: null, boundaries: [] });
-          parts.push(value);
-          cursor = end + 1;
-        }
+        const pronounce = typeof unit?.pronounce === "string" ? unit.pronounce.trim() : "";
+        const explain = typeof unit?.explain === "string" ? unit.explain.trim() : "";
+        if (!pronounce || !explain) throw new TypeError("A teaching sequence contains an empty spoken segment.");
+        const separator = /[\\u0980-\\u09FF]/u.test(pronounce + explain) ? "। " : ". ";
+        const value = `${pronounce.replace(/[।.!?]+$/u, "")}${separator}${explain}`;
+        const segmentStart = cursor;
+        const end = segmentStart + value.length;
+        segments.push({ kind: "pronounce", text: value, start: segmentStart, end, stepIndex, unitIndex,
+          write: unit.write, startTime: null, boundaries: [] });
+        parts.push(value);
+        cursor = end + 1;
       });
     } else {
       const value = typeof step?.say === "string" ? step.say.trim() : "";
