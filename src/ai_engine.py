@@ -724,7 +724,8 @@ Return strictly valid JSON matching this schema:
                             ],
                             temperature=0.15 if correction_round else 0.2,
                             max_completion_tokens=retry_budget,
-                            response_format={"type": "json_object"},
+                            # Parse and validate JSON locally. Groq JSON mode can reject a
+                            # model-generated response with HTTP 400 before our correction retry runs.
                             **response_options,
                         )
                         choice = response.choices[0]
