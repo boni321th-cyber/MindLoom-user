@@ -4,6 +4,7 @@ import unittest
 from src.engines.biology_engine import BiologyEngine
 from src.engines.electronics_engine import ElectronicsEngine
 from src.engines.music_engine import MusicEngine
+from src.engines.english_engine import EnglishEngine
 
 
 class EngineEdgeCaseRegressionTests(unittest.TestCase):
@@ -65,6 +66,14 @@ class EngineEdgeCaseRegressionTests(unittest.TestCase):
         })["result"]
         self.assertTrue(result["ok"])
         self.assertEqual(result["resistance_ohm"], 6.0)
+
+    def test_english_text_profile_does_not_claim_uncomputed_syllable_estimate(self):
+        result = EnglishEngine().execute("text_profile", {
+            "text": "A student learns one useful idea."
+        })["result"]
+        self.assertTrue(result["ok"])
+        self.assertNotIn("syllable_estimate", result)
+        self.assertEqual(result["method"], "standard-library lexical profile")
 
 
 if __name__ == "__main__":
