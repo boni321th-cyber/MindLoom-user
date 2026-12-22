@@ -43,7 +43,7 @@ class VoiceJobApiTests(unittest.TestCase):
 
     def test_failed_voice_job_returns_safe_error(self):
         class Engine:
-            last_error = "provider offline"
+            last_error = "network offline"
 
             def generate_voice_with_alignment(self, text, language):
                 return None
