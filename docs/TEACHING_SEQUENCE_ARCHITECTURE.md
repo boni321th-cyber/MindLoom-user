@@ -50,3 +50,10 @@ It separates pedagogical intent from rendering and audio mechanics. The model au
 ## Current status
 
 Implemented in the current branch: AI lesson prompts now request ordered write/pronounce/explain units; the normalizer rejects missing, malformed, or board-inconsistent sequences; the browser timeline narrates each unit's pronunciation and explanation; board units reveal at the matching provider word boundary; captions follow the active segment. Legacy persisted lessons remain readable through their existing say/draw fields, without synthetic sequence generation. Remaining gates: native-speaker teaching review, actual provider timing error measurement, browser/device testing, and graph/diagram-specific progressive rendering.
+
+
+## Teacher pacing and visual density
+
+New lesson prompts explicitly prohibit chat-style paragraph dumps. They require short board lines, small ordered write units, pronunciation of the exact unit, and one brief explanation of why that unit is being written before proceeding. The player does not show the complete `say` fallback before playback for sequence-based lessons; it reveals only the active narration segment. Sequence-based board units remain rendered progressively after the final unit appears rather than switching abruptly to a full formula/text block. The board uses a smaller Bengali type scale and tighter line spacing. Legacy lessons without a sequence remain readable, but do not claim progressive word-level teaching.
+
+Voice IDs are not guessed: the current Bangladesh Bengali voice IDs are verified against Microsoft's published voice catalogue. A voice-generation failure now returns a safe diagnostic category (dependency missing, timeout, unavailable voice ID, provider unreachable, missing alignment, empty audio, or generic provider error) without exposing raw provider exception text or credentials. The actual runtime cause still needs to be checked against the returned diagnostic and deployment logs.
