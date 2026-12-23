@@ -137,6 +137,27 @@ def _execution_test_binding_index() -> dict[tuple[str, str], list[str]]:
                        for arg in (subject, capability)):
                     add(subject.value, capability.value, relative)
 
+        # A source-grounded contract test may iterate the canonical GlobalCore
+        # subject registry and call a shared capability with a literal capability ID.
+        for loop in ast.walk(tree):
+            if not isinstance(loop, ast.For) or not isinstance(loop.target, ast.Name):
+                continue
+            if not (isinstance(loop.iter, ast.Attribute) and loop.iter.attr == "subjects"):
+                continue
+            subject_variable = loop.target.id
+            for child in ast.walk(loop):
+                if not isinstance(child, ast.Call):
+                    continue
+                func = child.func
+                if (isinstance(func, ast.Attribute) and func.attr == "route"
+                    and len(child.args) >= 2
+                    and isinstance(child.args[0], ast.Name)
+                    and child.args[0].id == subject_variable
+                    and isinstance(child.args[1], ast.Constant)
+                    and isinstance(child.args[1].value, str)):
+                    for subject_name in GlobalCore().subjects:
+                        add(subject_name, child.args[1].value, relative)
+
         # The shared subject matrix passes literal (subject, capability, payload) rows
         # through a helper whose implementation calls GlobalCore.route.
         for node in ast.walk(tree):
