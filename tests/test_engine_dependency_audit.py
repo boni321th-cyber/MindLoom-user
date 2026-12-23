@@ -20,7 +20,9 @@ class EngineDependencyAuditTests(unittest.TestCase):
         for subject in report["subjects"]:
             for capability in subject["capabilities"]:
                 self.assertEqual(capability["package_binding"], "subject_level_candidates_only")
-                self.assertEqual(capability["adapter_binding"], "not_declared")
+                self.assertNotEqual(capability["adapter_binding"], "unresolved")
+                self.assertTrue(capability["test_bindings"])
+                self.assertEqual(capability["test_binding_status"], "test_source_reference_found")
             for group in subject["optional_package_groups"]:
                 self.assertEqual(group["execution_location_status"], "declared_only_unverified")
 
