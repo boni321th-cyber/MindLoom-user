@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/engines/**"
+      - "requirements.txt"
       - "scripts/audit_engine_dependencies.py"
       - "tests/test_engine_dependency_audit.py"
       - ".github/workflows/engine-dependency-audit.yml"
