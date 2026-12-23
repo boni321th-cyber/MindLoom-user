@@ -1,0 +1,43 @@
+# MindLoom Universal Teaching Intelligence Architecture
+
+This directory is the canonical, version-controlled architecture workspace for MindLoom.
+
+## Purpose
+
+Define, review, and finalize the architecture in small, evidence-backed batches. The directory is intentionally separate from implementation code. Architecture documents describe target contracts and decisions; they must never be presented as proof that code exists or works.
+
+## Current status
+
+- Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
+- Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
+- Current document stage: **Planning**.
+- No architecture component is declared production-final by this plan.
+- Existing documents under `docs/` remain historical/current evidence until individually reviewed and reconciled. This directory does not silently supersede them.
+
+## Reading order
+
+1. [00 — Architecture Plan](00-architecture-plan.md) — scope, principles, canonical structure, work sequence, evidence gates, and document roadmap.
+2. Future documents will be added one at a time only after the preceding batch has been reviewed and accepted.
+
+## Document status vocabulary
+
+- **PLANNED** — listed in the roadmap; not yet authored or validated.
+- **IN_RESEARCH** — evidence gathering and weakness analysis are active.
+- **DRAFT** — written but not reconciled or approved.
+- **REVIEWED** — checked against repository evidence and relevant external references.
+- **APPROVED** — accepted as the current architecture contract.
+- **IMPLEMENTED** — code exists; this label requires exact repository evidence.
+- **VERIFIED** — required tests/oracles/reviews passed for the stated scope.
+- **SUPERSEDED** — replaced by a later decision with a recorded rationale.
+
+A document may carry more than one status for different claims, but never collapse design, implementation, and verification into one status.
+
+## Change discipline
+
+- Work on one architecture batch at a time.
+- Research and inspect existing code/docs before proposing changes.
+- Record assumptions, unresolved questions, trade-offs, failure modes, and evidence.
+- Do not create placeholder documents merely to fill the roadmap.
+- Do not duplicate an existing contract: reconcile it, link it, or record why it must be replaced.
+- Do not change application code as part of a documentation-only batch.
+- No merge to `main`, production deployment, schema migration, or destructive change without explicit approval.
