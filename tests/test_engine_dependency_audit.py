@@ -21,7 +21,33 @@ class EngineDependencyAuditTests(unittest.TestCase):
             with self.subTest(capability=capability_id):
                 self.assertIn(expected, by_id[capability_id]["test_bindings"])
 
-    def test_inventory_does_not_claim_unverified_package_or_worker_bindings(self):
+    def test_inventory_maps_real_optional_packages_to_capability_adapters(self):
+        report = build_inventory()
+        by_subject = {
+            subject["subject_id"]: {
+                item["capability_id"]: item for item in subject["capabilities"]
+            }
+            for subject in report["subjects"]
+        }
+        expected = {
+            ("english", "text_profile"): {"spacy"},
+            ("mathematics", "linear_equation"): {"sympy"},
+            ("chemistry", "molecule_analysis"): {"rdkit"},
+            ("chemistry", "reaction_balance"): {"chempy", "sympy"},
+            ("chemistry", "chemical_equilibrium"): {"cantera"},
+            ("statistics", "probability_distribution"): {"scipy"},
+            ("statistics", "hypothesis_test"): {"scipy"},
+            ("statistics", "one_sample_t_test"): {"scipy"},
+        }
+        for (subject, capability), distributions in expected.items():
+            with self.subTest(subject=subject, capability=capability):
+                actual = {
+                    item["distribution"]
+                    for item in by_subject[subject][capability]["package_bindings"]
+                }
+                self.assertEqual(actual, distributions)
+
+    def test_inventory_keeps_unverified_worker_targets_explicit(self):
         report = build_inventory()
         self.assertEqual(
             report["runtime_topology"],
@@ -29,7 +55,9 @@ class EngineDependencyAuditTests(unittest.TestCase):
         )
         for subject in report["subjects"]:
             for capability in subject["capabilities"]:
-                self.assertEqual(capability["package_binding"], "subject_level_candidates_only")
+                self.assertIn(capability["package_binding_status"], {
+                    "mapped_adapter_dependencies", "no_optional_external_package_binding",
+                })
                 self.assertNotEqual(capability["adapter_binding"], "unresolved")
                 self.assertIn(capability["test_binding_status"], {
                     "test_source_reference_found", "no_test_source_reference",
