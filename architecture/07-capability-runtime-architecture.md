@@ -1024,3 +1024,32 @@ Likewise, voice job tests use a fake job store and invoke the background worker 
 ### 23.4 Call-site audit status
 
 This audit confirms the API route chain and the primary low-level invocations listed above. It does **not** yet certify every Python file in the repository, every script, frontend-triggered alternate endpoint, admin utility, migration/RPC caller or future worker entry point. The complete repository-wide call-site inventory remains an open acceptance item.
+
+
+## 24. Expanded source inventory — what was and was not found
+
+A further source scan covered all 64 Python files under `src/`, the API module, and the operator-only `scripts/grant_admin.py`. The scan searched for runtime entry points, registry/core invocations, thread/process executors, asyncio/AnyIO primitives, voice/RAG constructors and cache patterns. It supplements the bounded audit; it is not a formal static-analysis proof.
+
+### 24.1 Execution and scheduling findings
+
+- No `ProcessPoolExecutor`, `ThreadPoolExecutor`, general worker manager, Celery/RQ/Arq task queue, or generic `asyncio.Semaphore`/AnyIO capability limiter was found in the inspected source tree.
+- The only generic API thread-offload mechanism found in `api/index.py` is Starlette `run_in_threadpool`.
+- The only inspected background job mechanism is FastAPI `BackgroundTasks` for voice jobs.
+- The explicit thread/process activity found in engine source is inside `voice_engine.py` (daemon threads, thread joins and locks), not a reusable capability executor.
+- Production Subject Engine execution still flows through `ExecutionOrchestrator`, which calls the shared registry and GlobalCore paths directly. Direct `GlobalCore.route`, Subject Engine `execute` and `EngineRegistry.execute` calls also appear in unit/integration tests by design.
+- `scripts/grant_admin.py` is a separate operator-only privileged Supabase utility; it does not invoke Subject Engine capabilities and must remain outside learner runtime execution.
+
+### 24.2 Additional import/dependency observations
+
+- `graph_lesson.py` imports NumPy and SymPy at module load; the shared graph registry loader imports graph implementation only when graph execution is selected.
+- `graph_spec.py` and `graph_topic.py` also import NumPy/SymPy at module level. No production call site for `graph_topic.py` was established in this scan; treat it as an importable legacy/helper module until usage is confirmed.
+- `rag_reasoning.py` can construct its own `RAGKnowledgeBase`; `SourceGroundedSubjectEngine` also constructs a `RAGKnowledgeBase` during retrieval. Each instance owns its own Python lock.
+- `lesson_pipeline.py` contains a synchronous voice preparation helper that invokes `VoiceEngine.generate_voice`. Its production caller was not established in this source scan; do not count it as a current active API path without a caller reference.
+- `TrustedSourceRetriever` is more tightly bounded than a generic network adapter: allow-listed English/Bengali Wikipedia hosts, 8-second timeout, 1 MB response cap and at most three results. It is a useful example of capability-specific I/O policy, not a substitute for a common admission boundary.
+- `library_readiness.py` uses `find_spec` and remains inventory-only; it does not import/initialize every optional library.
+
+### 24.3 Call-graph conclusion
+
+The current source is not using a general executor abstraction that can simply be configured with worker counts. The runtime boundary must be introduced around existing handlers and specialized API operations, then the direct paths migrated one by one. This is a meaningful refactor, not a configuration-only change.
+
+The next source-audit work should focus on complete capability-to-dependency-to-handler mapping and the exact production callers of retrieval, graph and voice helper modules. Any module with no confirmed production caller should be classified as unused/legacy candidate only after a complete import/reference audit; it must not be deleted based on this scan alone.
