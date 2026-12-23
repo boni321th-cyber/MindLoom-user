@@ -8,4 +8,3 @@ piper-tts[alignment]>=1.9.0,<2
 lameenc>=1.8.1,<2
 miniaudio>=1.59,<2
 google-genai>=2.33.0,<3
-sympy>=1.13,<2
