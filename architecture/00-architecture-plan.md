@@ -352,6 +352,19 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Implementation claims:** none. No claim is made that all 25 Subjects or their capabilities are verified.
 
+### Batch 3 — Subject Engine Integration Architecture
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/06-subject-engine-integration.md`.
+- **Repository inspection:** all 25 engine module declarations were sampled; GlobalCore, demand-driven/source-grounded bases, capability catalogue, shared registry, execution orchestrator, cross-discipline registration, subject-engine documentation and integration tests were inspected.
+- **Scope covered:** canonical 25-engine inventory, 14 direct-declaration and 11 shared-registration patterns, capability namespace, typed manifest contract, lifecycle state separation, versioning, lazy dependencies, source-grounded knowledge boundaries, composition and acceptance tests.
+- **Key source gaps:** current capability schemas are not typed; resource/timeout/verification metadata are placeholders; shared/subject execution use different paths; `domain_query` and `knowledge_search` currently share a handler; stale engine status documentation conflicts with current source.
+- **Open evidence:** complete call-site audit, 55-case oracle classification, dependency graph, manifest cache invalidation, source knowledge multi-process lifecycle, schema/version decisions and independent review.
+- **Application code changes:** none.
+- **Tests run:** none; documentation-only batch.
+- **Merge/deployment:** not performed.
+- **Implementation claims:** none. No claim is made that all 25 Subjects are complete or all capabilities independently verified.
+
 ## 15. Change log
 
 | Version | Change |
