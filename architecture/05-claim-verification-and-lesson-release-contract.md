@@ -39,6 +39,10 @@ Repository snapshot reviewed: `boni321th-cyber/MindLoom-user`, branch `docs/mind
 | `src/engines/evidence_verifier.py` | `2ee081d6989453f33ae6fde5ae20791f916e2d44` | Checks allow-listed host, content hash, caller-provided age and lexical overlap. | The supplied age is not independently derived; integrity/overlap are not factual proof. |
 | `src/engines/output_validator.py` | `8801dbb55406bb51b5f92f52933346db778960a6` | Validates output structure and selected deterministic calculations; returns `ready_with_checks` or `needs_review`. | It explicitly sets `independent_truth_verification=False`; even `needs_review` currently has `display_allowed=True`. |
 | `src/engines/response_contract.py` | `fa51287d18982a70a72bdbc2f3c1a789729036ab` | Validates typed response blocks and limits; labels response “AI-generated; no independent factual verification is claimed.” | It is not a factual claim checker or lesson release gate. |
+| `app/page.tsx` | `983c3dc4b1a59227925fd49d77f3f2311cf7d7ba` | Current Next.js client consumes `lesson.steps`, `say`, `sequence.write/pronounce/explain`, and `draw.type/content/expression`; renders math/notation and captions. | The client type has no claim inventory or release-state field; client rendering is not a security gate. |
+| `app/lesson-audio.mjs` | `0ce9c6f40ad236ec82e5ef579eb2d2973c8e5a29` | Builds spoken timeline from `say` and sequence `pronounce + explain`; maps audio timing to visible writing. | Timeline alignment does not verify the factual content of spoken or written segments. |
+| `src/engines/lesson_pipeline.py` | `4e9486d684848307cbe6c9c2529b47d648c6df54` | Prepares step narration/audio and handwriting payloads; `say` and `text` are distinct. | Audio generation/alignment does not establish factual correctness. |
+| `tests/test_output_validator.py` | `449f9c7ca89a47b5302c89bcb9e1c796cbb5dd44` | Tests selected recomputations and that generic subject output may be `needs_review` while `display_allowed=True`. | These are engine-output tests, not final lesson release tests. |
 | `api/index.py` | `808cb69f474dcd10e5d2ab587dcc5e01ec721833` | `_create_lesson` routes, plans and executes; generates a lesson; checks dictionary/at least three steps; returns and, for authenticated users, persists the lesson. | No visible import/call of `ClaimEvidenceAuditor`, no final-artifact claim extraction, no claim-level gate before return/persistence. |
 
 ### 1.1 Exact current-path observations
@@ -49,9 +53,16 @@ Repository snapshot reviewed: `boni321th-cyber/MindLoom-user`, branch `docs/mind
 - `/api/lesson` preserves the existing guest behavior: no Authorization header means guest; a supplied invalid token is validated/rejected rather than silently downgraded. Rate limiting occurs before the AI call.
 - The auditor accepts only `blocks` in its current extraction function. The inspected lesson object is organized around `steps`; therefore direct invocation on the lesson object would not provide complete coverage. A final-artifact adapter is required in the target design, but this is a design requirement, not a proposed duplicate auditor.
 - The auditor truncates after 40 candidates and the current extraction does not emit an explicit “coverage incomplete” state. The target must never interpret “40 extracted claims” as “all claims verified.”
+- The current client displays step-by-step board content and teacher captions; `app/lesson-audio.mjs` synthesizes narration segments from `say` and each sequence unit's `pronounce + explain`. The board may additionally show `sequence.write` and `draw` content. Verification must bind these different surfaces to one claim inventory and detect divergence.
 - Current source allow-list is English/Bengali Wikipedia only. This is a narrow current implementation constraint, not a suitable universal source policy for all 25 Subjects.
 
-### 1.2 Existing components: preserve, clarify, do not duplicate
+### 1.2 Additional presentation-path evidence
+
+The current Next.js lesson page expects `lesson.steps`; each step may contain spoken `say`, a synchronized `sequence` with separate `write`, `pronounce` and `explain` fields, and `draw` data with a type/content/expression. The browser builds its spoken timeline from the introductory `say` plus each sequence unit's `pronounce + explain`, while the board renders sequence writing and math/notation/graph content. Therefore claim extraction must cover both the board text and the actual concatenated spoken script; checking only `say` or only a model-provided paragraph misses material assertions. The page's client-side TypeScript contract currently has no claim-inventory or lesson-release-state field. This is a presentation-path observation, not proof that no other clients exist.
+
+The shared `lesson_pipeline.py` prepares step narration/audio and handwriting payloads; it validates presence/type of `say` and `text`, not truth. Word/audio alignment only associates time ranges with text and cannot certify the text. This makes script/board/audio consistency a separate release concern.
+
+### 1.3 Existing components: preserve, clarify, do not duplicate
 
 | Existing component | Target responsibility |
 |---|---|
