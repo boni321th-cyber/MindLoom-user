@@ -17,7 +17,7 @@ The current source has useful foundations, but the three reviewed controls are n
 2. **Runtime admission:** capability declarations explicitly state that resource profiles are unmeasured and timeout policy is not enforced. The shared EngineRegistry calls handlers synchronously in-process; subject execution calls GlobalCore directly. There is no visible per-action deadline, cancellation, aggregate resource budget, bounded worker admission or hard isolation in this path.
 3. **Claim-level lesson release:** output validation is explicitly not independent truth verification. EvidenceVerifier performs URL allow-list, content hash, age metadata and lexical overlap checks only. The inspected /api/lesson path generates and returns a lesson after a minimum three-step shape check; no claim-level verification gate is visible between generation and release.
 
-**Important distinction:** these are source observations on branch `docs/mindloom-architecture-plan`, not proof about the currently deployed Render service. Database migration/RLS policy source was not available in the inspected source set, so RLS correctness and the rate-limit RPC's SQL semantics remain unverified.
+**Important distinction:** these are source observations on branch `docs/mindloom-architecture-plan`, not proof about the currently deployed Render service. Follow-up inspection has now covered the relevant learner-data, assessment, voice-job and rate-limit migrations plus the principal API service-role call sites. This improves the source-level picture, but does not prove the live database's effective policies, grants, migration state or production environment configuration.
 
 ## 1. Evidence ledger
 
@@ -771,3 +771,95 @@ The voice endpoint persists job state in Supabase and uses FastAPI BackgroundTas
 - [ ] Separate output validator status from final lesson release status in the contract.
 - [ ] For async jobs, specify restart recovery, lease expiry, idempotency, authorization expiry and job-result access policy.
 
+
+
+---
+
+## 13. Follow-up — service-role call-site and database privilege audit
+
+**Audit snapshot:** branch `docs/mindloom-architecture-plan`, commit `bdccfce4a5c90aacd117c8d7d0b186ec4f00ed7e`. This is a source audit, not a live Supabase database inspection. The call-site review below enumerates the service-role operations found in `api/index.py` and the dedicated admin script; it does not claim that every Python file in the repository has undergone a complete static scan.
+
+### 13.1 Service-role call-site inventory
+
+The common helper `_sb_request(..., service=True)` selects `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`, sends it as the `apikey` header, and deliberately does not send a user Authorization JWT. Therefore these requests execute with service credentials and do not receive the normal end-user RLS identity. `_service_rows` is a convenience wrapper around that privileged path.
+
+| Area | Source operation | Server-side purpose | Security assessment / required guard |
+|---|---|---|---|
+| Shared rate limiting | `POST /rest/v1/rpc/consume_rate_limit` via `_consume_rate_limit` | Atomic shared quota counter across API instances | Narrowest currently observed use: fixed RPC and three server-generated arguments. Keep RPC execute permission service-role-only; never accept arbitrary RPC/table identifiers from clients. |
+| Voice-job retention | `DELETE /rest/v1/voice_generation_jobs?expires_at=lt...` via `_prune_voice_jobs` | Remove expired voice jobs | Fixed table and expiry predicate; verify deletion volume is bounded and cleanup cannot become a request-amplified expensive scan. |
+| Voice-job lifecycle | `PATCH /rest/v1/voice_generation_jobs?id=eq...` via `_update_voice_job` | Mark processing/completed/failed and store result | Job ID is server-created; constrain permitted state transitions and update fields. No user ownership column is present in the inspected job schema. |
+| Voice-job read | `GET /rest/v1/voice_generation_jobs?id=eq...` via `_get_voice_job` | Poll a job by UUID while unexpired | UUID is effectively a bearer capability. The GET route has no user authentication or ownership binding; protect the ID from logs/referrers, set no-store response policy, rate-limit polling, and retain short expiry. |
+| Voice-job creation | `POST /rest/v1/voice_generation_jobs` in `create_lesson_voice_job` | Persist queued state before local BackgroundTask starts | Server generates UUID and fixed status; request is rate-limited. Guest access is intentionally supported. Job row does not bind creator identity or tenant. |
+| Assessment question reuse/read | `GET /rest/v1/assessment_questions` via `_service_rows` | Reuse unexpired, unsubmitted questions for the authenticated learner/session/skill | Session is fetched through user JWT first; student ID is derived from verified auth user and query filters by it. Because service role bypasses RLS, server-side ownership predicates are a security-critical invariant and must remain derived from verified identity, never request-supplied user IDs. |
+| Assessment question creation | `POST /rest/v1/assessment_questions` in question generation | Store server-generated questions and answer keys | `student_id` is populated from verified user identity and session fields from the user-scoped session lookup. Keep answer-key columns inaccessible to clients; table grants currently reserve direct access for service_role. |
+| Assessment submission question lookup | `GET /rest/v1/assessment_questions` in submit route | Load answer key and verify question belongs to the authenticated user | Query filters on both the verified user ID and submitted question ID. The service-role path bypasses RLS, so this filter is the effective application-level ownership check. |
+| Assessment grading/mastery | `POST /rest/v1/rpc/record_assessment_result` | Atomically record attempt, update mastery/errors/recommendations, mark question submitted | RPC is service-role-only and SECURITY INVOKER. The function trusts its arguments; the API currently builds them from the previously fetched question row and verified user. Add a transactionally enforced question ownership/submission guard inside the function before treating this as race-safe. |
+| Admin overview | `GET` queries for activity, profiles and sessions in `admin_overview` | Aggregate platform-wide admin dashboard | Route verifies Supabase Auth user and checks server-controlled `app_metadata.role == admin` before service reads. Preserve this check; never use editable `user_metadata` for admin authority. Limit returned fields/rows and log access. |
+| Admin bootstrap utility | `scripts/grant_admin.py` | Operator-run role assignment using service credential | This is an out-of-band privileged script, not a learner request path. Keep it manual/operator-only, never expose it as a model tool or public endpoint, and audit execution. |
+
+**Important scope note:** the API source contains a generic privileged request helper. Its current call sites use fixed table/RPC paths and server-derived predicates, but the helper itself is powerful. Future code review should reject any path/table/filter/method assembled from untrusted request fields.
+
+### 13.2 Assessment RPC: a concrete concurrency and integrity gap
+
+The migrations `20261216050000_mindloom_assessment_mastery_pipeline.sql` and `20261216050500_mindloom_adaptive_recommendations.sql` define `record_assessment_result(...)` as `SECURITY INVOKER`, revoke execution from PUBLIC/anon/authenticated, and grant execution to service_role.
+
+The API verifies a bearer token, reads the question with a service-role query filtered by the verified user's ID, checks `submitted_at` and expiry, then calls the RPC. This is a useful server-side boundary, but two correctness properties are not guaranteed by the SQL function itself:
+
+1. The function does not first lock and validate the canonical question row against every supplied argument. Its final UPDATE uses both question ID and student ID, but does not check the affected-row count before returning success.
+2. The API's `submitted_at` check and the RPC write are separate requests. Two concurrent submissions can both observe `submitted_at IS NULL`, both insert assessment attempts, and both update mastery before either request observes the other's submission.
+
+**Architecture requirement:** make assessment submission one database transaction whose first step claims the exact unsubmitted, unexpired question for the verified student (e.g. conditional UPDATE ... WHERE submitted_at IS NULL RETURNING, with ownership/expiry checks). Only the transaction that claims one row may insert the attempt and update mastery. Recompute/validate all grading inputs from the canonical question row; do not trust caller-supplied subject, skill, answer key or mastery deltas. Return a stable already-submitted result for a losing concurrent request. This is a design finding only; no migration or code change was made.
+
+### 13.3 Voice-job bearer-capability boundary
+
+The inspected voice-job table contains UUID primary key, status, result, error, created_at and expires_at; it has no owner/user column. The API creates jobs with server-generated UUIDs, and the unauthenticated GET endpoint returns the job result to anyone presenting that UUID before expiry.
+
+This is an intentional bearer-capability design in the current code, not ordinary authenticated row ownership. Its security depends on UUID unpredictability, short retention, no identifier leakage, polling abuse controls and response-cache behavior. It is not equivalent to per-user authorization. If product requirements later require private per-user audio history, the schema and API need an owner binding and user-scoped read path; do not silently change guest voice generation into a sign-in requirement.
+
+### 13.4 Database migration evidence — refined conclusions
+
+Additional inspected migrations:
+
+- `20261216043000_mindloom_general_subject_sessions.sql` (blob `28526183269e1d0dc7b29e3d68754b88348b6489`): changes the allowed subject constraint for learning_sessions; no RLS policy change.
+- `20261216043500_mindloom_persist_lesson_content.sql` (blob `dba42dc535c5634fda7f8316b573882dfc491f65`): adds bounded JSON lesson_content and grants authenticated INSERT on that column; it does not add a row-ownership policy.
+- `20261216050000_mindloom_assessment_mastery_pipeline.sql` (blob `639244f4d8727fa5ccbb55276de0a35b0dae2ffd`): enables RLS on assessment_questions, revokes anon/authenticated, grants CRUD to service_role, creates service-role-only grading RPC.
+- `20261216050500_mindloom_adaptive_recommendations.sql` (blob `502616e7a11b7ef42bd6bb33eb4a906fbd4f7006`): replaces grading RPC with adaptive recommendation transitions; retains service-role-only execute grant and SECURITY INVOKER.
+- `20261222052619_mindloom_voice_generation_jobs.sql` (blob `54fb4b0bc6beae410fedbf0b2e7e4eb367f11618`): enables RLS on voice_generation_jobs, revokes anon/authenticated and grants all to service_role.
+
+The earlier RLS conclusion remains: the inspected migrations do not establish the complete effective policy state for all learner tables. In particular, broad table grants and SELECT grants must be interpreted together with RLS enablement and policies from the entire migration history and live catalog. A migration file is not proof that it was applied to the connected production project.
+
+### 13.5 Updated risk register
+
+| ID | Severity | Finding | Next evidence/design action |
+|---|---|---|---|
+| AUTH-09 | High | Service-role access is broader than a single isolated operation; multiple routes use privileged REST reads/writes | Maintain an explicit per-callsite allow-list; prohibit client-controlled table/path/method; audit logs and returned columns |
+| AUTH-10 | High | Assessment ownership is enforced in API predicates because service_role bypasses RLS | Keep user ID server-derived; add DB-side canonical question ownership and atomic claim guard |
+| AUTH-11 | High | Assessment submission has a check-then-act race across API request and RPC | Move claim, attempt insert, mastery update and recommendation update into one transaction |
+| AUTH-12 | Medium/High | Voice-job result is readable by anyone holding the UUID | Treat UUID as bearer secret; add no-store, polling limits, leakage controls and short TTL; owner binding only if product scope requires it |
+| AUTH-13 | Medium | Privileged admin reads rely on app_metadata role gate | Preserve server-controlled role source; least-privilege selected columns and audit admin access |
+| DB-01 | High | Live RLS state and complete policies remain unverified | Inspect pg_class.relrowsecurity, grants, policies, views, functions, owners and default privileges in connected Supabase project |
+| DB-02 | Medium | Private rate-limit table cleanup/legacy public table status remains unknown | Verify deployed references and retention; define bounded cleanup without adding a paid service |
+
+### 13.6 Updated evidence ledger
+
+| Source | Blob SHA | Evidence |
+|---|---|---|
+| `api/index.py` | `808cb69f474dcd10e5d2ab587dcc5e01ec721833` | Service-role helper and call sites for rate limits, voice jobs, assessment storage/grading and admin overview |
+| `scripts/grant_admin.py` | `64be3e265256bb18359bdc462ca80ee77bcdb2d9` | Operator-only service-key admin bootstrap utility |
+| `20261216050000_mindloom_assessment_mastery_pipeline.sql` | `639244f4d8727fa5ccbb55276de0a35b0dae2ffd` | Assessment question RLS/grants and service-only grading function |
+| `20261216050500_mindloom_adaptive_recommendations.sql` | `502616e7a11b7ef42bd6bb33eb4a906fbd4f7006` | Updated grading/recommendation function and execute grant |
+| `20261222052619_mindloom_voice_generation_jobs.sql` | `54fb4b0bc6beae410fedbf0b2e7e4eb367f11618` | Voice job table RLS and service-role grants |
+| `20261216043000_mindloom_general_subject_sessions.sql` | `28526183269e1d0dc7b29e3d68754b88348b6489` | Session subject constraint only |
+| `20261216043500_mindloom_persist_lesson_content.sql` | `dba42dc535c5634fda7f8316b573882dfc491f65` | Lesson JSON column constraint and authenticated column grant |
+
+### 13.7 Remaining proof checklist
+
+- [ ] Complete a repository-wide static inventory of every `service=True`, service-key reference and privileged RPC caller (this addendum is a scoped API/admin call-site audit, not a claim that every Python file was exhaustively scanned).
+- [ ] Verify actual Supabase project migration history and live catalog: RLS enabled flags, all policies, grants, owners, default privileges, views and functions.
+- [ ] Prove User A cannot read/update/delete User B's profile, session, assessment, mastery, error and recommendation rows using real JWTs in a disposable database.
+- [ ] Add atomic assessment-submission concurrency tests at the database transaction boundary.
+- [ ] Verify voice job polling cache headers, rate limits, identifier leakage paths and cleanup behavior.
+- [ ] Verify production rate-limit mode and trusted proxy hops through deployment configuration without exposing secret values.
+- [ ] Verify the legacy public rate-limit table is unused before any cleanup proposal.
+
+**Updated status:** the source-level service-role audit is materially more complete, and it exposed a concrete assessment check-then-act race plus an explicit UUID bearer-capability voice-job boundary. These findings refine the target architecture; they do not authorize implementation. Batch 2 remains `IN_RESEARCH / DRAFT`.
