@@ -399,7 +399,54 @@ A capability that lacks one of these mandatory items remains `NOT_PRODUCTION_REA
 
 ---
 
-## 10. Audit limitations and next source pass
+## 11. Additional handler-level source findings (follow-up pass)
+
+The following facts were confirmed by reading the handler implementations, not inferred from the capability names.
+
+### 11.1 Confirmed complexity controls
+
+| Capability | Confirmed source control | Remaining gap |
+|---|---|---|
+| `mathematics:linear_equation` / `shared:symbolic_math` | Symbolic parser: 160-character expression, combined AST node count 128, degree at most 4, numeric literal absolute value at most `10^9`; only a restricted AST grammar and variable `x` | `sympy` is imported at module load in `symbolic_math_executor.py`, so the eager dependency edge exists even beyond Mathematics manifest loading. No explicit AST depth limit; solver CPU/memory and adversarial symbolic expressions remain unmeasured |
+| `computer_science:python_static_analysis` | 100,000 source characters, 20,000 AST nodes, at most 200 reported functions/classes | The traversal calculates maximum depth but does not enforce a fixed depth threshold; Python parser recursion/memory behaviour and maximum findings/output size need profiling |
+| `geography:spherical_polygon_area` | 3–10,000 coordinate vertices; each coordinate is checked for finite latitude/longitude and legal ranges | Self-intersection, pole/antimeridian and large polygon semantics need oracle fixtures; 10,000 vertices needs CPU/memory/output benchmark |
+| `english:text_profile` | Text length at most 20,000 characters; optional spaCy path uses a model name supplied in payload and attempts `spacy.load` | No model allowlist or preloaded model registry is established in the inspected handler. Model load may add large, request-triggered CPU/memory/latency cost; output entity count is not separately capped. Must not allow arbitrary per-request model loading in a public API |
+| `bangla:text_profile` | Text length at most 20,000 characters; standard-library Unicode Bengali-block tokenization | Tokenization is a coarse script-block heuristic, not Bangla linguistic morphology/segmentation; Unicode normalization and mixed-script reference corpus required |
+| `astronomy:kepler_orbital_period` | Positive finite semi-major axis and central mass | No upper magnitude cap; exponentiation and derived range must be stress-tested |
+| `physics:projectile_motion` | Finite speed, angle 0–90°, positive gravity, nonnegative height | No upper magnitude cap for finite speed/height/gravity; overflow is rejected after calculation, but pre-execution magnitude policy and resource/semantic bounds need review |
+| `physics:linear_kinematics` | Finite values; time nonnegative | No magnitude cap for velocity/acceleration/time; derived overflow is checked |
+| `physics:work_and_energy` | Finite values; nonnegative displacement/speed; positive mass | Force and angle magnitude are not explicitly bounded; dimensional/sign conventions and extreme values need reference tests |
+| `economics:market_equilibrium` | Finite numeric parameters; demand slope positive and supply slope nonnegative | No explicit magnitude bounds; model assumes linear demand/supply; derived surplus and negative-equilibrium cases need independently calculated vectors |
+| `economics:price_elasticity` | Positive finite prices/quantities and unequal prices | No upper magnitude bound; midpoint method and sign convention require independent vectors |
+| `electronics:ohms_law` | Exactly two finite supplied values; positive resistance where applicable | No explicit magnitude caps; negative voltage/current sign semantics and near-zero current need a documented contract |
+| `music:midi_pitch_frequency` | Integer MIDI note 0–127; positive finite concert A tuning | Tuning has no upper/lower practical range beyond positivity; numerical overflow and conventional tuning range need explicit policy |
+| `ict:truth_table` | Fixed operator allowlist; fixed 2- or 4-row output | Low computational risk; ensure NOT's single-input semantics and row ordering are canonical |
+| `ict:boolean_expression_truth_table` | 160-character expression, 128 AST nodes, 1–8 single-letter variables | 256-row maximum follows from the 8-variable cap; output serialization and AST nesting still require explicit limits |
+| `ict:base_conversion` | 4,096 input characters; bases restricted to 2, 8, 10, 16 | Large integer conversion/serialization still needs timing and output-size measurement |
+| `biology:dna_sequence_analysis` | 2,000,000 bases, accepted alphabet A/C/G/T/N | Multiple full-length strings are allocated for normalized sequence, complement and reverse-complement; measure peak memory at max length |
+| `chemistry:reaction_balance` | Formula length 120; nesting depth 32; atom count multiplier up to 100,000; total reactant/product count at most 24 | SymPy matrix nullspace and coefficient growth are not bounded by species count alone; test both ChemPy and fallback execution path |
+| `chemistry:molecule_analysis` | SMILES length at most 10,000 characters | RDKit parsing complexity, atom/ring limits, sanitization and native memory need separate controls |
+| `chemistry:chemical_equilibrium` | Mechanism allowlist of three built-in YAML files; positive finite temperature and pressure | No explicit thermodynamic magnitude range or composition string length limit in the inspected handler; Cantera convergence and mechanism resource costs unmeasured |
+| `statistics` numeric list paths | Shared numeric-list helper accepts up to 100,000 values | Per-operation statistical limits, missing-value semantics and output-size policy still need to be defined |
+
+### 11.2 Contract and runtime boundary gap
+
+The inspected `CapabilitySpec` and `EngineRegistry` metadata currently record required field names and a callable loader/handler. The shared registry's input validation checks that the payload is a dictionary and required keys are present; it does not itself enforce a full JSON Schema, numeric ranges, units, collection sizes or resource budgets. Some handlers enforce their own validation, but this is not a uniform admission boundary.
+
+Therefore:
+- A future manifest must not treat `required_fields` as a complete input schema.
+- Runtime Admission must validate the full typed contract before invoking a handler.
+- Handler-level validation remains defence in depth; it is not a substitute for the outer budget/admission boundary.
+- The runtime must also cap serialized output bytes, not merely trust a handler's returned dictionary.
+- The capability-specific resource estimate must be derived from the actual handler path and payload shape, not from the Subject Engine name.
+
+### 11.3 Optional NLP adapter risk
+
+The English text-profile handler is a concrete example of why package readiness and runtime cost must be separated. It attempts to import spaCy during each call and, when a `spacy_model` string is supplied, loads that model dynamically through `spacy.load`. The source comment prevents implicit model downloads, but it does not establish a fixed model allowlist, model cache lifecycle, memory ceiling or per-request model-load budget.
+
+**Required design correction (not implemented):** the handler should resolve only pre-approved, pre-provisioned model IDs from a controlled model registry; model load should occur through a bounded lazy cache/worker lifecycle; model identity/version and readiness must be part of the dependency receipt; and output entity count/bytes must be capped. No model download or arbitrary model path resolution should occur on a public request path.
+
+## 12. Audit limitations and next source pass
 
 This document is a source-level evidence plan and targeted test-reference audit. It does not claim:
 - that the tests were executed in this session;
@@ -409,6 +456,6 @@ This document is a source-level evidence plan and targeted test-reference audit.
 - that all 20 optional groups were exhaustively matched against every repository import;
 - that the proposed oracle strategy has already been implemented.
 
-The next research pass must close the repository-wide import/dependency graph and produce the handler-by-handler input/output schema inventory for all 58 IDs. Then benchmark representative and worst-valid inputs. Only after those evidence records exist should Runtime Admission implementation contracts be frozen.
+The next research pass must close the repository-wide import/dependency graph for all 20 optional groups and produce the remaining handler-by-handler input/output schema inventory for all 58 IDs. Then benchmark representative and worst-valid inputs. Only after those evidence records exist should Runtime Admission implementation contracts be frozen.
 
 **Current conclusion:** 58 declarations exist; the source test references cover 55 in the shared execution matrix, all 31 shared-helper IDs have a dedicated test module, and the remaining one-sample t-test has a separate test. Independent correctness, full per-handler bounds, dependency readiness and measured resource evidence remain incomplete. No capability is certified production-ready by this audit.
