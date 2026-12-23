@@ -87,6 +87,24 @@ class DemandDrivenSubjectEngine:
                 raise ValueError(f"Capability already declared: {key}")
             self._specs[key] = spec
 
+    def _resolve_adapter_binding(self, loader: CapabilityLoader) -> str:
+        """Resolve the callable target referenced by a zero-argument loader without invoking it."""
+        code = getattr(loader, "__code__", None)
+        if code is None:
+            return "unresolved"
+        for name in code.co_names:
+            if name == "self":
+                continue
+            bound = getattr(self, name, None)
+            if callable(bound):
+                return f"{self.__class__.__module__}.{self.__class__.__name__}.{name}"
+            candidate = getattr(loader, "__globals__", {}).get(name)
+            if callable(candidate):
+                module = getattr(candidate, "__module__", self.__class__.__module__)
+                qualified = getattr(candidate, "__qualname__", name)
+                return f"{module}.{qualified}"
+        return "unresolved"
+
     def capability_manifest(self) -> list[dict[str, str]]:
         with self._lock:
             rows = []
@@ -96,7 +114,8 @@ class DemandDrivenSubjectEngine:
                          CapabilityState.AVAILABLE)
                 rows.append({"capability_id": key, "state": state.value,
                              "version": spec.version, "description": spec.description,
-                             "required_fields": list(spec.required_fields)})
+                             "required_fields": list(spec.required_fields),
+                             "adapter_binding": self._resolve_adapter_binding(spec.loader)})
             return rows
 
     def plan(self, capability_id: str) -> dict[str, Any]:
