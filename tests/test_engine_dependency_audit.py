@@ -47,6 +47,40 @@ class EngineDependencyAuditTests(unittest.TestCase):
                 }
                 self.assertEqual(actual, distributions)
 
+    def test_inventory_distinguishes_execution_tests_from_name_references(self):
+        report = build_inventory()
+        by_subject = {
+            subject["subject_id"]: {
+                item["capability_id"]: item for item in subject["capabilities"]
+            }
+            for subject in report["subjects"]
+        }
+        expected = {
+            ("chemistry", "reaction_balance"): "tests/test_subject_engine_capability_matrix.py",
+            ("chemistry", "molecule_analysis"): "tests/test_chemistry_optional_adapters.py",
+            ("chemistry", "chemical_equilibrium"): "tests/test_chemistry_optional_adapters.py",
+            ("mathematics", "linear_equation"): "tests/test_subject_engine_capability_matrix.py",
+            ("statistics", "probability_distribution"): "tests/test_subject_engine_capability_matrix.py",
+            ("statistics", "hypothesis_test"): "tests/test_subject_engine_capability_matrix.py",
+            ("biology", "dna_sequence_analysis"): "tests/test_engine_edge_cases.py",
+            ("engineering", "thermal_expansion"): "tests/test_engine_regression_200.py",
+        }
+        for (subject, capability), test_path in expected.items():
+            with self.subTest(subject=subject, capability=capability):
+                item = by_subject[subject][capability]
+                self.assertEqual(item["execution_test_status"], "execution_test_source_found")
+                self.assertIn(test_path, item["execution_test_bindings"])
+        coverage = report["execution_test_coverage"]
+        self.assertEqual(
+            coverage["capabilities_with_execution_test_source"]
+            + coverage["capabilities_without_execution_test_source"],
+            report["total_capability_declarations"],
+        )
+        self.assertEqual(
+            coverage["evidence_type"],
+            "static_test_call_and_data_driven_case_analysis",
+        )
+
     def test_inventory_keeps_unverified_worker_targets_explicit(self):
         report = build_inventory()
         self.assertEqual(
@@ -61,6 +95,9 @@ class EngineDependencyAuditTests(unittest.TestCase):
                 self.assertNotEqual(capability["adapter_binding"], "unresolved")
                 self.assertIn(capability["test_binding_status"], {
                     "test_source_reference_found", "no_test_source_reference",
+                })
+                self.assertIn(capability["execution_test_status"], {
+                    "execution_test_source_found", "no_execution_test_source",
                 })
             for group in subject["optional_package_groups"]:
                 self.assertEqual(group["execution_location_status"], "declared_only_unverified")
