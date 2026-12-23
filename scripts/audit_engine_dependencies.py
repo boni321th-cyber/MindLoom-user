@@ -6,6 +6,7 @@ unverified until an adapter contract declares them.
 """
 from __future__ import annotations
 
+import ast
 import json
 import sys
 from pathlib import Path
@@ -17,6 +18,23 @@ if str(ROOT) not in sys.path:
 from src.engines.capability_catalog import capability_catalog
 from src.engines.global_core import GlobalCore
 from src.engines.library_readiness import _LIBRARY_GROUPS
+
+
+def _test_bindings(capability_id: str) -> list[str]:
+    """Find test modules that reference this exact capability ID as a Python literal."""
+    bindings = []
+    for path in sorted((ROOT / "tests").glob("test_*.py")):
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except (OSError, SyntaxError, UnicodeError):
+            continue
+        literals = {
+            node.value for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        }
+        if capability_id in literals:
+            bindings.append(path.relative_to(ROOT).as_posix())
+    return bindings
 
 
 def build_inventory() -> dict:
@@ -52,7 +70,12 @@ def build_inventory() -> dict:
                     "required_fields": row["input_schema"]["required"],
                     "input_types": "not_declared",
                     "output_schema": "not_declared",
-                    "adapter_binding": "not_declared",
+                    "adapter_binding": row.get("adapter_binding", "unresolved"),
+                    "test_bindings": _test_bindings(row["name"]),
+                    "test_binding_status": (
+                        "test_source_reference_found" if _test_bindings(row["name"])
+                        else "no_test_source_reference"
+                    ),
                     "package_binding": "subject_level_candidates_only",
                     "verification": "declaration_only",
                 }
@@ -94,6 +117,16 @@ def validate_inventory(report: dict) -> list[str]:
     ]
     if len(ids) != len(set(ids)):
         failures.append("duplicate_subject_capability_ids")
+    if any(
+        capability["adapter_binding"] == "unresolved"
+        for subject in report["subjects"] for capability in subject["capabilities"]
+    ):
+        failures.append("unresolved_capability_adapter_binding")
+    if any(
+        capability["test_binding_status"] == "no_test_source_reference"
+        for subject in report["subjects"] for capability in subject["capabilities"]
+    ):
+        failures.append("capability_without_test_source_reference")
     valid_groups = set(_LIBRARY_GROUPS)
     if any(
         group["group_id"] not in valid_groups
