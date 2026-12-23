@@ -299,6 +299,28 @@ Ambiguous route: one discriminating clarification or safe conceptual path. Stale
 
 These are source observations at the inspected commit, not claims about current production deployment.
 
+### Additional API lifecycle evidence
+
+The inspected `api/index.py` lesson path clarifies how the pieces are composed:
+
+1. `_create_lesson()` asks `QuestionRouter` to interpret the original question.
+2. An explicit non-general UI subject selection overrides automatic subject detection. For a registered subject it sets `domain_query` with the original question as the query payload.
+3. `TaskPlanner` creates a manifest-bound plan; `ExecutionOrchestrator` validates and executes the declared subject/shared capability actions.
+4. If no matching capability exists, the API changes the execution context to `handled_by_global_ai_engine`.
+5. The API then separately calls `ai.generate_lesson()`, passing the question and formatted engine execution context.
+6. A durable learning session and activity event are written only when a validated user token and user object are present; guest lesson generation does not enter this persistence branch.
+
+This establishes a two-part response path—capability execution/context followed by AI lesson generation—not a single verified-answer pipeline. The inspected `_create_lesson()` flow does not call the separately named `EvidenceVerifier` before accepting the generated lesson. Output validation in the orchestrator is therefore not equivalent to independent verification of every lesson claim.
+
+The same API file has meaningful existing controls that must be preserved during future architecture changes:
+- Guest requests without an Authorization header are allowed; a supplied invalid token is rejected rather than silently downgraded to guest.
+- Authenticated requests are rate-limited by user identity; guests are bucketed using client IP handling.
+- The rate-limit counter is delegated to a Supabase RPC so counters can be shared across serverless instances.
+- Supabase service-role credentials are used only in server-side service operations; public/publishable credentials are used for user-scoped requests.
+- Rate-limit infrastructure failure is handled as an unavailable service rather than silently allowing unbounded requests.
+
+These observations are from source code only. They do not prove the current deployed environment has matching variables, RPC migrations, policies, or runtime behavior. Any future Global Core refactor must preserve guest access, invalid-token rejection, user-scoped persistence, server-side service-role isolation and shared rate limiting unless a separately reviewed decision changes them.
+
 # C3 — Subject Engine Registry: 25 topic-independent engines
 
 ### Mission
@@ -748,6 +770,9 @@ These are threat-model requirements, not claims that all are currently tested.
 | G-10 | Global AI and Subject Engine paths need separation | GlobalCore has general/science contexts; API has shared AI lesson generation and subject execution tooling | Trace actual paths in Batch 2 |
 | G-11 | Teaching timing evidence uneven | Existing docs distinguish mapping tests from real timing/pronunciation | Define timing provenance and degraded modes in Batch 8 |
 | G-12 | Production state not proven by source inspection | Repository source inspected, not live deployment | Separate authorized production audit |
+| G-13 | Lesson generation follows capability execution without an explicit evidence-verification gate in the inspected API flow | `api/index.py::_create_lesson` calls `ExecutionOrchestrator.execute()` then `ai.generate_lesson()`; no EvidenceVerifier call is visible in this path | Define claim/evidence hand-off and capability-specific verification gates in Batch 2/5 |
+| G-14 | Request path has existing guest/auth/rate-limit guarantees that could regress during refactor | `api/index.py` guest branch, invalid-token rejection, user/IP buckets and Supabase RPC rate limiter | Preserve and regression-test these contracts before any routing/auth changes |
+| G-15 | API execution status may be mistaken for final lesson correctness | Orchestrator validates selected tool outputs; API separately generates lesson text and returns `ok: true` when lesson shape passes minimum-step check | Separate lesson-shape validation, factual verification and learner-facing release state |
 
 ## 13. Decision candidates for owner review
 
@@ -795,3 +820,4 @@ Approval of this document approves the architecture contract baseline only. It d
 | Version | Change |
 |---|---|
 | 1.0 | Defined component ownership, trust boundaries, contract envelopes, state ownership, failure/recovery, cross-cutting responsibilities, observed repository gaps and Batch 1 acceptance criteria. |
+| 1.1 | Added source-grounded API lifecycle findings: capability execution versus lesson generation, absence of a visible verification gate in that path, and guest/authenticated persistence plus shared rate-limit guarantees to preserve. |
