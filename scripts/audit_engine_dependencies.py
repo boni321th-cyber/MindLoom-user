@@ -20,9 +20,9 @@ from src.engines.global_core import GlobalCore
 from src.engines.library_readiness import _LIBRARY_GROUPS
 
 
-def _test_bindings(capability_id: str) -> list[str]:
-    """Find test modules that reference this exact capability ID as a Python literal."""
-    bindings = []
+def _test_binding_index() -> dict[str, list[str]]:
+    """Index test modules once by exact capability-ID string constants."""
+    index: dict[str, list[str]] = {}
     for path in sorted((ROOT / "tests").glob("test_*.py")):
         try:
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -32,13 +32,15 @@ def _test_bindings(capability_id: str) -> list[str]:
             node.value for node in ast.walk(tree)
             if isinstance(node, ast.Constant) and isinstance(node.value, str)
         }
-        if capability_id in literals:
-            bindings.append(path.relative_to(ROOT).as_posix())
-    return bindings
+        relative = path.relative_to(ROOT).as_posix()
+        for capability_id in literals:
+            index.setdefault(capability_id, []).append(relative)
+    return index
 
 
 def build_inventory() -> dict:
     core = GlobalCore()
+    test_index = _test_binding_index()
     subjects = []
     errors = []
     for subject in core.subjects:
@@ -71,9 +73,9 @@ def build_inventory() -> dict:
                     "input_types": "not_declared",
                     "output_schema": "not_declared",
                     "adapter_binding": row.get("adapter_binding", "unresolved"),
-                    "test_bindings": _test_bindings(row["name"]),
+                    "test_bindings": test_index.get(row["name"], []),
                     "test_binding_status": (
-                        "test_source_reference_found" if _test_bindings(row["name"])
+                        "test_source_reference_found" if test_index.get(row["name"])
                         else "no_test_source_reference"
                     ),
                     "package_binding": "subject_level_candidates_only",
