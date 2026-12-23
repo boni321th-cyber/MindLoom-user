@@ -320,14 +320,25 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 
 ### Batch 0 — Architecture baseline and documentation governance
 
-- **Status:** PLANNED / initial document created.
+- **Status:** DOCUMENTED on the documentation branch; owner review pending.
 - **Repository inspection:** current `main` branch and existing architecture-related documents inspected.
 - **Changes in this batch:** architecture documentation workspace and master plan only.
 - **Application code changes:** none.
 - **Tests run:** none; no executable code changed.
 - **Implementation claims:** none.
 - **Merge/deployment:** not performed.
-- **Open items:** detailed architecture contract reconciliation and approval; current implementation facts must be refreshed when each relevant batch starts.
+- **Open items:** owner acceptance of the baseline and continued reconciliation as each batch starts.
+
+### Batch 1 — Architecture Contract Finalization
+
+- **Status:** DRAFT created; owner review required.
+- **Document:** `architecture/01-architecture-contracts.md`.
+- **Repository inspection:** Global Core, capability catalogue, subject engine base, router, planner, orchestrator, output/evidence validators, API entry point and related architecture documents inspected on the recorded main baseline.
+- **Scope covered:** six primary components, four cross-cutting responsibilities, trust zones, contract envelopes, state ownership, permissions, failure/recovery, observability and architectural gaps.
+- **Application code changes:** none.
+- **Tests run:** none; documentation-only batch.
+- **Merge/deployment:** not performed.
+- **Open items:** owner review of contract baseline and decision candidates; Batch 2 must refresh code evidence before execution-flow design.
 
 ## 15. Change log
 
