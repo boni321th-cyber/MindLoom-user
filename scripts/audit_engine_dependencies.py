@@ -73,6 +73,8 @@ def _execution_test_binding_index() -> dict[tuple[str, str], list[str]]:
                         for target in node.targets:
                             if isinstance(target, ast.Name):
                                 variable_subjects[target.id] = subject_name
+                            elif isinstance(target, ast.Attribute):
+                                variable_subjects[ast.unparse(target)] = subject_name
 
         # Direct calls with literal capability IDs.
         for node in ast.walk(tree):
@@ -87,6 +89,8 @@ def _execution_test_binding_index() -> dict[tuple[str, str], list[str]]:
                     subject = None
                     if isinstance(receiver, ast.Name):
                         subject = variable_subjects.get(receiver.id)
+                    elif isinstance(receiver, ast.Attribute):
+                        subject = variable_subjects.get(ast.unparse(receiver))
                     elif isinstance(receiver, ast.Call) and isinstance(receiver.func, ast.Name):
                         subject = class_subjects.get(receiver.func.id)
                     if subject:
