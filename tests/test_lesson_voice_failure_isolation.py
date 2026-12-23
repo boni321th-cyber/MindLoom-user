@@ -29,13 +29,16 @@ class LessonVoiceFailureIsolationTests(unittest.TestCase):
                 return None
 
         client = TestClient(index.app)
-        with patch.object(index, "_enforce_rate_limits"), \
+        with patch.object(index, "_authenticated_user",
+                          return_value=({"id": "11111111-1111-4111-8111-111111111111"}, "verified-test-token")), \
+             patch.object(index, "_enforce_rate_limits"), \
              patch.object(index, "_create_lesson", return_value=lesson), \
              patch.object(index, "_voice_engine", return_value=FailedVoice()):
             lesson_response = client.post("/api/lesson", json={"question": "Explain the core idea"})
             voice_response = client.post(
                 "/api/lesson/voice",
                 json={"text": "কোর আইডিয়া", "language": "bengali"},
+                headers={"Authorization": "Bearer verified-test-token"},
             )
 
         self.assertEqual(lesson_response.status_code, 200)
