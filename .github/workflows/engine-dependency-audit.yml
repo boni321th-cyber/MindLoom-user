@@ -63,10 +63,10 @@ jobs:
             tests: "tests.test_engine_input_contracts tests.test_symbolic_math_executor tests.test_statistics_probability tests.test_subject_engine_capability_matrix"
           - group: chemistry
             imports: "chempy cantera rdkit"
-            tests: "tests.test_chemistry_optional_adapters tests.test_subject_engine_capability_matrix"
+            tests: "tests.test_chemistry_optional_adapters"
           - group: language-nlp
             imports: "spacy nltk rapidfuzz language_tool_python"
-            tests: "tests.test_engine_edge_cases tests.test_subject_engine_capability_matrix"
+            tests: "tests.test_engine_edge_cases"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
