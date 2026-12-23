@@ -365,9 +365,24 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Implementation claims:** none. No claim is made that all 25 Subjects are complete or all capabilities independently verified.
 
+### Batch 4 — Capability Runtime Architecture
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/07-capability-runtime-architecture.md`.
+- **Existing documents reconciled:** `architecture/04-runtime-execution-contract.md`, `architecture/06-subject-engine-integration.md`, `docs/ADAPTIVE_CAPABILITY_RUNTIME.md`, and `docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md`. No duplicate registry/runtime contract was introduced.
+- **Repository inspection:** current branch head `2c928049348faf037d439f07745c72a95ae2173a`; GlobalCore, all 25 Subject module imports, demand-driven base, catalogue, shared registry, orchestrator, source-grounded retrieval, API blocking/background execution, optional dependency groups, Render blueprint and runtime tests inspected.
+- **Key findings:** Mathematics module imports SymPy transitively during manifest discovery although SymPy is optional; API blocking work shares Starlette/AnyIO thread capacity; current rate limits are not concurrency admission; voice BackgroundTasks are process-local despite persisted job rows; catalogue LRU caches do not provide dynamic operational-state invalidation; no general worker service/manager is declared in the inspected tree.
+- **Scope covered:** 25-engine dependency graph, execution classes A–E, multidimensional resource budgets, local versus cross-instance concurrency, authoritative admission, executor adapters, process isolation, durable job leases/fencing, retry/idempotency, manifest cache, deployment constraints, observability and non-dummy tests.
+- **Application code changes:** none.
+- **Dependencies/database/tests:** unchanged; tests not run because this was a documentation-only batch.
+- **Merge/deployment:** not performed.
+- **Open evidence:** full production call-site audit, clean base-environment import proof, actual Render limits and instance count, capability resource benchmarks, cross-instance reservation/queue feasibility, voice-job migration/retention audit and independent review.
+- **Implementation claims:** none. No worker, isolation, resource limit or durable queue is claimed to exist.
+
 ## 15. Change log
 
 | Version | Change |
 |---|---|
 | 1.0 | Established the canonical architecture documentation workspace, six-component/four-cross-cutting baseline, sequential work programme, evidence vocabulary and batch gates. |
 | 1.1 | Reconciled the Global Core batch documents and separated claim-level lesson release design from future capability-by-capability verification coverage. |
+| 1.2 | Added source-reconciled capability runtime architecture: dependency graph, execution placement, admission, resource/concurrency controls, cache and durable-job recovery. |
