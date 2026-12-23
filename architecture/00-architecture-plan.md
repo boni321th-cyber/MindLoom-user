@@ -1,0 +1,336 @@
+# MindLoom Universal Teaching Intelligence Architecture — Master Plan
+
+**Document ID:** MINDLOOM-ARCH-PLAN-001  
+**Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
+**Plan version:** 1.0  
+**Status:** PLANNED — initial planning baseline; not yet an approved production architecture  
+**Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
+**Scope of this batch:** documentation plan only. No application code, engine implementation, tests, database, or deployment configuration is changed by this document.
+
+---
+
+## 1. Purpose
+
+This plan establishes one controlled path for finalizing MindLoom's architecture. The work will proceed in small, reviewable batches. Each batch must be researched, designed, challenged for weaknesses, documented, and checked against the existing repository before the next batch begins.
+
+The objective is not to invent more architecture layers. It is to close the unresolved contracts and integration weaknesses in the already selected architecture, then use those contracts to guide real implementation and verification across the 25 subject engines.
+
+The target product is a universal teaching intelligence: it should help learners understand, practice, explain, transfer, and retain knowledge across STEM, humanities, languages, social sciences, law, business, health, arts, music, and practical disciplines. It is not merely a general chatbot, answer generator, or lesson-template generator.
+
+## 2. Outcomes this plan must produce
+
+At the end of the architecture-finalization programme, the repository should contain:
+
+1. A coherent architecture baseline with explicit scope and boundaries.
+2. Component contracts defining responsibilities, inputs, outputs, permissions, state ownership, failure behavior, and observability.
+3. A complete Global Core execution lifecycle with safe planning, routing, execution, verification, and recovery.
+4. A consistent integration contract for all 25 topic-independent Subject Engines and reusable shared capabilities.
+5. A demand-driven runtime policy that selects the smallest suitable capability path and loads optional dependencies only when needed.
+6. A domain-appropriate verification model that distinguishes schema checks, independent oracles, source support, expert review, and learner-outcome evidence.
+7. An autonomy model that discovers topics/capabilities and adapts execution without expanding its own permissions or silently changing learner data.
+8. A teaching-delivery contract for stepwise board presentation, natural narration, synchronization, learner interaction, and accessibility.
+9. A governance and release model in which the system cannot self-authorize privileged actions or approve its own production release.
+10. A traceable implementation and evaluation roadmap. A design document alone does not satisfy implementation or verification.
+
+## 3. Canonical target architecture
+
+The baseline has **six primary components** and **four cross-cutting responsibilities**. These are logical responsibilities, not a mandate to create ten deployable services. The initial deployment may remain a modular monolith with bounded workers where resource isolation or asynchronous execution is necessary.
+
+### 3.1 Six primary components
+
+| ID | Component | Primary responsibility | Must not own |
+|---|---|---|---|
+| C1 | Universal Learning Interface | Learner interaction, request capture, lesson navigation, board/audio controls, accessible presentation | Domain truth, authorization policy, hidden learner-state inference |
+| C2 | Global Core | Intent understanding, planning, subject/capability routing, orchestration, policy enforcement, recovery coordination | Domain-specific implementations duplicated from Subject Engines; unilateral privilege grants |
+| C3 | Subject Engine Registry — 25 Engines | Discover and invoke topic-independent domain capabilities through stable contracts | Hardcoded chapter/topic catalogues; learner UI; shared global tool duplication |
+| C4 | Demand-driven Capability Runtime | Load and execute selected capabilities with schema, dependency, isolation, timeout, cancellation, and resource controls | Unbounded execution; loading every library at startup |
+| C5 | Domain Verification | Apply domain-specific correctness checks and attach evidence, limitations, and uncertainty | Treating model self-critique as an independent oracle; universal truth score |
+| C6 | Teaching Delivery | Convert verified/qualified results into pedagogical steps, board operations, narration, interaction, and accessibility behavior | Silently changing source results; presenting unverified claims as established facts |
+
+### 3.2 Four cross-cutting responsibilities
+
+| ID | Responsibility | Scope |
+|---|---|---|
+| X1 | Shared Knowledge | Source provenance, retrieval, knowledge ingestion, licensing, freshness, and evidence traceability |
+| X2 | Learner Intelligence | Learner state, mastery/retention hypotheses, uncertainty, personalization, consent, and correction |
+| X3 | Independent Evaluation | Capability benchmarks, subject-expert review, learner-outcome evaluation, regression and release evidence |
+| X4 | Governance Control Plane | Identity, permissions, policy, audit, data lifecycle, risk controls, and release authorization |
+
+These responsibilities may be implemented through modules or services according to measured operational need. They do not become additional top-level architecture layers.
+
+### 3.3 Conceptual interaction
+
+```text
+Learner
+  |
+  v
+Universal Learning Interface
+  |
+  v
+Global Core
+  |-- interprets intent and constraints
+  |-- discovers eligible subject/capability contracts
+  |-- plans a bounded execution
+  |-- requests policy authorization
+  |
+  v
+Subject Engine Registry (one or more of 25 engines)
+  |
+  v
+Demand-driven Capability Runtime
+  |-- validates input and preconditions
+  |-- loads only selected dependencies
+  |-- enforces deadline, resource and isolation limits
+  |-- executes and returns structured results
+  |
+  v
+Domain Verification
+  |-- independent oracle/property/source/expert checks as appropriate
+  |-- records evidence, uncertainty and limitations
+  |
+  v
+Teaching Delivery
+  |-- pedagogical sequencing
+  |-- board operations and narration
+  |-- optional practice and learner clarification
+  |
+  v
+Universal Learning Interface
+
+Cross-cutting throughout: Shared Knowledge, Learner Intelligence,
+Independent Evaluation, Governance Control Plane.
+```
+
+This diagram is a target interaction model, not a claim that the full flow is currently implemented.
+
+## 4. Non-negotiable architecture principles
+
+1. **Research before change.** Inspect existing code, tests, dependency manifests, runtime constraints, licences, security boundaries, and credible external references before proposing implementation.
+2. **No fabricated capability.** Registration is not expertise; declaration is not execution; execution is not correctness; a passing structural test is not independent verification.
+3. **Topic-independent engines.** Engines expose reusable domain capabilities. Topics, chapters, questions, and curricula are inputs to evaluation or execution, never hardcoded engine identities.
+4. **One source of truth for contracts.** Avoid separate manually maintained catalogues for the same capability metadata. The final design must identify the authoritative manifest and how routers/planners consume it.
+5. **Shared capability reuse.** Cross-subject tools are implemented once where their semantics are genuinely shared. Subject-specific adapters remain responsible for domain constraints.
+6. **Demand-driven resources.** Optional libraries are loaded only for selected operations. Package presence or import discoverability does not prove that an adapter works.
+7. **Independent evidence.** Use separately implemented trusted references, scientific oracles, authoritative sources, domain-expert review, or well-defined properties as appropriate. Label weaker checks honestly.
+8. **Fail closed on unsafe or unknown execution.** Missing permission, unsupported inputs, invalid schemas, exhausted budgets, malformed outputs, or unverified high-risk operations must not silently proceed.
+9. **Uncertainty is explicit.** Unknown is not false; disagreement is not automatically an error; confidence is not truth. Preserve competing evidence where relevant.
+10. **Learner model is evidence-based.** No single score defines a learner. Keep mastery, retention, confidence/calibration, preferences, and misconception hypotheses distinct, uncertain, and correctable.
+11. **Pedagogy is not answer dumping.** Teach progressively, explain why, use examples and learner attempts appropriately, and measure transfer/retention where valid.
+12. **Security and privacy by design.** Least privilege, server-side authorization, tenant isolation, consent, data minimization, retention and deletion rules are architecture requirements.
+13. **Measured resource targets.** Latency, CPU, memory, concurrency, cost and bundle-size claims require reproducible benchmarks on stated hardware/runtime.
+14. **Reversible delivery.** Prefer small changes, compatibility boundaries, migrations with rollback, and controlled rollout.
+15. **No self-authorization.** The AI may propose changes and prepare evidence; it cannot expand its own permissions, approve privileged actions, or unilaterally authorize production release.
+16. **No unapproved release.** No merge to the protected production line, database migration, or deployment without explicit approval and a verified preflight.
+
+## 5. Scope and non-goals
+
+### In scope
+
+- Finalizing architecture contracts for the six primary components and four cross-cutting responsibilities.
+- Global Core planning/routing/orchestration/recovery boundaries.
+- Registry and capability contracts for the 25 canonical Subject Engines.
+- Shared capability ownership and cross-engine composition.
+- Capability discovery, lazy loading, isolation and resource policy.
+- Domain verification and evidence provenance.
+- Autonomous topic discovery and controlled adaptation.
+- Learner intelligence and pedagogical delivery boundaries.
+- Security, governance, observability, evaluation, release and deployment constraints.
+- Reconciliation of existing documentation and code evidence.
+
+### Out of scope for this documentation plan
+
+- Rewriting the application or replacing the current architecture wholesale.
+- Creating a microservice for every logical component.
+- Adding libraries simply to make the architecture appear comprehensive.
+- Creating topic-specific engines or bundling a complete curriculum into engines.
+- Claiming all 25 engines are fully capable because they are registered.
+- Creating fake data, placeholder adapters, superficial tests, or empty capability manifests.
+- Deploying, merging, migrating production data, or changing provider configuration.
+- Treating the Mathematics taxonomy draft as the main architecture workstream.
+
+## 6. The 25 canonical Subject Engines
+
+The registry remains broad and topic-independent. This is the canonical list for architecture planning:
+
+1. Mathematics
+2. Physics
+3. Chemistry
+4. Biology
+5. Statistics
+6. Geography
+7. History
+8. Economics
+9. ICT
+10. English
+11. Bangla
+12. Astronomy
+13. Electronics
+14. Music
+15. Computer Science
+16. Business Management
+17. Accounting & Finance
+18. Psychology
+19. Sociology & Anthropology
+20. Political Science
+21. Philosophy & Ethics
+22. Law
+23. Engineering
+24. Health & Sports Science
+25. Arts & Design
+
+The architecture work must define common contracts and domain-specific extension points. It must not invent capability coverage. The actual implementation inventory and readiness of every engine will be established from source inspection and capability-level evidence in the later engine workstream.
+
+## 7. Sequential work programme
+
+**Execution rule:** only one batch is active at a time. A batch is not complete merely because its document has been written. The next batch starts only after the current batch's review gate is satisfied or its unresolved blockers are explicitly recorded.
+
+| Order | Batch | Main questions to resolve | Required document | Exit gate |
+|---:|---|---|---|---|
+| 0 | Architecture baseline and documentation governance | What is canonical? How are decisions, status and evidence recorded? | This master plan and decision log | Scope, structure and sequence accepted |
+| 1 | Architecture Contract Finalization | What are each component's responsibilities, inputs/outputs, state, permissions, invariants and failure boundaries? | `01-architecture-contracts.md` | Contracts are internally consistent and reconciled with code/docs |
+| 2 | Global Core Execution Architecture | How do intent, planning, routing, policy checks, execution, verification, recovery and response fit together? | `02-global-core-execution.md` | End-to-end sequence and failure paths are explicit |
+| 3 | Subject Engine Integration Architecture | How do 25 engines publish capabilities, share tools, compose cross-subject work and avoid duplication? | `03-subject-engine-integration.md` | Registry, manifest, adapter and composition contracts are unambiguous |
+| 4 | Demand-driven Capability Runtime | How are dependencies selected, lazily loaded, isolated, budgeted, cancelled and safely retried? | `04-capability-runtime.md` | Runtime policy and resource controls are testable |
+| 5 | Domain Verification and Evidence | Which oracle/source/expert/property is appropriate for each capability and risk? | `05-domain-verification.md` | Readiness levels and evidence policy are enforceable |
+| 6 | Autonomous Intelligence | How are new topics discovered, capability plans proposed, uncertainty detected and improvements controlled? | `06-autonomous-intelligence.md` | Autonomy boundaries, approvals and recovery are explicit |
+| 7 | Learner Intelligence and Pedagogy | How are mastery, retention, uncertainty, misconceptions, scaffolding and learner agency represented? | `07-learner-intelligence-and-pedagogy.md` | Learner model and teaching policy are evidence-based and privacy-safe |
+| 8 | Teaching Delivery and Multimodal Synchronization | How do board operations, narration, word/phrase timing, captions, interaction and accessibility stay coherent? | `08-teaching-delivery.md` | Delivery contract handles timing, fallback and degraded modes |
+| 9 | Governance, Security and Privacy | Who can do what, under which identity, consent, data policy and audit trail? | `09-governance-security-privacy.md` | Privilege boundaries and data lifecycle are explicit |
+| 10 | Evaluation, Observability and Release | How are capability correctness, learning outcomes, system reliability and release readiness measured? | `10-evaluation-observability-release.md` | Evidence gates, telemetry and human release authorization are defined |
+| 11 | Deployment and Scaling Constraints | How does the modular architecture fit free-tier/low-cost hosting, workers, database limits and load growth? | `11-deployment-and-scaling.md` | Deployment topology is evidence-based and cost-aware |
+| 12 | Architecture Decision Records and Traceability | Which decisions were made, alternatives rejected, and code/tests linked to each contract? | `decisions/README.md` and individual ADRs | Every material decision has rationale and traceability |
+
+The exact order may be adjusted only when a documented dependency or safety issue requires it. Do not skip ahead and author all documents in one batch.
+
+## 8. Required structure for every detailed architecture document
+
+Every future document must use the following outline where relevant:
+
+1. **Status and scope** — planned/draft/reviewed/approved; what is and is not covered.
+2. **Problem statement** — concrete system need, not aspirational wording alone.
+3. **Current-state evidence** — exact repository paths, symbols, tests, runtime facts, and known gaps.
+4. **External research** — authoritative references, dates/versions, licence and platform constraints where relevant.
+5. **Responsibilities and boundaries** — owns/does not own, upstream/downstream dependencies.
+6. **Contracts** — inputs, outputs, schemas, invariants, state, identity and permission requirements.
+7. **Normal execution flow** — ordered steps and sequence diagram where helpful.
+8. **Failure and recovery analysis** — invalid input, missing dependency, timeout, cancellation, provider outage, disagreement, partial result, retry and rollback.
+9. **Security and privacy analysis** — threat surfaces, trust boundaries, consent and data lifecycle.
+10. **Resource analysis** — CPU, memory, latency, concurrency, network, storage and cost; measured vs estimated clearly separated.
+11. **Alternatives and trade-offs** — options considered and why one is preferred.
+12. **Verification strategy** — independent oracles, negative/boundary/property tests, expert review and evaluation criteria.
+13. **Implementation mapping** — exact current files and proposed target files; no code changes unless separately authorized.
+14. **Open questions and decision log** — unresolved matters are visible, not hidden.
+15. **Acceptance criteria** — observable conditions required to close the batch.
+
+A document must distinguish facts, proposals, assumptions and unresolved questions. Use explicit labels such as **Observed**, **Proposed**, **Assumption**, and **Not yet verified**.
+
+## 9. Batch workflow and review gates
+
+Each batch follows this sequence:
+
+1. **Inspect:** read relevant repository code, existing docs, tests, dependency declarations and deployment constraints.
+2. **Inventory:** record what exists, what is duplicated, what is missing, and what is only declared.
+3. **Research:** consult credible primary/official/academic sources for unresolved technical or domain questions.
+4. **Challenge:** test the design against edge cases, misuse, failure, scale, security, resource limits and conflicting requirements.
+5. **Refine:** resolve weaknesses or record a specific decision/blocker. Do not hide uncertainty.
+6. **Document:** write the complete batch document and update the index/status.
+7. **Cross-check:** ensure the document does not contradict the canonical architecture or another approved contract.
+8. **Review:** present findings, trade-offs, unresolved questions and acceptance evidence.
+9. **Close:** mark reviewed/approved only when the gate is met; otherwise leave the batch open.
+10. **Proceed:** begin the next batch only after closure or an explicit decision to carry a named blocker forward.
+
+Architecture documentation batches are read-only with respect to application behavior. Any implementation change must be a separate, explicitly scoped batch.
+
+## 10. Evidence and readiness vocabulary
+
+The project must keep these states separate:
+
+- **Proposed:** design idea, not yet supported by implementation evidence.
+- **Declared:** metadata or registration exists.
+- **Executable:** callable handler and input/output boundary exist.
+- **Structurally tested:** shape, validation, boundary and failure tests pass.
+- **Independently verified:** a separately implemented oracle or suitable external reference supports the result within a declared scope.
+- **Expert reviewed:** a qualified reviewer assessed the specified capability/version.
+- **Production authorized:** required governance and release approvals are recorded.
+- **Production observed:** deployed behavior has been checked in the target environment.
+
+Do not use a generic `verified=true` label to conceal which evidence was actually collected. Verification is capability- and version-specific.
+
+## 11. Existing documentation reconciliation
+
+The repository already contains relevant documents under `docs/`, including:
+
+- `docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md`
+- `docs/AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md`
+- `docs/AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md`
+- `docs/ADAPTIVE_CAPABILITY_RUNTIME.md`
+- `docs/SUBJECT_ENGINE_EXECUTION_MATRIX.md`
+- `docs/SUBJECT_ENGINE_BATCH_STATUS.md`
+- `docs/CROSS_SUBJECT_DIAGNOSTIC_REASONING.md`
+- `docs/TEACHING_SEQUENCE_ARCHITECTURE.md`
+- `docs/SHARED_LEARNING_ANALYTICS.md`
+- `docs/MINDLOOM_SYSTEM_FAILURE_AUDIT.md`
+
+These files are evidence and prior work, not automatically canonical. Some use a different six-layer grouping or describe partial implementation. During the relevant batch, each will be reviewed and classified as:
+
+- reusable and compatible;
+- reusable after correction;
+- historical evidence only;
+- superseded by an approved architecture decision; or
+- conflicting and requiring explicit resolution.
+
+Do not copy them wholesale into this directory. Do not silently rewrite or delete them. The new architecture documents must cite exact paths and explain reconciliation decisions. The six primary components and four cross-cutting responsibilities in this plan are the working baseline unless an evidence-backed decision is explicitly approved to change them.
+
+## 12. Known risks to address during the programme
+
+| Risk | Required treatment |
+|---|---|
+| Registry count mistaken for real capability coverage | Audit each engine and capability from executable source and independent evidence |
+| Multiple capability catalogues drift apart | Identify one authoritative contract source and migration path |
+| Global Core route bypasses subject engines | Trace actual request paths and define one governed routing boundary |
+| Shared tools duplicated inside engines | Define ownership and composition rules; remove duplication only after usage review |
+| Lazy dependency metadata mistaken for runtime readiness | Verify import, native loading, adapter execution and target-platform behavior separately |
+| Model self-critique called independent verification | Require a genuinely independent oracle/reference or label evidence weaker |
+| Autonomy gains excessive authority | Separate proposal, execution permission and human release authorization |
+| Learner profile over-inference | Track provenance, uncertainty, consent, correction and data minimization |
+| Teaching output becomes generic answer/slide dump | Define pedagogical step, board and narration contracts with learner interaction |
+| Low-cost deployment becomes a false scale promise | Benchmark real limits; use bounded queues/workers and graceful degradation |
+| Existing documents conflict | Reconcile explicitly through the relevant batch and ADRs |
+
+## 13. Completion criteria for architecture finalization
+
+The architecture programme is complete only when:
+
+- all six primary component contracts and four cross-cutting responsibilities are reviewed and approved;
+- Global Core execution, failure and recovery paths are explicit;
+- all 25 Subject Engines have a source-backed inventory and consistent integration contract;
+- shared capability ownership and cross-engine composition are defined;
+- runtime resource and security boundaries are measurable;
+- verification levels are tied to appropriate independent evidence;
+- autonomy cannot expand permissions or authorize its own release;
+- learner intelligence and teaching delivery contracts meet privacy, accessibility and pedagogy requirements;
+- evaluation, observability, release and rollback gates are documented;
+- all conflicting prior documents are reconciled or explicitly marked unresolved;
+- every material decision has a rationale and traceable evidence;
+- no design claim is presented as implementation or production proof.
+
+Architecture finalization does not itself mean all 25 engines are implemented. The subsequent engine implementation programme must use the approved contracts and independently verify real domain capabilities.
+
+## 14. Current batch record
+
+### Batch 0 — Architecture baseline and documentation governance
+
+- **Status:** PLANNED / initial document created.
+- **Repository inspection:** current `main` branch and existing architecture-related documents inspected.
+- **Changes in this batch:** architecture documentation workspace and master plan only.
+- **Application code changes:** none.
+- **Tests run:** none; no executable code changed.
+- **Implementation claims:** none.
+- **Merge/deployment:** not performed.
+- **Open items:** detailed architecture contract reconciliation and approval; current implementation facts must be refreshed when each relevant batch starts.
+
+## 15. Change log
+
+| Version | Change |
+|---|---|
+| 1.0 | Established the canonical architecture documentation workspace, six-component/four-cross-cutting baseline, sequential work programme, evidence vocabulary and batch gates. |
