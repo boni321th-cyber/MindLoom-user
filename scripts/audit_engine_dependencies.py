@@ -38,6 +38,57 @@ def _test_binding_index() -> dict[str, list[str]]:
     return index
 
 
+_ADAPTER_PACKAGE_BINDINGS = {
+    "src.engines.english_engine._text_profile": [
+        {"distribution": "spacy", "import_module": "spacy",
+         "activation": "optional_enrichment", "fallback": "standard_library_lexical_profile"},
+    ],
+    "src.engines.mathematics_engine._solve": [
+        {"distribution": "sympy", "import_module": "sympy",
+         "activation": "required_on_solver_execution", "fallback": None,
+         "dependency_path": "transitive_via_symbolic_math_executor"},
+    ],
+    "src.engines.chemistry_engine._rdkit": [
+        {"distribution": "rdkit", "import_module": "rdkit",
+         "activation": "required_on_molecule_analysis", "fallback": "explicit_unavailable_result"},
+    ],
+    "src.engines.chemistry_engine._chempy": [
+        {"distribution": "chempy", "import_module": "chempy",
+         "activation": "optional_primary", "fallback": "sympy_stoichiometric_solver"},
+        {"distribution": "sympy", "import_module": "sympy",
+         "activation": "fallback_required", "fallback": None},
+    ],
+    "src.engines.chemistry_engine._cantera": [
+        {"distribution": "cantera", "import_module": "cantera",
+         "activation": "required_on_equilibrium_execution", "fallback": "explicit_unavailable_result"},
+    ],
+    "src.engines.statistics_engine._probability_distribution": [
+        {"distribution": "scipy", "import_module": "scipy",
+         "activation": "required_on_capability_execution", "fallback": "explicit_unavailable_result"},
+    ],
+    "src.engines.statistics_engine._hypothesis_test": [
+        {"distribution": "scipy", "import_module": "scipy",
+         "activation": "required_on_capability_execution", "fallback": "explicit_unavailable_result"},
+    ],
+    "src.engines.statistics_engine._one_sample_t_test": [
+        {"distribution": "scipy", "import_module": "scipy",
+         "activation": "required_on_capability_execution", "fallback": "explicit_unavailable_result"},
+    ],
+}
+
+
+def _package_bindings(adapter_binding: str) -> list[dict[str, str | None]]:
+    bindings = []
+    for item in _ADAPTER_PACKAGE_BINDINGS.get(adapter_binding, []):
+        group_id = next(
+            (group for group, spec in _LIBRARY_GROUPS.items()
+             if item["distribution"] in spec["packages"]),
+            None,
+        )
+        bindings.append({**item, "optional_group": group_id})
+    return bindings
+
+
 def build_inventory() -> dict:
     core = GlobalCore()
     test_index = _test_binding_index()
@@ -78,7 +129,14 @@ def build_inventory() -> dict:
                         "test_source_reference_found" if test_index.get(row["name"])
                         else "no_test_source_reference"
                     ),
-                    "package_binding": "subject_level_candidates_only",
+                    "package_bindings": _package_bindings(
+                        row.get("adapter_binding", "unresolved")
+                    ),
+                    "package_binding_status": (
+                        "mapped_adapter_dependencies"
+                        if _package_bindings(row.get("adapter_binding", "unresolved"))
+                        else "no_optional_external_package_binding"
+                    ),
                     "verification": "declaration_only",
                 }
                 for row in result["capabilities"]
@@ -131,6 +189,12 @@ def validate_inventory(report: dict) -> list[str]:
         for group in subject["optional_package_groups"]
     ):
         failures.append("unknown_optional_package_group")
+    if any(
+        binding.get("optional_group") not in valid_groups
+        for subject in report["subjects"] for capability in subject["capabilities"]
+        for binding in capability["package_bindings"]
+    ):
+        failures.append("unmapped_capability_package_group")
     return failures
 
 
