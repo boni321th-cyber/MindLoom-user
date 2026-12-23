@@ -648,3 +648,126 @@ These sources inform the design principles; they do not prove MindLoom's own con
 | Version | Change |
 |---|---|
 | 0.1 | First focused source-grounded deep review of authorization, runtime admission/resource isolation, and claim-level lesson verification/release. |
+
+
+---
+
+## 12. Follow-up source evidence — database policies, rate-limit RPC and existing claim auditor
+
+This section extends the first review after inspecting the complete migration tree and the relevant tests at branch commit `0d0eb443030c6c0c566a45b9aef29909ccf04f54`. It refines earlier findings; it does not change their overall conclusions.
+
+### 12.1 RLS migration evidence
+
+Inspected `supabase/migrations/20261216041131_mindloom_rls_access_hardening.sql` (blob `3346d5031a24e6805d978d49251cdba4384595a5`).
+
+Observed:
+- Revokes all table privileges in public from anon and authenticated, then grants only selected table/column operations to authenticated.
+- Grants SELECT on student_profiles, learning_sessions, assessment_attempts, skill_mastery, error_patterns and learning_recommendations.
+- Grants column-scoped INSERT/UPDATE on student_profiles and learning_sessions.
+- Creates explicit own-row INSERT policies for activity_events, student_profiles and learning_sessions using auth.uid().
+- Creates an own-row UPDATE policy for learning_sessions using auth.uid() in both USING and WITH CHECK.
+- Grants service_role broad table and sequence privileges in public.
+- Revokes anon/authenticated access to admin_audit_log and platform_settings.
+
+Important limits:
+- This migration does not itself show ALTER TABLE ... ENABLE ROW LEVEL SECURITY for the learner tables; RLS may have been enabled in the pre-existing schema, but that must be proven from the full database state.
+- This migration does not define SELECT policies for the listed learner tables. Such policies may exist elsewhere or have been created earlier; this source set does not establish their exact predicates.
+- The inspected repository tree contains no `supabase/tests/` pgTAP test files. `tests/test_student_access_boundaries.py` tests API behavior with mocked authentication; it is not a live Postgres RLS test.
+- Therefore the migration is meaningful hardening evidence, but it is not sufficient proof of end-to-end row isolation.
+
+**Updated conclusion:** authenticated lesson writes correctly pass the user token in the API path, and the migration shows own-row write predicates for selected tables. Do not yet claim all learner SELECT/UPDATE/DELETE paths are safe until the deployed schema, all policies/grants, views/functions and database tests are inspected.
+
+### 12.2 Rate-limit database evidence
+
+Inspected:
+- `supabase/migrations/20261220000000_mindloom_api_rate_limits.sql` (blob `a82d08fef05df212a4a87348961f032b7a661f46`).
+- `supabase/migrations/20261222090000_restore_private_api_rate_limit_rpc.sql` (blob `b4edb1f96dd8d1807693985e24f2469794d8ed6a`).
+- `tests/test_rate_limiting.py` (blob `c8726d5487d900728e94183a30f09c00f21b534c`).
+
+Observed:
+- Initial migration creates `public.api_rate_limits`, enables RLS, revokes anon/authenticated, grants service_role, and defines an atomic fixed-window upsert using a primary key.
+- The later migration creates `private.api_rate_limits`, revokes public/anon/authenticated schema/table access, grants schema usage and table privileges to service_role, and replaces the public RPC to update the private table.
+- The final RPC validates bucket/window/limit bounds, uses a conflict-safe upsert and is executable only by service_role.
+- API helper calls the RPC with service=True and sends only bucket, window and limit values; tests assert this call shape.
+- Unit tests cover default enforce mode, invalid mode fallback, explicit fail_open and off modes, default fail-closed store failure, IP parsing/trusted proxy hop behavior, hashed guest buckets, user-ID buckets and no AI call after rate-limit denial.
+
+Additional risks:
+1. The later private-table migration does not show a cleanup policy/job for inactive bucket rows. Because the private table keeps one row per bucket/window, old user/IP bucket rows can accumulate indefinitely unless another cleanup mechanism exists.
+2. The initial public table and its index are not dropped in the later migration. They may be unused legacy storage after the RPC replacement; verify live dependencies and retention before proposing cleanup.
+3. The tests deliberately prove that fail_open and off modes allow requests under configured conditions. They are not accidental unknown values: they are explicit operational modes. Production configuration must be verified and guarded against unintended changes.
+4. The final migration does not spell out SECURITY DEFINER; PostgreSQL's default is SECURITY INVOKER. The service_role caller already has the explicit private-schema/table grants, so this is consistent with the intended restricted caller model. Do not assume definer privileges.
+5. The rate-limit SQL is an atomic counter, but a full production audit still needs the deployed migration version, actual grants/owners and proxy-hop configuration.
+
+**Updated conclusion:** shared rate limiting has a stronger and more complete implementation than a declaration-only design: database-side atomic upsert, service-role-only RPC and useful unit tests exist. Remaining work is configuration verification, storage retention, deployed-schema proof and operational alerting—not replacing it with a new paid rate-limit service.
+
+### 12.3 API authentication tests versus database authorization
+
+Inspected `tests/test_student_access_boundaries.py` (blob `aee43e8af986283c507297df9f1c99e3d4c9d2e2`).
+
+The tests prove at API boundary:
+- no bearer session can access the intentionally public guest lesson endpoint;
+- a non-bearer Authorization header is rejected;
+- a verified student is passed to the lesson handler;
+- progress/admin/session-completion endpoints require a bearer session;
+- editable user_metadata cannot grant admin role.
+
+The test setup explicitly turns rate limiting off because rate limiting has its own test module. These are useful route tests, but they do not test whether the database rejects cross-user SELECT/UPDATE/DELETE under real JWT claims. Do not describe them as RLS proof.
+
+### 12.4 Existing claim auditor — important refinement
+
+A separate module already exists: `src/engines/claim_evidence_auditor.py` (blob `7096397f0cfdcccf2f414388e6a54c6896b24146`), with tests in `tests/test_claim_evidence_auditor.py` (blob `c86392ca454d02584184590bba0edbe3e9826059`).
+
+Observed strengths:
+- extracts sentence-sized candidate claims from paragraph, warning, list and table blocks;
+- excludes headings and code blocks;
+- limits extraction/audit to 40 candidate claims;
+- validates HTTPS host allow-list and content hash before using a source;
+- compares lexical overlap and checks whether claim numeric values appear in retrieved source text;
+- labels a high-overlap result `text_overlap_candidate`, not verified truth;
+- explicitly sets independent_truth_verification false and warns that overlap cannot establish entailment, correctness, context, causality or factual truth.
+- tests explicitly assert that overlap is only a candidate, missing numeric values are not supported, and invalid hosts/hashes are rejected.
+
+Limitations:
+- The allow-list is Wikipedia-only (English and Bengali); that is a narrow initial source set, not a universal reference system for 25 subjects.
+- No semantic entailment, contradiction detection, authority ranking, source date extraction, jurisdiction matching or full evidence-span binding is implemented here.
+- The 40-claim ceiling means a long lesson can have unexamined claims unless truncation is surfaced and the release gate blocks/qualifies the unexamined remainder.
+- Table cells are treated as isolated strings; relationships between row headers, column headers, units and values can be lost.
+- Sentence splitting is simple punctuation-based segmentation and may split abbreviations/formulas incorrectly or miss claims without sentence punctuation.
+- Numeric matching is lexical presence, not numeric equivalence, unit correctness or calculation verification.
+- A model can add claims in unsupported block types or content not covered by the extractor; post-render claim coverage needs a completeness check.
+
+**Integration finding:** the inspected `api/index.py` lesson import and `_create_lesson()` path do not call ClaimEvidenceAuditor. The existence of the module and its unit tests does not establish that lesson generation uses it. No claim-level release gate is visible in the inspected endpoint.
+
+**Updated conclusion:** MindLoom already has a conservative claim-candidate audit prototype. The correct next step is not to create a duplicate auditor. It is to research its completeness limits, define a stronger typed claim/evidence contract, wire the existing auditor only as an explicitly limited retrieval-signal stage, and add independent domain verification plus a release gate.
+
+### 12.5 Output validator release semantics confirmed by tests
+
+Inspected `tests/test_output_validator.py` (blob `449f9c7ca89a47b5302c89bcb9e1c796cbb5dd44`).
+
+Tests confirm:
+- selected deterministic calculations are recomputed and marked `ready_with_checks`;
+- incorrect arithmetic and selected incorrect domain outputs are blocked;
+- a subject-engine result with safe structure but no independent check is marked `needs_review`;
+- that `needs_review` result still has `display_allowed == True`;
+- all these paths retain `independent_truth_verification == False`.
+
+This is internally consistent with a validator that checks structure and selected calculations, but the name `release_decision` can mislead consumers into treating `ready_with_checks` as lesson-level verification. Rename/re-scope the semantic contract during implementation: output validation is a prerequisite, not final lesson release authorization.
+
+### 12.6 Runtime evidence from existing asynchronous voice jobs
+
+Inspected `supabase/migrations/20261222052619_mindloom_voice_generation_jobs.sql` (blob `54fb4b0bc6beae410fedbf0b2e7e4eb367f11618`) and `tests/test_voice_job_api.py` (blob `38eda46dd38367dde2029928a0c1e42a63c9d3e3`).
+
+The voice endpoint persists job state in Supabase and uses FastAPI BackgroundTasks for execution. This provides useful status transitions, but BackgroundTasks are process-local and are not a durable worker queue: a process restart can leave a job queued/processing without a worker to resume it. The database job row does not by itself guarantee execution durability. The job GET route uses an unguessable UUID as its lookup handle; confirm the result's privacy/retention and whether the UUID is treated as a bearer capability. This is a voice-delivery workload, not evidence that the general subject-engine runtime already has a durable queue.
+
+### 12.7 Updated evidence checklist
+
+- [ ] Inspect actual deployed schema state, not only migration text: RLS enabled flags, grants, policies, views, functions, ownership and default privileges.
+- [ ] Add/run pgTAP allow/deny tests against a disposable test database for anon, authenticated User A, authenticated User B and service_role.
+- [ ] Confirm no unreviewed service-role paths can write arbitrary learner data.
+- [ ] Verify production `MINDLOOM_RATE_LIMIT_MODE` and `MINDLOOM_TRUSTED_PROXY_HOPS`.
+- [ ] Decide and implement retention/cleanup for private rate-limit rows; determine whether legacy public table is still referenced.
+- [ ] Integrate the existing ClaimEvidenceAuditor only after defining completeness behavior; do not duplicate it.
+- [ ] Add a post-generation claim completeness gate; unexamined claims must never be silently counted as supported.
+- [ ] Separate output validator status from final lesson release status in the contract.
+- [ ] For async jobs, specify restart recovery, lease expiry, idempotency, authorization expiry and job-result access policy.
+
