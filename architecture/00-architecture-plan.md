@@ -380,6 +380,20 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Open evidence:** complete capability-to-dependency-to-handler map and confirmed callers for graph/retrieval/voice helpers; clean base-environment import proof; actual Render limits and instance count; capability resource benchmarks; cross-instance reservation/queue feasibility; voice-job migration/retention and two-worker recovery proof; RAG persistence topology; cache eviction/resource tests; and independent review.
 - **Implementation claims:** none. No worker, isolation, resource limit or durable queue is claimed to exist.
 
+### Batch 5 — Capability Dependency & Readiness Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/08-capability-dependency-and-readiness-matrix.md`.
+- **Repository inspection:** all 25 Subject Engine declarations were reconciled into 14 direct-declaration modules and 11 shared-helper modules; the 1,026-line shared helper, 20 optional dependency groups, library readiness inventory, shared registry, 55-case capability matrix and targeted capability tests were inspected.
+- **Inventory result:** 58 domain-specific capability IDs (27 direct + 31 shared-helper), 50 inherited subject-scoped retrieval declarations (two per engine, one shared handler), and three callable shared registry tools.
+- **Key findings:** only a small subset of optional scientific packages are demonstrably wired into current Subject Engine handlers; the optional library inventory is discoverability-only; the 55-case matrix omits three declared domain capability IDs (one has a separate direct test); Mathematics still has an eager SymPy import defect; Chemistry RDKit/Cantera targeted test evidence remains open.
+- **Scope covered:** per-Subject capability IDs and handlers, actual dependency edges, optional package group versus adapter mapping, test evidence boundaries, unmeasured execution profiles and readiness gaps.
+- **Application code/dependencies/database changes:** none.
+- **Tests run:** none; documentation-only batch.
+- **Merge/deployment:** not performed.
+- **Open evidence:** complete exact test-reference scan, full 58-row oracle/resource matrix, all optional package import-edge reconciliation, Chemistry native adapter verification and independent review.
+- **Implementation claims:** none. No optional group is claimed to be a deployed worker or fully integrated merely because it appears in the readiness inventory.
+
 ## 15. Change log
 
 | Version | Change |
@@ -387,3 +401,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.0 | Established the canonical architecture documentation workspace, six-component/four-cross-cutting baseline, sequential work programme, evidence vocabulary and batch gates. |
 | 1.1 | Reconciled the Global Core batch documents and separated claim-level lesson release design from future capability-by-capability verification coverage. |
 | 1.2 | Added source-reconciled capability runtime architecture: dependency graph, execution placement, admission, resource/concurrency controls, cache and durable-job recovery. |
+| 1.3 | Added the 58-capability dependency/readiness inventory and reconciled actual optional package imports with the 20-group discoverability catalogue. |
