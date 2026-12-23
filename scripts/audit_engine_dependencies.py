@@ -38,6 +38,75 @@ def _test_binding_index() -> dict[str, list[str]]:
     return index
 
 
+def _execution_test_binding_index() -> dict[tuple[str, str], list[str]]:
+    """Index tests that actually invoke execute/route, including data-driven matrices."""
+    index: dict[tuple[str, str], list[str]] = {}
+
+    def add(subject: str, capability: str, relative: str) -> None:
+        key = (subject.strip().lower(), capability.strip().lower())
+        if all(key):
+            index.setdefault(key, [])
+            if relative not in index[key]:
+                index[key].append(relative)
+
+    for path in sorted((ROOT / "tests").glob("test_*.py")):
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except (OSError, SyntaxError, UnicodeError):
+            continue
+        relative = path.relative_to(ROOT).as_posix()
+
+        # Direct calls with literal capability IDs.
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            if isinstance(func, ast.Attribute) and func.attr == "execute" and node.args:
+                capability = node.args[0]
+                if isinstance(capability, ast.Constant) and isinstance(capability.value, str):
+                    # Resolve engine subject from the receiver's imported class where possible.
+                    receiver = func.value
+                    receiver_name = receiver.id if isinstance(receiver, ast.Name) else ""
+                    subject = _TEST_ENGINE_RECEIVERS.get(receiver_name)
+                    if subject:
+                        add(subject, capability.value, relative)
+            if (isinstance(func, ast.Attribute) and func.attr == "route"
+                and len(node.args) >= 2
+                and all(isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+                        for arg in node.args[:2])):
+                add(node.args[0].value, node.args[1].value, relative)
+
+            # Regression helper creates one independently executed unittest per registration.
+            if isinstance(func, ast.Name) and func.id == "_register" and len(node.args) >= 3:
+                subject, capability = node.args[1:3]
+                if all(isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+                       for arg in (subject, capability)):
+                    add(subject.value, capability.value, relative)
+
+        # The shared subject matrix passes literal (subject, capability, payload) rows
+        # through a helper whose implementation calls GlobalCore.route.
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Assign):
+                continue
+            if not any(isinstance(target, ast.Name) and target.id == "cases"
+                       for target in node.targets):
+                continue
+            if not isinstance(node.value, (ast.List, ast.Tuple)):
+                continue
+            for row in node.value.elts:
+                if (isinstance(row, (ast.Tuple, ast.List)) and len(row.elts) >= 2
+                    and all(isinstance(item, ast.Constant) and isinstance(item.value, str)
+                            for item in row.elts[:2])):
+                    add(row.elts[0].value, row.elts[1].value, relative)
+
+    return index
+
+
+_TEST_ENGINE_RECEIVERS = {
+    "engine": "biology", "engine": "biology",
+}
+
+
 _ADAPTER_PACKAGE_BINDINGS = {
     "src.engines.english_engine._text_profile": [
         {"distribution": "spacy", "import_module": "spacy",
@@ -92,6 +161,7 @@ def _package_bindings(adapter_binding: str) -> list[dict[str, str | None]]:
 def build_inventory() -> dict:
     core = GlobalCore()
     test_index = _test_binding_index()
+    execution_test_index = _execution_test_binding_index()
     subjects = []
     errors = []
     for subject in core.subjects:
@@ -129,6 +199,14 @@ def build_inventory() -> dict:
                         "test_source_reference_found" if test_index.get(row["name"])
                         else "no_test_source_reference"
                     ),
+                    "execution_test_bindings": execution_test_index.get(
+                        (subject, row["name"]), []
+                    ),
+                    "execution_test_status": (
+                        "execution_test_source_found"
+                        if execution_test_index.get((subject, row["name"]))
+                        else "no_execution_test_source"
+                    ),
                     "package_bindings": _package_bindings(
                         row.get("adapter_binding", "unresolved")
                     ),
@@ -149,11 +227,25 @@ def build_inventory() -> dict:
         "runtime_topology": "single_api_process_no_verified_background_workers",
         "subject_engine_count": len(subjects),
         "total_capability_declarations": sum(x["capability_count"] for x in subjects),
+        "execution_test_coverage": {
+            "capabilities_with_execution_test_source": sum(
+                1 for subject in subjects for capability in subject["capabilities"]
+                if capability["execution_test_status"] == "execution_test_source_found"
+            ),
+            "capabilities_without_execution_test_source": sum(
+                1 for subject in subjects for capability in subject["capabilities"]
+                if capability["execution_test_status"] == "no_execution_test_source"
+            ),
+            "evidence_type": "static_test_call_and_data_driven_case_analysis",
+            "runtime_test_pass_status": "reported_separately_by_ci",
+        },
         "subjects": subjects,
         "errors": errors,
         "limitations": [
             "Subject-to-package groups are candidate associations, not proof that every capability imports or requires every listed package.",
-            "No capability-level adapter binding or typed input/output schema is currently declared.",
+            "Adapter bindings are resolved from capability loader callables; optional distribution mappings are explicit audited adapter contracts.",
+            "Execution test bindings are statically extracted from literal execute/route calls and declared data-driven test cases; passing CI is separate evidence.",
+            "Typed input/output field schemas are not yet declared.",
             "Execution locations are inventory labels only; worker deployment is not verified.",
             "No package is imported or installed by this audit.",
         ],
