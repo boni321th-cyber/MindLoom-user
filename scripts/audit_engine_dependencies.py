@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -216,6 +217,38 @@ _ADAPTER_PACKAGE_BINDINGS = {
 }
 
 
+def _requirement_contract(distribution: str, group_id: str | None) -> dict[str, str]:
+    if not group_id:
+        return {"requirement_status": "optional_group_unresolved"}
+    relative = f"requirements-optional/{group_id}.txt"
+    path = ROOT / relative
+    if not path.is_file():
+        return {"requirement_file": relative, "requirement_status": "requirement_file_missing"}
+    normalize = lambda value: re.sub(r"[-_.]+", "-", value).lower()
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        if not line or line.startswith(("-", "--")):
+            continue
+        match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(.*)$", line)
+        if not match or normalize(match.group(1)) != normalize(distribution):
+            continue
+        specifier = match.group(2).split(";", 1)[0].strip()
+        has_lower = bool(re.search(r"(>=|>|==|~=)", specifier))
+        has_upper = bool(re.search(r"(<=|<|==)", specifier))
+        constraint_status = (
+            "bounded_range" if has_lower and has_upper else
+            "lower_bound_only" if has_lower else
+            "unbounded"
+        )
+        return {
+            "requirement_file": relative,
+            "requirement_specifier": specifier or "none",
+            "constraint_status": constraint_status,
+            "requirement_status": "declared",
+        }
+    return {"requirement_file": relative, "requirement_status": "distribution_not_declared"}
+
+
 def _package_bindings(adapter_binding: str) -> list[dict[str, str | None]]:
     bindings = []
     for item in _ADAPTER_PACKAGE_BINDINGS.get(adapter_binding, []):
@@ -224,7 +257,14 @@ def _package_bindings(adapter_binding: str) -> list[dict[str, str | None]]:
              if item["distribution"] in spec["packages"]),
             None,
         )
-        bindings.append({**item, "optional_group": group_id})
+        contract = _requirement_contract(item["distribution"], group_id)
+        bindings.append({
+            **item,
+            "optional_group": group_id,
+            **contract,
+            "runtime_validation": "not_imported_in_base_ci",
+            "platform_wheel_validation": "not_run",
+        })
     return bindings
 
 
@@ -357,6 +397,12 @@ def validate_inventory(report: dict) -> list[str]:
         for binding in capability["package_bindings"]
     ):
         failures.append("unmapped_capability_package_group")
+    if any(
+        binding.get("requirement_status") != "declared"
+        for subject in report["subjects"] for capability in subject["capabilities"]
+        for binding in capability["package_bindings"]
+    ):
+        failures.append("capability_dependency_requirement_missing")
     return failures
 
 
