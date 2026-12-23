@@ -1,0 +1,112 @@
+"""Audit the 25 subject capability declarations against optional package groups.
+
+This intentionally reports subject-level package candidates, not false capability-
+level dependency claims. Exact capability -> adapter -> distribution bindings remain
+unverified until an adapter contract declares them.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.engines.capability_catalog import capability_catalog
+from src.engines.global_core import GlobalCore
+from src.engines.library_readiness import _LIBRARY_GROUPS
+
+
+def build_inventory() -> dict:
+    core = GlobalCore()
+    subjects = []
+    errors = []
+    for subject in core.subjects:
+        result = capability_catalog(subject, include_shared=False)
+        if not result.get("ok"):
+            errors.append({"subject": subject, "error": result.get("status")})
+            continue
+        groups = [
+            {
+                "group_id": group_id,
+                "packages": [
+                    {"distribution": distribution, "import_module": module}
+                    for distribution, module in sorted(spec["packages"].items())
+                ],
+                "declared_execution_location": spec["location"],
+                "execution_location_status": "declared_only_unverified",
+            }
+            for group_id, spec in sorted(_LIBRARY_GROUPS.items())
+            if "all" in spec["subjects"] or subject in spec["subjects"]
+        ]
+        subjects.append({
+            "subject_id": subject,
+            "engine_version": result["subject_engine_version"],
+            "capability_count": result["capability_count"],
+            "capabilities": [
+                {
+                    "capability_id": row["name"],
+                    "version": row["version"],
+                    "required_fields": row["input_schema"]["required"],
+                    "input_types": "not_declared",
+                    "output_schema": "not_declared",
+                    "adapter_binding": "not_declared",
+                    "package_binding": "subject_level_candidates_only",
+                    "verification": "declaration_only",
+                }
+                for row in result["capabilities"]
+            ],
+            "optional_package_groups": groups,
+        })
+    return {
+        "schema_version": "1.0",
+        "status": "declarations_and_candidates_only",
+        "runtime_topology": "single_api_process_no_verified_background_workers",
+        "subject_engine_count": len(subjects),
+        "total_capability_declarations": sum(x["capability_count"] for x in subjects),
+        "subjects": subjects,
+        "errors": errors,
+        "limitations": [
+            "Subject-to-package groups are candidate associations, not proof that every capability imports or requires every listed package.",
+            "No capability-level adapter binding or typed input/output schema is currently declared.",
+            "Execution locations are inventory labels only; worker deployment is not verified.",
+            "No package is imported or installed by this audit.",
+        ],
+    }
+
+
+def validate_inventory(report: dict) -> list[str]:
+    failures = []
+    expected = set(GlobalCore().subjects)
+    actual = [item["subject_id"] for item in report["subjects"]]
+    if set(actual) != expected or len(actual) != len(expected):
+        failures.append("subject_engine_registry_mismatch")
+    if report["errors"]:
+        failures.append("capability_manifest_errors")
+    if any(item["capability_count"] < 1 for item in report["subjects"]):
+        failures.append("subject_without_declared_capabilities")
+    ids = [
+        (subject["subject_id"], capability["capability_id"])
+        for subject in report["subjects"]
+        for capability in subject["capabilities"]
+    ]
+    if len(ids) != len(set(ids)):
+        failures.append("duplicate_subject_capability_ids")
+    valid_groups = set(_LIBRARY_GROUPS)
+    if any(
+        group["group_id"] not in valid_groups
+        for subject in report["subjects"]
+        for group in subject["optional_package_groups"]
+    ):
+        failures.append("unknown_optional_package_group")
+    return failures
+
+
+if __name__ == "__main__":
+    inventory = build_inventory()
+    failures = validate_inventory(inventory)
+    inventory["validation"] = {"ok": not failures, "failures": failures}
+    print(json.dumps(inventory, ensure_ascii=False, indent=2, sort_keys=True))
+    raise SystemExit(1 if failures else 0)
