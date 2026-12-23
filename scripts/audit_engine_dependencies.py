@@ -147,4 +147,10 @@ if __name__ == "__main__":
     if failures:
         print("ENGINE_DEPENDENCY_AUDIT_FAILURES=" + ",".join(failures), file=sys.stderr)
         print("ENGINE_DEPENDENCY_AUDIT_SUBJECT_ERRORS=" + json.dumps(inventory["errors"], sort_keys=True), file=sys.stderr)
+        unbound_tests = [
+            {"subject": subject["subject_id"], "capability": capability["capability_id"]}
+            for subject in inventory["subjects"] for capability in subject["capabilities"]
+            if capability["test_binding_status"] == "no_test_source_reference"
+        ]
+        print("ENGINE_DEPENDENCY_AUDIT_UNBOUND_TESTS=" + json.dumps(unbound_tests, sort_keys=True), file=sys.stderr)
     raise SystemExit(1 if failures else 0)
