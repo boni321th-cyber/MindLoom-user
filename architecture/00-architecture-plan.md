@@ -198,7 +198,7 @@ The architecture work must define common contracts and domain-specific extension
 | 9 | Governance, Security and Privacy | Who can do what, under which identity, consent, data policy and audit trail? | `10-governance-security-privacy.md` | Privilege boundaries and data lifecycle are explicit |
 | 10 | Evaluation, Observability and Release | How are capability correctness, learning outcomes, system reliability and release readiness measured? | `11-evaluation-observability-release.md` | Evidence gates, telemetry and human release authorization are defined |
 | 11 | Deployment and Scaling Constraints | How does the modular architecture fit free-tier/low-cost hosting, workers, database limits and load growth? | `12-deployment-and-scaling.md` | Deployment topology is evidence-based and cost-aware |
-| 12 | Architecture Decision Records and Traceability | Which decisions were made, alternatives rejected, and code/tests linked to each contract? | `13-decisions/README.md` and individual ADRs | Every material decision has rationale and traceability |
+| 12 | Architecture Decision Records and Traceability | Which decisions were made, alternatives rejected, and code/tests linked to each contract? | `decisions/README.md` and individual ADRs | Every material decision has rationale and traceability |
 
 The exact order may be adjusted only when a documented dependency or safety issue requires it. Do not skip ahead and author all documents in one batch.
 
