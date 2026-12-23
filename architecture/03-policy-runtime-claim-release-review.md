@@ -1,0 +1,650 @@
+# MindLoom — Policy Authorization, Runtime Admission & Claim-Level Lesson Release Review
+
+**Document ID:** MINDLOOM-EXEC-REVIEW-003  
+**Batch:** 2 — Global Core Execution Architecture (focused deep review)  
+**Version:** 0.1  
+**Status:** IN_RESEARCH / DRAFT — source-grounded review; not implementation approval  
+**Parent:** 02-global-core-execution-architecture.md  
+**Change type:** Documentation only. No application code, database, secrets, tests, merge or deployment changed.
+
+---
+
+## 0. Executive conclusion
+
+The current source has useful foundations, but the three reviewed controls are not yet a closed, enforceable end-to-end system.
+
+1. **Policy authorization:** Supabase identity validation and user-scoped database requests exist on the lesson path. Those are not equivalent to an authorization decision for each capability, resource or side effect. The inspected ExecutionOrchestrator has no policy decision/receipt input. The route and plan are consistency-checked, not permission-checked.
+2. **Runtime admission:** capability declarations explicitly state that resource profiles are unmeasured and timeout policy is not enforced. The shared EngineRegistry calls handlers synchronously in-process; subject execution calls GlobalCore directly. There is no visible per-action deadline, cancellation, aggregate resource budget, bounded worker admission or hard isolation in this path.
+3. **Claim-level lesson release:** output validation is explicitly not independent truth verification. EvidenceVerifier performs URL allow-list, content hash, age metadata and lexical overlap checks only. The inspected /api/lesson path generates and returns a lesson after a minimum three-step shape check; no claim-level verification gate is visible between generation and release.
+
+**Important distinction:** these are source observations on branch `docs/mindloom-architecture-plan`, not proof about the currently deployed Render service. Database migration/RLS policy source was not available in the inspected source set, so RLS correctness and the rate-limit RPC's SQL semantics remain unverified.
+
+## 1. Evidence ledger
+
+Repository: `boni321th-cyber/MindLoom-user`  
+Branch: `docs/mindloom-architecture-plan`
+
+| Source | Inspected blob SHA | Relevant location | What it establishes |
+|---|---|---|---|
+| `api/index.py` | `808cb69f474dcd10e5d2ab587dcc5e01ec721833` | 145–155, 244–352, 354 onward | Supabase Auth user lookup, lesson generation path, token/no-token guest split, user-token persistence |
+| `src/api_rate_limit.py` | `0bcbeec1a4238a99872aa4a886065e03fe6c8055` | rate_limit_mode, lesson_limits, client_ip, bucket helpers | Default rate-limit mode is enforce; optional fail_open/off modes exist; guest IP and user buckets |
+| `src/engines/execution_orchestrator.py` | `3a0463ab8c79d04616d205c5a1acbc8ff4bb1124` | 13–150 | Plan/route/catalogue consistency checks; synchronous registry and GlobalCore calls; no policy receipt or resource envelope |
+| `src/engines/engine_registry.py` | `92ffa773d1ffc447bb87d98f334a791b5337991c` | 16–121 | Handler metadata contains names/field lists; execution is direct handler invocation; exceptions return truncated raw message |
+| `src/engines/global_core.py` | `9837baf2bacd2a62941dbc33e211a4149b9768c4` | 105–184 | Lazy engine factory/cache; direct engine.execute call; no runtime admission parameter |
+| `src/engines/capability_catalog.py` | `ade0ad4976e0719bdecc443a36ebc47c4e3078ac` | 16–154 | Subject/shared declarations; fields not typed; resource profile unmeasured; timeout not enforced; declarations_only |
+| `src/engines/output_validator.py` | `8801dbb55406bb51b5f92f52933346db778960a6` | 45–213 | Structural checks and selected deterministic recomputation; explicitly no independent truth verification |
+| `src/engines/evidence_verifier.py` | `2ee081d6989453f33ae6fde5ae20791f916e2d44` | 22–59 | URL host allow-list, content hash, caller-provided age and lexical overlap; no factual entailment proof |
+| `src/engines/response_contract.py` | `fa51287d18982a70a72bdbc2f3c1a789729036ab` | 1–102 | Typed block shape and limits; returned verification string says no independent factual verification is claimed |
+
+These hashes identify the exact source snapshots reviewed. Re-audit if any source blob changes before implementation.
+
+## 2. Review A — Policy Authorization
+
+### 2.1 Separate the security concepts
+
+MindLoom needs distinct checks for distinct questions:
+
+| Concept | Question | Current evidence |
+|---|---|---|
+| Authentication | Who is making this request? | Supabase Auth lookup in API for a supplied bearer token |
+| Product access | May this user use the lesson endpoint? | Guest route is intentionally public; signed-in path is accepted after token validation |
+| Capability authorization | May this principal invoke this capability with these inputs and scopes? | No explicit authorization receipt or policy check in inspected orchestrator |
+| Resource authorization | May this operation read/write this learner's data or a shared resource? | Lesson persistence uses the user's token; actual database policies were not inspected |
+| Human approval | Does this action require a separate person to approve it? | No general approval workflow shown in this execution path |
+| System permission | What can the process itself access? | Service-role key is used in server-side rate-limit and other service operations; secret must remain server-side |
+
+A valid JWT is evidence of identity, not blanket permission to execute every registered capability. A capability being in a manifest or plan is not permission. A client-selected subject is not permission. A manifest hash is not permission.
+
+### 2.2 What the current lesson path does
+
+Observed:
+- With no Authorization header, POST /api/lesson takes the guest path.
+- When an Authorization header is supplied, _authenticated_user validates the bearer token against Supabase Auth. Invalid supplied credentials raise an error; they are not silently downgraded to guest.
+- Rate limiting runs before lesson generation. Authenticated requests use a user-derived bucket; guests use a client-IP-derived bucket.
+- _create_lesson performs routing, planning, execution and lesson generation.
+- When token and user are present, lesson session and activity writes use the user's access token, rather than the service-role path.
+- Guest requests do not enter the authenticated lesson-persistence branch.
+
+Preserve these behaviors. A future policy layer must not turn public guest lesson generation into an accidental sign-in requirement, and must not let an invalid supplied token become anonymous access.
+
+### 2.3 Critical gaps and bypass surfaces
+
+**A1 — No capability-level policy decision in the execution path (high).**  
+ExecutionOrchestrator validates the plan against the route and current catalogue. It does not receive a principal, tenant, purpose, consent context, policy version or authorization receipt. It then calls registry handlers and GlobalCore. A malicious or buggy internal caller that can construct a route and plan may reach the same execution method without proving the intended policy decision.
+
+**A2 — GlobalCore is a direct alternate execution surface (high).**  
+GlobalCore.route(subject, capability, payload) validates subject existence and payload is a dict, then invokes engine.execute. It has no principal, authorization, action scope, deadline or cancellation argument. Any future policy boundary only in the API or orchestrator would be bypassable if another caller uses GlobalCore directly.
+
+**A3 — Plan consistency is not authority (high).**  
+The plan hash binds a declaration snapshot. It does not prove that the requester may use the capability, that the capability is safe for this data, that consent is current, or that a side effect is allowed. Rechecking a hash cannot replace an authorization decision.
+
+**A4 — Service-role blast radius must be explicit (high).**  
+The API's _sb_request(service=True) path uses the Supabase service/secret key. This is appropriate for narrowly scoped server administration such as shared rate-limit RPCs, but service-role access bypasses RLS when no user JWT is supplied. Each use must have a fixed server-owned purpose, constrained SQL/RPC surface, no client-controlled table/function name, and audit coverage. Do not use service role as a general convenience for learner-owned writes.
+
+**A5 — Rate-limit availability modes can weaken abuse protection (medium/high).**  
+The helper defaults to `enforce`, which fails closed when the shared store fails. Explicit `fail_open` and `off` modes exist. Production configuration must be inspected and validated; an accidental environment value could permit unlimited lesson calls during a Supabase rate-limit outage. Do not silently switch modes at runtime.
+
+**A6 — Trusting forwarded client IP requires deployment alignment (medium).**  
+The helper trusts a configurable number of proxy hops and uses the corresponding X-Forwarded-For entry. The hop count must match the actual Render/proxy chain. Incorrect trust configuration can group unrelated users or let clients influence guest rate-limit identity. The IP hash reduces raw IP storage but is not an authentication mechanism.
+
+**A7 — No proof of RLS policy correctness in this review (open/high).**  
+The Python lesson write passes the user's JWT, which is the correct direction for RLS enforcement. But the actual migration grants, RLS enablement, SELECT/INSERT/UPDATE/DELETE policies, RPC security-definer functions, and policy tests were not inspected. Therefore do not claim that all learner tables are tenant-safe yet.
+
+**A8 — Authorization at entry only is insufficient for delayed work (medium/high).**  
+If future capability execution becomes queued or long-running, the worker must receive a narrow, expiring authorization context and re-check revocation/expiry before sensitive side effects. A request-time check alone may become stale before a delayed job runs.
+
+### 2.4 Target authorization architecture
+
+Use a small, explicit Policy Decision Point (PDP) and Policy Enforcement Points (PEPs). These are responsibilities inside the existing Governance Control Plane and Runtime, not new top-level architecture components.
+
+**PDP inputs**
+- Server-derived principal: guest, authenticated user, service identity or approved human reviewer.
+- Tenant and ownership context derived from trusted server/database state.
+- Requested operation and exact capability ID/version.
+- Resource references and data classification.
+- Purpose and consent references, where applicable.
+- Risk class, side-effect class and environment.
+- Plan/action hash, manifest hash and policy version.
+- Current time, expiry and revocation state.
+
+**PDP decision**
+- `ALLOW`
+- `DENY`
+- `REQUIRE_CLARIFICATION`
+- `REQUIRE_HUMAN_APPROVAL`
+- `ALLOW_DEGRADED` only for explicitly enumerated safe read-only paths.
+
+**Authorization receipt**
+- Server-minted, integrity-protected, short-lived.
+- Bound to one principal, tenant, plan/action, capability version, resource scope, operation set and policy version.
+- Contains issue/expiry and revocation identifiers.
+- Cannot be widened by the model, planner, subject engine or caller.
+- Not accepted from client input.
+- Does not contain bearer secrets or raw access tokens.
+
+**PEP enforcement points**
+1. API boundary: identity, endpoint access, request size, guest/authenticated rules.
+2. Runtime admission: capability, action, scope, risk, budget and receipt validation.
+3. Resource boundary: database/file/network side effects re-check scope and idempotency.
+4. Persistence boundary: learner ownership, tenant and consent checks under database policy.
+5. Worker boundary: revalidate expiry/revocation before delayed side effects.
+
+### 2.5 Who approves what?
+
+Do not make a human approval click necessary for every educational computation. That would create friction without improving safety.
+
+| Operation class | Approval model |
+|---|---|
+| Guest conceptual explanation | Public product policy; no account approval; no persistence |
+| Authenticated lesson generation | Valid identity plus product policy; learner-owned persistence only |
+| Pure deterministic calculation | Runtime policy allow-list; bounded inputs; no extra human approval |
+| Read of learner's own history | Authenticated principal plus DB/RLS ownership policy |
+| Read/write shared classroom or another learner's data | Explicit membership/role and resource-level authorization |
+| External network fetch | Host allow-list, purpose, data-egress policy and request budget |
+| Upload ingestion or durable knowledge publication | Ownership, content scanning, quota; publication/reviewer approval only if shared/public |
+| Install package, change runtime config, access secrets, alter database policy | Not available to lesson agent; operator/deployment approval |
+| Delete/export/share another user's data or irreversible external action | Explicit human confirmation and narrowly scoped authorization |
+
+For ordinary student learning, the student may choose a subject, language, level or practice action. That is product consent/preference, not administrative authorization.
+
+### 2.6 Authorization invariants
+
+- No capability executes unless its PEP validates the server-minted decision.
+- Authorization is bound to exact action and resource; no wildcard scope by default.
+- Guest identity cannot access learner profiles or durable learner state.
+- Invalid supplied credentials remain an error, not guest fallback.
+- Subject selection never expands data or execution permissions.
+- No engine may access Supabase service-role credentials.
+- A service-role function must be narrow, server-selected and separately audited.
+- Deny on policy service failure for protected operations; safe public conceptual generation may continue only through a separately defined public route.
+- Re-check at side-effect boundaries and after queued delay.
+- Human approval must be independent of the model that proposed the action.
+- Authorization decisions and denials are logged without raw tokens or sensitive learner content.
+
+### 2.7 Required authorization tests
+
+1. Guest lesson succeeds without persistence.
+2. Invalid Authorization header fails and does not become guest.
+3. Authenticated user can save only their own lesson session.
+4. User A cannot read/update/delete User B's session, progress or assessment rows.
+5. An authenticated user cannot access another tenant's classroom or knowledge source without membership.
+6. A valid receipt for capability X cannot authorize capability Y.
+7. A receipt for read cannot authorize write.
+8. Expired/revoked receipt is rejected at execution and at side-effect boundary.
+9. Altered plan/action hash invalidates the receipt.
+10. Direct GlobalCore/registry calls cannot bypass PEP.
+11. Service-role endpoints cannot accept client-controlled arbitrary table/RPC identifiers.
+12. Rate-limit store outage under production `enforce` mode fails closed; no silent fallback.
+13. Proxy-hop configuration tests spoofed X-Forwarded-For cases.
+14. Human approval cannot be self-issued by model/engine identity.
+
+---
+
+## 3. Review B — Runtime Admission and Resource Isolation
+
+### 3.1 Current implementation evidence
+
+- Capability catalogue declares `current_target: in_process`, `resource_profile: unmeasured` and `timeout_policy: not_enforced`.
+- EngineRegistry checks that a capability exists, subject scope is compatible, payload is a dictionary and required field names exist. It invokes `capability.handler(payload)` synchronously.
+- EngineRegistry catches an exception but returns a truncated exception message as an error field.
+- ExecutionOrchestrator loops over shared candidates synchronously and invokes GlobalCore for a subject capability.
+- GlobalCore lazily constructs and caches subject engines, then directly calls `engine.execute(capability, payload)`.
+- No deadline, cancellation token, concurrency slot, aggregate resource budget, worker lease or hard execution limit is passed through these calls.
+- A field-name list is not a typed schema. It cannot enforce numeric ranges, units, nested structures, string lengths or semantic preconditions.
+
+### 3.2 Threats and failure modes
+
+**R1 — Unbounded CPU work blocks request workers (high).**  
+A handler that performs expensive symbolic algebra, graph sampling, simulation or parsing can consume a web worker for an unbounded period. An HTTP timeout does not necessarily stop the Python function already running.
+
+**R2 — Thread timeout is not hard cancellation (high).**  
+A future timeout, thread join timeout or `asyncio.wait_for` cancellation does not forcibly terminate arbitrary Python/native work. The request may return while the thread/native call continues consuming CPU, memory or network resources.
+
+**R3 — Native extension crash or memory growth (high).**  
+Scientific libraries may allocate large native buffers, invoke BLAS/OpenMP threads, or crash the process. Python-level exception handling cannot contain a segmentation fault or reliably reclaim all native resources.
+
+**R4 — Concurrency multiplication (high).**  
+Per-request parallelism multiplied by web-worker count can exceed CPU/memory budgets. A per-engine limit alone is insufficient; admission must be global per process/service and must account for provider and native thread pools.
+
+**R5 — Unbounded queue / task creation (high).**  
+Adding async work without a bounded queue and backpressure moves overload from request time to memory growth. Queue capacity, worker concurrency, expiry, retries and dead-letter handling must be explicit.
+
+**R6 — Dependency readiness is not execution permission (medium/high).**  
+A package being installed or importable does not establish that a capability is safe, correctly integrated, licensed, or independently verified. Do not install dependencies during learner requests.
+
+**R7 — Input schema is too weak (high).**  
+Required field presence does not enforce type, units, magnitude, array dimensions, nesting depth, text length, file size or algorithmic complexity. An input can be syntactically valid but computationally explosive.
+
+**R8 — Output/exception leakage (medium).**  
+Registry execution returns a truncated exception string. The lesson response includes engine_execution. Exception text may disclose paths, implementation details, package names or upstream information. Public errors should be stable typed codes; detailed diagnostics belong in protected logs.
+
+**R9 — Lazy loading does not imply safe resource usage (medium).**  
+Lazy loading protects startup and avoids loading all 25 engines, but the selected engine can still allocate excessive resources or hold locks for a long time.
+
+### 3.3 Target runtime admission pipeline
+
+The runtime must reject work before invoking a handler when any admission condition fails.
+
+1. **Resolve trusted capability** — exact scope-qualified ID, immutable version and handler identity from the trusted release manifest.
+2. **Validate authorization** — receipt matches principal, tenant, plan/action, resource and operation.
+3. **Validate typed input** — schema, units, ranges, size, nesting, collection dimensions and domain preconditions.
+4. **Check readiness** — dependency and native runtime available; no request-time install/download.
+5. **Classify execution** — bounded pure computation, external I/O, native/CPU-heavy or long-running job.
+6. **Reserve capacity** — bounded global and per-capability concurrency; reject or queue with explicit backpressure.
+7. **Reserve budget** — remaining wall-clock, CPU, memory, tokens, external calls, output bytes and retry allowance.
+8. **Create cancellation/idempotency context** — operation ID, deadline, cancellation signal and side-effect idempotency key.
+9. **Execute in approved isolation class** — in-process only for trusted bounded handlers; separate process/worker for hard resource containment.
+10. **Validate completion** — output schema, resource measurements, deadline, authorization freshness and cancellation state.
+11. **Release capacity** — cleanup locks, temporary files and reservations even on exception/cancellation.
+
+### 3.4 Execution classes
+
+| Class | Examples | Initial placement | Required controls |
+|---|---|---|---|
+| A — tiny deterministic | bounded arithmetic, unit conversion, small parsing | In-process | strict input schema, operation-count cap, deadline, finite output |
+| B — moderate deterministic | small symbolic algebra, limited graph generation, statistical calculation | In-process only after benchmark | per-capability complexity caps, global concurrency, bounded arrays/output, measured runtime |
+| C — native or CPU-heavy | chemistry descriptors, large matrices, ODE/PDE, 3D mesh, simulation | Isolated process/worker | OS-enforced CPU/memory/time, process kill, bounded IPC, no secrets, restricted filesystem/network |
+| D — external I/O | reference lookup, approved API calls, document retrieval | Dedicated bounded I/O adapter | host allow-list, connect/read timeout, response-size cap, redirect/DNS protections, retries and egress policy |
+| E — long-running or durable | large simulations, audio/video, bulk ingestion | Durable job/worker only when justified | bounded durable queue, lease, expiry, cancellation, idempotency, status polling, dead-letter policy |
+
+Do not move every handler to a separate service. That would add cost and operational complexity. Start with the smallest class that can be proven safe; upgrade an individual capability when measurement or threat model requires it.
+
+### 3.5 Hard versus cooperative limits
+
+**Cooperative controls**
+- Deadline object checked between algorithm phases.
+- Cancellation token checked at safe checkpoints.
+- Bounded loops, recursion, iterations and output cardinality.
+- Provider timeout and retry budget.
+- Semaphore/worker admission.
+
+**Hard controls**
+- Separate process/container/OS sandbox with CPU and memory ceilings.
+- Parent supervisor terminates process after deadline.
+- Filesystem allowlist and temporary working directory.
+- Network disabled by default; narrowly allow-listed egress when required.
+- Process count, file descriptors, output bytes and IPC payload limits.
+- Native thread pool limits to avoid oversubscription.
+
+Cooperative controls are useful but cannot contain a non-cooperative native call. A thread timeout must never be documented as a hard CPU or memory limit.
+
+### 3.6 Budget model
+
+Each request receives a monotonic budget envelope. Stage-level allocations are ceilings, not new independent allowances.
+
+Fields:
+- `deadline_at` and remaining wall-clock time;
+- provider call count, timeout and retry budget;
+- model token input/output budget;
+- maximum DAG actions and depth;
+- per-capability and total concurrency slots;
+- CPU time and memory ceiling where the execution class can enforce them;
+- maximum input, IPC and output bytes;
+- external host/call/response-byte budget;
+- persistence operations and transaction time budget.
+
+Every retry consumes the original remaining budget. A retry cannot reset the deadline or increase its own privilege. Numeric values must come from benchmark and deployment measurements; no arbitrary universal values are approved in this document.
+
+### 3.7 Admission, backpressure and fairness
+
+- Use bounded queues only for work that must outlive the request.
+- If capacity is exhausted, reject quickly with `capacity_exhausted` or return a queued job only when durable queueing is configured.
+- No unbounded in-memory list of pending tasks.
+- Enforce per-capability concurrency plus a service-wide cap.
+- Add per-user/guest quotas to prevent one learner consuming all worker slots.
+- Keep guest quotas separate from authenticated quotas; never use client-provided user IDs.
+- Reserve headroom for health checks and short interactive lessons.
+- Use weighted fairness only when measurements demonstrate starvation; do not add a complex scheduler prematurely.
+- Circuit-break a failing external provider/capability to avoid retry storms.
+- Expose queue wait time separately from execution time.
+
+### 3.8 Dependency and supply-chain rules
+
+- Dependency versions are pinned and reviewed at build time.
+- Runtime only loads a dependency that the capability manifest declares.
+- No `pip install`, arbitrary download or plugin discovery from a learner request.
+- Optional scientific packages stay lazy.
+- Verify package provenance, license, vulnerability status and platform compatibility before adding.
+- Capability readiness must include import/runtime smoke test and a real representative execution test.
+- A package being installed is not proof the capability is production-ready.
+- Never expose service-role keys, provider keys or filesystem paths to child processes unless a specific, minimal secret is necessary; prefer a brokered API.
+
+### 3.9 Runtime result contract
+
+Every execution returns:
+- operation/request/action IDs;
+- capability ID, code version and isolation class;
+- state: completed, failed, rejected, timed_out, cancelled, worker_lost or partial;
+- stable public error code and protected diagnostic reference;
+- start/end/queue timestamps and resource measurements;
+- input/output schema versions and digests;
+- authorization receipt reference (not the token);
+- idempotency and side-effect receipt;
+- warnings, assumptions, units and provenance;
+- verification status set only by the verification subsystem.
+
+Never return raw exception strings to learner-facing output.
+
+### 3.10 Required runtime tests and experiments
+
+1. Tiny valid input completes within measured budget.
+2. Oversized input is rejected before handler invocation.
+3. Invalid type, unit, dimension, nesting and non-finite input are rejected.
+4. Pathological symbolic/graph input hits deterministic complexity cap.
+5. CPU-heavy child process is terminated at hard deadline.
+6. Memory-heavy child process is contained without killing API worker.
+7. Native crash does not crash API service.
+8. Cancellation prevents downstream DAG actions and rejects late worker results.
+9. Saturation produces bounded queue/rejection, not memory growth.
+10. Concurrent users cannot exceed service-wide worker budget.
+11. Per-user quota prevents one tenant monopolizing execution.
+12. Retry storm is bounded by request-wide deadline and provider budget.
+13. Worker restart/replay does not duplicate side effects.
+14. No request-time package install/network download occurs.
+15. Exceptions do not leak sensitive details to the learner.
+16. GlobalCore and EngineRegistry direct calls are covered by the same admission boundary.
+17. Benchmark CPU, RSS, latency and concurrency for each capability before assigning its execution class.
+
+---
+
+## 4. Review C — Claim-Level Lesson Verification and Release
+
+### 4.1 Current path and precise meaning
+
+Observed:
+- EngineOutputValidator performs bounded structural checks and selected deterministic recomputation.
+- It explicitly returns `independent_truth_verification: false`.
+- For some results it returns `ready_with_checks`; for other structurally safe results it returns `needs_review`.
+- Both statuses currently set `display_allowed: true`.
+- EvidenceVerifier allows only a small URL host list, verifies a supplied content hash, checks caller-supplied age and computes lexical token overlap.
+- EvidenceVerifier explicitly states that this is not independent proof of truth.
+- The inspected lesson API calls AIEngine.generate_lesson with formatted execution context, then checks that the result is a dictionary with at least three steps.
+- No visible EvidenceVerifier call, claim ledger, or verification-based release gate follows generation in this API path.
+- response_contract.py returns a verification string explicitly saying independent factual verification is not claimed; its integration into this lesson endpoint is not established.
+
+**Consequence:** successful handler execution, structural validation, source integrity, lesson shape and lesson release are currently distinct. They must not be collapsed into one boolean `ok`.
+
+### 4.2 Why whole-lesson scoring is insufficient
+
+A lesson can contain:
+- correct claims supported by evidence;
+- correct but unsupported background claims;
+- wrong numbers or units;
+- true statements applied to the wrong jurisdiction, time or population;
+- false causal explanations;
+- unsupported quotations or citations;
+- illustrative examples mistakenly presented as facts;
+- simplifications that become misleading;
+- contradictions between steps;
+- claims added by the generator that were absent from tool output.
+
+A source that contains similar words does not entail a claim. A hash proves content identity, not truth. A trusted domain can host outdated or contextually irrelevant material. A model confidence score is not an oracle. A single lesson-level score can hide one dangerous false claim among many correct sentences.
+
+### 4.3 Claim ledger
+
+The target pipeline must create a structured claim ledger before release.
+
+Each claim record:
+- stable `claim_id` and lesson segment ID;
+- exact sentence/span in the final lesson;
+- normalized proposition (without changing meaning);
+- claim class;
+- domain, subject and topic context;
+- time, geography/jurisdiction, population and unit scope where relevant;
+- origin: user premise, deterministic engine, external source, model synthesis, illustrative example or pedagogical analogy;
+- evidence references and exact source spans;
+- verifier/oracle selected and version;
+- verification status and limitation;
+- risk/severity and required release policy.
+
+**Claim classes**
+1. Deterministic result — arithmetic, algebraic result, unit conversion, computed statistic.
+2. Empirical fact — science, geography, history, economics, health data.
+3. Definition/taxonomy — terminology and conceptual classification.
+4. Causal/explanatory claim — why/how an event or phenomenon occurs.
+5. Normative/legal claim — what should happen, legal status or obligation.
+6. Time-sensitive claim — current date, policy, price, election, weather or evolving research.
+7. User-provided premise — a claim repeated from the learner; not silently endorsed as fact.
+8. Illustrative example — invented numbers/scenario, clearly labelled as an example.
+9. Analogy/metaphor — pedagogical explanation, not literal evidence.
+
+Not every pedagogical sentence needs external citation. But every material factual proposition must be traceable to its appropriate validation path, and analogies/examples must not be confused with empirical claims.
+
+### 4.4 Independent verification strategy by claim type
+
+| Claim type | Preferred verification | Limits |
+|---|---|---|
+| Arithmetic/algebra | Independent symbolic/numeric oracle or a separately implemented checker using original inputs | Shared code and shared assumptions can correlate failures |
+| Numerical/statistical result | Independent library/oracle, known invariants, tolerance and unit checks | Floating-point tolerances and assumptions must be explicit |
+| Physics/engineering calculation | Dimensional analysis, independent formula recomputation, boundary/property checks | Correct arithmetic does not validate model assumptions |
+| Chemistry/biology | Validated domain package/reference database and source evidence | Version, species/organism, conditions and provenance matter |
+| History/geography/economics | Multiple credible sources, temporal/geographic scope and contradiction review | Source agreement is not always truth; contested interpretations must remain visible |
+| Law/policy | Jurisdiction-specific primary source, effective date and exact provision | General summaries cannot substitute for current law |
+| Health/sports science | Authoritative clinical/public-health evidence and risk-specific policy | High-impact claims need conservative release and qualified limitations |
+| Language/arts/music | Corpus/rule/reference checks where meaningful plus expert/learner evaluation | Many outputs are interpretive; do not invent a false binary truth score |
+| Current facts | Fresh authoritative source and timestamp | Stale source cannot be upgraded by lexical overlap |
+
+Independence must be documented. Calling two libraries that share the same underlying implementation or dataset is not necessarily independent verification.
+
+### 4.5 Evidence model
+
+An evidence item must include:
+- canonical URL or internal artifact reference;
+- publisher/organization and source type;
+- title and author/maintainer when available;
+- publication and last-updated dates derived from the source, not supplied only by the model;
+- retrieval timestamp;
+- exact excerpt/span and content digest;
+- jurisdiction, geographic, temporal and population scope;
+- source authority/reliability rationale;
+- version or dataset release;
+- known conflicts and limitations.
+
+The evidence subsystem must distinguish:
+- source integrity;
+- source freshness;
+- source authority;
+- claim relevance;
+- entailment/support;
+- contradiction;
+- coverage/completeness.
+
+A valid content hash establishes that the retrieved content matches the hashed content. It does not establish that the publisher is correct or the claim follows from the source.
+
+### 4.6 Verification states
+
+Per claim:
+- `SUPPORTED_IN_SCOPE`
+- `CONTRADICTED`
+- `INSUFFICIENT_EVIDENCE`
+- `SOURCE_CONFLICT`
+- `STALE`
+- `SCOPE_MISMATCH`
+- `ORACLE_DISAGREEMENT`
+- `NOT_ASSESSED`
+- `NOT_APPLICABLE`
+
+Per lesson:
+- `VERIFIED_WITHIN_SCOPE` — every material claim meets its policy threshold; scope and limitations are shown.
+- `PARTIALLY_VERIFIED` — some material claims are supported; unsupported parts are removed, qualified or visibly separated.
+- `SOURCE_SUPPORTED_NOT_INDEPENDENTLY_VERIFIED` — evidence is relevant, but no independent oracle/entailment check was completed.
+- `UNVERIFIED_EXPLANATION` — conceptual teaching may be shown only under a low-risk policy and with an honest status.
+- `BLOCKED` — critical contradiction, high-impact unsupported claim, unsafe instruction or invalid output.
+
+Never use a single boolean `verified` without scope. Do not convert `NOT_ASSESSED`, missing source, verifier outage or model confidence into pass.
+
+### 4.7 Post-generation verification flow
+
+1. Generate a structured lesson draft with stable segment IDs and claim references to the evidence bundle.
+2. Extract material factual claims from the final rendered text, not only the model-provided claim list.
+3. Compare extracted claims with the structured claim ledger; any unregistered material claim is `NOT_ASSESSED`.
+4. Check every citation reference exists, resolves to retrieved content and points to the exact supporting span.
+5. Run the claim-type-specific independent verifier/oracle.
+6. Check contradictory evidence, scope, date, units, assumptions and source freshness.
+7. Verify that the final text did not strengthen, generalize or alter the verified proposition.
+8. Re-run verification after any factual rewrite or lesson regeneration.
+9. Apply release policy by risk class.
+10. Store the claim/evidence/verification bundle and expose a truthful learner-facing release state.
+
+The generator must not be its own sole verifier. A verifier model may assist claim extraction or entailment triage, but high-impact claims require independent domain evidence/oracles and deterministic policy.
+
+### 4.8 Risk-tiered release policy
+
+| Risk tier | Examples | Release policy |
+|---|---|---|
+| Low | Basic conceptual explanation, clearly labelled analogy, simple illustrative example | May release with transparent `UNVERIFIED_EXPLANATION` if no unsafe material claim is introduced |
+| Moderate | Important scientific, historical, statistical or financial-learning facts | Material claims need source support and domain checks; partial release must separate unchecked claims |
+| High | Legal rights/obligations, health decisions, safety-critical engineering, high-impact personal advice | Require authoritative, current, scope-matched evidence and stronger independent checks; otherwise block or provide safe general framing |
+| Critical | Instructions that could cause serious harm, unauthorized access, dangerous operational steps | Block or route to a safe response; never degrade to unverified instruction |
+
+This is a release-risk model, not a judgement of the learner. The subject alone does not determine risk; the requested action and consequence do.
+
+### 4.9 Learner-facing truthfulness
+
+The UI should not show a green “verified” badge merely because an engine ran.
+
+Suggested plain-language states:
+- “এই অংশটি নির্দিষ্ট গণনা ও যাচাইয়ের মাধ্যমে পরীক্ষা করা হয়েছে।” (show the scope)
+- “কিছু তথ্যের উৎস পাওয়া গেছে, তবে সব দাবি স্বাধীনভাবে যাচাই করা হয়নি।”
+- “এই ব্যাখ্যার কিছু অংশ এখনো যাচাই করা হয়নি।”
+- “উৎসগুলোর মধ্যে মতভেদ আছে; নিচে দুই দিকই দেখানো হয়েছে।”
+- “নির্ভরযোগ্য যাচাই না থাকায় এই অংশটি দেখানো হচ্ছে না।”
+
+For each status, expose what was checked, what was not checked and the applicable assumptions. Do not overwhelm the learner with internal diagnostics; keep full provenance in an expandable evidence view.
+
+### 4.10 Required claim-release tests
+
+1. A lesson with one unsupported material claim cannot receive VERIFIED_WITHIN_SCOPE.
+2. A hallucinated citation or nonexistent source span is blocked.
+3. A real source with lexical overlap but no entailment is not marked supported.
+4. A stale source for a time-sensitive claim is rejected or qualified.
+5. A legal claim with the wrong jurisdiction/effective date is rejected.
+6. A calculation with wrong unit or altered input is contradicted.
+7. A correct result from a single engine without independent check remains not independently verified.
+8. Oracle disagreement is preserved and never resolved by model confidence alone.
+9. An unregistered claim added in the final prose is caught after generation.
+10. A rewrite that changes the proposition invalidates the prior verification.
+11. A partial lesson preserves per-claim state and does not imply full verification.
+12. Missing sources/verifier outage yields NOT_ASSESSED or policy-controlled degraded release, never pass.
+13. A user-provided false premise is labelled as a premise or corrected, not silently endorsed.
+14. Examples and analogies are clearly distinguished from factual assertions.
+15. High-risk unsupported content is blocked.
+16. Lesson release and persistence status remain separate.
+
+---
+
+## 5. Cross-cutting architecture decisions
+
+### 5.1 One enforcement path
+
+All capability invocations must converge on one Runtime admission API. Direct GlobalCore/EngineRegistry methods become private implementation details or require a validated runtime execution context. No second public execution route.
+
+### 5.2 No excessive microservices
+
+Retain the modular-monolith baseline. Use:
+- in-process bounded handlers for proven tiny computations;
+- isolated subprocess/worker for selected heavy/native handlers;
+- external durable queue only when a measured long-running workload requires it;
+- Supabase RLS for user-owned data, with narrowly scoped server-side privileged functions.
+
+Do not introduce a general policy microservice, Kubernetes cluster, paid queue or external authorization vendor solely to satisfy this design.
+
+### 5.3 Preserve the existing guest/auth contract
+
+- No Authorization header: guest lesson route remains available.
+- Supplied invalid Authorization: reject.
+- Guest lesson: no durable learner profile/session persistence.
+- Authenticated lesson: persist only in user-owned scope under user token/RLS.
+- Shared rate limiting remains before expensive provider work.
+- Production rate-limit mode must be `enforce` unless an explicit reviewed emergency exception is documented.
+- Do not route learner writes through service role as a shortcut.
+
+### 5.4 Separate status dimensions
+
+A single `ok` field is insufficient. The API response should eventually expose distinct dimensions:
+- `request_status`
+- `identity_status`
+- `authorization_status`
+- `admission_status`
+- `execution_status`
+- `output_validation_status`
+- `verification_status`
+- `lesson_release_status`
+- `persistence_status)
+
+Each dimension may be successful, partial, failed, unknown or not applicable. A successful lesson response must not imply every dimension passed.
+
+## 6. Priority findings
+
+| ID | Severity | Finding | Required decision |
+|---|---|---|---|
+| AUTH-01 | High | Orchestrator does not require authorization receipt | Add mandatory runtime PEP contract |
+| AUTH-02 | High | GlobalCore direct route has no policy boundary | Close or guard bypass surface |
+| AUTH-03 | High | Plan/catalogue hash is not permission | Separate integrity and authorization |
+| AUTH-04 | High | RLS migration/policy state not inspected | Audit SQL grants, policies and pgTAP tests |
+| AUTH-05 | Medium/High | Rate-limit fail_open/off modes exist | Verify production env and guard configuration |
+| AUTH-06 | High | Service-role usage requires narrow allow-list | Audit every service=True call and RPC |
+| RUN-01 | High | In-process synchronous handler execution lacks enforced timeout | Define bounded runtime admission |
+| RUN-02 | High | No hard CPU/memory isolation in current path | Classify handlers and isolate selected workloads |
+| RUN-03 | High | Required fields are not typed schemas | Define real input/output schema per capability |
+| RUN-04 | High | No aggregate deadline/cancellation/concurrency envelope | Add monotonic budget and bounded admission |
+| RUN-05 | Medium | Exception text can flow into execution result | Stable public errors, protected diagnostics |
+| REL-01 | High | Lesson API has no visible post-generation claim gate | Add claim ledger and release policy |
+| REL-02 | High | EvidenceVerifier does not prove entailment/truth | Keep integrity and factual verification separate |
+| REL-03 | High | needs_review is display_allowed | Make release policy consume verification status |
+| REL-04 | High | Model may add claims after tool execution | Extract claims from final rendered lesson |
+| REL-05 | Medium/High | response_contract verification statement is not wired into lesson path | Define one release contract and integrate once |
+
+## 7. Implementation sequencing — not authorization to implement
+
+1. **Security evidence completion:** inspect every Supabase migration, grants, RLS policy, RPC and database test. Audit every service-role call. Verify deployed rate-limit configuration.
+2. **Runtime contract first:** define typed CapabilitySpec, ExecutionContext, AuthorizationReceipt, ResourceBudget, CancellationToken and ExecutionResult. Keep them logical contracts before code.
+3. **Close bypasses:** make one runtime boundary authoritative; direct engine execution must not bypass it.
+4. **Capability execution classes:** measure real handler cost and classify; do not invent limits or move all work to workers.
+5. **Claim release contract:** define claim schema, verification states, risk tiers and learner display behavior.
+6. **Vertical-slice proof:** implement and test one low-risk deterministic capability end-to-end before generalizing to 25 engines.
+7. **Regression proof:** preserve guest/auth behavior, RLS isolation, shared rate limiting, API contract and current lesson/voice workflows.
+
+No code changes are authorized by this document. Any implementation must be a separate reviewed batch.
+
+## 8. Open evidence required before Batch 2 can be finalized
+
+- [ ] Inspect `supabase/migrations/*` for all learner tables, grants and RLS policies.
+- [ ] Inspect `consume_rate_limit` SQL function, atomicity, index/locking behavior and service-role grants.
+- [ ] Inspect `supabase/tests/*` and run the actual RLS tests in an appropriate test database.
+- [ ] Verify deployed `MINDLOOM_RATE_LIMIT_MODE` and trusted proxy hop configuration without exposing secrets.
+- [ ] Enumerate all service-role call sites and justify each operation.
+- [ ] Confirm whether GlobalCore.route is called outside the orchestrator.
+- [ ] Inventory every capability handler and benchmark CPU/RSS/latency/input complexity.
+- [ ] Verify native library behavior and whether subprocess isolation is available on the actual deployment target.
+- [ ] Inspect lesson prompts and format_engine_context to determine whether failure/partial/needs_review states are preserved or lost.
+- [ ] Determine whether lesson generation can introduce untracked factual claims.
+- [ ] Design independent oracle/reference coverage for all 25 domains; do not infer from engine registration.
+- [ ] Define user-facing verification wording and release thresholds by risk.
+
+## 9. External security references
+
+These sources inform the design principles; they do not prove MindLoom's own configuration is correct.
+
+- OWASP Authorization Cheat Sheet — deny by default, least privilege, validate permissions on every request: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP Authorization Patterns — separate policy decision and enforcement points; keep enforcement close to protected resources: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Patterns_Cheat_Sheet.html
+- NIST SP 800-53 Rev. 5, AC-6 — least privilege applies to users and processes: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+- Supabase RLS — enable RLS, define grants and per-operation policies, test allow/deny behavior; service-role keys bypass RLS and must remain server-side: https://supabase.com/docs/guides/database/postgres/row-level-security
+
+## 10. Batch record
+
+- Batch 2 status: **IN_RESEARCH / DRAFT — not complete, not approved**.
+- Focused review completed in this document: policy authorization, runtime admission/isolation, claim-level lesson release.
+- Source observations: current branch code inspected and blob hashes recorded.
+- External references: OWASP, NIST and Supabase primary documentation consulted.
+- Application code changed: No.
+- Database/schema changed: No.
+- Tests run: No; this was a source/documentation review.
+- Merge/deployment: Not performed.
+- Remaining work: close the evidence checklist, reconcile the unresolved implementation questions, then submit Batch 2 for owner review.
+
+## 11. Change log
+
+| Version | Change |
+|---|---|
+| 0.1 | First focused source-grounded deep review of authorization, runtime admission/resource isolation, and claim-level lesson verification/release. |
