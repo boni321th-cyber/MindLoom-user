@@ -63,42 +63,61 @@ def _execution_test_binding_index() -> dict[tuple[str, str], list[str]]:
                     subject_name = module_name[:-7]
                     for alias in node.names:
                         class_subjects[alias.asname or alias.name] = subject_name
-        # Resolve direct execute() calls within their own test function scope so
-        # repeated local names such as "engine" cannot overwrite one another.
-        for scope in ast.walk(tree):
-            if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            variable_subjects: dict[str, str] = {}
-            for node in ast.walk(scope):
-                if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
-                    class_expr = node.value.func
-                    if isinstance(class_expr, ast.Name):
-                        subject_name = class_subjects.get(class_expr.id)
-                        if subject_name:
-                            for target in node.targets:
-                                if isinstance(target, ast.Name):
-                                    variable_subjects[target.id] = subject_name
-                                elif isinstance(target, ast.Attribute):
-                                    variable_subjects[ast.unparse(target)] = subject_name
-            for node in ast.walk(scope):
-                if not isinstance(node, ast.Call):
+        def assignments_for(scope, seed=None):
+            variables = dict(seed or {})
+            for child in ast.walk(scope):
+                if not isinstance(child, ast.Assign) or not isinstance(child.value, ast.Call):
                     continue
-                func = node.func
-                if not (isinstance(func, ast.Attribute) and func.attr == "execute" and node.args):
+                class_expr = child.value.func
+                if not isinstance(class_expr, ast.Name):
                     continue
-                capability = node.args[0]
+                subject_name = class_subjects.get(class_expr.id)
+                if not subject_name:
+                    continue
+                for target in child.targets:
+                    if isinstance(target, ast.Name):
+                        variables[target.id] = subject_name
+                    elif isinstance(target, ast.Attribute):
+                        variables[ast.unparse(target)] = subject_name
+            return variables
+
+        def record_execute_calls(scope, variables):
+            for child in ast.walk(scope):
+                if not isinstance(child, ast.Call):
+                    continue
+                func = child.func
+                if not (isinstance(func, ast.Attribute) and func.attr == "execute" and child.args):
+                    continue
+                capability = child.args[0]
                 if not (isinstance(capability, ast.Constant) and isinstance(capability.value, str)):
                     continue
                 receiver = func.value
                 subject = None
                 if isinstance(receiver, ast.Name):
-                    subject = variable_subjects.get(receiver.id)
+                    subject = variables.get(receiver.id)
                 elif isinstance(receiver, ast.Attribute):
-                    subject = variable_subjects.get(ast.unparse(receiver))
+                    subject = variables.get(ast.unparse(receiver))
                 elif isinstance(receiver, ast.Call) and isinstance(receiver.func, ast.Name):
                     subject = class_subjects.get(receiver.func.id)
                 if subject:
                     add(subject, capability.value, relative)
+
+        # Include class setUp fixtures, then resolve each test method in its own scope.
+        class_methods = set()
+        for class_node in (node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)):
+            fixture_variables = {}
+            for member in class_node.body:
+                if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)) and member.name in {"setUp", "asyncSetUp"}:
+                    fixture_variables.update(assignments_for(member))
+            for member in class_node.body:
+                if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    class_methods.add(id(member))
+                    record_execute_calls(member, assignments_for(member, fixture_variables))
+
+        # Also support module-level test functions.
+        for scope in ast.walk(tree):
+            if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)) and id(scope) not in class_methods:
+                record_execute_calls(scope, assignments_for(scope))
 
         # Literal route calls and generated regression cases.
         for node in ast.walk(tree):
