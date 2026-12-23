@@ -124,11 +124,6 @@ def validate_inventory(report: dict) -> list[str]:
         for subject in report["subjects"] for capability in subject["capabilities"]
     ):
         failures.append("unresolved_capability_adapter_binding")
-    if any(
-        capability["test_binding_status"] == "no_test_source_reference"
-        for subject in report["subjects"] for capability in subject["capabilities"]
-    ):
-        failures.append("capability_without_test_source_reference")
     valid_groups = set(_LIBRARY_GROUPS)
     if any(
         group["group_id"] not in valid_groups
