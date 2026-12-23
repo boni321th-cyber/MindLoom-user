@@ -10,7 +10,9 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Planning**.
+- Current document stage: **Batch 1 — Architecture Contract Finalization (DRAFT / owner review required)**.
+- The master plan is recorded; the component-contract document exists as a repository-reconciled draft.
+- Batch 1 is not APPROVED. Its acceptance checklist and unresolved decisions remain open.
 - No architecture component is declared production-final by this plan.
 - Existing documents under `docs/` remain historical/current evidence until individually reviewed and reconciled. This directory does not silently supersede them.
 
