@@ -82,7 +82,7 @@ jobs:
           import os
           import psycopg
 
-          migration = Path("supabase/migrations/20261223100000_mindloom_voice_job_ownership.sql").read_text()
+          migration = Path("supabase/migrations/20261223160045_mindloom_voice_job_ownership.sql").read_text()
           dsn = " ".join(f"{key.lower()}={value}" for key, value in {
               "host": os.environ["PGHOST"], "port": os.environ["PGPORT"],
               "user": os.environ["PGUSER"], "password": os.environ["PGPASSWORD"],
