@@ -346,7 +346,7 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Documents:** `architecture/02-global-core-execution-architecture.md`, `architecture/03-policy-runtime-claim-release-review.md`, `architecture/04-runtime-execution-contract.md`, and `architecture/05-claim-verification-and-lesson-release-contract.md`.
 - **Scope covered:** source-grounded lifecycle, authorization boundaries, runtime admission/execution contract, claim-level evidence and oracle strategy, conflict handling, risk-tiered lesson release, and current presentation-path observations.
 - **Source audit:** the claim auditor is a lexical evidence candidate mechanism, not a truth verifier; the inspected `/api/lesson` path has no claim-level release gate; the frontend has synchronized spoken and written surfaces that must be audited together.
-- **Open evidence:** live database/RLS state, repository-wide privileged-call audit, complete renderer/surface inventory, source policies for every claim family, capability-by-capability oracle readiness, and independent review.
+- **Open evidence:** live database/RLS state, repository-wide privileged-call audit, complete renderer/surface inventory, assessment/voice consumer version binding, source policies for every claim family, capability-by-capability oracle readiness, and independent review.
 - **Application code changes:** none.
 - **Tests run:** none; documentation-only batch.
 - **Merge/deployment:** not performed.
