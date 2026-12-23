@@ -124,7 +124,7 @@ class VoiceJobApiTests(unittest.TestCase):
         with self.auth(), \
              patch.object(index,"_enforce_rate_limits",side_effect=lambda *a:calls.append(("limit",None))), \
              patch.object(index,"_sb_request",side_effect=record), \
-             patch.object(index,"_run_voice_job") as worker:
+             patch.object(BackgroundTasks,"add_task") as worker:
             response=client.post("/api/lesson/voice/jobs",json={"text":"বাংলা"},headers={"Authorization":f"Bearer {TOKEN}"})
         self.assertEqual(response.status_code,202); self.assertEqual([x[0] for x in calls],["limit","insert"])
         self.assertEqual(calls[1][1]["user_id"],USER_A)
