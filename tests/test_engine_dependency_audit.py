@@ -62,7 +62,7 @@ class EngineDependencyAuditTests(unittest.TestCase):
             ("mathematics", "linear_equation"): "tests/test_subject_engine_capability_matrix.py",
             ("statistics", "probability_distribution"): "tests/test_subject_engine_capability_matrix.py",
             ("statistics", "hypothesis_test"): "tests/test_subject_engine_capability_matrix.py",
-            ("biology", "dna_sequence_analysis"): "tests/test_engine_edge_cases.py",
+            ("biology", "dna_sequence_analysis"): "tests/test_subject_engine_capability_matrix.py",
             ("engineering", "thermal_expansion"): "tests/test_engine_regression_200.py",
         }
         for (subject, capability), test_path in expected.items():
