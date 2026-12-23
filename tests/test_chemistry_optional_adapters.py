@@ -9,6 +9,17 @@ class ChemistryOptionalAdapterTests(unittest.TestCase):
     def setUp(self):
         self.engine = ChemistryEngine()
 
+    def test_reaction_balance_uses_installed_chempy_adapter(self):
+        response = self.engine.execute("reaction_balance", {
+            "reactants": ["H2", "O2"],
+            "products": ["H2O"],
+        })
+        result = response["result"]
+        self.assertTrue(response["ok"], response)
+        self.assertEqual(result["tool"], "ChemPy")
+        self.assertEqual(result["reactants"], {"H2": 2, "O2": 1})
+        self.assertEqual(result["products"], {"H2O": 2})
+
     def test_molecule_analysis_runs_rdkit_or_reports_unavailable(self):
         response = self.engine.execute("molecule_analysis", {"smiles": "CCO"})
         result = response["result"]
