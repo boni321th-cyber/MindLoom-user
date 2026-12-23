@@ -55,6 +55,24 @@ def _execution_test_binding_index() -> dict[tuple[str, str], list[str]]:
         except (OSError, SyntaxError, UnicodeError):
             continue
         relative = path.relative_to(ROOT).as_posix()
+        class_subjects: dict[str, str] = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                module_name = node.module.rsplit(".", 1)[-1]
+                if module_name.endswith("_engine"):
+                    subject_name = module_name[:-7]
+                    for alias in node.names:
+                        class_subjects[alias.asname or alias.name] = subject_name
+        variable_subjects: dict[str, str] = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+                class_expr = node.value.func
+                if isinstance(class_expr, ast.Name):
+                    subject_name = class_subjects.get(class_expr.id)
+                    if subject_name:
+                        for target in node.targets:
+                            if isinstance(target, ast.Name):
+                                variable_subjects[target.id] = subject_name
 
         # Direct calls with literal capability IDs.
         for node in ast.walk(tree):
@@ -66,8 +84,11 @@ def _execution_test_binding_index() -> dict[tuple[str, str], list[str]]:
                 if isinstance(capability, ast.Constant) and isinstance(capability.value, str):
                     # Resolve engine subject from the receiver's imported class where possible.
                     receiver = func.value
-                    receiver_name = receiver.id if isinstance(receiver, ast.Name) else ""
-                    subject = _TEST_ENGINE_RECEIVERS.get(receiver_name)
+                    subject = None
+                    if isinstance(receiver, ast.Name):
+                        subject = variable_subjects.get(receiver.id)
+                    elif isinstance(receiver, ast.Call) and isinstance(receiver.func, ast.Name):
+                        subject = class_subjects.get(receiver.func.id)
                     if subject:
                         add(subject, capability.value, relative)
             if (isinstance(func, ast.Attribute) and func.attr == "route"
@@ -100,11 +121,6 @@ def _execution_test_binding_index() -> dict[tuple[str, str], list[str]]:
                     add(row.elts[0].value, row.elts[1].value, relative)
 
     return index
-
-
-_TEST_ENGINE_RECEIVERS = {
-    "engine": "biology", "engine": "biology",
-}
 
 
 _ADAPTER_PACKAGE_BINDINGS = {
