@@ -1,8 +1,8 @@
-"""Audit the 25 subject capability declarations against optional package groups.
+"""Audit subject capability declarations, adapters, package and execution-test bindings.
 
-This intentionally reports subject-level package candidates, not false capability-
-level dependency claims. Exact capability -> adapter -> distribution bindings remain
-unverified until an adapter contract declares them.
+Package mappings are explicit reviewed adapter contracts. Test execution bindings
+are extracted from literal calls and data-driven test cases; CI pass status is
+reported separately from static source references.
 """
 from __future__ import annotations
 
