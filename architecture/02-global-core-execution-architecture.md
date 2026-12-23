@@ -565,3 +565,18 @@ Resolve each with source evidence or a measured experiment. Do not guess default
 | Version | Change |
 |---|---|
 | 0.1 | First source-reconciled end-to-end lifecycle proposal, current-code findings, stage contracts, state machine, security invariants, recovery, budget model, acceptance criteria and open decisions. |
+
+
+---
+
+## 16. Follow-up source reconciliation — existing claim auditor and database evidence
+
+A deeper follow-up review is recorded in [03 — Policy, Runtime & Claim Release Review](03-policy-runtime-claim-release-review.md).
+
+Important refinements to this lifecycle draft:
+- A separate `src/engines/claim_evidence_auditor.py` already exists and has tests. It extracts candidate claims and checks source integrity/text overlap, but explicitly does not prove truth. It is not called by the inspected `/api/lesson` path. Future work should integrate and strengthen this existing module rather than create a duplicate auditor.
+- The repository includes RLS hardening and rate-limit migrations, plus route/rate-limit unit tests. These are meaningful foundations. However, the migration set inspected does not prove the deployed RLS state or all SELECT/DELETE policies; no `supabase/tests/` pgTAP suite was found in the branch tree.
+- The rate-limit RPC has database-side atomic upsert and service-role-only execution. Its final private-table migration leaves retention and the older public table cleanup as open maintenance questions.
+- The focused review also records that the current output validator may allow display of structurally safe `needs_review` results. This is output-validation behavior, not lesson-level release approval.
+
+This addendum changes no application code and does not change Batch 2's DRAFT status.
