@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-EXEC-REVIEW-003  
 **Batch:** 2 — Global Core Execution Architecture (focused deep review)  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** IN_RESEARCH / DRAFT — source-grounded review; not implementation approval  
 **Parent:** 02-global-core-execution-architecture.md  
 **Change type:** Documentation only. No application code, database, secrets, tests, merge or deployment changed.
@@ -648,6 +648,7 @@ These sources inform the design principles; they do not prove MindLoom's own con
 | Version | Change |
 |---|---|
 | 0.1 | First focused source-grounded deep review of authorization, runtime admission/resource isolation, and claim-level lesson verification/release. |
+| 0.2 | Added service-role call-site inventory, assessment RPC concurrency finding, voice-job bearer-capability boundary and expanded migration evidence. |
 
 
 ---
