@@ -391,8 +391,23 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/dependencies/database changes:** none.
 - **Tests run:** none; documentation-only batch.
 - **Merge/deployment:** not performed.
-- **Open evidence:** complete exact test-reference scan, full 58-row oracle/resource matrix, all optional package import-edge reconciliation, Chemistry native adapter verification and independent review.
+- **Open evidence:** complete repository-wide optional-package import-edge reconciliation, exact handler schema/bounds inventory, Chemistry native adapter verification, independent oracle implementation, resource benchmarks and independent review.
 - **Implementation claims:** none. No optional group is claimed to be a deployed worker or fully integrated merely because it appears in the readiness inventory.
+
+### Batch 6 — Capability Correctness, Dependency & Resource Evidence
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/09-capability-correctness-dependency-resource-evidence.md`.
+- **Baseline:** branch `docs/mindloom-architecture-plan`, source baseline commit `31f4ab660ee5e29687e2217ecb0140e87c10d1fc`; the document itself was added in commit `3f3d5a04d8605bde3ffa8d970dfa9a3b9644bc33`.
+- **Repository inspection:** refreshed branch/tree; reviewed the existing 58-capability inventory, common 55-case matrix, cross-discipline tests, subject-engine tests and targeted Chemistry, Statistics, Mathematics, ICT, Physics, Astronomy, Biology and Python static-analysis handlers.
+- **Test-reference result:** 55 unique domain capability IDs appear in the common execution matrix; all 31 shared-helper IDs are referenced in the dedicated cross-discipline test module; `one_sample_t_test` has a separate direct-engine test; `molecule_analysis` and `chemical_equilibrium` lack dedicated capability tests in the targeted audit.
+- **Correctness result:** existing expected-value and contract tests are useful, but no canonical per-capability independent oracle registry or reproducible oracle-run evidence was established. No oracle status is promoted from test presence.
+- **Dependency/resource result:** confirmed selected source edges for SymPy, RDKit, ChemPy, Cantera, SciPy and NumPy; Mathematics has an eager SymPy import path; several handlers have source-level input bounds, but CPU, peak RSS, target-runtime latency and concurrency profiles remain unmeasured for all 58.
+- **Scope covered:** independent-oracle strategy by capability family, test-reference coverage, source-confirmed input bounds, dependency readiness distinctions, provisional execution classes, risk-tier release gates and evidence-driven Runtime Admission sequence.
+- **Application code/dependencies/database/tests:** unchanged; no tests run; no resource benchmarks run.
+- **Merge/deployment:** not performed.
+- **Open evidence:** complete import graph across all 20 optional dependency groups, exact schema/bounds review for all handlers, Chemistry native adapter tests on target image, independent oracle corpus, benchmark harness/data, and final capability-by-capability execution class.
+- **Implementation claims:** none. All 58 remain uncertified for production by this audit.
 
 ## 15. Change log
 
@@ -402,3 +417,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.1 | Reconciled the Global Core batch documents and separated claim-level lesson release design from future capability-by-capability verification coverage. |
 | 1.2 | Added source-reconciled capability runtime architecture: dependency graph, execution placement, admission, resource/concurrency controls, cache and durable-job recovery. |
 | 1.3 | Added the 58-capability dependency/readiness inventory and reconciled actual optional package imports with the 20-group discoverability catalogue. |
+| 1.4 | Added the capability correctness, dependency and resource evidence matrix; separated test-reference presence from independent oracle verification and measured resource readiness. |
