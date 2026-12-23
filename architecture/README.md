@@ -17,7 +17,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 ## Reading order
 
 1. [00 — Architecture Plan](00-architecture-plan.md) — scope, principles, canonical structure, work sequence, evidence gates, and document roadmap.
-2. Future documents will be added one at a time only after the preceding batch has been reviewed and accepted.
+2. [01 — Architecture Contracts](01-architecture-contracts.md) — deep component ownership, trust boundaries, request/result envelopes, permissions, state ownership, failure/recovery, and repository gaps.
+3. Future documents will be added one at a time only after the preceding batch has been reviewed and accepted.
 
 ## Document status vocabulary
 
