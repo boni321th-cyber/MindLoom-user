@@ -694,7 +694,54 @@ These references inform the contract; they are not claims that MindLoom is certi
 13. Decide how learner-facing citations and uncertainty labels appear in the teaching board without degrading the calm step-by-step pedagogy.
 14. Establish operational thresholds from measured runtime/cost data; do not invent latency or confidence thresholds in this draft.
 
-## 18. Acceptance gate for this architecture document
+## 18. Adversarial design review: remaining weaknesses and mitigations
+
+The proposed architecture itself has failure modes. These are not reasons to abandon claim-level verification; they are reasons not to overstate what the gate can guarantee.
+
+| Design weakness | How it can fail | Required mitigation / residual limitation |
+|---|---|---|
+| Claim extraction is imperfect | A parser misses an assertion hidden in a diagram, example, code output, animation, audio or unusual Bangla syntax | Enumerate every output surface; machine-readable renderer contracts; parser coverage telemetry; adversarial annotated corpus; incomplete coverage must downgrade release. No parser can prove perfect recall on arbitrary media. |
+| Atomic claim decomposition changes meaning | Splitting “A causes B only when C” can accidentally assert “A causes B” without condition C | Preserve logical operators, modality, quantifiers, conditions and causal links; store original span; require merge/split review on ambiguous claims. |
+| Evidence retrieval is incomplete | A relevant counterexample or newer authoritative source is not retrieved | Search multiple approved source classes; record retrieval scope; use query expansion and counterevidence search for material claims; unresolved search coverage is not proof of absence. |
+| Citation laundering | A source cites another source, while several downstream pages repeat the same original claim | Build source-lineage clusters; trace to primary source where possible; count independent evidence lineages, not URLs. |
+| Source authority is overgeneralized | A source authoritative for one domain is incorrectly used for another | Domain- and claim-specific source policy; source competence is recorded per claim, never as a global trust rank. |
+| Oracle common-mode error | Two tools share a flawed formula, constant, dataset or implementation | Record dependency lineage; choose independent algorithm/data where possible; include analytic, property and boundary checks; residual shared assumptions remain explicit. |
+| A numerical oracle validates the wrong model | Recomputed output matches but input assumptions/model regime are invalid | Verify model selection, assumptions, units, initial conditions and domain separately; label calculations conditional on assumptions. |
+| Human review creates false certainty | Reviewer lacks relevant specialty, has conflict of interest or overlooks counterevidence | Require role/competence match, rationale, reviewer independence and conflict disclosure; preserve evidence trail; expert review does not erase uncertainty. |
+| Risk tier is misclassified | A seemingly academic example contains actionable health, legal, financial or safety advice | Classify by consequence and actionability, not Subject alone; inspect imperative language and user intent; unknown tier defaults conservatively. |
+| Overblocking harms learning | One disputed sentence blocks an otherwise useful low-risk lesson | Permit safe segmentation only when the removed/reworded segment is semantically isolated; create a new artifact version and rerun the entire gate. Never silently omit. |
+| Underblocking through partial release | A supposedly isolated unsupported claim is referenced elsewhere in a graph, summary or conclusion | Dependency map from claim IDs to all surfaces; re-check downstream references and derived claims after editing. |
+| Freshness is simplistic | A source is recent but obsolete, or old but still authoritative | Store publication, effective, revision and retrieval dates separately; validity is claim-specific and authority-specific. |
+| Translation changes truth conditions | Bangla/English rendering drops negation, unit, uncertainty or a legal qualifier | Preserve a canonical normalized proposition; bilingual review for high-risk claims; verify the exact learner-facing translation and speech transcript. |
+| Release state becomes stale | Content, chart, audio or policy changes after verification | Bind verdicts to immutable artifact, source, oracle and policy versions; invalidate on any material change; no indefinite “verified” cache. |
+| Cost/latency pressure weakens checks | System samples only easy claims or skips hard ones to meet response time | Risk-based scheduling may defer a lesson, but may not silently skip required R2/R3/R4 claims. Use bounded queues and explicit “verification pending/unavailable” outcomes. |
+| Evidence storage creates privacy/copyright risk | Full documents or learner prompts are retained unnecessarily | Store references, hashes and bounded lawful excerpts; apply access control, retention and deletion policies; separate learner data from public evidence snapshots. |
+| A model fabricates the evidence ledger | Model omits difficult claims or invents a source span | Re-extract independently from final artifact; fetch/validate evidence through controlled adapters; model-generated ledger is only a candidate hint. |
+
+### 18.1 Release guarantee boundary
+
+Even `VERIFIED_WITHIN_SCOPE` means only that the defined checks passed for the exact recorded claim, evidence, methods, assumptions and time. It does not mean:
+- every statement in every possible interpretation is true;
+- the source ecosystem is complete;
+- an expert or oracle cannot be wrong;
+- the lesson is pedagogically effective;
+- the lesson is suitable for every learner or jurisdiction;
+- future facts or standards cannot change.
+
+The product must communicate this boundary without overwhelming the learner. Internally, every release decision must remain reproducible and auditable.
+
+### 18.2 Recommended implementation order after approval
+
+1. Inventory all learner-visible output surfaces and freeze an artifact schema.
+2. Build a final-artifact extraction adapter that reuses the existing auditor where compatible and explicitly reports coverage gaps.
+3. Define source/evidence provenance records and source lineage.
+4. Extend the capability manifest with verification/oracle metadata and readiness states.
+5. Integrate only a small, real, high-value set of independently verifiable capabilities first; do not claim 25-engine coverage from the subject matrix.
+6. Add deterministic claim and lesson release state machines.
+7. Integrate the gate before API response and persistence; then close voice/render/cache/replay bypasses.
+8. Expand Subject coverage only when oracle/source policy and independent evaluation evidence exist.
+
+## 19. Acceptance gate for this architecture document
 
 This document may be marked REVIEWED only after:
 - source audit is refreshed against the branch head;
