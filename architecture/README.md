@@ -10,9 +10,9 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batch 2 Global Core Execution IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batch 2 Global Core Execution and Claim Verification & Lesson Release IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
-- Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and a first typed runtime execution contract draft. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation and claim-release integration design remain open.
+- Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and a first typed runtime execution contract draft. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, final-artifact surface mapping, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - No architecture component is declared production-final by this plan.
 - Existing documents under `docs/` remain historical/current evidence until individually reviewed and reconciled. This directory does not silently supersede them.
 
@@ -23,7 +23,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 3. [02 — Global Core Execution Architecture](02-global-core-execution-architecture.md) — current lifecycle evidence, target stages from routing to teaching delivery, authorization, runtime, verification, recovery and lesson release.
 4. [03 — Policy, Runtime & Claim Release Review](03-policy-runtime-claim-release-review.md) — focused deep review of authorization, resource isolation, claim-level verification, service-role call sites, assessment concurrency and voice-job access boundaries.
 5. [04 — Runtime Execution Contract](04-runtime-execution-contract.md) — typed execution context, authorization receipt, resource budget, cancellation, idempotency, execution result, admission and isolation contract.
-6. Future documents will be added one at a time; no batch is marked approved without review.
+6. [05 — Claim Verification & Lesson Release Contract](05-claim-verification-and-lesson-release-contract.md) — final-artifact claim extraction, evidence/provenance, independent oracle policy, 25-Subject verification strategy, conflict handling, risk tiers and deterministic lesson release.
+7. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
