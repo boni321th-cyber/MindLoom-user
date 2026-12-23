@@ -47,6 +47,28 @@ class EngineDependencyAuditTests(unittest.TestCase):
                 }
                 self.assertEqual(actual, distributions)
 
+    def test_optional_adapter_dependencies_have_versioned_requirement_contracts(self):
+        report = build_inventory()
+        bindings = [
+            binding
+            for subject in report["subjects"]
+            for capability in subject["capabilities"]
+            for binding in capability["package_bindings"]
+        ]
+        self.assertEqual(len(bindings), 9)
+        for binding in bindings:
+            with self.subTest(distribution=binding["distribution"]):
+                self.assertEqual(binding["requirement_status"], "declared")
+                self.assertTrue(binding["requirement_file"].startswith("requirements-optional/"))
+                self.assertTrue(binding["requirement_specifier"])
+                self.assertIn(binding["constraint_status"], {
+                    "bounded_range", "lower_bound_only",
+                })
+                self.assertEqual(binding["runtime_validation"], "not_imported_in_base_ci")
+                self.assertEqual(binding["platform_wheel_validation"], "not_run")
+        rdkit = next(item for item in bindings if item["distribution"] == "rdkit")
+        self.assertEqual(rdkit["constraint_status"], "lower_bound_only")
+
     def test_inventory_distinguishes_execution_tests_from_name_references(self):
         report = build_inventory()
         by_subject = {
