@@ -12,7 +12,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
 - Current document stage: **Batch 1 contract DRAFT; Batch 2 Global Core Execution IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
-- Batch 2 has a source-reconciled lifecycle draft; its threat/edge-case review and unresolved decisions remain open.
+- Batch 2 has a source-reconciled lifecycle draft and a focused three-area deep review; database/RLS evidence and runtime/claim-release proof remain open.
 - No architecture component is declared production-final by this plan.
 - Existing documents under `docs/` remain historical/current evidence until individually reviewed and reconciled. This directory does not silently supersede them.
 
@@ -21,7 +21,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 1. [00 — Architecture Plan](00-architecture-plan.md) — scope, principles, canonical structure, work sequence, evidence gates, and document roadmap.
 2. [01 — Architecture Contracts](01-architecture-contracts.md) — deep component ownership, trust boundaries, request/result envelopes, permissions, state ownership, failure/recovery, and repository gaps.
 3. [02 — Global Core Execution Architecture](02-global-core-execution-architecture.md) — current lifecycle evidence, target stages from routing to teaching delivery, authorization, runtime, verification, recovery and lesson release.
-4. Future documents will be added one at a time; no batch is marked approved without review.
+4. [03 — Policy, Runtime & Claim Release Review](03-policy-runtime-claim-release-review.md) — focused deep review of authorization, resource isolation, claim-level verification, bypass risks and required evidence.
+5. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
