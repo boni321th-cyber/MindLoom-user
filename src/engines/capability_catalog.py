@@ -42,6 +42,7 @@ def _subject_declarations(subject: str) -> tuple[str, str, tuple[dict[str, Any],
             "version": str(item.get("version") or "unknown"),
             "description": str(item.get("description") or ""),
             "state": str(item.get("state") or "declared"),
+            "adapter_binding": str(item.get("adapter_binding") or "unresolved"),
             "input_schema": {
                 "type": "object",
                 "required": list(required) if isinstance(required, list) else [],
