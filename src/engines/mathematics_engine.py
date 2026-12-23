@@ -5,7 +5,6 @@ from typing import Any
 
 from src.engines.demand_driven_subject_engine import CapabilitySpec
 from src.engines.source_grounded_subject_engine import SourceGroundedSubjectEngine
-from src.engines.symbolic_math_executor import SymbolicMathExecutor
 
 
 def _solve(p: dict[str, Any]) -> dict[str, Any]:
@@ -13,6 +12,9 @@ def _solve(p: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(equation, str):
         return {"ok": False, "status": "invalid_input",
                 "error": "equation_must_be_text"}
+    # Keep SymPy optional: importing the manifest must not require the solver stack.
+    from src.engines.symbolic_math_executor import SymbolicMathExecutor
+
     result = SymbolicMathExecutor().solve(equation)
     if not result.get("ok"):
         return result
