@@ -11,6 +11,16 @@ class EngineDependencyAuditTests(unittest.TestCase):
         self.assertEqual(validate_inventory(report), [])
         self.assertGreater(report["total_capability_declarations"], 25)
 
+    def test_optional_chemistry_adapters_have_explicit_test_bindings(self):
+        report = build_inventory()
+        chemistry = next(item for item in report["subjects"]
+                         if item["subject_id"] == "chemistry")
+        by_id = {item["capability_id"]: item for item in chemistry["capabilities"]}
+        expected = "tests/test_chemistry_optional_adapters.py"
+        for capability_id in ("molecule_analysis", "chemical_equilibrium"):
+            with self.subTest(capability=capability_id):
+                self.assertIn(expected, by_id[capability_id]["test_bindings"])
+
     def test_inventory_does_not_claim_unverified_package_or_worker_bindings(self):
         report = build_inventory()
         self.assertEqual(
