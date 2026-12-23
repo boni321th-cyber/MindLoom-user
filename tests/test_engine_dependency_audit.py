@@ -7,7 +7,7 @@ class EngineDependencyAuditTests(unittest.TestCase):
     def test_inventory_covers_all_25_subject_engines(self):
         report = build_inventory()
         self.assertEqual(report["subject_engine_count"], 25)
-        self.assertEqual(report["validation"] if "validation" in report else {"ok": not validate_inventory(report)}["ok"], True)
+        self.assertEqual(validate_inventory(report), [])
         self.assertEqual(validate_inventory(report), [])
         self.assertGreater(report["total_capability_declarations"], 25)
 
