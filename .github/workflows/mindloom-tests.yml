@@ -131,17 +131,19 @@ jobs:
                       "values ('00000000-0000-0000-0000-000000000002', 'queued', "
                       "'11111111-1111-4111-8111-111111111111')"
                   )
-                  with connection.transaction():
-                      try:
-                          cursor.execute(
-                              "insert into public.voice_generation_jobs (id, status, user_id) "
-                              "values ('00000000-0000-0000-0000-000000000003', 'queued', "
-                              "'22222222-2222-4222-8222-222222222222')"
-                          )
-                      except psycopg.errors.ForeignKeyViolation:
-                          pass
-                      else:
-                          raise AssertionError("unknown owner UUID unexpectedly passed FK")
+                  cursor.execute("SAVEPOINT owner_fk_probe")
+                  try:
+                      cursor.execute(
+                          "insert into public.voice_generation_jobs (id, status, user_id) "
+                          "values ('00000000-0000-0000-0000-000000000003', 'queued', "
+                          "'22222222-2222-4222-8222-222222222222')"
+                      )
+                  except psycopg.errors.ForeignKeyViolation:
+                      cursor.execute("ROLLBACK TO SAVEPOINT owner_fk_probe")
+                  else:
+                      raise AssertionError("unknown owner UUID unexpectedly passed FK")
+                  finally:
+                      cursor.execute("RELEASE SAVEPOINT owner_fk_probe")
                   cursor.execute("delete from auth.users where id='11111111-1111-4111-8111-111111111111'")
                   cursor.execute(
                       "select count(*) from public.voice_generation_jobs "
