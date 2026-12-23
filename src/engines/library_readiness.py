@@ -157,6 +157,7 @@ def library_readiness(subject: str | None = None) -> dict[str, Any]:
         groups[group_id] = {
             "subjects": subjects,
             "execution_location": spec["location"],
+            "execution_location_status": "declared_only_unverified",
             "packages": packages,
             "available_count": sum(1 for item in packages.values() if item["available"]),
             "package_count": len(packages),
@@ -165,12 +166,14 @@ def library_readiness(subject: str | None = None) -> dict[str, Any]:
     total = sum(group["package_count"] for group in groups.values())
     return {
         "status": "inventory_only",
+        "runtime_scope": "current_process_only",
         "subject_filter": selected or None,
         "available_packages": available,
         "total_packages": total,
         "groups": groups,
         "important_limit": (
             "Package discoverability does not prove adapter integration, runtime compatibility, "
-            "model/data availability, licence approval, or production readiness."
+            "model/data availability, licence approval, or production readiness. Execution "
+            "locations are declarations only and do not prove that worker services are deployed."
         ),
     }
