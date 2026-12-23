@@ -376,7 +376,8 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code changes:** none.
 - **Dependencies/database/tests:** unchanged; tests not run because this was a documentation-only batch.
 - **Merge/deployment:** not performed.
-- **Open evidence:** repository-wide production/script call-site audit, clean base-environment import proof, actual Render limits and instance count, capability resource benchmarks, cross-instance reservation/queue feasibility, voice-job migration/retention and two-worker recovery proof, RAG persistence topology, cache eviction/resource tests and independent review.
+- **Additional source scan:** all 64 Python files under `src/`, `api/index.py` and operator-only `scripts/grant_admin.py` were scanned for runtime entry points, direct engine calls, thread/process executors, queue primitives and dependency imports. No generic process/thread executor, capability limiter, or worker manager was found; direct low-level calls in tests are distinguished from the API production path.
+- **Open evidence:** complete capability-to-dependency-to-handler map and confirmed callers for graph/retrieval/voice helpers; clean base-environment import proof; actual Render limits and instance count; capability resource benchmarks; cross-instance reservation/queue feasibility; voice-job migration/retention and two-worker recovery proof; RAG persistence topology; cache eviction/resource tests; and independent review.
 - **Implementation claims:** none. No worker, isolation, resource limit or durable queue is claimed to exist.
 
 ## 15. Change log
