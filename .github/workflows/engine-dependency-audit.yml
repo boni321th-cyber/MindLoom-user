@@ -7,7 +7,7 @@ on:
       - "src/engines/**"
       - "requirements.txt"
       - "scripts/audit_engine_dependencies.py"
-      - "tests/test_engine_dependency_audit.py"
+      - "tests/**"
       - ".github/workflows/engine-dependency-audit.yml"
   pull_request:
     paths:
