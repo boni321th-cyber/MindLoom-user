@@ -977,3 +977,50 @@ The most urgent runtime sequence is now:
 5. Only then select the first isolated process worker and durable queue use case from measured evidence.
 
 No code, tests, dependencies, database or deployment were changed by this addendum.
+
+
+## 23. API call graph and direct-call test inventory
+
+### 23.1 API production boundary as inspected
+
+The inspected `api/index.py` contains one lesson capability orchestration path:
+- `create_lesson` performs authentication semantics and rate limiting;
+- `_create_lesson` performs routing, planning and `ExecutionOrchestrator.execute`;
+- `ExecutionOrchestrator` is the production caller of `EngineRegistry.execute` and `GlobalCore.route`;
+- lesson generation follows the capability execution and then persists the lesson for an authenticated user.
+
+The same API module has separate voice and assessment paths. They are expensive operations but do not currently pass through the same capability admission/budget object:
+- synchronous voice uses `run_in_threadpool` around `VoiceEngine.generate_voice_with_alignment`;
+- queued voice writes a database row and schedules a process-local FastAPI background task;
+- assessment generation uses a rate limit and `run_in_threadpool` for provider/database calls;
+- assessment submission uses a service-role-backed grading RPC after ownership checks.
+
+This means a future runtime must not be scoped only to Subject Engine math/science handlers. The resource policy should cover all expensive execution surfaces, while preserving their distinct authorization and side-effect semantics. Some routes may use specialized adapters rather than being represented as Subject Engine capabilities.
+
+### 23.2 Direct low-level invocations in tests
+
+The inspected test inventory deliberately exercises low-level components:
+- `tests/test_subject_engine_batch.py` calls `GlobalCore.route` and direct Subject Engine `execute` methods.
+- `tests/test_subject_engine_capability_matrix.py` calls `GlobalCore.route` for the 55 deterministic capability cases.
+- `tests/test_engine_registry.py` calls `EngineRegistry.execute` directly and tests `ExecutionOrchestrator.execute`.
+- `tests/test_demand_driven_subject_engine.py` calls the base engine's `execute` method directly.
+- `tests/test_execution_plan_binding.py` tests the orchestrator's plan/catalogue binding.
+
+These direct calls are useful for unit and capability contract tests. They are not evidence that the public production API should call them directly. The migration must preserve a testable low-level seam while ensuring every production invocation is wrapped by the admission layer. Tests should be divided into:
+1. handler/unit tests that intentionally bypass admission and prove domain semantics;
+2. runtime adapter tests that prove admission and resource controls;
+3. API integration tests that prove production routes cannot bypass admission.
+
+A blanket change that makes low-level methods inaccessible would break useful unit testing and could force brittle test setup. Prefer explicit internal adapter boundaries and a production call-graph assertion.
+
+### 23.3 Current test evidence is not resource evidence
+
+The inspected 55-case subject matrix proves selected handlers return deterministic outputs through `GlobalCore.route`. It does not measure concurrent calls, per-handler memory, timeout behavior, process termination, provider quotas, SQLite contention, cross-instance fairness or restart recovery.
+
+Likewise, voice job tests use a fake job store and invoke the background worker within the test process. They prove response/status mapping, not a durable queue. RAG tests use temporary local SQLite databases and a single-process test fixture; they do not prove cross-instance shared persistence.
+
+**Required test architecture:** retain deterministic unit tests, then add a separate non-dummy integration/operational suite for resource isolation, concurrency, worker crash, deployment topology and recovery. Do not inflate the existing 55-case functional matrix and label it a load or resilience benchmark.
+
+### 23.4 Call-site audit status
+
+This audit confirms the API route chain and the primary low-level invocations listed above. It does **not** yet certify every Python file in the repository, every script, frontend-triggered alternate endpoint, admin utility, migration/RPC caller or future worker entry point. The complete repository-wide call-site inventory remains an open acceptance item.
