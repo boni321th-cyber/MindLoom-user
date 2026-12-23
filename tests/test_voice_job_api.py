@@ -121,10 +121,14 @@ class VoiceJobApiTests(unittest.TestCase):
             if method=="POST": calls.append(("insert",dict(body or {})))
             return store(path,token,method=method,body=body,service=service,prefer=prefer)
         client=TestClient(index.app)
-        with self.auth(),patch.object(index,"_enforce_rate_limits",side_effect=lambda *a:calls.append(("limit",None))),patch.object(index,"_sb_request",side_effect=record):
+        with self.auth(), \
+             patch.object(index,"_enforce_rate_limits",side_effect=lambda *a:calls.append(("limit",None))), \
+             patch.object(index,"_sb_request",side_effect=record), \
+             patch.object(index,"_run_voice_job") as worker:
             response=client.post("/api/lesson/voice/jobs",json={"text":"বাংলা"},headers={"Authorization":f"Bearer {TOKEN}"})
         self.assertEqual(response.status_code,202); self.assertEqual([x[0] for x in calls],["limit","insert"])
         self.assertEqual(calls[1][1]["user_id"],USER_A)
+        worker.assert_called_once()
         def fail(path,token,*,method="GET",body=None,service=False,prefer=None):
             if method=="DELETE": return None,None
             if method=="POST": raise HTTPException(status_code=502,detail="store unavailable")
