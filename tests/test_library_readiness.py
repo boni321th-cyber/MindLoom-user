@@ -8,8 +8,14 @@ class LibraryReadinessTests(unittest.TestCase):
     def test_inventory_is_non_empty_and_explicitly_not_integration_proof(self):
         result = library_readiness()
         self.assertEqual(result["status"], "inventory_only")
+        self.assertEqual(result["runtime_scope"], "current_process_only")
         self.assertGreater(result["total_packages"], 20)
         self.assertIn("does not prove adapter integration", result["important_limit"])
+        self.assertIn("do not prove that worker services are deployed", result["important_limit"])
+        self.assertTrue(all(
+            group["execution_location_status"] == "declared_only_unverified"
+            for group in result["groups"].values()
+        ))
 
     def test_subject_filter_returns_matching_groups(self):
         result = library_readiness("chemistry")
