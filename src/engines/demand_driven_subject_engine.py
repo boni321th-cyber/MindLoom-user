@@ -103,6 +103,18 @@ class DemandDrivenSubjectEngine:
                 module = getattr(candidate, "__module__", self.__class__.__module__)
                 qualified = getattr(candidate, "__qualname__", name)
                 return f"{module}.{qualified}"
+        captured = list(getattr(loader, "__defaults__", ()) or ())
+        closure = getattr(loader, "__closure__", None) or ()
+        for cell in closure:
+            try:
+                captured.append(cell.cell_contents)
+            except ValueError:
+                continue
+        for candidate in captured:
+            if callable(candidate):
+                module = getattr(candidate, "__module__", self.__class__.__module__)
+                qualified = getattr(candidate, "__qualname__", getattr(candidate, "__name__", "callable"))
+                return f"{module}.{qualified}"
         return "unresolved"
 
     def capability_manifest(self) -> list[dict[str, str]]:
