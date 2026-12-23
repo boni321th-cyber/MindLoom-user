@@ -450,16 +450,22 @@ def _prune_voice_jobs() -> None:
 
 
 def _update_voice_job(job_id: str, values: dict[str, Any]) -> None:
+    # Worker transitions must never reassign the immutable job owner.
+    if "user_id" in values:
+        raise ValueError("Voice job ownership cannot be changed by the worker.")
     _sb_request(
         f"/rest/v1/voice_generation_jobs?id=eq.{job_id}",
         "", method="PATCH", body=values, service=True, prefer="return=minimal",
     )
 
 
-def _get_voice_job(job_id: str) -> dict[str, Any] | None:
+def _get_voice_job(job_id: str, user_id: str) -> dict[str, Any] | None:
     expires = urllib.parse.quote(datetime.now(timezone.utc).isoformat(), safe="")
+    owner = urllib.parse.quote(user_id, safe="")
+    safe_job_id = urllib.parse.quote(job_id, safe="")
     rows, _ = _sb_request(
-        f"/rest/v1/voice_generation_jobs?id=eq.{job_id}&expires_at=gt.{expires}&select=status,result,error",
+        f"/rest/v1/voice_generation_jobs?id=eq.{safe_job_id}&user_id=eq.{owner}"
+        f"&expires_at=gt.{expires}&select=status,result,error",
         "", service=True,
     )
     return rows[0] if isinstance(rows, list) and rows else None
@@ -491,27 +497,23 @@ def _run_voice_job(job_id: str, text: str, language: str) -> None:
         })
 
 
-async def _voice_request_bucket(request: Request, authorization: str | None) -> None:
-    if authorization is None:
-        user = None
-    else:
-        user, _ = await run_in_threadpool(_authenticated_user, authorization)
-    if user:
-        bucket = user_bucket("voice", str(user["id"]))
-    else:
-        peer = request.client.host if request.client else None
-        ip = client_ip(request.headers.get("x-forwarded-for"), peer)
-        bucket = guest_bucket("voice:" + ip)
-    await run_in_threadpool(_enforce_rate_limits, bucket, voice_limits(bool(user)), _VOICE_LIMIT_MESSAGES)
+async def _authenticated_voice_user(authorization: str | None) -> tuple[dict[str, Any], str]:
+    # Voice is account-only: authenticate and resolve the owner before rate limiting.
+    user, token = await run_in_threadpool(_authenticated_user, authorization)
+    await run_in_threadpool(
+        _enforce_rate_limits, user_bucket("voice", str(user["id"])),
+        voice_limits(True), _VOICE_LIMIT_MESSAGES,
+    )
+    return user, token
 
 
 @app.post("/api/lesson/voice")
-async def create_lesson_voice(payload: LessonVoiceRequest, request: Request,
+async def create_lesson_voice(payload: LessonVoiceRequest,
                               authorization: str | None = Header(default=None)) -> dict[str, Any]:
     """Generate a narration track synchronously for backwards compatibility."""
     if not payload.text.strip():
         raise HTTPException(status_code=422, detail="পাঠের কথাগুলো খালি রাখা যাবে না।")
-    await _voice_request_bucket(request, authorization)
+    await _authenticated_voice_user(authorization)
     engine = _voice_engine()
     generated = await run_in_threadpool(engine.generate_voice_with_alignment, payload.text, payload.language)
     if not generated:
@@ -532,12 +534,13 @@ async def create_lesson_voice_job(payload: LessonVoiceRequest, request: Request,
     """Queue voice synthesis and return immediately, avoiding long HTTP timeouts."""
     if not payload.text.strip():
         raise HTTPException(status_code=422, detail="পাঠের কথাগুলো খালি রাখা যাবে না।")
-    await _voice_request_bucket(request, authorization)
+    user, _token = await _authenticated_voice_user(authorization)
     _prune_voice_jobs()
     job_id = str(uuid4())
     _sb_request(
         "/rest/v1/voice_generation_jobs",
-        "", method="POST", body={"id": job_id, "status": "queued"},
+        "", method="POST",
+        body={"id": job_id, "user_id": str(user["id"]), "status": "queued"},
         service=True, prefer="return=minimal",
     )
     background_tasks.add_task(_run_voice_job, job_id, payload.text, payload.language)
@@ -545,9 +548,13 @@ async def create_lesson_voice_job(payload: LessonVoiceRequest, request: Request,
 
 
 @app.get("/api/lesson/voice/jobs/{job_id}")
-async def get_lesson_voice_job(job_id: UUID) -> JSONResponse:
-    """Poll an unguessable voice-job ID until the audio track is ready."""
-    job = _get_voice_job(str(job_id))
+async def get_lesson_voice_job(
+    job_id: UUID,
+    authorization: str | None = Header(default=None),
+) -> JSONResponse:
+    """Poll a voice job only for its authenticated owner."""
+    user, _token = await _authenticated_voice_user(authorization)
+    job = _get_voice_job(str(job_id), str(user["id"]))
     if job is None:
         raise HTTPException(status_code=404, detail="অডিও প্রস্তুতির অনুরোধটি পাওয়া যায়নি। আবার চেষ্টা করো।")
     if job["status"] in {"queued", "processing"}:

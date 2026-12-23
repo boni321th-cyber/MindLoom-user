@@ -97,6 +97,8 @@ export default function Home() {
   const [speed, setSpeed] = useState(1);
   const [audioReady, setAudioReady] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
+  const [voiceUnavailable, setVoiceUnavailable] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState("");
   const [captionsEnabled, setCaptionsEnabled] = useState(true);
   const [alignmentNotice, setAlignmentNotice] = useState("");
   const [boardOptionsOpen, setBoardOptionsOpen] = useState(false);
@@ -162,6 +164,15 @@ export default function Home() {
 
   useEffect(() => {
     if (!narrationText || !steps.length) return;
+    if (!session?.access_token) {
+      setVoiceUnavailable(true);
+      setVoiceNotice("শিক্ষকের কণ্ঠ শুনতে সাইন ইন করো। লেখা ও বোর্ড ব্যবহার করা যাবে।");
+      setAudioReady(false); setAudioLoading(false); setPlaying(false); setPaused(false);
+      setRevealedSay(""); setRevealedBoardUnits([]);
+      return;
+    }
+    setVoiceUnavailable(false);
+    setVoiceNotice("");
     let cancelled = false;
     let audio: HTMLAudioElement | null = null;
     let objectUrl: string | null = null;
@@ -261,15 +272,19 @@ export default function Home() {
         setPlaying(false); setPaused(false);
       };
       audio.onerror = () => {
-        if (!cancelled) { setError("অডিও চালানো যায়নি। আবার চেষ্টা করো।"); setPlaying(false); setPaused(false); }
+        if (!cancelled) {
+          setVoiceUnavailable(true);
+          setVoiceNotice("অডিও চালানো যায়নি। লেখা ও বোর্ড ব্যবহার করা যাবে।");
+          setPlaying(false); setPaused(false); setAudioReady(false);
+        }
       };
       setAudioReady(true); setAudioLoading(false);
       setAlignmentNotice(data.alignment_complete ? "" : "কিছু শব্দের সময় পাওয়া যায়নি; পাওয়া সময়গুলো রেখে বাকিগুলো বাক্যভিত্তিকভাবে মেলানো হচ্ছে।");
     };
     prepare().catch((error) => {
       if (cancelled || error?.name === "AbortError") return;
-      setAudioLoading(false); setAudioReady(false);
-      setError(error instanceof Error ? error.message : "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি।");
+      setAudioLoading(false); setAudioReady(false); setVoiceUnavailable(true);
+      setVoiceNotice(error instanceof Error ? error.message : "শিক্ষকের কণ্ঠ প্রস্তুত করা যায়নি। লেখা ও বোর্ড ব্যবহার করা যাবে।");
     });
     return () => {
       cancelled = true; controller.abort();
@@ -323,7 +338,7 @@ export default function Home() {
     // Guest lessons are public and are not attached to a student profile.
     audioRef.current?.pause();
     setChatOpen(false);
-    setBusy(true); setError(""); setAlignmentNotice(""); setLesson(null); setStep(0); setPlaying(false); setPaused(false); setRevealedSay(""); setAudioReady(false); setAudioLoading(false);
+    setBusy(true); setError(""); setAlignmentNotice(""); setVoiceNotice(""); setVoiceUnavailable(false); setLesson(null); setStep(0); setPlaying(false); setPaused(false); setRevealedSay(""); setAudioReady(false); setAudioLoading(false);
     setQuiz([]); setFeedback(null);
     try {
       const token = session?.access_token;
@@ -442,8 +457,9 @@ export default function Home() {
       ? <div className="board-math" dangerouslySetInnerHTML={{ __html: katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false }) }} />
       : <pre>{formatBoardNotation(source)}</pre>;
     if (sequence.length) {
+      const boardUnits = voiceUnavailable ? sequence.map((unit) => unit.write) : visibleUnits;
       return <>
-        <div className="board-writing" aria-live="polite">{visibleUnits.length ? visibleUnits.map((unit, index) => <span key={index}>{formatBoardNotation(unit)} </span>) : <span className="board-writing-placeholder">শিক্ষকের ব্যাখ্যার সঙ্গে সঙ্গে লেখা এখানে আসবে…</span>}</div>
+        <div className="board-writing" aria-live="polite">{boardUnits.length ? boardUnits.map((unit, index) => <span key={index}>{formatBoardNotation(unit)} </span>) : <span className="board-writing-placeholder">শিক্ষকের ব্যাখ্যার সঙ্গে সঙ্গে লেখা এখানে আসবে…</span>}</div>
         {renderedSource}
       </>;
     }
@@ -591,6 +607,7 @@ export default function Home() {
             <div className="board-controls">
               {error && <p className="inline-error" role="alert">{error}</p>}
               {audioLoading && <span className="subtle" role="status">শিক্ষকের কণ্ঠ ও শব্দের সময় প্রস্তুত হচ্ছে…</span>}
+              {voiceNotice && <span className="subtle" role="status">{voiceNotice}</span>}
               {alignmentNotice && <span className="subtle" role="status">{alignmentNotice}</span>}
             </div>
             {quiz.length > 0 && <section className="quiz-panel">
