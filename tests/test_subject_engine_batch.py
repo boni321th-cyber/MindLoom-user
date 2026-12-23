@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from src.engines.astronomy_engine import AstronomyEngine
 from src.engines.bangla_engine import BanglaEngine
@@ -39,6 +40,41 @@ class SubjectEnginePolicyTests(unittest.TestCase):
                 self.assertTrue(result.get("subject") == subject)
                 self.assertNotEqual(result.get("status"), "global_ai_required")
         self.assertEqual(set(core.health()["instantiated_subjects"]), self.EXPECTED_SUBJECTS)
+
+    def test_all_twenty_five_engines_execute_both_source_retrieval_capabilities(self):
+        core = GlobalCore()
+        isolated_rag_result = {"matches": [], "status": "isolated_test_no_shared_store"}
+        with patch(
+            "src.engines.rag_knowledge_base.RAGKnowledgeBase.retrieve",
+            return_value=isolated_rag_result,
+        ):
+            for subject in core.subjects:
+                with self.subTest(subject=subject, capability="domain_query"):
+                    domain = core.route(
+                        subject, "domain_query",
+                        {"query": "temporary source retrieval contract"},
+                    )
+                    self.assertTrue(domain["ok"], domain)
+                    self.assertEqual(domain["status"], "executed")
+                    self.assertEqual(domain["result"]["status"], "no_approved_evidence")
+                    self.assertEqual(domain["result"]["approved_passage_count"], 0)
+                    self.assertEqual(
+                        domain["result"]["shared_rag_status"],
+                        "isolated_test_no_shared_store",
+                    )
+                with self.subTest(subject=subject, capability="knowledge_search"):
+                    search = core.route(
+                        subject, "knowledge_search",
+                        {"query": "temporary source retrieval contract"},
+                    )
+                    self.assertTrue(search["ok"], search)
+                    self.assertEqual(search["status"], "executed")
+                    self.assertEqual(search["result"]["status"], "no_approved_evidence")
+                    self.assertEqual(search["result"]["approved_passage_count"], 0)
+                    self.assertEqual(
+                        search["result"]["shared_rag_status"],
+                        "isolated_test_no_shared_store",
+                    )
 
     def test_new_twelve_subject_engines_are_registered_and_source_gated(self):
         new_subjects = {
