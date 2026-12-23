@@ -874,3 +874,106 @@ These sources provide implementation constraints and known failure modes. They d
 ---
 
 **Current conclusion:** MindLoom already has useful demand-driven declarations, a catalogue hash, shared and Subject Engine handlers, request rate limits and a persisted voice-job record. It does not yet have one enforceable capability runtime. The strongest next move is not to add a queue or worker library immediately; it is to repair the eager dependency boundary, freeze the canonical contract, centralize admission, and measure real workloads. Only then should each capability be assigned to inline, I/O, isolated-process or durable-job execution.
+
+
+---
+
+## 22. Additional production-path audit — API, voice and retrieval
+
+**Audit extension:** current branch `docs/mindloom-architecture-plan`; API and subsystem files re-read after the initial runtime draft. This is a bounded endpoint/subsystem trace, not yet a repository-wide proof that no alternate caller exists.
+
+### 22.1 Observed production request paths
+
+| Entry path | Observed call chain | Runtime implication |
+|---|---|---|
+| `POST /api/lesson` | `create_lesson` → `run_in_threadpool(_create_lesson)` → `QuestionRouter.understand` → `TaskPlanner.plan` → cached `ExecutionOrchestrator.execute` → shared `EngineRegistry.execute` and/or `GlobalCore.route` → `AIEngine.generate_lesson` → optional JWT-scoped persistence | Lesson orchestration and synchronous model/provider/database work occupy a general AnyIO worker thread. Capability handlers still use direct low-level registry/core calls from inside the orchestrator. |
+| `POST /api/lesson/voice` | endpoint → voice rate limit → cached `VoiceEngine.generate_voice_with_alignment` through `run_in_threadpool` → audio read/validation/base64 | Dedicated voice endpoint, but no separate voice concurrency limiter or worker admission is visible in this route. |
+| `POST /api/lesson/voice/jobs` | endpoint → voice rate limit → expired-job pruning → insert `queued` row → FastAPI `BackgroundTasks.add_task(_run_voice_job)` | The database row persists; execution is still tied to the accepting API process. No atomic worker claim or lease is shown. |
+| `GET /api/lesson/voice/jobs/{job_id}` | UUID lookup via service-role PostgREST; return queued/processing/failed/completed | UUID is effectively a bearer lookup capability; access/expiry/no-store controls need their own security review. |
+| `POST /api/assessment/generate` | Authenticated session read → rate limit → AI provider call via `run_in_threadpool` → privileged save | Assessment generation is a separate expensive AI path; it is not scheduled through the capability executor and does not currently consume the lesson execution budget. |
+| `POST /api/assessment/submit` | Authenticated question read → privileged grading RPC | This is a side-effect/transaction boundary, not a pure engine invocation; idempotency and atomic-claim requirements remain in document 03. |
+| `GET /api/health/libraries` and `GET /api/health` | Read-only dependency inventory/engine health | Health reporting must not eagerly import optional packages or execute expensive readiness probes. |
+
+The inspected API file has no other route that directly calls `GlobalCore.route`, `EngineRegistry.execute` or the Subject Engine handler. That does not close the repository-wide call-site audit: scripts, future routes, tests and non-API entry points still require scanning.
+
+### 22.2 Voice timeout is not worker termination
+
+The current `VoiceEngine` uses an inner daemon thread for Edge-TTS generation. It calls `thread.join(generation_timeout)`; if the thread is still alive, it marks a timeout and returns `None`. The worker thread can nevertheless continue executing until the provider/network operation returns. The same pattern exists in the simpler `generate_voice` path.
+
+The temporary-file cleanup flag reduces stale temporary files, but it does not stop the provider call or release the thread's CPU/network capacity. This is a second layer beyond AnyIO cancellation: even if the outer API task returns, the inner thread may still be running.
+
+**Required target correction:**
+- never describe this timeout as a hard execution stop;
+- use a provider-level timeout/cancellation API where it is genuinely supported;
+- otherwise place the call in a separately bounded, killable process/worker if hard termination is required;
+- enforce voice concurrency before starting the provider call;
+- track timed-out-but-still-running work until it actually exits;
+- prevent a late worker from publishing an audio result after the request/job has been cancelled or superseded.
+
+The Python/AnyIO documentation explicitly distinguishes cancelling the waiter from stopping the underlying running thread. Tests must assert actual worker termination or explicitly classify the operation as abandoned-but-running.
+
+### 22.3 Voice cache and memory growth
+
+The cached API singleton keeps a `VoiceEngine` instance for the process lifetime. That instance maintains:
+- a `_key_locks` dictionary keyed by a SHA-256 of narration identity; inspected code adds locks but does not show eviction;
+- per-key audio and JSON alignment files in the cache directory; no bounded cache eviction policy is shown in the inspected paths;
+- a Piper model object and lock;
+- mutable last-provider/error/model fields.
+
+The API result helper calls `audio_path.read_bytes()` and only then checks whether the byte array exceeds the 10 MiB response ceiling. That is a post-allocation check, not a bounded read. Base64 serialization further increases peak memory.
+
+**Required target correction:**
+- use a bounded streaming/stat-before-read check and reject oversized files before allocating the full payload;
+- bound cache bytes, entry count, age and lock-map cardinality;
+- use atomic cache writes and per-key coordination with a lifecycle policy;
+- separate per-request provider diagnostics from shared mutable singleton fields, so concurrent requests cannot misattribute provider/model/error state;
+- measure Piper model memory and voice-cache disk growth;
+- ensure cleanup/retention cannot delete a file while another request is reading it.
+
+These are resource-management findings; the existing voice quality/failure tests do not establish bounded cache growth or concurrent request isolation.
+
+### 22.4 Runtime model download on first voice use
+
+The inspected Piper setup path downloads a model and JSON config from Hugging Face when the assets are absent. Each download has a 60-second request timeout and a 200 MiB size ceiling. This is not a package installation, but it is still a large model/data download initiated from the runtime path.
+
+This conflicts with the target rule that large model/data artifacts should be provisioned, version-pinned, checksum-verified and licence-reviewed before production execution. The source shows a download size cap but the inspected path does not establish a signed/checksummed artifact manifest, immutable model revision, provisioning approval or shared cache strategy.
+
+**Required target correction:** model acquisition must become a controlled provisioning step or a separately approved lazy artifact-fetch workflow with pinned revision, checksum/signature verification, licence record, atomic install, disk budget and concurrency lock. No learner prompt should cause arbitrary model download.
+
+### 22.5 RAG SQLite concurrency and deployment scope
+
+The current `RAGKnowledgeBase` defaults to `data/knowledge/mindloom_rag.sqlite3`, uses SQLite WAL, and configures a 30-second connection/busy timeout. A new `RAGKnowledgeBase()` is constructed from the Subject Engine retrieval path. Each object creates its own Python `RLock`; separate instances and separate processes do not share that lock.
+
+The fallback retrieval path can scan up to 5,000 chunks and score them in Python when FTS retrieval is unavailable or returns no matches. This path needs a measured query-size × corpus-size profile and a bounded CPU/memory budget. The 30-second SQLite busy timeout may hold a blocking thread while waiting for a writer.
+
+**Deployment implication:** a SQLite file under the service filesystem is not automatically a cross-instance shared knowledge store. The inspected Render blueprint does not declare a persistent disk or a shared filesystem. Unless the deployment provides and verifies one, different API instances may have different local RAG files, and deploy/restart persistence is not established.
+
+**Required target correction:**
+- decide explicitly whether SQLite is a single-instance/local cache or the authoritative knowledge store;
+- if multi-instance/shared durability is required, use a managed shared database/object store or a verified shared-volume topology rather than assuming a local path is global;
+- cap document/chunk count, chunk bytes, fallback scan count and retrieval CPU;
+- bound SQLite lock wait below the parent request deadline;
+- instrument busy/locked errors, WAL growth and query latency;
+- do not hold a database transaction while performing retrieval ranking or model calls;
+- preserve review state, document hash and subject scope when moving storage.
+
+### 22.6 Current tests and what they do not establish
+
+| Test file | Current meaningful coverage | Missing runtime evidence |
+|---|---|---|
+| `tests/test_voice_engine_reliability.py` | Provider fallback, cache key and word-alignment behavior | No demonstrated assertion that a timed-out inner thread is actually terminated; no cache eviction/memory-growth test found |
+| `tests/test_voice_job_api.py` | Mocked job row transitions and HTTP polling responses | No real process restart, two-worker duplicate claim, lease expiry, fencing or stale-worker commit test |
+| `tests/test_lesson_voice_failure_isolation.py` | Voice failure does not destroy the lesson response | Does not prove provider work stops or concurrency is bounded |
+| `tests/test_rag_knowledge_base.py` | Ingestion, review, subject scope, duplicate upload, size/query checks | No multi-process writer contention, 30-second busy-timeout behavior, cross-instance persistence or 5,000-row fallback load test |
+| `tests/test_knowledge_retriever.py` | Local-note retrieval and path safety | Does not validate the SQLite RAG runtime or production shared-store topology |
+
+### 22.7 Updated priority from this audit
+
+The most urgent runtime sequence is now:
+1. Fix Mathematics metadata import so optional SymPy is not imported during manifest discovery.
+2. Make voice timeout truthful and bounded; cap audio read, cache bytes, lock map and provider concurrency.
+3. Decide/prove RAG storage topology and cap SQLite lock wait/fallback scan cost.
+4. Complete the API/script/test call-site inventory and centralize capability invocation.
+5. Only then select the first isolated process worker and durable queue use case from measured evidence.
+
+No code, tests, dependencies, database or deployment were changed by this addendum.
