@@ -188,17 +188,17 @@ The architecture work must define common contracts and domain-specific extension
 |---:|---|---|---|---|
 | 0 | Architecture baseline and documentation governance | What is canonical? How are decisions, status and evidence recorded? | This master plan and decision log | Scope, structure and sequence accepted |
 | 1 | Architecture Contract Finalization | What are each component's responsibilities, inputs/outputs, state, permissions, invariants and failure boundaries? | `01-architecture-contracts.md` | Contracts are internally consistent and reconciled with code/docs |
-| 2 | Global Core Execution Architecture | How do intent, planning, routing, policy checks, execution, verification, recovery and response fit together? | `02-global-core-execution.md` | End-to-end sequence and failure paths are explicit |
+| 2 | Global Core Execution Architecture | How do intent, planning, routing, policy checks, execution, verification, recovery and response fit together? | `02-global-core-execution-architecture.md`, with focused contracts/reviews in `03-policy-runtime-claim-release-review.md`, `04-runtime-execution-contract.md` and `05-claim-verification-and-lesson-release-contract.md` | Lifecycle, authorization/runtime boundaries, claim verification and lesson release are explicitly specified; source and implementation gaps remain visible |
 | 3 | Subject Engine Integration Architecture | How do 25 engines publish capabilities, share tools, compose cross-subject work and avoid duplication? | `03-subject-engine-integration.md` | Registry, manifest, adapter and composition contracts are unambiguous |
 | 4 | Demand-driven Capability Runtime | How are dependencies selected, lazily loaded, isolated, budgeted, cancelled and safely retried? | `04-capability-runtime.md` | Runtime policy and resource controls are testable |
-| 5 | Domain Verification and Evidence | Which oracle/source/expert/property is appropriate for each capability and risk? | `05-domain-verification.md` | Readiness levels and evidence policy are enforceable |
-| 6 | Autonomous Intelligence | How are new topics discovered, capability plans proposed, uncertainty detected and improvements controlled? | `06-autonomous-intelligence.md` | Autonomy boundaries, approvals and recovery are explicit |
-| 7 | Learner Intelligence and Pedagogy | How are mastery, retention, uncertainty, misconceptions, scaffolding and learner agency represented? | `07-learner-intelligence-and-pedagogy.md` | Learner model and teaching policy are evidence-based and privacy-safe |
-| 8 | Teaching Delivery and Multimodal Synchronization | How do board operations, narration, word/phrase timing, captions, interaction and accessibility stay coherent? | `08-teaching-delivery.md` | Delivery contract handles timing, fallback and degraded modes |
-| 9 | Governance, Security and Privacy | Who can do what, under which identity, consent, data policy and audit trail? | `09-governance-security-privacy.md` | Privilege boundaries and data lifecycle are explicit |
-| 10 | Evaluation, Observability and Release | How are capability correctness, learning outcomes, system reliability and release readiness measured? | `10-evaluation-observability-release.md` | Evidence gates, telemetry and human release authorization are defined |
-| 11 | Deployment and Scaling Constraints | How does the modular architecture fit free-tier/low-cost hosting, workers, database limits and load growth? | `11-deployment-and-scaling.md` | Deployment topology is evidence-based and cost-aware |
-| 12 | Architecture Decision Records and Traceability | Which decisions were made, alternatives rejected, and code/tests linked to each contract? | `decisions/README.md` and individual ADRs | Every material decision has rationale and traceability |
+| 5 | Capability-Level Domain Verification Coverage | Which independent oracle/source/expert/property is appropriate for each implemented capability, and what is its measured verification readiness? | `06-capability-verification-coverage.md` | Capability-by-capability evidence, oracle independence, scope limitations and readiness are proven; subject-level strategy alone is insufficient |
+| 6 | Autonomous Intelligence | How are new topics discovered, capability plans proposed, uncertainty detected and improvements controlled? | `07-autonomous-intelligence.md` | Autonomy boundaries, approvals and recovery are explicit |
+| 7 | Learner Intelligence and Pedagogy | How are mastery, retention, uncertainty, misconceptions, scaffolding and learner agency represented? | `08-learner-intelligence-and-pedagogy.md` | Learner model and teaching policy are evidence-based and privacy-safe |
+| 8 | Teaching Delivery and Multimodal Synchronization | How do board operations, narration, word/phrase timing, captions, interaction and accessibility stay coherent? | `09-teaching-delivery.md` | Delivery contract handles timing, fallback and degraded modes |
+| 9 | Governance, Security and Privacy | Who can do what, under which identity, consent, data policy and audit trail? | `10-governance-security-privacy.md` | Privilege boundaries and data lifecycle are explicit |
+| 10 | Evaluation, Observability and Release | How are capability correctness, learning outcomes, system reliability and release readiness measured? | `11-evaluation-observability-release.md` | Evidence gates, telemetry and human release authorization are defined |
+| 11 | Deployment and Scaling Constraints | How does the modular architecture fit free-tier/low-cost hosting, workers, database limits and load growth? | `12-deployment-and-scaling.md` | Deployment topology is evidence-based and cost-aware |
+| 12 | Architecture Decision Records and Traceability | Which decisions were made, alternatives rejected, and code/tests linked to each contract? | `13-decisions/README.md` and individual ADRs | Every material decision has rationale and traceability |
 
 The exact order may be adjusted only when a documented dependency or safety issue requires it. Do not skip ahead and author all documents in one batch.
 
@@ -340,8 +340,21 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Open items:** owner review of contract baseline and decision candidates; Batch 2 must refresh code evidence before execution-flow design.
 
+### Batch 2 — Global Core Execution Architecture
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Documents:** `architecture/02-global-core-execution-architecture.md`, `architecture/03-policy-runtime-claim-release-review.md`, `architecture/04-runtime-execution-contract.md`, and `architecture/05-claim-verification-and-lesson-release-contract.md`.
+- **Scope covered:** source-grounded lifecycle, authorization boundaries, runtime admission/execution contract, claim-level evidence and oracle strategy, conflict handling, risk-tiered lesson release, and current presentation-path observations.
+- **Source audit:** the claim auditor is a lexical evidence candidate mechanism, not a truth verifier; the inspected `/api/lesson` path has no claim-level release gate; the frontend has synchronized spoken and written surfaces that must be audited together.
+- **Open evidence:** live database/RLS state, repository-wide privileged-call audit, complete renderer/surface inventory, source policies for every claim family, capability-by-capability oracle readiness, and independent review.
+- **Application code changes:** none.
+- **Tests run:** none; documentation-only batch.
+- **Merge/deployment:** not performed.
+- **Implementation claims:** none. No claim is made that all 25 Subjects or their capabilities are verified.
+
 ## 15. Change log
 
 | Version | Change |
 |---|---|
 | 1.0 | Established the canonical architecture documentation workspace, six-component/four-cross-cutting baseline, sequential work programme, evidence vocabulary and batch gates. |
+| 1.1 | Reconciled the Global Core batch documents and separated claim-level lesson release design from future capability-by-capability verification coverage. |
