@@ -10,11 +10,11 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batch 2 Global Core Execution and Claim Verification & Lesson Release IN_RESEARCH / DRAFT; Batch 3 Subject Engine Integration IN_RESEARCH / DRAFT; Batch 4 Capability Runtime IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batch 2 Global Core Execution and Claim Verification & Lesson Release IN_RESEARCH / DRAFT; Batch 3 Subject Engine Integration IN_RESEARCH / DRAFT; Batch 4 Capability Runtime IN_RESEARCH / DRAFT; Batch 5 Capability Dependency & Readiness IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
-- Batch 4 reconciles the runtime contract, adaptive-runtime research and canonical capability migration plan. A deeper API/voice/RAG audit additionally found inner voice threads that may outlive timeout, unbounded voice key-lock/cache growth in inspected paths, request-time Piper model downloads, post-allocation audio size checks, and local SQLite RAG locking/fallback-scan/cross-instance risks. An expanded scan of all 64 Python files under `src/`, the API module and the admin utility found no general process/thread executor or worker manager; complete capability-to-dependency caller mapping, actual platform limits, resource benchmarks and independent review remain open.
+- Batch 4 reconciles the runtime contract, adaptive-runtime research and canonical capability migration plan. A deeper API/voice/RAG audit additionally found inner voice threads that may outlive timeout, unbounded voice key-lock/cache growth in inspected paths, request-time Piper model downloads, post-allocation audio size checks, and local SQLite RAG locking/fallback-scan/cross-instance risks. An expanded scan of all 64 Python files under `src/`, the API module and the admin utility found no general process/thread executor or worker manager. Batch 5 inventories 58 domain capability IDs, 50 inherited retrieval declarations and three shared callables; actual package-to-adapter coverage, Chemistry native adapter evidence, complete oracle/resource matrix, platform limits, benchmarks and independent review remain open.
 - No architecture component is declared production-final by this plan.
 - Existing documents under `docs/` remain historical/current evidence until individually reviewed and reconciled. This directory does not silently supersede them.
 
@@ -28,7 +28,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 6. [05 — Claim Verification & Lesson Release Contract](05-claim-verification-and-lesson-release-contract.md) — final-artifact claim extraction, evidence/provenance, independent oracle policy, 25-Subject verification strategy, conflict handling, risk tiers and deterministic lesson release.
 7. [06 — Subject Engine Integration Architecture](06-subject-engine-integration.md) — canonical 25-engine inventory, namespaced capability contracts, manifests, lifecycle states, lazy dependencies, shared tools and cross-subject composition.
 8. [07 — Capability Runtime Architecture](07-capability-runtime-architecture.md) — dependency graph, execution classes, resource budgets, concurrency, admission, process isolation, durable jobs, cache invalidation and recovery.
-9. Future documents will be added one at a time; no batch is marked approved without review.
+9. [08 — Capability Dependency & Readiness Matrix](08-capability-dependency-and-readiness-matrix.md) — 58 domain capability IDs, actual dependency edges, optional package inventory, test evidence and readiness gaps.
+10. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
