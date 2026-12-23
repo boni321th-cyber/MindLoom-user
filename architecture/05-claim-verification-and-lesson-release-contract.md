@@ -63,7 +63,24 @@ The current Next.js lesson page expects `lesson.steps`; each step may contain sp
 
 The shared `lesson_pipeline.py` prepares step narration/audio and handwriting payloads; it validates presence/type of `say` and `text`, not truth. Word/audio alignment only associates time ranges with text and cannot certify the text. This makes script/board/audio consistency a separate release concern.
 
-### 1.3 Existing components: preserve, clarify, do not duplicate
+### 1.3 Downstream API consumer audit
+
+The inspected `api/index.py` exposes one lesson-generation route (`POST /api/lesson`) and separate narration/assessment routes. This matters because lesson verification cannot stop at the initial generation response.
+
+| Route | Current behavior in inspected source | Claim-release implication |
+|---|---|---|
+| `POST /api/lesson` | Generates lesson steps, returns the lesson and persists `lesson_content` for authenticated users after the minimum-step check. | Primary missing claim-level release gate. |
+| `POST /api/lesson/voice` | Accepts caller-provided text and returns generated audio/alignment. | Generic text-to-speech is not factual verification. If invoked for a lesson, its text must be bound to the released artifact/script revision. |
+| `POST /api/lesson/voice/jobs` | Accepts caller-provided text, creates a voice job and starts background synthesis. | Same script-binding rule; asynchronous completion must not outlive or bypass artifact invalidation. |
+| `GET /api/lesson/voice/jobs/{job_id}` | Retrieves voice-job status/result by job ID. | Audio delivered for a lesson must be checked against the artifact/script hash; generic voice-job retrieval is not a lesson release decision. |
+| `POST /api/assessment/generate` | Loads a user's saved `lesson_content`, checks that it has steps, then asks an AI model to generate five questions based only on that lesson JSON. It can reuse existing unexpired questions before generating new ones. | A downstream consumer can derive quizzes from a lesson without checking any claim-release state or artifact version. Quiz content must inherit the source lesson's release restrictions and be invalidated when the lesson changes. |
+| `GET /api/progress`, `PATCH /api/sessions/{session_id}/complete`, `POST /api/assessment/submit` | Read progress, complete sessions or submit assessment responses. | These are not lesson-generation routes, but saved content/status references and assessment results must remain bound to the correct lesson revision. |
+
+The assessment route is especially important: it treats the saved lesson JSON as the source of truth for question generation, but the inspected session query has no release-state/version field and the route checks only that `lesson_content.steps` exists. Therefore the target architecture must not permit an unverified or blocked lesson to silently become a “validated” quiz. At minimum, an assessment must carry the source artifact ID/version and its release state; blocked source content must not be used, and questions should be regenerated or invalidated when the underlying lesson revision changes. Whether partially verified lessons may produce quizzes is a policy decision that must be explicit and risk-aware.
+
+The voice endpoints are generic TTS interfaces, not alternate lesson generators. They may remain useful for arbitrary user-provided text, but the lesson player must submit only the exact released narration script (or an explicitly permitted unverified script) and preserve its release label. A voice job's successful synthesis or accurate word timing proves audio generation/alignment, not factual correctness.
+
+### 1.4 Existing components: preserve, clarify, do not duplicate
 
 | Existing component | Target responsibility |
 |---|---|
@@ -685,14 +702,15 @@ These references inform the contract; they are not claims that MindLoom is certi
 4. Define whether evidence snapshots are stored, content-addressed, or fetched on demand; decide retention and copyright-safe excerpt limits.
 5. Design the final-artifact extraction adapter without duplicating the auditor's responsibility; determine whether the existing extractor needs extension or a separate generic artifact parser.
 6. Reconcile current `ClaimEvidenceAuditor` and `EvidenceVerifier` responsibilities to avoid duplicated integrity/overlap work.
-7. Inspect every call site and API route for saved lesson replay, cache, assessment, voice and alternative lesson paths; confirm no bypass.
+7. Inspect every call site and API route for saved lesson replay, cache, assessment, voice and alternative lesson paths; confirm no bypass. The current assessment-generation route reads saved lesson JSON without a release-state check, and voice routes accept caller-provided text; both require explicit artifact/version binding for lesson-derived content.
 8. Decide the minimum independent oracle coverage per capability using the Capability Manifest; current coverage is not proven for all 25 Subjects.
-9. Define risk policy owners and expert-review requirements for R3/R4.
-10. Define artifact/version schema and persistence under the existing guest/authenticated access rules.
-11. Establish representative human-labelled claim datasets in Bangla and English; no accuracy claims until independently evaluated.
-12. Define revalidation intervals for time-sensitive facts, standards, laws, medical guidance, constants and dynamic datasets.
-13. Decide how learner-facing citations and uncertainty labels appear in the teaching board without degrading the calm step-by-step pedagogy.
-14. Establish operational thresholds from measured runtime/cost data; do not invent latency or confidence thresholds in this draft.
+9. Decide whether quizzes may be generated from partially verified lessons, and define how assessment questions are invalidated/rebuilt when the source lesson version or release state changes.
+10. Define risk policy owners and expert-review requirements for R3/R4.
+11. Define artifact/version schema and persistence under the existing guest/authenticated access rules.
+12. Establish representative human-labelled claim datasets in Bangla and English; no accuracy claims until independently evaluated.
+13. Define revalidation intervals for time-sensitive facts, standards, laws, medical guidance, constants and dynamic datasets.
+14. Decide how learner-facing citations and uncertainty labels appear in the teaching board without degrading the calm step-by-step pedagogy.
+15. Establish operational thresholds from measured runtime/cost data; do not invent latency or confidence thresholds in this draft.
 
 ## 18. Adversarial design review: remaining weaknesses and mitigations
 
