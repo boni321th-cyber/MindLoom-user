@@ -109,4 +109,7 @@ if __name__ == "__main__":
     failures = validate_inventory(inventory)
     inventory["validation"] = {"ok": not failures, "failures": failures}
     print(json.dumps(inventory, ensure_ascii=False, indent=2, sort_keys=True))
+    if failures:
+        print("ENGINE_DEPENDENCY_AUDIT_FAILURES=" + ",".join(failures), file=sys.stderr)
+        print("ENGINE_DEPENDENCY_AUDIT_SUBJECT_ERRORS=" + json.dumps(inventory["errors"], sort_keys=True), file=sys.stderr)
     raise SystemExit(1 if failures else 0)
