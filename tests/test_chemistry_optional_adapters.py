@@ -15,6 +15,14 @@ class ChemistryOptionalAdapterTests(unittest.TestCase):
             "products": ["H2O"],
         })
         result = response["result"]
+        if importlib.util.find_spec("chempy") is None:
+            if importlib.util.find_spec("sympy") is None:
+                self.assertFalse(response["ok"])
+                self.assertEqual(result["error"], "reaction_balance_failed")
+            else:
+                self.assertTrue(response["ok"], response)
+                self.assertIn("SymPy", result["tool"])
+            return
         self.assertTrue(response["ok"], response)
         self.assertEqual(result["tool"], "ChemPy")
         self.assertEqual(result["reactants"], {"H2": 2, "O2": 1})
