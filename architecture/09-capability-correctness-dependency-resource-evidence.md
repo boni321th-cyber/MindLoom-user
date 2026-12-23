@@ -399,7 +399,7 @@ A capability that lacks one of these mandatory items remains `NOT_PRODUCTION_REA
 
 ---
 
-## 11. Additional handler-level source findings (follow-up pass)
+## 10. Additional handler-level source findings (follow-up pass)
 
 The following facts were confirmed by reading the handler implementations, not inferred from the capability names.
 
@@ -446,7 +446,7 @@ The English text-profile handler is a concrete example of why package readiness 
 
 **Required design correction (not implemented):** the handler should resolve only pre-approved, pre-provisioned model IDs from a controlled model registry; model load should occur through a bounded lazy cache/worker lifecycle; model identity/version and readiness must be part of the dependency receipt; and output entity count/bytes must be capped. No model download or arbitrary model path resolution should occur on a public request path.
 
-## 12. Twenty optional dependency groups — integration classification
+## 11. Twenty optional dependency groups — integration classification
 
 The optional requirement files and `library_readiness.py` define 20 named groups. The group name, requirements file and intended worker label are declarations. They do not establish a deployed worker, an active adapter, or package readiness. The following classification is about the inspected current capability/runtime source paths; it is not a claim that a package is unused everywhere in the repository.
 
@@ -483,7 +483,7 @@ Consequences:
 - Do not install all 20 groups into the API process. Keep the base API lean and install a group only in a real, measured, owned execution boundary.
 - Every group promoted from inventory-only must have a named handler, package lock, import/health check, test suite, licence/asset review, resource profile and deployment target.
 
-## 13. Audit limitations and next source pass
+## 12. Audit limitations and next source pass
 
 This document is a source-level evidence plan and targeted test-reference audit. It does not claim:
 - that the tests were executed in this session;
