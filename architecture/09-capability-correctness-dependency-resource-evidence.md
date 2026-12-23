@@ -446,7 +446,44 @@ The English text-profile handler is a concrete example of why package readiness 
 
 **Required design correction (not implemented):** the handler should resolve only pre-approved, pre-provisioned model IDs from a controlled model registry; model load should occur through a bounded lazy cache/worker lifecycle; model identity/version and readiness must be part of the dependency receipt; and output entity count/bytes must be capped. No model download or arbitrary model path resolution should occur on a public request path.
 
-## 12. Audit limitations and next source pass
+## 13. Twenty optional dependency groups — integration classification
+
+The optional requirement files and `library_readiness.py` define 20 named groups. The group name, requirements file and intended worker label are declarations. They do not establish a deployed worker, an active adapter, or package readiness. The following classification is about the inspected current capability/runtime source paths; it is not a claim that a package is unused everywhere in the repository.
+
+| Optional group | Declared packages (summary) | Current capability/runtime integration evidence | Classification |
+|---|---|---|---|
+| `science-core` | SymPy, NumPy, SciPy, Pint, Pymunk, Z3 | SymPy in symbolic/reaction paths; NumPy/SymPy graph path; SciPy one-sample t-test. Pint/Pymunk/Z3 adapter edges not established in current 58 handlers | PARTIAL |
+| `chemistry` | ChemPy, Cantera, RDKit | Three explicit Chemistry adapters; native target-image readiness and dedicated RDKit/Cantera tests remain open | ADAPTERS_EXIST / TARGET_NOT_VERIFIED |
+| `biology` | Biopython, scikit-bio, Biotite | Current DNA capability uses standard-library string/Counter operations; no adapter edge established | INVENTORY_ONLY_FOR_CURRENT_CAPABILITIES |
+| `data-analytics` | pandas, statsmodels, scikit-learn, NetworkX, Pingouin | Most current statistics/social/business capabilities use standard library; SciPy edge exists for one-sample t-test; remaining package edges not established | PARTIAL |
+| `language-nlp` | spaCy, NLTK, RapidFuzz, LanguageTool | English text profile has optional spaCy model loading; Bangla profile uses regex/Unicode block; other package adapters not established. Model load is request-triggered in current handler | PARTIAL / MODEL_POLICY_GAP |
+| `documents-ocr` | pypdf, python-docx, python-pptx, openpyxl, Pillow, pytesseract | Document ingestion/OCR is outside the 58 domain capability handlers; a complete repository-wide adapter/call-site map is not established by this matrix | REPOSITORY_PATH_AUDIT_REQUIRED |
+| `visualization` | Matplotlib, Plotly, Altair, Seaborn, Schemdraw | Shared graph capability imports NumPy/SymPy; current backend capability edge to the full plotting package set is not established | PARTIAL |
+| `audio-worker` | Edge-TTS, faster-whisper, SoundFile, Librosa | Voice subsystem exists separately from the 58 domain capability set; exact optional-group-to-worker deployment mapping and model/audio dependency readiness remain open | SEPARATE_SUBSYSTEM / DEPLOYMENT_UNVERIFIED |
+| `astronomy` | Astropy, Skyfield | Current Kepler period handler uses standard-library math and constants; no Astropy/Skyfield adapter edge established | INVENTORY_ONLY_FOR_CURRENT_CAPABILITIES |
+| `music` | music21, pretty_midi | Current MIDI pitch/frequency handler uses standard-library math; no music21/pretty_midi adapter edge established | INVENTORY_ONLY_FOR_CURRENT_CAPABILITIES |
+| `embedding-worker` | sentence-transformers, Qdrant client, rank-bm25 | Current inspected retrieval uses reviewed passages and local SQLite/lexical fallback; no confirmed deployed embedding worker or Qdrant adapter | INVENTORY_ONLY / WORKER_NOT_ESTABLISHED |
+| `engineering` | PySpice, PyBullet | Current Engineering handlers are bounded formulas in shared helper; no PySpice/PyBullet adapter edge established | INVENTORY_ONLY_FOR_CURRENT_CAPABILITIES |
+| `geospatial` | GeoPandas, Shapely, Rasterio, Cartopy, xarray | Current Geography distance/area handlers use standard-library math; no GIS adapter edge established | INVENTORY_ONLY_FOR_CURRENT_CAPABILITIES |
+| `computer-vision` | OpenCV, scikit-image, EasyOCR | No adapter edge established in the 58 capability handlers; worker image/native dependencies need separate proof | INVENTORY_ONLY / WORKER_NOT_ESTABLISHED |
+| `accessible-content` | markdown-it-py, Bleach, BeautifulSoup | No confirmed capability adapter edge in the 58 handlers; renderer/API use and sanitization call sites require separate security review | REPOSITORY_PATH_AUDIT_REQUIRED |
+| `learning-science` | pyBKT, River | Learner analytics exists, but no pyBKT/River adapter edge or worker deployment was established in this capability audit | INVENTORY_ONLY / WORKER_NOT_ESTABLISHED |
+| `multimodal-models` | Transformers, Datasets, Evaluate, Accelerate, timm, Safetensors, HF Hub | Current provider-driven AI path is not proof of a local model worker; no integrated local-model adapter/worker was established | INVENTORY_ONLY / WORKER_NOT_ESTABLISHED |
+| `animation-rendering` | Manim, CairoSVG, svgwrite | Browser animation contracts exist, but no server-side Manim animation worker is established by the inspected runtime tree | INVENTORY_ONLY / WORKER_NOT_ESTABLISHED |
+| `notebook-sandbox` | JupyterLab, ipykernel, nbformat, jupyter-client | Python static analysis parses source without executing it; no isolated notebook execution service was established | INVENTORY_ONLY / SANDBOX_NOT_ESTABLISHED |
+| `readability-accessibility` | textstat, regex, python-bidi, Unidecode | Current language handlers use standard-library regex; no adapter edge to these packages was established in the 58 capability paths | INVENTORY_ONLY_FOR_CURRENT_CAPABILITIES |
+
+### 13.1 Deployment interpretation
+
+The previous source scan found no general worker manager/service declaration in the inspected application tree; the Render blueprint declares the API web service, not all worker locations named in the optional-library inventory. This is a repository configuration observation, not a live account/deployment inspection.
+
+Consequences:
+- Do not describe `python_worker`, `audio_worker`, `retrieval_worker`, `engineering_worker`, `geospatial_worker`, `vision_worker`, `isolated_model_worker`, `animation_worker` or `isolated_ephemeral_sandbox` as deployed services until deployment evidence identifies them.
+- A requirements file with worker-only comments is a packaging plan, not proof of a running worker.
+- Do not install all 20 groups into the API process. Keep the base API lean and install a group only in a real, measured, owned execution boundary.
+- Every group promoted from inventory-only must have a named handler, package lock, import/health check, test suite, licence/asset review, resource profile and deployment target.
+
+## 14. Audit limitations and next source pass
 
 This document is a source-level evidence plan and targeted test-reference audit. It does not claim:
 - that the tests were executed in this session;
