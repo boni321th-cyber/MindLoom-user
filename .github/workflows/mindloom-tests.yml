@@ -48,6 +48,109 @@ jobs:
       - name: Run standard-library unit tests
         run: python -m unittest discover -s tests -v
 
+  migration-validation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PostgreSQL test driver
+        run: python -m pip install "psycopg[binary]"
+      - name: Validate voice ownership migration on disposable PostgreSQL
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os
+          import psycopg
+
+          migration = Path("supabase/migrations/20261223100000_mindloom_voice_job_ownership.sql").read_text()
+          dsn = " ".join(f"{key.lower()}={value}" for key, value in {
+              "host": os.environ["PGHOST"], "port": os.environ["PGPORT"],
+              "user": os.environ["PGUSER"], "password": os.environ["PGPASSWORD"],
+              "dbname": os.environ["PGDATABASE"],
+          }.items())
+          with psycopg.connect(dsn) as connection:
+              with connection.cursor() as cursor:
+                  cursor.execute("create schema auth")
+                  cursor.execute("create table auth.users (id uuid primary key)")
+                  cursor.execute("""
+                      create table public.voice_generation_jobs (
+                          id uuid primary key,
+                          status text not null check (status in ('queued','processing','completed','failed')),
+                          result jsonb,
+                          error jsonb,
+                          created_at timestamptz not null default now(),
+                          expires_at timestamptz not null default (now() + interval '10 minutes')
+                      )
+                  """)
+                  cursor.execute(
+                      "insert into public.voice_generation_jobs (id, status) "
+                      "values ('00000000-0000-0000-0000-000000000001', 'completed')"
+                  )
+                  cursor.execute(migration)
+                  cursor.execute(
+                      "select user_id from public.voice_generation_jobs "
+                      "where id='00000000-0000-0000-0000-000000000001'"
+                  )
+                  assert cursor.fetchone()[0] is None, "legacy job must remain ownerless"
+                  cursor.execute(
+                      "select indexdef from pg_indexes where schemaname='public' "
+                      "and indexname='voice_generation_jobs_owner_expiry_idx'"
+                  )
+                  assert cursor.fetchone(), "owner/expiry index was not created"
+                  cursor.execute(
+                      "select confdeltype from pg_constraint "
+                      "where conrelid='public.voice_generation_jobs'::regclass "
+                      "and contype='f' and confrelid='auth.users'::regclass"
+                  )
+                  assert cursor.fetchone()[0] == "c", "owner FK must cascade on user deletion"
+                  cursor.execute(
+                      "insert into auth.users (id) values ('11111111-1111-4111-8111-111111111111')"
+                  )
+                  cursor.execute(
+                      "insert into public.voice_generation_jobs (id, status, user_id) "
+                      "values ('00000000-0000-0000-0000-000000000002', 'queued', "
+                      "'11111111-1111-4111-8111-111111111111')"
+                  )
+                  with connection.transaction():
+                      try:
+                          cursor.execute(
+                              "insert into public.voice_generation_jobs (id, status, user_id) "
+                              "values ('00000000-0000-0000-0000-000000000003', 'queued', "
+                              "'22222222-2222-4222-8222-222222222222')"
+                          )
+                      except psycopg.errors.ForeignKeyViolation:
+                          pass
+                      else:
+                          raise AssertionError("unknown owner UUID unexpectedly passed FK")
+                  cursor.execute("delete from auth.users where id='11111111-1111-4111-8111-111111111111'")
+                  cursor.execute(
+                      "select count(*) from public.voice_generation_jobs "
+                      "where id='00000000-0000-0000-0000-000000000002'"
+                  )
+                  assert cursor.fetchone()[0] == 0, "user deletion must cascade to owned voice jobs"
+          print("Voice ownership migration: SQL, nullable legacy rows, FK, index and cascade OK")
+          PY
+
   topic-benchmark:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
