@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.4  
+**Plan version:** 6.5  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 107 — Voice-to-Board Word Synchronization Contract Audit
+### Batch 108 — Accessible Live Regions & Bilingual Voice Audit
+
+- **Status:** IN_RESEARCH / DRAFT; no screen-reader or browser accessibility test run.
+- **Document:** [111 — Accessible Live Regions & Bilingual Voice Audit](111-accessible-live-regions-bilingual-voice-audit-batch108.md).
+- **Findings:** full chalkboard, board-writing and visual captions use polite live regions during progressive updates; possible repeated announcements. Board menu uses menu/menuitem roles without verified arrow-key behavior. Mixed Bangla-English narration is routed as one Bengali voice if any Bengali character exists.
+- **Recommendation:** visual animation aria-live off; one concise announcement channel; proper disclosure/menu keyboard pattern; language spans and bilingual routing; reduced-motion complete-fragment mode; semantic accessible math.
+- **Implementation:** none. No code/tests/dependencies/audio/database/merge/deployment changed.
+
+## Batch 107 — Voice-to-Board Word Synchronization Contract Audit
 
 - **Status:** IN_RESEARCH / DRAFT; frontend source/test audit only.
 - **Document:** [110 — Voice-to-Board Word Synchronization Contract Audit](110-voice-to-board-word-synchronization-contract-audit-batch107.md).
