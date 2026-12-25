@@ -1021,3 +1021,13 @@ A document may carry more than one status for different claims, but never collap
 - **Request scope:** redacted author/translator/illustrator/publisher rights clauses, registration/assignment records, digital rights policy and authorised licensor; not full textbook content.
 - **Status:** no RTI request, email or communication sent; no records received.
 - **Implementation:** documentation only; no code/tests/dependencies/database/merge/deployment changed.
+
+### Batch 97 — Copyright-Safe Independent Curriculum Authoring & Clean-Room Lesson Pipeline
+
+- **Status:** IN_RESEARCH / DRAFT; international principles and Bangladesh-law cross-check complete; legal review required.
+- **Document:** [100 — Copyright-Safe Independent Curriculum Authoring](100-copyright-safe-independent-curriculum-authoring-clean-room-pipeline.md).
+- **Finding:** TRIPS Article 9(2) distinguishes expression from ideas/methods/mathematical concepts; Article 10(2) separately protects original selection/arrangement of compilations.
+- **Architecture:** separate source locator, factual claim, and original lesson artifact; use authorised source review, minimal fact extraction, expression quarantine, independent authoring, oracle verification and rights review.
+- **Critical caveat:** original final lessons do not automatically legalise unlicensed OCR, storage, embeddings or prompt processing.
+- **NCTB application:** preserve only minimal locators pending rights review; build original kinematics explanations/examples/diagrams from general scientific principles.
+- **Implementation:** documentation only; no code, tests, dependencies, database, merge or deployment changed.
