@@ -1064,3 +1064,5 @@ A document may carry more than one status for different claims, but never collap
 - [108 — TTS Provider Cost, Alignment & Bengali Coverage Audit (Batch 105)](108-tts-provider-cost-alignment-and-bengali-coverage-batch105.md) — audits Piper, Edge-TTS and Gemini 3.8; identifies paid Gemini, opt-in configuration, exact alignment gaps and default free-tier routing.
 
 - [109 — Bengali Piper Voice Profile & Alignment Audit (Batch 106)](109-bengali-piper-voice-profile-and-alignment-audit-batch106.md) — audits 16-speaker model, model-card vs code noise settings, speaker selection and greedy phoneme-to-word alignment risks.
+
+- [110 — Voice-to-Board Word Synchronization Contract Audit (Batch 107)](110-voice-to-board-word-synchronization-contract-audit-batch107.md) — shows board writing is segment-duration/character-progress based, not a spoken-word-to-symbol mapping; proposes explicit reveal events and per-boundary provenance.
