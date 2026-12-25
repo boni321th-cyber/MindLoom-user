@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.7  
+**Plan version:** 5.8  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 100 — Explicit Capability Adapter Binding Contract
+### Batch 101 — Durable Voice Queue & Free-Tier Execution Architecture
+
+- **Status:** IN_RESEARCH / DRAFT; no queue, worker or migration implemented.
+- **Document:** [104 — Durable Voice Queue & Free-Tier Execution Architecture](104-durable-voice-queue-free-tier-architecture-batch101.md).
+- **Research:** Supabase pgmq provides durable Postgres queue storage with visibility-timeout redelivery; Render Background Worker services have no free compute tier in current pricing/docs.
+- **Recommendation:** logged Supabase Queue for durable work delivery; consumer runtime remains a separate decision. A single bounded consumer inside the existing web service is only a $0 transitional option, not isolated production execution.
+- **Critical caveat:** exactly-once queue delivery within a visibility window does not guarantee exactly-once provider billing/side effects.
+- **Additional findings:** voice polling consumes generation quota; split rate-limit buckets. Base64 audio cap occurs after synthesis; pre-generation streaming/output budget and artifact storage remain open.
+- **Implementation:** none. No code, tests, dependencies, database, merge or deployment changed.
+
+## Batch 100 — Explicit Capability Adapter Binding Contract
 
 - **Status:** IN_RESEARCH / DRAFT; design only.
 - **Document:** [103 — Explicit Capability Adapter Binding Contract](103-explicit-capability-adapter-binding-contract-batch100.md).
