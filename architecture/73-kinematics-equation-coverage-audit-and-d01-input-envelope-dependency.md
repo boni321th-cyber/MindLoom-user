@@ -344,3 +344,18 @@ It does **not** approve D15, expand the current handler, implement an equation s
 ---
 
 **Final status:** IN_RESEARCH / DRAFT. D15 is proposed and OPEN. D01 remains OPEN. No code, tests, dependencies, database, merge or deployment changed.
+
+## Addendum — Batch 71 source-provenance correction
+
+The “Give any three quantities and the rest will be worked out” text cited in R2 appears inside NCTB Boi's website-added interactive checkpoint/Equation solver widget. It is **not established as printed NCTB textbook text or an official curriculum requirement**. The equation-coverage audit remains mathematically valid, but the any-three requirement is a MindLoom product decision, not an NCTB mandate.
+
+The NCTB Boi sample-question page also states that the displayed answers are the site's own because the book does not print answers. Therefore:
+- question stems remain candidate transcriptions pending official PDF page-image verification;
+- displayed calculations are third-party solutions;
+- neither is a GOLD fixture without page-image review, independent recalculation and teacher review.
+
+The 2026 NCTB metadata audit in doc 74 identifies a third-party dataset pointing to the official 2026 PDF, but its Chapter 2 review status is `verified=false`; it is a page locator, not verified body text.
+
+D15 is reframed as a MindLoom product/architecture decision: what solver coverage should MindLoom provide? The staged-solver recommendation is based on engineering verifiability and honest capability disclosure, not a curriculum compliance requirement.
+
+See doc 74 for the source hierarchy, edition uncertainty and gold-corpus promotion gates.
