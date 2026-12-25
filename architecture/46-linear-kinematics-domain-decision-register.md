@@ -47,6 +47,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D16 | Multiple-root and branch selection | Owner + pedagogy | Use explicit learner constraints; if multiple admissible roots remain, show both and ask | OPEN |
 | D17 | Piecewise constant-acceleration support | Owner + architecture | Exclude from narrow first slice; add bounded segment composer as a later Physics capability | OPEN |
 | D18 | Numeric source binding and extraction trust | Owner + architecture | Server tokenizes first; LLM proposes token IDs/roles; server validates spans, units, dimensions and semantics | OPEN |
+| D19 | Locale and mixed-script numeric policy | Owner + language/architecture | Controlled Bengali/Latin digit support; validate grouping profiles; reject mixed-script tokens and ambiguous parses | OPEN |
 
 ---
 
@@ -270,6 +271,27 @@ Evidence:
 
 **Dependency:** D18 is required before D01 numeric token budgets can be finalized and before D04 unit conversions can be treated as source-grounded.
 
+### D19 — Locale and mixed-script numeric policy
+
+**Why it matters:** Bangla and English use different digit systems and grouping patterns. The current numeric grounding regex does not preserve all supported forms and can lose Unicode minus semantics.
+
+Options:
+- **A. Strict locale-only:** bn-BD uses Bengali digits and 3-2 grouping; en uses Latin digits and 3-3 grouping.
+- **B. Bangla-first with Latin-digit support:** bn-BD accepts both digit sets but only Bangla grouping.
+- **C. Controlled dual-profile acceptance:** accept Bengali and Latin digits; validate Bangla and English grouping patterns explicitly; preserve script/grouping metadata; reject mixed-script tokens and ambiguous parses.
+- **D. Accept all Unicode decimal digits and strip separators:** rejected.
+
+Recommendation: C, with strict per-token script consistency and no ambiguous interpretation. The locale parser must preserve the original lexeme and source offsets, normalize only approved digits/signs/separators, and keep scientific notation as one token.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- Unicode CLDR 49 (released 2026-10-22) identifies Bangla default/native numbering system as beng and Bengali digits ০১২৩৪৫৬৭৮৯;
+- CLDR 49 Bangla standard grouping pattern is #,##,##0.###, while English is #,##0.###;
+- doc 82 records the exact source files, grammar, Unicode sign policy and adversarial cases.
+
+**Dependency:** D19 is required before D18 source tokenization can be finalized and before D01 coefficient/exponent limits are approved for Bangla/English input.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -435,3 +457,11 @@ See doc 77. D01, D15, D16 and D17 remain OPEN.
 - **Dependency:** D18 precedes final D01 token/magnitude limits and D04 unit normalization.
 
 See doc 81. D01, D04, D15, D16, D17 and D18 remain OPEN.
+
+## Addendum — Batch 79 locale numeric grammar
+
+- **D19:** locale and mixed-script numeric policy. Recommendation: controlled Bengali/Latin digit support with validated Bangla/English grouping patterns, raw lexeme preservation and mixed-script rejection.
+- **Engineering invariant:** no blind comma deletion, no broad NFKC of the full prompt, no sign loss, and no scientific exponent splitting.
+- **Dependency:** D19 precedes final D18 tokenization and D01 numeric token budgets.
+
+See doc 82. D01, D04, D15–D19 remain OPEN.
