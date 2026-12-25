@@ -571,3 +571,14 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No application code or tests were changed; PR-0 remains blocked.
 
 **Next:** after explicit pilot approval, add strict typed schemas, independent reference fixtures, serialization tests and resource limits in a separate implementation PR.
+
+
+### Batch 167 — pilot oracle vectors and serialization acceptance
+
+**Status: TEST VECTOR DESIGN COMPLETED; TEST IMPLEMENTATION NOT STARTED**
+
+- Document 167 defines eight exact/rational kinematics reference vectors, metamorphic invariants and invalid-input cases.
+- It defines base-conversion fixtures around 2^53, all supported bases, leading zeros, invalid digit grammar and 4095/4096/4097 input boundaries.
+- It includes the 4096-hex-digit JSON serialization failure and JavaScript exact-string round-trip as mandatory tests.
+- It specifies an independent Fraction oracle for kinematics and a custom digit-array oracle for base conversion; neither may import the production handler or validator.
+- No tests were implemented or run. PR-0 owner and subject-matter approval remains mandatory before implementation.
