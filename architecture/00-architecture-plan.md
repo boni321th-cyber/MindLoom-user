@@ -1885,3 +1885,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **PR-0:** remains BLOCKED; no owner decisions approved, no implementation approval, no production admission.
 - **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
 - **Next:** audit the source-level numeric lexer and QuantityEvidence implementation/reachability against the canonical contract, then define a no-loss exact-token bridge acceptance corpus. Continue research only.
+
+
+## Batch 137 — Numeric Lexer & QuantityEvidence Reachability Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and corpus design only.
+- **Document:** [140 — Numeric Lexer & QuantityEvidence Reachability Audit](140-numeric-lexer-quantity-evidence-reachability-and-exact-token-corpus-batch137.md).
+- **Source finding:** no numeric lexer, QuantityEvidence, FieldAssignment, unit registry or semantic quantity module exists in audited main source. The current QuestionRouter asks the LLM to create numeric payload values and checks only whether values appear somewhere in the question.
+- **Confirmed defects:** scientific notation split, trailing-zero precision lost, Bangla grouping split, leading-decimal missed, Unicode minus lost, no source spans, no unit conversion, no semantic token-to-field binding.
+- **Critical examples:** a wrong field swap can pass if values all occur in the question; 60 km/h may be accepted as 60 m/s, while a correct 50/3 m/s conversion can fail presence matching.
+- **QuantityEvidence:** canonical receipt/field assignment exists in docs only; no runtime record is constructed or bound to execution.
+- **Offset correction:** document 82 now explicitly defers to document 40: persist codepoint offsets only; derive UTF-8/UTF-16 offsets from the original string at the boundary that needs them.
+- **Acceptance corpus:** exact lexeme, Bangla/English grouping, sign/exponent, unit/dimension, semantic binding, source offsets, float underflow/overflow and pre-allocation limits specified.
+- **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
+- **Next:** perform an independent numeric-grammar and unit-alias collision audit against CLDR/BIPM/NIST and the candidate MindLoom unit table; then produce a versioned D04/D19/D20 approval-ready unit/locale profile with ambiguity and unsupported-unit rules. Continue research only.
