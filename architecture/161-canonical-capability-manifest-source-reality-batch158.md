@@ -71,16 +71,16 @@ SourceGroundedSubjectEngine declares two capabilities for every subject engine:
 - domain_query
 - knowledge_search
 
-These are shared retrieval operations inherited by all 25 subject engines. They are not the same as the 58 domain-specific capability IDs.
+These are shared retrieval operations inherited by all 25 subject engines. They are not the same as the 58 domain-specific subject-capability declarations (57 unique ID strings).
 
 A count must distinguish:
 - 25 subject engine factories;
-- 27 direct domain-specific CapabilitySpec IDs across 14 engines;
-- 31 cross-discipline helper IDs across 11 engines;
+- 27 direct subject-capability declarations across 14 engines (26 unique ID strings because text_profile is shared by English and Bangla);
+- 31 cross-discipline helper declarations across 11 engines;
 - 2 inherited shared retrieval IDs repeated in each subject engine;
 - 3 global EngineRegistry tools (safe_arithmetic, symbolic_math, graph_engine).
 
-Do not sum repeated inherited declarations as though they were unique domain-specific capabilities. The 58 figure is the 27 direct + 31 cross-discipline domain-specific inventory. A per-subject catalogue response also includes inherited/shared declarations and can include the three global shared tools; its capability_count is not the global 58 metric.
+Do not sum repeated inherited declarations as though they were unique domain-specific capabilities. The 58 figure is the 27 direct + 31 cross-discipline subject-capability declaration pairs. It contains 57 unique ID strings because text_profile is shared by English and Bangla. A per-subject catalogue response also includes inherited/shared declarations and can include the three global shared tools; its capability_count is not the global 58 metric.
 
 ---
 
@@ -271,7 +271,7 @@ These stages belong to the capability-contract workstream. They do not create a 
 
 ### Stage A — Finish manifest source audit
 - inspect all CapabilitySpec constructors and positional compatibility;
-- map each of the 58 domain-specific IDs to exact handler, test and validator state;
+- map each of the 58 domain-specific declaration pairs (57 unique ID strings) to exact handler, test and validator state;
 - distinguish inherited shared and global registry capabilities;
 - identify declaration IDs without a direct handler or with duplicate helper registration.
 
@@ -302,7 +302,7 @@ These stages belong to the capability-contract workstream. They do not create a 
 - output validation and independent oracle;
 - explicit route ownership and learner release disclosure.
 
-Do not combine both pilots or all 58 capabilities into one migration.
+Do not combine both pilots or all 58 subject-capability declarations into one migration.
 ---
 
 ## 9. Final evidence status
@@ -314,7 +314,7 @@ Do not combine both pilots or all 58 capabilities into one migration.
 | Pydantic model references in CapabilitySpec | ABSENT |
 | Direct domain-specific IDs | 27 documented across 14 engines |
 | Cross-discipline helper IDs | 31 documented across 11 engines |
-| Domain-specific inventory | 58 IDs |
+| Domain-specific inventory | 58 declaration pairs / 57 unique ID strings |
 | Inherited retrieval capabilities | 2 shared IDs per subject engine |
 | Global EngineRegistry callables | 3 |
 | Catalogue output | declarations_only |
