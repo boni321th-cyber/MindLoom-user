@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 68; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 69; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1118,4 +1118,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Core recommendation:** a budget-aware rational arithmetic layer preflights each product/sum before allocation; nominal and interval/path-distance calculations require separate operation budgets.
 - **Risk correction:** a small final displacement may follow large cancelling intermediate terms; resource admission must bound the complete arithmetic DAG.
 - **Open gates:** formal proof review, checked-arithmetic prototype, Python 3.12 target CPU/RSS/concurrency measurements and independent numerical review.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 69 — Exact Unit Conversion, Rational Factor Growth & Canonicalization Order
+
+- **Status:** IN_RESEARCH / DRAFT; D04 remains OPEN; no conversion allowlist approved.
+- **Document:** [72 — Exact Unit Conversion, Rational Factor Growth & Canonicalization Order](72-exact-unit-conversion-rational-factor-growth-and-canonicalization-order.md).
+- **Completed research:** reconciled candidate unit aliases with NIST/BIPM exact factors; derived factor numerator/denominator bit lengths; integrated unit factors into the exact kinematics arithmetic DAG.
+- **Critical semantic finding:** `km/h/s` and `km/h²` both have acceleration dimension but their exact factors differ by 3600; distinct unit IDs and grammar productions are mandatory.
+- **Historical ambiguity:** international and U.S. survey mile/foot definitions must not share an unqualified alias.
+- **Architecture recommendation:** validate dimensions, normalize each source quantity once to canonical SI using exact rational factors, preserve source-to-SI receipts, and preflight factor multiplication with checked cross-cancellation.
+- **Open gates:** owner D04 decision on unit scope/aliases, Physics and Bangla review, historical-unit policy, parser adversarial corpus and target-runtime budget measurements.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
