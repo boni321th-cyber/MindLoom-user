@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–79 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–80 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -838,4 +838,16 @@ A document may carry more than one status for different claims, but never collap
 - **Parser design:** preserve original spans; narrow digit/sign normalization; validate grouping; keep scientific notation whole; separate numeric exponents from unit superscripts; store codepoint, UTF-8 and UTF-16 offsets.
 - **Safety:** reject mixed-script tokens, invisible controls and ambiguous grouping; do not blindly strip commas or apply whole-question NFKC.
 - **D19:** locale/mixed-script policy. Recommended controlled dual-profile acceptance with explicit grouping validation.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 80 — Bangla/English Physics Semantic Lexicon, Unit Aliases & Deceleration Sign Semantics
+
+- **Status:** IN_RESEARCH / DRAFT; D20 OPEN; D05 refined.
+- **Document:** [83 — Bangla/English Physics Semantic Lexicon, Unit Aliases & Deceleration Sign Semantics](83-bangla-english-physics-semantic-lexicon-unit-aliases-and-deceleration-sign.md).
+- **Sources:** Bangladesh Open University HSC Physics Unit 2; Bangladesh Teachers Portal; Unicode CLDR 49 Bangla unit data.
+- **Core semantic result:** দ্রুতি/speed is scalar; বেগ/velocity is vector; দূরত্ব/distance is path length; সরণ/displacement is signed position change.
+- **Terminology:** আদিবেগ/প্রাথমিক বেগ, শেষবেগ, ত্বরণ and সমমন্দন mapped as candidate aliases with source review.
+- **Critical sign rule:** deceleration means acceleration opposite to velocity; it is not universally negative acceleration. Deceleration magnitude is nonnegative; signed a depends on velocity direction and axis.
+- **Unit candidates:** CLDR provides Bangla display names for m/s, m/s², km/h, mph, seconds, minutes, gram and g-force; aliases remain subject to D04 review.
+- **D20:** reviewed bilingual Physics lexicon and alias scope; recommendation B with strict semantic types and clarification on ambiguity.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
