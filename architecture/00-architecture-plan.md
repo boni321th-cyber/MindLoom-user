@@ -2020,7 +2020,7 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 
 ## 14. Supporting research documents after the historical Batch 99 narrative
 
-The detailed historical batch narrative above is preserved. Subsequent source audits and design research are maintained as separately versioned documents and indexed in [architecture/README.md](README.md). They do not retroactively change the historical Batch 1–99 record.
+The detailed historical batch narrative above is preserved. Subsequent source audits and design research are maintained as separately versioned documents and indexed in [architecture/README.md](README.md). They do not retroactively change the historical Batch 1–99 record. The machine-readable authority/status register is [document-register.json](document-register.json).
 
 - [154 — Learner-Facing Capability Execution, Voice Reliability & Release-Boundary Audit](154-learner-runtime-voice-audit-batch151.md)
 - [155 — Voice Polling Quota Isolation & Asynchronous Status Protocol](155-voice-polling-quota-and-async-status-contract-batch152.md)
