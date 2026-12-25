@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–66 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–67 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -703,3 +703,13 @@ A document may carry more than one status for different claims, but never collap
 - **Scope guard:** path distance, average speed, piecewise motion, covariance propagation and algebraic-number serialization remain outside current v1 schema.
 - **Canonical docs:** proposed addenda added to docs 40 and 46; no owner decision closed.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+### Batch 67 — Numeric Lexeme Preflight, Exact-Parse Complexity & Allocation Guards
+
+- **Status:** IN_RESEARCH / DRAFT; parser and arithmetic budgets remain unapproved.
+- **Document:** [70 — Numeric Lexeme Preflight, Exact-Parse Complexity & Allocation Guards](70-numeric-lexeme-preflight-exact-parse-complexity-and-allocation-guards.md).
+- **Source audit:** CPython 3.12 `Fraction(string)` parses coefficient/exponent integers and constructs `10**abs(exponent)`; Decimal preserves input digits independently of context precision.
+- **Security evidence:** CVE-2020-10735 documents costly decimal integer/string conversion; the interpreter's global digit limit does not cap exponent-driven Fraction allocation.
+- **Core design:** bounded finite-state lexical scan; exponent comparison without unbounded int conversion; conservative numerator/denominator bit-length preflight; operation-DAG budgets; separately bounded output formatting.
+- **Critical acceptance case:** `1e1000000000` and `1e-1000000000` must be rejected before constructing a power of ten.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
