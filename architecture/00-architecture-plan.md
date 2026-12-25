@@ -2,9 +2,9 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 88; not yet an approved production architecture  
-**Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
+**Plan version:** 5.5  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 97; not yet an approved production architecture  
+**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
 ---
@@ -180,27 +180,27 @@ The registry remains broad and topic-independent. This is the canonical list for
 
 The architecture work must define common contracts and domain-specific extension points. It must not invent capability coverage. The actual implementation inventory and readiness of every engine will be established from source inspection and capability-level evidence in the later engine workstream.
 
-## 7. Sequential work programme
+## 7. Architecture workstream roadmap (not research-batch numbering)
 
-**Execution rule:** only one batch is active at a time. A batch is not complete merely because its document has been written. The next batch starts only after the current batch's review gate is satisfied or its unresolved blockers are explicitly recorded.
+**Important numbering rule:** the phases below are architecture workstreams, not sequential research Batch IDs. Actual evidence/research batches are recorded in the batch history and change log. Never call Phase 6 “Batch 6”; actual Batch 6 is the capability correctness/dependency/resource evidence audit.
 
-| Order | Batch | Main questions to resolve | Required document | Exit gate |
+| Phase order | Architecture workstream | Main questions to resolve | Existing / planned documents | Exit gate |
 |---:|---|---|---|---|
-| 0 | Architecture baseline and documentation governance | What is canonical? How are decisions, status and evidence recorded? | This master plan and decision log | Scope, structure and sequence accepted |
-| 1 | Architecture Contract Finalization | What are each component's responsibilities, inputs/outputs, state, permissions, invariants and failure boundaries? | `01-architecture-contracts.md` | Contracts are internally consistent and reconciled with code/docs |
-| 2 | Global Core Execution Architecture | How do intent, planning, routing, policy checks, execution, verification, recovery and response fit together? | `02-global-core-execution-architecture.md`, with focused contracts/reviews in `03-policy-runtime-claim-release-review.md`, `04-runtime-execution-contract.md` and `05-claim-verification-and-lesson-release-contract.md` | Lifecycle, authorization/runtime boundaries, claim verification and lesson release are explicitly specified; source and implementation gaps remain visible |
-| 3 | Subject Engine Integration Architecture | How do 25 engines publish capabilities, share tools, compose cross-subject work and avoid duplication? | `06-subject-engine-integration.md` | Registry, manifest, adapter and composition contracts are unambiguous |
-| 4 | Demand-driven Capability Runtime | How are dependencies selected, lazily loaded, isolated, budgeted, cancelled and safely retried? | `07-capability-runtime.md` | Runtime policy and resource controls are testable |
-| 5 | Capability-Level Domain Verification Coverage | Which independent oracle/source/expert/property is appropriate for each implemented capability, and what is its measured verification readiness? | `08-capability-verification-coverage.md` | Capability-by-capability evidence, oracle independence, scope limitations and readiness are proven; subject-level strategy alone is insufficient |
-| 6 | Autonomous Intelligence | How are new topics discovered, capability plans proposed, uncertainty detected and improvements controlled? | `09-autonomous-intelligence.md` | Autonomy boundaries, approvals and recovery are explicit |
-| 7 | Learner Intelligence and Pedagogy | How are mastery, retention, uncertainty, misconceptions, scaffolding and learner agency represented? | `10-learner-intelligence-and-pedagogy.md` | Learner model and teaching policy are evidence-based and privacy-safe |
-| 8 | Teaching Delivery and Multimodal Synchronization | How do board operations, narration, word/phrase timing, captions, interaction and accessibility stay coherent? | `11-teaching-delivery.md` | Delivery contract handles timing, fallback and degraded modes |
-| 9 | Governance, Security and Privacy | Who can do what, under which identity, consent, data policy and audit trail? | `12-governance-security-privacy.md` | Privilege boundaries and data lifecycle are explicit |
-| 10 | Evaluation, Observability and Release | How are capability correctness, learning outcomes, system reliability and release readiness measured? | `13-evaluation-observability-release.md` | Evidence gates, telemetry and human release authorization are defined |
-| 11 | Deployment and Scaling Constraints | How does the modular architecture fit free-tier/low-cost hosting, workers, database limits and load growth? | `14-deployment-and-scaling.md` | Deployment topology is evidence-based and cost-aware |
-| 12 | Architecture Decision Records and Traceability | Which decisions were made, alternatives rejected, and code/tests linked to each contract? | `decisions/README.md` and individual ADRs | Every material decision has rationale and traceability |
+| 0 | Architecture baseline and documentation governance | What is canonical? How are decisions, status and evidence recorded? | Existing: 00 master plan; 01 contracts | Scope, structure and sequence accepted |
+| 1 | Architecture Contract Finalization | What are each component's responsibilities, inputs/outputs, state, permissions, invariants and failure boundaries? | Existing: 01-architecture-contracts.md | Contracts are internally consistent and reconciled with code/docs |
+| 2 | Global Core Execution Architecture | How do intent, planning, routing, policy checks, execution, verification, recovery and response fit together? | Existing: 02-global-core-execution-architecture.md; 03-policy-runtime-claim-release-review.md; 04-runtime-execution-contract.md; 05-claim-verification-and-lesson-release-contract.md | Lifecycle, authorization/runtime boundaries, claim verification and lesson release are specified; source and implementation gaps remain visible |
+| 3 | Subject Engine Integration Architecture | How do 25 engines publish capabilities, share tools, compose cross-subject work and avoid duplication? | Existing: 06-subject-engine-integration.md | Registry, manifest, adapter and composition contracts are unambiguous |
+| 4 | Demand-driven Capability Runtime | How are dependencies selected, lazily loaded, isolated, budgeted, cancelled and safely retried? | Existing: 07-capability-runtime-architecture.md | Runtime policy and resource controls are testable |
+| 5 | Capability Correctness, Dependency, Resource and Release Evidence | Which oracle, source, expert, test, dependency and resource evidence is required for each capability? | Existing: 08-capability-dependency-and-readiness-matrix.md; 09-capability-correctness-dependency-resource-evidence.md; 10-direct-capability-handler-contracts.md; 11-shared-helper-capability-contracts.md; 12-subsystem-import-callsite-runtime-audit.md; 13-oracle-tracker-and-benchmark-protocol.md; 14-test-reference-and-oracle-gap-audit.md; 15-ci-test-environment-and-benchmark-checkpoint-audit.md; 16-capability-evidence-dashboard-and-release-gates.md | Capability-level evidence and release states are explicit; unknowns are not converted to passes |
+| 6 | Autonomous Intelligence | How are new topics discovered, capability plans proposed, uncertainty detected and improvements controlled? | Future workstream document — not yet authored; do not reserve a filename already used by an existing document | Autonomy boundaries, approvals and recovery are explicit |
+| 7 | Learner Intelligence and Pedagogy | How are mastery, retention, uncertainty, misconceptions, scaffolding and learner agency represented? | Future workstream document — not yet authored | Learner model and teaching policy are evidence-based and privacy-safe |
+| 8 | Teaching Delivery and Multimodal Synchronization | How do board operations, narration, word/phrase timing, captions, interaction and accessibility stay coherent? | Partial contract in 01; dedicated workstream document not yet authored | Delivery contract handles timing, fallback and degraded modes |
+| 9 | Governance, Security, Privacy and Content Rights | Who can do what, under which identity, consent, source licence, data policy and audit trail? | Partial evidence in 01, 03, 04 and 16; docs 95–100 add source-rights research; integrated workstream document not yet authored | Privilege, source-rights and data lifecycle boundaries are explicit |
+| 10 | Evaluation, Observability and Release | How are capability correctness, learning outcomes, system reliability and release readiness measured? | Existing: 13-oracle-tracker-and-benchmark-protocol.md; 14-test-reference-and-oracle-gap-audit.md; 15-ci-test-environment-and-benchmark-checkpoint-audit.md; 16-capability-evidence-dashboard-and-release-gates.md | Evidence gates, telemetry and human release authorization are defined |
+| 11 | Deployment and Scaling Constraints | How does the modular architecture fit free-tier/low-cost hosting, workers, database limits and load growth? | Partial evidence in 07 and 15; one authoritative topology decision and full workstream document not yet authored | Deployment topology is evidence-based and cost-aware |
+| 12 | Architecture Decision Records and Traceability | Which decisions were made, alternatives rejected, and code/tests linked to each contract? | Owner decision brief in 18; dedicated ADR index/records not yet authored | Every material decision has rationale and traceability |
 
-The exact order may be adjusted only when a documented dependency or safety issue requires it. Do not skip ahead and author all documents in one batch.
+The phase order may be adjusted only when a documented dependency or safety issue requires it. Research batches may address several workstreams, but their sequential IDs must remain unique and must not reuse phase numbers.
 
 ## 8. Required structure for every detailed architecture document
 
@@ -1422,3 +1422,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Architecture:** source locator → factual claim → original lesson artifact, with separate source-rights gate, expression quarantine, independent authoring, oracle and rights review.
 - **Critical caveat:** original output does not cure unlicensed source OCR/storage/RAG/provider processing.
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 98 — Architecture Responsibility & Status Reconciliation Update Through Batch 97
+
+- **Status:** IN_RESEARCH / DRAFT; owner approval pending.
+- **Document:** `architecture/101-architecture-responsibility-and-status-reconciliation-through-batch97.md`.
+- **Plan version:** 5.5.
+- **Status correction:** detailed research history now indexed through Batch 97.
+- **Roadmap correction:** architecture workstream phases are explicitly separated from sequential research batch IDs; stale/nonexistent filenames removed.
+- **Governance correction:** proposed G20 source-rights/operation-permission gate and D14 owner decision added to the architecture follow-up.
+- **Source freshness:** initial main baseline is historical; current main HEAD has not been comprehensively re-audited.
+- **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
