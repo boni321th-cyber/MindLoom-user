@@ -89,7 +89,7 @@ Compare:
 
 Do not infer “oracle verified” from a route test. Oracle/property/reference evidence must be recorded separately per capability.
 
-The existing 58 declared IDs and 55 documented deterministic calls are not assumed to be equal. The checker must derive both from source/test definitions and report exact differences.
+The current source has 58 subject-capability declaration pairs (57 unique ID strings) and 55 primary matrix test pairs; the checker must derive both. The checker must derive both from source/test definitions and report exact differences.
 
 ### D-06 — Router and validator parity
 
@@ -221,7 +221,7 @@ Required parser tests:
 11. compare route and validator maps without mutating them;
 12. fail safely on malformed Python/JSON.
 
-No test should assert a hardcoded 25/58/55 as the implementation truth. Instead, tests should verify that the parser accurately derives values from controlled source fixtures, and the report should compare derived values to documentation.
+No test should assert a hardcoded 25/58/55 as the implementation truth, and it must distinguish declaration pairs from unique ID strings. Instead, tests should verify that the parser accurately derives values from controlled source fixtures, and the report should compare derived values to documentation.
 
 ---
 
