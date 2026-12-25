@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.9  
+**Plan version:** 7.0  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 112 — 25-Subject Engine Topology & Capability Coverage
+### Batch 113 — Lesson API Capability Reachability & Validator Parity
+
+- **Status:** IN_RESEARCH / DRAFT; current main call-graph audit only.
+- **Document:** [116 — Lesson API Capability Reachability & Validator Parity Audit](116-lesson-api-capability-reachability-and-validator-parity-batch113.md).
+- **Finding:** QuestionRouter lists 22/27 direct capability IDs and 0/31 shared-helper IDs. Explicit non-general subject selection overwrites router-selected capability with domain_query. EngineOutputValidator supports only 18 direct IDs plus domain_query and blocks missing names.
+- **Impact:** registered capabilities can be visible in manifests but unreachable or blocked in lesson generation. 25-engine registration is not proof of end-to-end use.
+- **Recommendation:** one canonical versioned capability manifest must drive router, planner and validator; preserve valid direct capability under explicit subject selection; prove Question→route→execute→validate→lesson for all 58.
+- **Implementation:** none. No code, tests, dependencies, database, merge or deployment changed.
+
+## Batch 112 — 25-Subject Engine Topology & Capability Coverage
 
 - **Status:** IN_RESEARCH / DRAFT; current main source audit only.
 - **Document:** [115 — 25-Subject Engine Topology & Capability Coverage Audit](115-25-subject-engine-topology-and-capability-coverage-batch112.md).
