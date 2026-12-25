@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.2  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 23; not yet an approved production architecture  
+**Plan version:** 3.3  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 24; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -601,6 +601,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 25 — Linear Kinematics Independent Oracle & Tolerance Policy
+
+- **Status:** IN_RESEARCH / DRAFT; no repository tests added or run.
+- **Document:** `architecture/28-linear-kinematics-oracle-tolerance-policy.md`.
+- **Scope:** Fraction/Decimal exact reference arithmetic, gamma_n floating-point error bounds, fixed vectors, metamorphic properties and invalid/underflow/overflow boundaries.
+- **Exploratory result:** 100,000 mathematical samples in non-production ranges passed the proposed tolerance; this is not a repository test or target benchmark.
+- **Open evidence:** educational magnitude/time bounds and underflow policy.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -628,3 +638,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 3.0 | Audited CapabilitySpec constructor patterns and manifest consumers; reconciled 108 Subject Engine declarations and three separate EngineRegistry tools. |
 | 3.1 | Selected existing Pydantic v2 as the preferred input/output schema mechanism for the first slice; no new dependency added. |
 | 3.2 | Specified the linear-kinematics Pydantic contract and identified a JSON Schema generation pitfall for constrained numeric unions. |
+| 3.3 | Defined a Fraction/Decimal oracle and operation-count-based floating-point tolerance policy for linear kinematics; no repository tests run. |
