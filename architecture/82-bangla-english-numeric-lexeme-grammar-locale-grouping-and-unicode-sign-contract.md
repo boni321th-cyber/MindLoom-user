@@ -421,3 +421,26 @@ Until a separately approved schema version says otherwise:
 - never compute offsets after whole-question normalization.
 
 This resolves the document 40/document 82 wording conflict for the current proposed contract. It does not approve the numeric lexer implementation or D19.
+
+
+---
+
+## CLDR 49 default/native numbering-system correction (Batch 138)
+
+The locale grammar in this document is a candidate acceptance grammar, not a statement that Bengali digits and 3-2 grouping are the default for every Bangla question.
+
+CLDR 49's Bangla (`bn`) locale summary reports:
+- default numbering system `latn`;
+- native numbering system `beng`;
+- default/Latin decimal pattern `#,##0.###` (3-3 grouping);
+- native Bangla-digit decimal pattern `#,##,##0.###` (primary group 3, secondary group 2);
+- decimal point `.` and grouping comma `,`.
+
+Accordingly:
+- D19 must define separate `bn-latn` and `bn-beng` profiles;
+- do not select a grouping profile from the language label alone;
+- accept both only under an explicit controlled dual-profile policy;
+- preserve the exact script/grouping profile used for each token;
+- ask for clarification if accepted profiles yield different numeric values.
+
+The standards-reconciled profile and detailed examples are in document 141. D19 remains OPEN; no parser implementation is authorized.
