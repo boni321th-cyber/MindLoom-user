@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 84; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 85; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1288,4 +1288,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Measurement mode:** explicit uncertainty uses typed uncertainty and NIST sensitivity/covariance propagation; idealized textbook mode does not fabricate uncertainty.
 - **Rounding:** exact internal values, one final display rounding; uncertainty reports align the estimate with uncertainty precision under the chosen standard.
 - **D23:** precision and uncertainty semantics. D03 now recommends exact rational Quantity; D09 preserves negative-zero source metadata but canonicalizes exact zero.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 85 — Constant, Average & Instantaneous Acceleration: Model-Validity Gate
+
+- **Status:** IN_RESEARCH / DRAFT; D24 proposed and OPEN; doc 85 typed schema extended.
+- **Document:** [88 — Constant, Average & Instantaneous Acceleration: Model-Validity Gate](88-constant-average-instantaneous-acceleration-model-validity-gate.md).
+- **Core result:** average acceleration Δv/Δt does not determine displacement; constant-a equations require constant acceleration over the interval.
+- **Counterexample:** u=0, v=10 m/s, T=5 s has average acceleration 2 m/s²; constant-a displacement is 25 m while accelerate-then-coast displacement is 45 m.
+- **Typed model:** acceleration temporal behavior is part of its semantic kind: constant, average, instantaneous, piecewise, time-varying or unknown.
+- **Dispatch:** average-a-only may determine endpoint velocity; displacement is not determined without a profile. Piecewise/time-varying motion is routed separately.
+- **D24:** explicit or reviewed curriculum-profile constant-a assumption; otherwise clarify or label conditional.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
