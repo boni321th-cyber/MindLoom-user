@@ -229,7 +229,7 @@ Do not create Pydantic classes per request. Import the reviewed static model cla
 ### 3.3 Deterministic artifact checks
 
 Given the same:
-- CCM source files;
+- CapabilitySpec/model source files;
 - generator version;
 - Python lock;
 - schema/rule registry;
@@ -475,8 +475,8 @@ Keep 58 schema status, oracle status, resource status and route status independe
 
 ## 9. Open decisions
 
-- D68: use JSON CCM as canonical source rather than Pydantic classes as source.
-- D69: build-time Pydantic model generation vs runtime dynamic create_model cache.
+- D68: **RESOLVED** — CapabilitySpec + referenced Pydantic v2 model classes are canonical source; JSON CCM/JSON Schema are generated projections.
+- D69: **RESOLVED FOR FIRST SLICE** — use reviewed static Pydantic model classes; no per-request or manifest-generated create_model path.
 - D70: use pip-tools for exact base/optional locks.
 - D71: whether root requirements.txt becomes generated lock from requirements.in.
 - D72: exact JCS Python/TypeScript implementation libraries (must pass golden vectors).
@@ -490,8 +490,8 @@ Keep 58 schema status, oracle status, resource status and route status independe
 
 | Area | Status |
 |---|---|
-| Canonical CCM artifact layout | PROPOSED |
-| Single source of truth | PROPOSED |
+| Canonical source | CapabilitySpec + Pydantic models (aligned with docs 24/26/40) |
+| Serialized CCM/JSON Schema artifacts | GENERATED FROM SOURCE |
 | Static adapter registry | REQUIRED DESIGN |
 | Pydantic generation | PROPOSED |
 | JSON Schema projection | PROPOSED |
