@@ -1068,3 +1068,5 @@ A document may carry more than one status for different claims, but never collap
 - [110 — Voice-to-Board Word Synchronization Contract Audit (Batch 107)](110-voice-to-board-word-synchronization-contract-audit-batch107.md) — shows board writing is segment-duration/character-progress based, not a spoken-word-to-symbol mapping; proposes explicit reveal events and per-boundary provenance.
 
 - [111 — Accessible Live Regions & Bilingual Voice Audit (Batch 108)](111-accessible-live-regions-bilingual-voice-audit-batch108.md) — identifies duplicate live-region announcements, incomplete menu keyboard semantics, single-language routing for mixed Bangla-English text and reduced-motion gaps.
+
+- [112 — Language-Aware Pronunciation Normalization & Source Alignment Audit (Batch 109)](112-language-aware-pronunciation-normalization-and-source-alignment-batch109.md) — identifies global Bengali symbol replacement in English narration, short/long provider inconsistency and missing source-to-speech token mapping.
