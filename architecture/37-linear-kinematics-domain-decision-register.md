@@ -1,0 +1,278 @@
+# 37 — Linear Kinematics Domain Decision Register & Approval Boundaries
+
+**Architecture:** MindLoom Universal Teaching Intelligence Architecture  
+**Batch:** Domain Semantics and Owner Decision Register  
+**Document ID:** MINDLOOM-KINEMATICS-DECISIONS-037  
+**Version:** 0.1  
+**Status:** IN_RESEARCH / DRAFT — decision options and recommendations; no owner decision recorded  
+**Parent documents:** 00–36, especially 27–32 and 35  
+**Repository:** boni321th-cyber/MindLoom-user  
+**Branch:** docs/mindloom-architecture-plan  
+**Change type:** Documentation only. No code, test, dependency, database, merge or deployment changed.
+
+---
+
+## 0. Purpose and decision principle
+
+The first linear-kinematics vertical slice cannot be finalized until its physical scope, quantity semantics, precision and learner-facing release behavior are explicit.
+
+This register separates:
+- **Owner/domain decisions:** choices that change the educational contract or product behavior and require approval.
+- **Engineering invariants:** correctness/security rules that should be enforced regardless of preference.
+- **Evidence-gated parameters:** numeric values that must be derived from benchmarks, curriculum scope or reviewed error analysis rather than guessed.
+
+No decision below is marked approved. Recommendations are proposals only.
+
+---
+
+## 1. Decision summary
+
+| ID | Decision | Class | Recommended direction | Current status |
+|---|---|---|---|---|
+| D01 | Educational input magnitude/exponent bounds | Owner + evidence | School-level first-slice profile, with documented range and out-of-range clarification | OPEN |
+| D02 | Accepted input numeric types | Engineering invariant + owner scope | JSON numbers only; reject bool/string/null/NaN/Infinity | PROPOSED |
+| D03 | Decimal-intent preservation | Owner/product | Preserve raw decimal lexeme through normalization; convert once to handler float | OPEN |
+| D04 | Unit coverage | Owner/domain | Small exact-rational table; no dynamic unit parser | OPEN |
+| D05 | One-dimensional sign convention | Owner/domain | Positive axis follows initial motion only when direction is established; otherwise clarify | OPEN |
+| D06 | From-rest semantic zero | Domain review | Accept English phrase; Bangla alias only after reviewer approval | PARTIAL |
+| D07 | Constant velocity/speed distinction | Engineering invariant | Constant velocity under fixed direction may imply a=0; constant speed alone must not | PROPOSED |
+| D08 | Average velocity at t=0 | Engineering invariant | null, not zero | PROPOSED |
+| D09 | Signed zero | Owner/product + engineering | Preserve canonical numeric meaning; normalize display to 0 unless sign is pedagogically relevant | OPEN |
+| D10 | Oracle run policy | Owner/architecture | Independent CI corpus always; exact reference check per request if overhead is measured acceptable | OPEN |
+| D11 | Provisional result display | Owner/product + safety invariant | Permit only after full schema/internal checks and mandatory disclosure | OPEN |
+| D12 | Guest evidence retention | Owner/privacy | No raw learner content by default; only aggregate privacy-safe telemetry if approved | OPEN |
+| D13 | Persistence failure policy | Owner/product + engineering | Never claim saved/auditable if evidence write fails | OPEN |
+| D14 | Lesson claim linkage | Architecture | Structured field references for computation claims; no free-form numeric upgrades | PROPOSED |
+
+---
+
+## 2. Owner/domain decisions
+
+### D01 — Educational input magnitude and exponent bounds
+
+**Why it matters:** finite values can still be physically absurd for the intended learner level, lose precision after float conversion, or overflow in derived expressions.
+
+Options:
+- **A. School-level profile:** explicit curriculum-oriented bounds for initial velocity, acceleration and time, with clear clarification for values outside the profile.
+- **B. Broad scientific profile:** much wider numeric range, but requires stronger precision, overflow/underflow and physical-assumption handling.
+- **C. No explicit bounds:** rejected; finite-only validation does not define safe educational scope.
+
+Recommendation: A for the first vertical slice. Keep bounds in a versioned domain policy, not hard-coded independently in handler/router/UI.
+
+Owner/domain approval required for actual numeric endpoints. Do not invent values in code.
+
+### D03 — Decimal-intent preservation
+
+Options:
+- **A. Preserve decimal lexeme:** QuantityEvidence retains exact source token; rational/Decimal normalization happens before one conversion to handler float.
+- **B. Accept parsed binary float only:** simpler, but the exact learner-entered decimal cannot be reconstructed.
+- **C. Use Decimal throughout the production handler:** more exact decimal semantics but changes handler/output types and needs explicit precision/context policy.
+
+Recommendation: A. It preserves source intent without forcing Decimal into every physics handler. The exact decimal token and conversion receipt should be auditable; the handler still receives one canonical numeric representation.
+
+Owner approval required because this defines what a learner's decimal input means.
+
+### D04 — Unit coverage
+
+Options:
+- **A. SI-only:** smallest parser surface; every non-SI unit requires clarification.
+- **B. Small exact-rational set:** m/s, km/h, cm/s; m/s², cm/s²; seconds, minutes, hours.
+- **C. Broad dynamic units:** requires a larger unit registry and more language ambiguity handling.
+
+Recommendation: B, as proposed in docs 30 and 32. Use exact rational factors and a closed allowlist; no Pint dependency for this small slice. Defer mph and uncommon acceleration units.
+
+Owner/domain approval required for supported units and Bangla aliases. Until approval, only canonical SI units should be treated as production-accepted.
+
+### D05 — One-dimensional sign convention
+
+Options:
+- **A. Positive axis follows initial motion:** enables a safe conditional interpretation of slowing down/speeding up when initial direction is known.
+- **B. Require explicit signed acceleration:** safest but asks more clarification questions.
+- **C. Infer sign from deceleration word alone:** rejected; sign depends on direction/axis.
+
+Recommendation: A with strict preconditions:
+- direction/axis must be established;
+- explicit signed values override semantic inference;
+- if motion direction is unknown or multidimensional, clarify;
+- lesson states the chosen axis convention.
+
+Owner/domain approval required because this changes the learner's physical model.
+
+### D06 — Bangla aliases and semantic phrases
+
+Candidate aliases exist in docs 30/32 but require a Bangla language/domain reviewer. English FROM_REST_ZERO_V1 may be accepted after Physics review. Bangla phrases such as স্থির অবস্থা থেকে and প্রথমে স্থির ছিল remain REVIEW until adjudicated.
+
+Owner/domain review required. A parser must not silently treat unreviewed aliases as accepted.
+
+### D09 — Signed zero
+
+Options:
+- **A. Preserve -0.0 in machine evidence, display as 0 unless sign has physical meaning.**
+- **B. Normalize all -0.0 to +0.0 before storage.**
+- **C. Preserve signed zero in display.**
+
+Recommendation: A. It retains computational provenance while avoiding confusing "-0" in ordinary teaching. If the sign affects a later semantic decision, preserve it in the evidence record.
+
+Owner approval required for learner display; engineering should never silently lose source sign evidence.
+
+### D10 — Oracle execution frequency
+
+Options:
+- **A. CI corpus only:** runtime does same-formula/internal checks; production requests remain provisional until deployment evidence is current.
+- **B. CI corpus + independent exact runtime oracle:** each request is checked by a separate Fraction/Decimal implementation after handler output.
+- **C. Runtime oracle only:** rejected; no complete corpus evidence or version-wide assurance.
+
+Recommendation: B if target-runtime overhead and numeric bounds are measured acceptable; otherwise A with an explicit provisional label and deployment evidence tied to the exact code/schema/corpus tuple.
+
+Owner/architecture approval required. The oracle must never be called independent merely because it is in a different function.
+
+### D11 — Provisional result display
+
+Options:
+- **A. Block all calculations until independent oracle exists.**
+- **B. Allow provisional calculation after schema + internal checks, with a mandatory visible disclosure.**
+- **C. Display silently if the model writes a disclaimer:** rejected; model output is not a reliable enforcement mechanism.
+
+Recommendation: B for educational usefulness, but only after full input/output schema validation and server-side post-generation disclosure checks. The UI must show a stable server-generated status; it cannot infer status from prose.
+
+Owner/product approval required for UX policy. Engineering invariant: a provisional result must never be labelled verified.
+
+### D12 — Guest evidence retention
+
+Options:
+- **A. No per-request guest evidence persistence:** retain no raw question or calculation payload; use privacy-safe aggregate operational metrics only if approved.
+- **B. Minimal short-lived evidence digest:** only after explicit retention purpose, retention period and privacy review.
+- **C. Persist full guest lesson/evidence:** not recommended by default.
+
+Recommendation: A initially. Guest lesson is public and not attached to a learner profile; do not quietly create a new long-term guest audit store.
+
+Owner/privacy approval required before any guest evidence retention.
+
+### D13 — Persistence failure policy
+
+Options:
+- **A. Fail the lesson request if evidence persistence fails.**
+- **B. Allow display as provisional but return saved=false and persistence_state=failed.**
+- **C. Return success and silently drop evidence:** rejected.
+
+Recommendation: B if learner access is more important than persistence, while ensuring the API never claims saved/auditable. If the product requires every verified lesson to be auditable, use A for VERIFIED_WITHIN_SCOPE.
+
+Owner/product approval required. Engineering invariant: never report saved=true unless the write succeeded.
+
+---
+
+## 3. Engineering invariants — no owner override
+
+These should be enforced as correctness rules, not optional preferences:
+
+1. Reject booleans as numeric values.
+2. Reject strings/null/NaN/Infinity at the typed public input boundary.
+3. Reject extra input keys unless the schema explicitly allows them.
+4. Never infer a missing numeric value from model priors.
+5. Preserve quantity source span, unit and field assignment evidence.
+6. Never convert across dimensions.
+7. Use exact rational factors for approved unit conversions.
+8. Never infer deceleration sign without a known axis/direction convention.
+9. Constant speed alone does not imply zero acceleration.
+10. At t=0, average velocity is null under the proposed output contract.
+11. Validate the complete output before domain numerical checks.
+12. Validate every numerical output, including average velocity.
+13. Never let generated lesson text upgrade server verification state.
+14. No independent-oracle pass without version/digest binding.
+15. A stale handler/schema/oracle tuple invalidates prior verification evidence.
+16. Block malformed, non-finite, extra or oversized outputs.
+17. Never display a blocked calculation as accepted.
+18. Never claim saved=true after a failed persistence write.
+19. Never let an explicit UI subject silently erase a compatible deterministic capability.
+20. A successful handler call is not production readiness.
+
+---
+
+## 4. Evidence-gated parameters — do not guess
+
+The following values cannot be finalized from architecture preference alone:
+
+- maximum absolute initial velocity;
+- maximum absolute acceleration;
+- maximum elapsed time;
+- maximum input decimal digits/significant digits;
+- minimum positive time supported;
+- allowed exponent range;
+- maximum output bytes;
+- CPU/memory/latency budget;
+- numerical forward-error constants and underflow policy;
+- maximum quantity mentions/source span length.
+
+Required evidence:
+- curriculum/domain scope;
+- exact-rational oracle corpus;
+- boundary and near-boundary tests;
+- target Python runtime measurements;
+- worst-case valid and invalid inputs;
+- independent review of the floating-point error derivation.
+
+Until measured/reviewed, these are UNKNOWN, not passing.
+
+---
+
+## 5. Recommended decision freeze order
+
+1. Approve educational scope and magnitude bounds.
+2. Approve SI-only vs exact-rational conversion table.
+3. Approve one-dimensional sign convention and semantic aliases.
+4. Approve decimal lexeme preservation and numeric conversion semantics.
+5. Approve zero-time and signed-zero display rules.
+6. Approve runtime/CI oracle policy.
+7. Approve provisional display and disclosure policy.
+8. Approve guest evidence retention and persistence-failure behavior.
+9. Freeze schema, route, normalization and release policy versions.
+10. Only then authorize implementation.
+
+This order prevents code from embedding assumptions that later change the public contract.
+
+---
+
+## 6. Current recommendation set (not approved)
+
+For the first implementation candidate, the coherent recommended package is:
+- school-level numeric profile with explicit reviewed bounds;
+- JSON numeric input only at the handler boundary;
+- preserve source decimal lexeme in QuantityEvidence;
+- small exact-rational conversion table;
+- positive axis follows initial direction only when established;
+- from-rest semantic zero after reviewed alias approval;
+- constant velocity only, not constant speed, can imply zero acceleration;
+- average velocity null at t=0;
+- preserve signed zero in evidence, normalize ordinary display;
+- CI corpus plus per-request independent exact oracle if measured overhead is acceptable;
+- provisional display only after full schema/internal checks and mandatory server-enforced disclosure;
+- no raw guest evidence persistence by default;
+- never claim saved/auditable if persistence fails.
+
+This is a recommendation for owner review, not a recorded decision.
+
+---
+
+## 7. Open risk register
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Bounds chosen without curriculum review | Misleading or rejected legitimate questions | Owner/domain review + versioned policy |
+| Unit aliases too broad | Wrong dimension/field assignment | Closed allowlist + labelled corpus |
+| Deceleration sign inferred without axis | Wrong acceleration | Strict preconditions + clarification |
+| Decimal token lost during parsing | Unclear numeric intent | Preserve lexeme in QuantityEvidence |
+| Oracle tolerance too loose | Incorrect output accepted | Error derivation + exact vectors |
+| Oracle tolerance too strict | Correct float output rejected | Forward-error envelope and target runtime tests |
+| Provisional state hidden | Learner over-trust | Server-side release envelope + E2E tests |
+| Guest data retained without purpose | Privacy harm | Default no raw guest persistence |
+| Evidence write silently fails | Unverifiable saved lesson | Explicit persistence_state and saved flag |
+
+---
+
+## 8. Audit limitations and next batch
+
+No owner decision was made in this document. No implementation, tests, database migration or deployment occurred.
+
+**Next batch:** prepare the implementation-ready contract package for the first narrow slice, but keep it in review: canonical JSON/Pydantic field definitions, approved conversion-rule schema, release-envelope schema, error-code taxonomy and golden schema fixtures. Separate all still-open owner choices from code-level invariants. Do not start coding until the owner explicitly approves the decisions.
+
+**Conclusion:** the main remaining blockers are no longer vague architecture questions. They are a finite set of explicit domain/product decisions and evidence-gated numeric parameters. Making them visible now prevents hidden assumptions from becoming production behavior.
