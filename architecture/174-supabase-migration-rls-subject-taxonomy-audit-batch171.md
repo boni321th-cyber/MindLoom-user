@@ -345,3 +345,27 @@ No SQL writes, DDL, policy changes, bucket changes or cleanup should be performe
 - No table or function was dropped.
 
 **Final status: IN_RESEARCH / DRAFT.** The 25-vs-14 subject constraint mismatch is a source-confirmed integration defect for authenticated persistence. Core RLS/default ACL/Storage state remains a live verification blocker because the repository lacks the original schema baseline.
+
+
+---
+
+## 10. Official documentation cross-check (2026-12-25)
+
+The repository findings above were cross-checked against current primary documentation:
+
+- Supabase Row Level Security guide: https://supabase.com/docs/guides/database/postgres/row-level-security
+  - RLS is a separate control from table grants.
+  - A table in an exposed schema without RLS is accessible to any role that has the relevant grant.
+  - Creating policies does not remove grants.
+  - Supabase's recommended procedure is to enable RLS, set grants, write per-operation policies, and add pgTAP allow/deny tests for anon/authenticated.
+- Supabase Securing your API guide: https://supabase.com/docs/guides/api/securing-your-api
+  - Existing projects may grant broad default privileges on newly created public tables, sequences and functions.
+  - Default privileges must be inspected and explicitly constrained; one-time revokes on current tables do not protect future objects.
+  - Dashboard-created tables may enable RLS by default, but tables created through SQL Editor or other tools require explicit enablement. The missing initial schema means the repository cannot assume which creation path was used.
+- Supabase Database Functions guide: https://supabase.com/docs/guides/database/functions
+  - SECURITY INVOKER is the default and is preferred where possible.
+  - SECURITY DEFINER functions require a pinned search_path and schema-qualified references.
+- PostgreSQL ALTER DEFAULT PRIVILEGES: https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html
+  - It controls privileges applied to objects created in the future; it does not alter privileges already assigned to existing objects.
+
+These references strengthen the repository-only finding: the current migration's policy creation is not proof that core RLS is enabled, and absence of default-privilege policy leaves future-object access dependent on the live project's role defaults. This remains a live inspection requirement, not a claim that the current project is exposed.
