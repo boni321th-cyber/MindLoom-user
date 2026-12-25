@@ -89,7 +89,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 67. [66 — Path-Distance Edge-Minimum Proof & Degenerate Cases](66-path-distance-edge-minimum-proof-and-degenerate-cases.md) — completes the analytic proof for independent rectangular inputs, including zero and degenerate intervals.
 68. [67 — Correlation Semantics & Conservative Interval Envelopes](67-correlation-semantics-and-conservative-interval-envelopes.md) — clarifies that rectangular bounds safely enclose correlated subsets but may be conservative; distinguishes bounded intervals from covariance propagation.
 69. [68 — Zero, Signed Zero, Time-Zero & Endpoint-Turn Semantics](68-zero-signed-zero-time-and-endpoint-turn-semantics.md) — distinguishes exact zero, explicit −0, underflow-to-zero, zero duration, starts-from-rest and endpoint turns.
-70. Future documents will be added one at a time; no batch is marked approved without review.
+70. [69 — Zero-State, Canonical Release & Numeric Admission Integration](69-zero-state-canonical-release-and-numeric-admission-integration.md) — maps zero/underflow semantics to QuantityEvidence, v1 API fields, release states and numeric admission gates.
+71. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -690,3 +691,15 @@ A document may carry more than one status for different claims, but never collap
 - **Python 3.12 risk:** Decimal construction preserves input digits regardless of context precision; Fraction parses exact decimal/scientific tokens; arbitrary precision therefore needs pre-allocation coefficient/exponent/bit-length budgets.
 - **Recommendation:** versioned per-field capability/curriculum profiles, separate lexical/resource limits, no global magnitude cap, no silent clamping; final endpoints remain UNKNOWN pending owner curriculum choice and target-runtime benchmarks.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+
+### Batch 66 — Zero-State, Canonical Release & Numeric Admission Integration
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D03/D09 and numeric admission budgets remain OPEN.
+- **Document:** [69 — Zero-State, Canonical Release & Numeric Admission Integration](69-zero-state-canonical-release-and-numeric-admission-integration.md).
+- **Canonical crosswalk:** QuantityEvidence raw lexeme/sign/canonical_value_text; LinearKinematicsInputV1 strict finite JSON numbers; LinearKinematicsOutputV1 average_velocity=null at t=0; existing release-state enum remains unchanged.
+- **Required ordering:** exact parse → exponent/token admission → unit normalization → exact domain check → bit-budget preflight → one float conversion → underflow/overflow/subnormal detection → handler → independent oracle.
+- **Key policy:** explicit -0 is exact zero with metadata; negative nonzero underflow is not zero and must be blocked for float-only v1.
+- **Scope guard:** path distance, average speed, piecewise motion, covariance propagation and algebraic-number serialization remain outside current v1 schema.
+- **Canonical docs:** proposed addenda added to docs 40 and 46; no owner decision closed.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
