@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–84 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–85 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -893,4 +893,15 @@ A document may carry more than one status for different claims, but never collap
 - **Measurement mode:** explicit uncertainty uses typed uncertainty and NIST sensitivity/covariance propagation; idealized textbook values do not receive fabricated uncertainty.
 - **Rounding:** retain exact values internally and round once for display; with uncertainty, align reported value to uncertainty precision under the chosen standard.
 - **D23:** preserve exact nominal value plus lexical precision; attach uncertainty only when explicit or justified by a reviewed convention.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 85 — Constant, Average & Instantaneous Acceleration: Model-Validity Gate
+
+- **Status:** IN_RESEARCH / DRAFT; D24 proposed and OPEN; doc 85 typed quantity schema extended.
+- **Document:** [88 — Constant, Average & Instantaneous Acceleration: Model-Validity Gate](88-constant-average-instantaneous-acceleration-model-validity-gate.md).
+- **Core result:** average acceleration Δv/Δt does not determine displacement; constant-a equations require constant acceleration over the interval.
+- **Counterexample:** same u=0, v=10 m/s and T=5 s gives average acceleration 2 m/s², but constant acceleration yields 25 m displacement while accelerate-then-coast yields 45 m.
+- **Typed model:** constant, average, instantaneous, piecewise, time-varying and unknown acceleration are distinct semantic kinds despite sharing L/T² dimension.
+- **Dispatch:** average-a-only may determine endpoint velocity; displacement is blocked without a profile. Piecewise/time-varying motion routes separately.
+- **D24:** explicit or reviewed curriculum-profile constant-a assumption; otherwise ask or label conditional.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
