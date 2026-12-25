@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.3  
+**Plan version:** 7.4  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 116 — Shared Helper Input Schemas, Bounds & Resource Audit
+### Batch 117 — Direct 27 Capability Input Schema, Dependency & Resource Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source-level inventory only; no benchmarks/tests run.
+- **Document:** [120 — Direct 27 Capability Input Schema, Dependency & Resource Audit](120-direct-capability-input-schema-dependency-resource-audit-batch117.md).
+- **Critical findings:** ChemPy reaction-balance path bypasses formula parser bounds; hypothesis_test permits up to 10M aggregate values and unbounded binomial trials; English text_profile accepts request-supplied spaCy model/path and loads it per request.
+- **Additional gaps:** Ohm's law requires all three keys but handler needs exactly two non-null; MIDI tuning has no upper bound/derived finite check; Cantera composition lacks explicit size/species limits; SymPy is eager at Mathematics engine import; Python AST depth is not capped.
+- **Next:** consolidate 58 capability input/output schemas, fix path-dependent bounds, and define resource budgets only after measurement.
+- **Implementation:** none. No code/tests/dependencies/database/merge/deployment changed.
+
+## Batch 116 — Shared Helper Input Schemas, Bounds & Resource Audit
 
 - **Status:** IN_RESEARCH / DRAFT; source-level inventory only; no benchmark/test run.
 - **Document:** [119 — Shared Helper Input Schemas, Bounds & Resource Audit](119-shared-helper-input-schemas-bounds-and-resource-audit-batch116.md).
