@@ -391,11 +391,11 @@ Do not change the public API to accept arbitrary `capability_id` or `engine_payl
 10. No schema shadow telemetry exists in this source snapshot.
 
 Open decisions:
-- D29: preserve direct calculation capability when learner explicitly selects the matching subject, subject to resolver validation.
-- D30: API raw body byte limit and route-specific upload policy.
-- D31: schema failure behavior for LLM proposals (one constrained retry vs clarification vs conceptual fallback).
-- D32: privacy-minimized schema shadow telemetry retention.
-- D33: compatibility policy for any future public direct-calculation API (recommend no such endpoint in the first migration).
+- CCM-D29: preserve direct calculation capability when learner explicitly selects the matching subject, subject to resolver validation.
+- CCM-D30: API raw body byte limit and route-specific upload policy.
+- CCM-D31: schema failure behavior for LLM proposals (one constrained retry vs clarification vs conceptual fallback).
+- CCM-D32: privacy-minimized schema shadow telemetry retention.
+- CCM-D33: compatibility policy for any future public direct-calculation API (recommend no such endpoint in the first migration).
 
 ---
 
