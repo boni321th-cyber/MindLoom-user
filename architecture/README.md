@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–54 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–55 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -78,7 +78,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 56. [55 — Linear Kinematics Operation-Specific Error Bounds & Source Audit](55-linear-kinematics-operation-specific-error-bounds-and-source-audit.md) — derives gamma-based error bounds from current source order and documents a confirmed subnormal intermediate-underflow failure mode.
 57. [56 — Scaled Arithmetic, Fraction, Decimal & FMA Strategy Research](56-scaled-arithmetic-fraction-decimal-and-fma-strategy-research.md) — compares scaled float, FMA, Decimal and exact Fraction, including a local non-production microbenchmark.
 58. [57 — Python Runtime & Render FMA Compatibility Audit](57-python-runtime-and-render-fma-compatibility-audit.md) — confirms repository target Python 3.12/Render free plan and documents why FMA is unavailable; live Render service was not visible.
-59. Future documents will be added one at a time; no batch is marked approved without review.
+59. [58 — Scaled Product-Sum Error Analysis & Python 3.12 Options](58-scaled-product-sum-error-analysis-and-python312-options.md) — formalizes a scaled signed-product-sum candidate and its error proof requirements without relying on FMA.
+60. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -542,3 +543,14 @@ A document may carry more than one status for different claims, but never collap
 - **Recommendation:** keep Python 3.12 baseline for now; evaluate frexp/ldexp, fsum, Fraction and Decimal; do not upgrade runtime or deploy without explicit approval.
 - **Implementation:** none. No tests, dependencies, runtime config, Render service, database, merge or deployment changed.
 - [Chemistry Adapter Deep Audit](appendix-chemistry-adapter-deep-audit.md) — RDKit, ChemPy/SymPy, Cantera, parser/solver semantics, target-image readiness and isolation requirements.
+
+
+### Batch 55 — Scaled Product-Sum Error Analysis & Python 3.12 Options
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no production arithmetic strategy approved.
+- **Document:** [58 — Scaled Product-Sum Error Analysis & Python 3.12 Options](58-scaled-product-sum-error-analysis-and-python312-options.md).
+- **Completed scope:** exact binary decomposition via frexp/ldexp; signed mantissa/exponent representation; premature product-underflow avoidance; exponent alignment and cancellation hazards; Python 3.12 standard-library options; Fraction oracle semantics.
+- **Key result:** separately converting each product to float is insufficient; a signed scaled-product-sum must combine terms before final scaling to handle unrepresentable intermediate terms and cancellation.
+- **Error proof status:** operation-count and gamma_k derivation requirements identified; final k and exponent-alignment bound remain unproven until the exact operation DAG is fixed.
+- **Runtime:** no Python 3.12 interpreter was available; no 3.12 benchmark. FMA remains excluded from the declared 3.12 baseline.
+- **Implementation:** none. No tests, dependencies, runtime config, Render service, database, merge or deployment changed.
