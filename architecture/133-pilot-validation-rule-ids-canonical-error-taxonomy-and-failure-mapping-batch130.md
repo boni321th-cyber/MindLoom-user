@@ -350,12 +350,12 @@ Specific pilot coverage:
 
 ## 9. Decisions and open questions
 
-- D76: use existing document 40 QuantityEvidence and release vocabulary without renaming.
-- D77: reuse document 32 Physics semantic/conversion IDs; add only ICT-specific base rules.
-- D78: stable error codes use uppercase namespace values and JSON Pointer field paths.
-- D79: learner correction is represented by user_action_required; retry_advice remains the existing automatic retry enum.
-- D80: schema-invalid LLM proposal should trigger at most one bounded constrained retry, then clarification; never fallback to unverified numeric prose.
-- D81: exact public HTTP error mapping remains limited to malformed/oversized/API-model errors; internal proposal errors remain lesson route outcomes.
+- CCM-D76: use existing document 40 QuantityEvidence and release vocabulary without renaming.
+- CCM-D77: reuse document 32 Physics semantic/conversion IDs; add only ICT-specific base rules.
+- CCM-D78: stable error codes use uppercase namespace values and JSON Pointer field paths.
+- CCM-D79: learner correction is represented by user_action_required; retry_advice remains the existing automatic retry enum.
+- CCM-D80: schema-invalid LLM proposal should trigger at most one bounded constrained retry, then clarification; never fallback to unverified numeric prose.
+- CCM-D81: exact public HTTP error mapping remains limited to malformed/oversized/API-model errors; internal proposal errors remain lesson route outcomes.
 - D01 physical magnitude bounds remain OPEN.
 - ICT maximum output length values are mathematical ceilings; runtime byte/resource budgets remain UNMEASURED.
 
