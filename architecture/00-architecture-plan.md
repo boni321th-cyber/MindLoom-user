@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 64; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 65; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1074,4 +1074,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Statistical uncertainty:** GUM propagation requires covariance terms when inputs are correlated; covariance matrices need symmetry, PSD and unit validation.
 - **v1 candidate:** exact values and bounded intervals; explicit RECTANGULAR_OUTER_BOUND when correlation is unmodeled; covariance/joint-set support advanced-only.
 - **Correction addenda:** docs 64–66 now distinguish exact extrema over a box from conservative bounds over correlated subsets.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 65 — Zero, Signed Zero, Time-Zero & Endpoint-Turn Semantics
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D09 remain OPEN.
+- **Document:** [68 — Zero, Signed Zero, Time-Zero & Endpoint-Turn Semantics](68-zero-signed-zero-time-and-endpoint-turn-semantics.md).
+- **Evidence:** IEEE 754-2019 signed-zero rules; Python 3.12 math.copysign; PhysicsEngine source audit.
+- **Confirmed hazard:** float("-1e-10000") becomes -0.0 and -0.0 < 0 is False; current handler's post-conversion time check can accept a negative nonzero token that underflowed.
+- **State distinctions:** exact zero, explicit signed zero, input/arithmetic underflow-to-zero, subnormal, zero duration, starts-from-rest, endpoint turn and return-to-origin.
+- **Semantics:** average velocity/speed undefined at T=0; endpoint turn is not reversal within the interval; zero displacement may coexist with positive path distance; IEEE sign bit is not physical direction.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
