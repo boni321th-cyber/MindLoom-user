@@ -145,7 +145,7 @@ These are new capability-specific rule IDs; they do not belong in the Physics Qu
 
 | Rule ID | Stage | Meaning | Failure code |
 |---|---|---|---|
-| `ICT_BASE_INPUT_OBJECT_V1` | input model | object only; exact fields; unknown fields rejected | INPUT_SCHEMA_INVALID / INPUT_UNKNOWN_FIELD |
+| `ICT_BASE_INPUT_OBJECT_V1` | input model | object only; exact fields; unknown fields rejected | INPUT_UNKNOWN_FIELD |
 | `ICT_BASE_VALUE_TEXT_V1` | input model | non-empty digit string, max 4,096 chars | INPUT_TYPE_MISMATCH / INPUT_OUT_OF_RANGE |
 | `ICT_BASE_RADIX_ENUM_V1` | input model | source_base and target_base are strict integers in {2,8,10,16}; bool/string rejected | INPUT_TYPE_MISMATCH / INPUT_OUT_OF_RANGE |
 | `ICT_BASE_DIGIT_ALPHABET_V1` | field validator | each digit is valid for source_base | INPUT_DIGIT_INVALID |
@@ -232,7 +232,7 @@ For learner requests, a model-generated invalid capability proposal is not autom
 | `REQUEST_SCHEMA_INVALID` | API model | bounded 422 field error | NEVER |
 | `ROUTE_CAPABILITY_UNKNOWN` | route resolution | safe clarification/conceptual fallback | NEVER |
 | `ROUTE_SUBJECT_MISMATCH` | subject resolver | reject capability; never execute cross-subject | NEVER |
-| `ROUTE_PROPOSAL_INVALID` | QuestionRouter | bounded constrained retry or clarification | NEVER for automatic execution |
+| `ROUTE_PROPOSAL_INVALID` | QuestionRouter | one bounded constrained repair attempt, then clarification | SAFE for that single route-repair attempt only; no handler retry |
 | `ROUTE_INPUT_INCOMPLETE` | route resolution | ask learner for missing quantity | NEVER |
 | `ROUTE_INPUT_AMBIGUOUS` | semantic binding | ask learner to disambiguate | NEVER |
 
