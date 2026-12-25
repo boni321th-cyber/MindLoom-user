@@ -409,3 +409,17 @@ It does not implement schemas, change registry code or approve D21.
 ---
 
 **Final status:** IN_RESEARCH / DRAFT. Typed quantity and capability contract proposed; D21 OPEN. No code, tests, dependencies, database, merge or deployment changed.
+
+## Addendum — Batch 85 acceleration temporal semantics
+
+The acceleration semantic type must also include temporal behavior:
+- constant_acceleration_component;
+- average_acceleration_component;
+- instantaneous_acceleration_component;
+- piecewise_constant_acceleration;
+- time_dependent_acceleration_function;
+- acceleration_temporal_behavior_unknown.
+
+These share dimension L T⁻² but do not support the same equations. A bare acceleration value must not automatically be treated as constant over the interval.
+
+See doc 88. CapabilityContract must include model-validity evidence and equation-specific assumption requirements.
