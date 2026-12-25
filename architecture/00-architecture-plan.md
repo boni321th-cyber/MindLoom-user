@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 4.3  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 35; not yet an approved production architecture  
+**Plan version:** 4.4  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 36; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -735,6 +735,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Candidate budgets:** 64 KiB lesson request, 16 MiB voice request, 200 KiB persisted lesson envelope with 8 KiB evidence target; all provisional pending target measurements.
 - **Open decision:** raw question retention vs digest-only evidence.
 - **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 36 — Pre-Implementation Contract Consistency & Threat-Model Review
+
+- **Status:** IN_RESEARCH / DRAFT; review only; no tests run.
+- **Document:** `architecture/39-linear-kinematics-contract-consistency-and-threat-review.md`.
+- **Scope:** reconcile QuantityEvidence field/offset names, release-state enums, numeric grounding trust boundaries, output/serialization amplification, request idempotency, stale evidence and data privacy.
+- **Critical blockers:** canonical field/enum registry, full output validation before oracle checks, independent oracle evidence, and preserving compatible deterministic route selection.
+- **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
 ## 15. Change log
