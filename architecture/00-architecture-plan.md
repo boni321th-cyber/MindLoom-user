@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.6  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 27; not yet an approved production architecture  
+**Plan version:** 3.7  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 28; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -641,6 +641,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 29 — Linear Kinematics Unit Conversion & Semantic Rule Catalogue
+
+- **Status:** IN_RESEARCH / DRAFT; owner/domain review pending.
+- **Document:** `architecture/32-kinematics-unit-and-semantic-rule-catalogue.md`.
+- **Scope:** exact rational conversion set, English/Bangla unit aliases, semantic zero/sign rules and unsupported inverse-kinematics boundary.
+- **Recommendation:** small deterministic unit table; no new dependency; no LLM unit conversion.
+- **Open review:** approved conversion set, Bangla aliases and one-dimensional sign convention.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -672,3 +682,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 3.4 | Audited QuestionRouter quantity grounding and unit semantics; identified wrong-field/unit risks, missing semantic defaults and false global-tool descriptions. |
 | 3.5 | Designed QuantityEvidence and deterministic unit normalization so source quantities remain linked to canonical fields and units. |
 | 3.6 | Specified a 200-case English/Bangla gold corpus and zero-false-accept safety gates for natural-language quantity grounding. |
+| 3.7 | Proposed a small exact-rational unit table and narrow semantic aliases for linear kinematics; no code or dependency added. |
