@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; research documents 151–163 are IN_RESEARCH / DRAFT; latest authored document is 166 (Batch 163)**.
+- Current document stage: **Batch 1 contract DRAFT; research documents 151–164 are IN_RESEARCH / DRAFT; latest authored document is 167 (Batch 164)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1165,5 +1165,7 @@ A document may carry more than one status for different claims, but never collap
 - [165 — Independent Oracle, External Reference & Resource Profile Matrix (Batch 162)](165-independent-oracle-and-resource-profile-matrix-batch162.md) — proposes independent correctness oracles, external references, complexity caps and resource measurements for all 58 declaration pairs, and identifies subject-breadth gaps.
 
 - [166 — Pilot Adversarial Review: Physics Linear Kinematics & ICT Base Conversion (Batch 163)](166-pilot-adversarial-review-kinematics-base-conversion-batch163.md) — audits the two proposed pilots' input/output contracts, validator common-mode checks, edge cases, complexity bounds and a reproducible large-integer JSON serialization risk.
+
+- [167 — Pilot Oracle Vector Catalogue and Serialization Acceptance (Batch 164)](167-pilot-oracle-vectors-and-serialization-acceptance-batch164.md) — defines exact Fraction-based kinematics vectors, independent digit-array base-conversion vectors, 4096-hex serialization boundaries and API/JavaScript acceptance tests.
 
 - [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.
