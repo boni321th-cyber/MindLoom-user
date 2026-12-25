@@ -1728,3 +1728,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Test matrix:** Physics kinematics, ICT base conversion, cross-subject mismatch, missing inputs, unknown capability, Mathematics equation, shared arithmetic, Science/global AI, aliases and no duplicate handler invocation.
 - **Migration:** characterize current behavior first, add policy tests, shadow without changing output, obtain owner approval, then implement behind a rollback path.
 - **Next:** finish 58-capability CCM parity inventory and draft canonical schemas for both pilot capabilities, including exact field/output semantics. No code, tests, workflows, dependencies, database, merge or deployment changed.
+
+
+## Batch 125 — Complete 58-Capability Contract Parity & Schema Migration Baseline
+
+- **Status:** IN_RESEARCH / DRAFT; consolidated source evidence only.
+- **Document:** [128 — Complete 58-Capability Contract Parity & Schema Migration Baseline](128-complete-58-capability-contract-parity-and-schema-migration-baseline-batch125.md).
+- **Central schema state:** 0/58 complete typed input schemas and 0/58 complete typed output schemas. Handler-local checks exist but remain decentralized.
+- **Route parity:** 16 direct R+V, 6 router-only, 2 validator-only, 3 missing from both; all 31 shared helper wrappers are missing from both.
+- **Verification:** 7 direct capabilities have independent recomputation paths; this is not full oracle coverage. All 58 still lack measured target resource profiles.
+- **Contract conflicts:** Ohm's law two-of-three, price_elasticity key mismatch, python_static_analysis code/source_code mismatch, probability_distribution operation default, physics optional defaults, MIDI concert_a_hz/tuning_hz alias, ChemPy/SymPy parser bounds, request-controlled spaCy model and test-specific hypothesis_test schemas.
+- **P0 resource risks:** categorical_crosstab dense output, hypothesis_test aggregate 10M observations, DNA output amplification, frequency/mode rows, Python AST depth/findings, native Chemistry parsing/solver.
+- **Next:** complete exact schema source reconciliation for the shared helper outlier z_score_standardization and derive output schema candidates from handler returns/fixtures; then design the two-pilot CCM registry records. No code, tests, dependencies, database, merge or deployment changed.
