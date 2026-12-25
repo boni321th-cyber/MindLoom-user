@@ -409,6 +409,18 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Open evidence:** remaining non-capability repository import/call-site graph (notably document/OCR, rendering, accessibility and audio paths), exact schema/bounds review for every handler, Chemistry native adapter tests on target image, independent oracle corpus, benchmark harness/data, and final capability-by-capability execution class.
 - **Implementation claims:** none. All 58 remain uncertified for production by this audit.
 
+### Batch 8 — Shared-Helper Capability Contracts & Complexity Audit
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/11-shared-helper-capability-contracts.md`.
+- **Repository inspection:** all 31 functions in `cross_discipline_capabilities.py`, shared numeric/text validators, canonical registration map and all 11 delegating Subject Engine modules.
+- **Scope:** exact required keys, handler-level bounds, nested schemas, output cardinality, formula conventions, complexity and independent-oracle requirements for all 31 shared-helper capabilities.
+- **Key findings:** categorical crosstab can construct a dense 100-million-cell output matrix from a 10,000-record input under its current cardinality rules; Cronbach alpha permits up to two million matrix cells; D'Hondt can perform about one million quotient comparisons and emits up to 10,000 allocation rows; Gini sorts up to 100,000 values; numeric magnitude and output-byte caps are incomplete.
+- **Application code/dependencies/database/tests:** unchanged; no tests or benchmarks run.
+- **Merge/deployment:** not performed.
+- **Open evidence:** document/OCR, visualization/rendering, accessibility/sanitization and audio/voice repository path audit; target image dependency probes; independent oracle corpus; benchmark measurements.
+- **Production status:** all 31 remain uncertified; resource profiles unmeasured.
+
 ## 15. Change log
 
 | Version | Change |
@@ -442,3 +454,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.3 | Added the 58-capability dependency/readiness inventory and reconciled actual optional package imports with the 20-group discoverability catalogue. |
 | 1.4 | Added the capability correctness, dependency and resource evidence matrix; separated test-reference presence from independent oracle verification and measured resource readiness. |
 | 1.5 | Added source-grounded contracts for 27 direct capability handlers and recorded parser, model-loading, native-solver, aggregate-complexity and output-amplification gaps. |
+| 1.6 | Added source-grounded contracts for all 31 shared-helper handlers and identified crosstab matrix amplification and aggregate matrix/collection risks. |
