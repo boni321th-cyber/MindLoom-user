@@ -1041,4 +1041,6 @@ A document may carry more than one status for different claims, but never collap
 - **Rights governance:** proposed G20 source-rights/operation-permission gate is assigned to existing Shared Knowledge and Governance Control Plane responsibilities; D14 is added to the owner decision brief.
 - **Evidence distinction:** G14 user authorization, G15 factual provenance/claim semantics and G20 legal source-use permission are separate gates.
 - **Source freshness:** current main branch source delta remains to be re-audited before implementation.
+- **Link integrity:** four stale kinematics paths were corrected; README local Markdown links now resolve.
+- **Branch diff:** changes are confined to architecture/ and docs/; no application source/tests/dependencies/database migrations changed.
 - **Implementation:** documentation only. No application code, tests, dependencies, database, merge or deployment changed.
