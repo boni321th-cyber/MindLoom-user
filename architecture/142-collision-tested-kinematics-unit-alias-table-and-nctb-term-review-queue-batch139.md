@@ -358,3 +358,21 @@ Owner decisions D04, D19 and D20 remain OPEN.
 - [NCTB Bangla Physics structural metadata](https://github.com/Imnasir-X/nctb-mcp/blob/main/data/physics-9-10-bn.json)
 
 The metadata repository is not NCTB and is not used as proof of textbook definitions.
+
+
+---
+
+## Copyright/rights gate update — Batch 140
+
+The NCTB Act 2018 section 16(2) has now been verified in the official BDLaws text and Gazette page image: copyright (`গ্রন্থস্বত্ব`) in all textbooks and other books published by the Board vests in the Board. The earlier contrary reading is corrected in document 97.
+
+For the specific 2026 Physics edition, the remaining documentary check is whether the exact Bangla/English edition was published by the Board and whether any embedded third-party materials/translation rights are separately owned or licensed.
+
+A preliminary Draft Copyright Rules 2026 is also available on the official Copyright Office storage. It is expressly a draft, not a final gazetted rule. Proposed educational exceptions in that draft are not permission for MindLoom's commercial OCR/RAG/embedding/model-training workflow.
+
+Therefore:
+- NCTB's statutory copyright ownership claim is strong if section 16(2)'s Board-publication condition is met;
+- MindLoom remains UNLICENSED for full-text operations until a signed operation-specific licence is verified;
+- official textbook page-image review may be conducted only under a rights-approved internal review basis;
+- the current term-review queue must not store page images or textbook body text in a public corpus;
+- OCR metadata remains a pointer only, not a verified term source.
