@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–15 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–16 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -39,7 +39,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 17. [16 — Capability Evidence Dashboard & Release Gates](16-capability-evidence-dashboard-and-release-gates.md) — canonical evidence dimensions, immutable run records, freshness rules, computed eligibility and release-state transitions.
 18. [17 — Architecture Contradiction Register](17-architecture-contradiction-register.md) — reconciles component ownership, counts, status, optional groups, test evidence, deployment claims and remaining source/runtime gaps.
 19. [18 — Architecture Owner Decision Brief](18-owner-decision-brief.md) — compares safe options for health registry, optional ingestion/OCR, voice isolation, durable storage, parser boundaries, legacy rendering, CI parity and deployment topology.
-20. Future documents will be added one at a time; no batch is marked approved without review.
+20. [19 — API Lesson Execution & Capability Reachability](19-api-lesson-execution-and-capability-reachability.md) — traces the actual learner-facing API path and reconciles the 58 declared capabilities against router and output-validator contracts.
+21. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -138,3 +139,13 @@ A document may carry more than one status for different claims, but never collap
 - **Recommended principle:** avoid new registries, vector infrastructure or worker fleets until source ownership and measured resource needs justify them.
 - **Owner decisions:** D01–D10 remain NEEDS_OWNER_CONFIRMATION.
 - **Implementation/deployment:** not authorized or performed.
+
+### Batch 16 — API Lesson Execution Call Graph & Capability Reachability Audit
+
+- **Status:** IN_RESEARCH / DRAFT; owner review pending.
+- **Document:** [19 — API Lesson Execution & Capability Reachability](19-api-lesson-execution-and-capability-reachability.md).
+- **Completed scope:** traced /api/lesson through QuestionRouter, TaskPlanner, CapabilityCatalog, ExecutionOrchestrator, EngineRegistry/GlobalCore, EngineOutputValidator and AIEngine.
+- **Critical finding:** of 58 domain capability IDs, only 16 are both routeable and output-allowlisted; six are routeable but validator-blocked, five direct capabilities are not routeable, and all 31 shared helpers are absent from QuestionRouter contracts. 22 knowledge_search contracts are also missing from the output-validator allowlist.
+- **Runtime gap:** ExecutionOrchestrator binds plans and validates outputs but does not enforce the full document 04 Runtime Admission contract.
+- **Tests:** no full ExecutionOrchestrator integration test file found in the inspected tests tree; the 55-case matrix calls GlobalCore directly.
+- **Implementation:** no code or tests changed.
