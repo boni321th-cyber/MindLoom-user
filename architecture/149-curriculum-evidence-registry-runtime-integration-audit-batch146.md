@@ -680,3 +680,71 @@ Required alerts:
 - PostgreSQL CREATE POLICY: https://www.postgresql.org/docs/current/sql-createpolicy.html
 
 **Final status:** IN_RESEARCH / DRAFT. The existing RAG layer is classified as a retrieval projection, not an authoritative curriculum evidence registry. The integration boundary, authorization requirements and additive migration sequence are specified; live schema, storage and deployment verification remain open. No code, tests, dependencies, database, merge or deployment changed.
+
+
+---
+
+## 15. Runtime reachability correction — Batch 146 source call-graph expansion
+
+A deeper call-site trace adds an important qualification to section 3.1.
+
+### 15.1 Retrieval is indirectly reachable from lesson generation
+
+Although api/index.py does not directly import RAGKnowledgeBase or expose a dedicated upload/review route, the normal lesson path is:
+
+1. POST /api/lesson
+2. _create_lesson()
+3. QuestionRouter.understand()
+4. TaskPlanner.plan()
+5. ExecutionOrchestrator.execute()
+6. GlobalCore.route(subject, capability, payload)
+7. Subject engine's SourceGroundedSubjectEngine._search_knowledge()
+8. RAGKnowledgeBase().retrieve(query, subject, limit=20)
+9. Retrieved chunk text/citations return as engine result
+10. execution result is formatted into engine_context for AIEngine.generate_lesson()
+
+Therefore the statement “no API registry route” must not be interpreted as “RAG cannot affect lesson generation.” The shared RAG retrieval path is indirectly reachable through a planned subject-engine knowledge_search action for subjects whose QuestionRouter contract permits that capability.
+
+The route contract table is asymmetric: knowledge_search is explicitly declared for many subjects but not for every subject (for example, Physics, Mathematics and Chemistry currently use domain_query plus their named calculations). A subject engine may declare knowledge_search while the router contract does not allow the LLM router to select it for that subject. This mismatch should be reconciled as part of the call-site audit, not by broadening all contracts automatically.
+
+### 15.2 High-priority rights and provenance implication
+
+SourceGroundedSubjectEngine._search_knowledge() combines:
+- in-memory passages with an authorized review record; and
+- shared persistent RAG chunks whose review_status is approved.
+
+It then returns the matched passage text and citation metadata. The lesson API passes execution context into lesson generation. Thus, if the shared RAG store contains approved chunks, those chunks may be included in an external model prompt through the lesson-generation flow.
+
+This creates a high-priority operation-specific rights gate requirement. Before any chunk is returned to the lesson context, the future projection adapter must check whether the exact source revision permits external model prompting. “Approved” or “reviewed” is not that permission.
+
+No evidence was obtained that the production RAG database currently contains textbook content. The risk is a reachable data path, not a claim about current stored contents.
+
+### 15.3 In-memory reviewer authorization is also default-deny
+
+SourceGroundedSubjectEngine defaults reviewer_authorizer to None, and review_passage() rejects review when no authorizer is configured. GlobalCore supports injecting a reviewer authorizer, but get_global_core() creates the default GlobalCore without one.
+
+This is a sound default-deny behavior for the in-memory passage review API. It does not secure RAGKnowledgeBase.review_document(), which remains a separate local method with caller-supplied reviewer text and no actor-role validation.
+
+### 15.4 Import/call-site classification after trace
+
+| Component | Runtime path found | Current classification |
+|---|---|---|
+| RAGKnowledgeBase | imported by SourceGroundedSubjectEngine and rag_reasoning; subject engine calls retrieve during knowledge_search | lesson-context retrieval reachable; no canonical registry gate |
+| PDFKnowledgeIngestion | class + tests; no production route/import found in the inspected source set | not established as production ingestion path |
+| UniversalKnowledgeIngestion | class + tests; no API/engine route found in the inspected source set | local repository ingestion utility, not learner upload |
+| RAG document ingestion/review | class methods and tests; no API upload/review route found | callable local/service method; production operator path unknown |
+| SourceGroundedSubjectEngine in-memory review | engine method; reviewer authorizer defaults to None; default GlobalCore does not inject one | default-deny review; not durable registry |
+| EvidenceVerifier / ClaimEvidenceAuditor | independent utility modules; no curriculum registry transition call found in inspected call graph | lexical/integrity diagnostics only |
+
+**Correction to section 12:** “Current API registry routes: none found” remains accurate. Add: “RAG retrieval: indirectly reachable from lesson generation via subject-engine knowledge_search; source ingestion/review API: not found.”
+
+### 15.5 Required immediate control sequence
+
+1. Read-only determine whether production RAG storage exists and whether it contains any content; do not dump passages.
+2. Enumerate document metadata only: content hash, filename/title, subject, byte size, status, upload date, and count; redact paths and user content.
+3. Classify all existing approved records as LEGACY_RAG_APPROVED_UNCLASSIFIED until provenance and operation-specific rights are verified.
+4. Temporarily disable only the unverified curriculum/RAG projection path if rights cannot be established; do not break domain_query or deterministic subject calculations.
+5. Add a registry-backed eligibility check before any retrieved chunk is added to lesson model context.
+6. Keep the current retrieval path in shadow comparison until registry projection and rights revocation behavior are proven.
+
+No production RAG store was inspected, changed or disabled during this audit.
