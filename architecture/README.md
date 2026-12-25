@@ -323,3 +323,12 @@ A document may carry more than one status for different claims, but never collap
 - **Completed scope:** ten-gate source mapping, exact existing test references, missing coverage, persistence/RLS constraints, shared-code blast-radius ranking and five reversible implementation slices.
 - **Key finding:** current tests cover isolated routing/execution/prompt propagation and mocked playback, not the complete release state, independent oracle, learner disclosure or evidence persistence.
 - **Implementation:** none.
+
+### Batch 32 — Linear Kinematics Learner-Visible Release Envelope
+
+- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
+- **Document:** [35 — Kinematics Learner Release Envelope](35-kinematics-learner-release-envelope.md).
+- **Completed scope:** reconciled Batch 30 runtime validation gaps with AI prompt, lesson normalization, API response, chalkboard rendering and authenticated persistence.
+- **Critical finding:** the learner sees generated board steps only; no server-computed release state or canonical result is rendered. Model instructions to preserve values are not post-generation enforcement.
+- **Recommendation:** server-computed LearnerReleaseEnvelope, separate canonical result object, numeric result references, compact inline board notice and privacy-minimized persistence.
+- **Implementation:** none.
