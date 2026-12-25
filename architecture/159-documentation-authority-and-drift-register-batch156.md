@@ -661,3 +661,18 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No direct engine was changed, benchmarked or promoted to oracle-verified.
 
 **Next:** build bounded statistics tests, clarify scientific model scopes, and add independent oracle fixtures before broad learner-route exposure.
+
+
+### Batch 173 — Statistics aggregate resource and oracle audit
+
+**Status: SIX-CAPABILITY SOURCE/TEST AUDIT COMPLETED; NO BENCHMARK**
+
+- Document 173 audits descriptive_statistics, frequency_table, pearson_correlation, one_sample_t_test, probability_distribution and hypothesis_test.
+- Grouped ANOVA/Kruskal can accept up to 100 groups × 100,000 values each because only per-group caps exist; aggregate sample count is not bounded.
+- binomial_exact trials and probability-distribution integer parameters have no practical maximum.
+- Descriptive multimode and frequency_table can each emit up to 100,000 values/rows.
+- Tests cover all 16 distribution names and selected analytic vectors, but hypothesis-test families mostly assert p-value range and execution success rather than independent expected statistics.
+- one_sample_t_test is duplicated in the standalone capability and hypothesis_test path with overlapping but non-identical output semantics.
+- No SciPy version, oracle dependency or numeric cap was changed.
+
+**Next:** define aggregate sample and output bounds from measured RSS/CPU, then add R/high-precision reference fixtures before routing statistics capabilities to learners.
