@@ -1807,3 +1807,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Error model:** extend existing ExecutionResult.error and document 40 failure_code; preserve existing retry_advice and release/execution/verification states.
 - **Error semantics:** distinguish malformed HTTP request from internal LLM route proposal failure; invalid model proposals must not become learner-facing 422 responses or unverified calculation prose.
 - **Next:** design per-capability migration/rollback and privacy-minimized shadow telemetry persistence; then produce the implementation approval checklist. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 131 — Per-Capability Schema Migration, Rollback, Shadow Telemetry & Approval Gates
+
+- **Status:** IN_RESEARCH / DRAFT; governance/rollout design only.
+- **Document:** [134 — Per-Capability Schema Migration, Rollback, Shadow Telemetry & Approval Gates](134-per-capability-schema-migration-rollback-shadow-telemetry-and-approval-gates-batch131.md).
+- **Lifecycle:** LEGACY_TRANSITION → REPORT_ONLY → SHADOW → ENFORCE → CANARY → PRODUCTION_ADMITTED, with route state and production admission tracked independently.
+- **No fail-open:** once ENFORCE is active, schema failure blocks handler invocation; kill switch disables the capability and returns clarification/conceptual fallback, never the untyped legacy handler.
+- **Telemetry:** structured logs/aggregate metrics first; schema IDs, capability, error code, field path, size/latency buckets only. Raw learner question, payload, values, tokens and provider prompts are prohibited.
+- **Rollback:** revert the full contract bundle (CapabilitySpec/model, manifest digest, schemas, adapter, route and release policy), not just the handler. Base conversion v2 needs explicit decimal_text consumer migration.
+- **Approval:** complete owner checklist includes D01 physical bounds, strict parser/body cap, target Python 3.12 lock, independent oracle, resource/cancellation profile, route E2E and subject-selection fix.
+- **Next:** produce a consolidated architecture consistency/decision register and final pre-implementation gate; do not implement until owner approval. No code, tests, dependencies, database, merge or deployment changed.
