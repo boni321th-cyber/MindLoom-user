@@ -102,10 +102,8 @@ only after a completed run.
 
 ## Improvement priorities from this audit
 
-1. Add broad, independently validated capabilities to the 11 source-only
-   engines, using temporary test inputs and no bundled curriculum.
-2. Expand the 13 existing engines beyond their current narrow capability set;
-   validate edge cases, units, numerical stability and failure behaviour.
+1. Expand the 11 engines that now use cross_discipline_capabilities.py with independently validated, domain-bounded tools; the current helpers do not make those engines sector-wide experts.
+2. Expand the other 14 engines beyond their current narrow capability sets; validate edge cases, units, numerical stability and failure behaviour.
 3. Add cross-engine tests and property-based or reference-value tests where
    practical.
 4. Integrate a real authenticated reviewer identity and audit trail before
@@ -155,8 +153,12 @@ science-core dependency group; it remains optional in the Render base API.
 
 ## Learning-quality benchmark
 
-`tests/subject_topic_benchmark.py` now contains 145 ephemeral prompts across
-all 25 subject contexts and exercises `AIEngine.generate_lesson`. It does not
+`tests/subject_topic_benchmark.py` now builds its prompt count dynamically from
+`TOPIC_CASES`, `ADDITIONAL_SUBJECT_CASES` and one sequence-stress case per
+covered subject. The current benchmark document reports 215 prompts across
+all 25 subject contexts; use the generated run report's `prompt_count` and
+commit SHA as the authoritative count for each run. It exercises
+`AIEngine.generate_lesson`. It does not
 claim that the subject-specific engine performed the lesson generation:
 the shared lesson generator is the system under evaluation, while subject
 engine registration is reported separately.
