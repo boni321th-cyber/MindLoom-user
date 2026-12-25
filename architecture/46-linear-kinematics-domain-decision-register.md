@@ -49,6 +49,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D18 | Numeric source binding and extraction trust | Owner + architecture | Server tokenizes first; LLM proposes token IDs/roles; server validates spans, units, dimensions and semantics | OPEN |
 | D19 | Locale and mixed-script numeric policy | Owner + language/architecture | Controlled Bengali/Latin digit support; validate grouping profiles; reject mixed-script tokens and ambiguous parses | OPEN |
 | D20 | Bilingual Physics semantic lexicon and alias scope | Owner + Physics/Bangla reviewers | Reviewed bilingual lexicon with scalar/vector types, exact unit aliases and direction-aware deceleration semantics | OPEN |
+| D21 | Strict semantic quantity typing and coercion | Owner + architecture | No implicit semantic coercion; only explicit server-owned, evidenced conversions | OPEN |
 
 ---
 
@@ -325,6 +326,27 @@ Evidence:
 
 **Dependency:** D20 is required before D18 semantic field binding and D04 unit alias approval can be finalized.
 
+### D21 — Strict semantic quantity typing and coercion
+
+**Why it matters:** dimensions alone cannot distinguish speed from velocity, distance from displacement, or deceleration magnitude from signed acceleration. The current capability registry/catalogue declares field names but not field types.
+
+Options:
+- **A. Strict semantic typing:** no implicit coercion; explicit server-owned conversions only when evidence is complete.
+- **B. Contextual automatic coercion:** infer interchangeable quantities from surrounding language without a deterministic rule.
+- **C. LLM-directed coercion:** rejected for verified calculations.
+
+Recommendation: A. Every Quantity has both an SI dimension vector and a semantic kind. Frame, axis, sign domain, temporal role and evidence references are enforced before execution.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- main EngineRegistry declares input/output field names and checks missing fields only;
+- main DemandDrivenSubjectEngine CapabilitySpec declares required fields only;
+- main capability_catalog explicitly reports field_types=not_declared, output type=not_declared, resource_profile=unmeasured and timeout_policy=not_enforced;
+- docs 83–85 define the bilingual semantics and typed contract.
+
+**Dependency:** D21 is required before D18 QuantityEvidence can become a fully typed engine payload and before the first scientific CapabilityContract can be marked executable/verified.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -506,3 +528,11 @@ See doc 82. D01, D04, D15–D19 remain OPEN.
 - **D06 refinement:** Bengali aliases for দ্রুতি, বেগ, দূরত্ব, সরণ, আদিবেগ, শেষবেগ, ত্বরণ and মন্দন require source-tagged Physics/Bangla review.
 
 See doc 83. D01, D04, D05, D06, D15–D20 remain OPEN.
+
+## Addendum — Batch 82 typed quantity and capability schema
+
+- **D21:** strict semantic quantity typing; dimensions and semantic kinds are separate. No implicit coercion between speed/velocity, distance/displacement or deceleration/signed acceleration.
+- **Source audit:** main capability catalogue and registries declare required field names but do not declare typed field schemas; the catalogue explicitly reports field_types=not_declared and resource_profile=unmeasured.
+- **Architecture:** separate lifecycle registration from versioned scientific CapabilityContract; enforce structural schema and domain semantic validation before handlers.
+
+See doc 85. D01, D04–D06, D15–D21 remain OPEN.
