@@ -283,3 +283,10 @@ The immediate blocker is not another large architecture redesign. It is owner/do
 Until then, further work should remain limited to research, consistency checks, test design and documentation. The architecture must not silently convert draft recommendations into implemented policy.
 
 **Conclusion:** the first vertical slice is now scoped, traceable, adversarially testable and rollback-aware. It is ready for owner decision review, not yet ready for coding, merge or deployment.
+
+
+## Supplemental persistence/RLS evidence
+
+A separate source audit is available at [Session Schema, RLS & Idempotency Appendix](appendix-session-schema-rls-idempotency-audit.md). It confirms the repository's column-level grants and owner-scoped INSERT/UPDATE policies, but also establishes that the original table definitions and complete SELECT policy are absent from the committed migration set. Live Supabase schema/policy introspection is required before any idempotency migration.
+
+Canonical identity correction: document 40 reserves request_id for server-generated correlation. Any retry deduplication must use a separate optional client idempotency_key with owner-approved scope/TTL and request fingerprint. Do not reuse request_id as the idempotency key.
