@@ -4,7 +4,7 @@
 **Batch:** Learner-Visible Release Envelope Design  
 **Document ID:** MINDLOOM-LESSON-RELEASE-035  
 **Version:** 0.1  
-**Status:** IN_RESEARCH / DRAFT — response/UI contract proposal; not implemented or approved  
+**Status:** SUPERSEDED DRAFT — retained as historical research; use canonical release state machine and document 40 contract baseline for new work.  
 **Parent documents:** 00–34, especially 21, 22, 27–29 and 33  
 **Repository:** boni321th-cyber/MindLoom-user  
 **Branch:** docs/mindloom-architecture-plan  
@@ -343,3 +343,8 @@ This document is a release-envelope design. It did not:
 **Next batch:** review the current API request/response size and body limits, frontend/API serialization, and the 256 KiB lesson_content constraint. Define exact payload budgets and evidence retention for the release envelope. No implementation until owner approval.
 
 **Current conclusion:** the current lesson path has no enforced learner-visible link between a calculation result and the final board. A server-computed LearnerReleaseEnvelope, canonical result object and numeric reference binding are required before any kinematics result can be represented as independently verified.
+
+
+### Supersession notice
+
+This document's release-state names and response shape are not canonical. Use the end-to-end state machine in document 35 and the canonical display_state, persistence_state and evidence contracts in document 40. This file remains only as a record of the earlier UI/API analysis.
