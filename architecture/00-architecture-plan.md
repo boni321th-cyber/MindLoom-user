@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 69; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 70; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1129,4 +1129,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Historical ambiguity:** international and U.S. survey mile/foot definitions must not share an unqualified alias.
 - **Architecture recommendation:** validate dimensions, normalize each source quantity once to canonical SI using exact rational factors, preserve source-to-SI receipts, and preflight factor multiplication with checked cross-cancellation.
 - **Open gates:** owner D04 decision on unit scope/aliases, Physics and Bangla review, historical-unit policy, parser adversarial corpus and target-runtime budget measurements.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 70 — Kinematics Equation-Coverage Audit & D01 Input-Envelope Dependency
+
+- **Status:** IN_RESEARCH / DRAFT; D01 and new owner decision D15 remain OPEN.
+- **Document:** [73 — Kinematics Equation-Coverage Audit & D01 Input-Envelope Dependency](73-kinematics-equation-coverage-audit-and-d01-input-envelope-dependency.md).
+- **Source audit:** current PhysicsEngine accepts only `(u,a,t)ightarrow(v,s)`; NCTB Boi 2027 secondary transcription describes an any-three equation solver.
+- **Coverage analysis:** enumerated all ten combinations of three known quantities from `u,v,a,t,s`; identified singular, inconsistent, underdetermined and quadratic/multiple-root branches.
+- **Oracle consequence:** Fraction-only rational reference does not exactly cover irrational quadratic roots; full any-three support requires algebraic-number or certified-interval evidence.
+- **D01 correction:** the NCTB high-acceleration `(u,v,s)` example demonstrates wider curriculum scope but is not a direct input case for the current `(u,a,t)` handler.
+- **New decision D15:** first-slice equation coverage. Recommendation is staged expansion; owner choice pending. D01 physical input bounds must wait for D15.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
