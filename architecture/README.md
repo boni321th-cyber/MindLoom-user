@@ -1080,3 +1080,5 @@ A document may carry more than one status for different claims, but never collap
 - [116 — Lesson API Capability Reachability & Validator Parity Audit (Batch 113)](116-lesson-api-capability-reachability-and-validator-parity-batch113.md) — finds 22/27 direct capabilities in QuestionRouter, 0/31 shared helpers routable, explicit-subject override to domain_query and incomplete output-validator allowlist.
 
 - [117 — Complete 58-Capability Lesson-Route Reachability Matrix (Batch 114)](117-complete-58-capability-reachability-matrix-batch114.md) — itemizes all 27 direct and 31 shared-helper entries against router and output-validator support.
+
+- [118 — Canonical Capability Manifest & Generated Routing Contract (Batch 115)](118-canonical-capability-manifest-and-generated-routing-contract-batch115.md) — defines one versioned manifest to generate router, planner, validator, dependency and test contracts.
