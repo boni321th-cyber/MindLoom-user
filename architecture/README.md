@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–78 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–79 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -827,4 +827,15 @@ A document may carry more than one status for different claims, but never collap
 - **Verification gap:** handler and validator use the same float payload/formulas; validator explicitly reports `independent_truth_verification=false`. LLM lesson prompt cannot restore decimal precision already lost.
 - **Recommendation:** server tokenizes first; LLM proposes server-issued token IDs/roles only; server validates source spans, units, dimensions and semantics; exact QuantityEvidence is created.
 - **D18:** numeric source binding/extraction trust. Recommended deterministic token-ID binding with clarification fallback.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 79 — Bangla/English Numeric Lexeme Grammar, Locale Grouping & Unicode Sign Contract
+
+- **Status:** IN_RESEARCH / DRAFT; D19 proposed and OPEN.
+- **Document:** [82 — Bangla/English Numeric Lexeme Grammar, Locale Grouping & Unicode Sign Contract](82-bangla-english-numeric-lexeme-grammar-locale-grouping-and-unicode-sign-contract.md).
+- **Source:** pinned Unicode CLDR 49 (released 2026-10-22), including Bangla locale data and Bengali numbering-system digits.
+- **Locale result:** Bangla uses native Bengali digits and South Asian 3-2 grouping (#,##,##0.###); English uses 3-3 grouping (#,##0.###); decimal separator is period and group separator comma.
+- **Parser design:** preserve original spans; narrow digit/sign normalization; validate grouping; keep scientific notation whole; separate numeric exponents from unit superscripts; store codepoint, UTF-8 and UTF-16 offsets.
+- **Safety:** reject mixed-script tokens, invisible controls and ambiguous grouping; do not blindly strip commas or apply whole-question NFKC.
+- **D19:** locale/mixed-script policy. Recommended controlled dual-profile acceptance with explicit grouping validation.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
