@@ -2,10 +2,10 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 1.0  
-**Status:** PLANNED — initial planning baseline; not yet an approved production architecture  
+**Plan version:** 2.1  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 13; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
-**Scope of this batch:** documentation plan only. No application code, engine implementation, tests, database, or deployment configuration is changed by this document.
+**Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
 ---
 
