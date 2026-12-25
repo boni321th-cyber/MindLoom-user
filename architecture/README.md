@@ -554,3 +554,4 @@ A document may carry more than one status for different claims, but never collap
 - **Error proof status:** operation-count and gamma_k derivation requirements identified; final k and exponent-alignment bound remain unproven until the exact operation DAG is fixed.
 - **Runtime:** no Python 3.12 interpreter was available; no 3.12 benchmark. FMA remains excluded from the declared 3.12 baseline.
 - **Implementation:** none. No tests, dependencies, runtime config, Render service, database, merge or deployment changed.
+- [58-Capability Benchmark Protocol](appendix-58-capability-benchmark-protocol.md) — reproducible CPU/RSS/latency/output/concurrency/cancellation measurement design; no benchmarks run yet.
