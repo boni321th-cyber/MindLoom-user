@@ -466,6 +466,17 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Production status:** CI source configuration is not proof of a successful current run or target-image parity.
 
+### Batch 13 — Capability Evidence Dashboard Schema & Release-Gate State Machine
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/16-capability-evidence-dashboard-and-release-gates.md`.
+- **Scope:** canonical 58-capability identity, 19 independent evidence gates, append-only evidence runs, freshness invalidation, computed eligibility and shadow/canary/production state transitions.
+- **Key principle:** unknown evidence blocks eligibility; registration, smoke success, dependency discovery and a single health flag cannot substitute for independent correctness/resource/security evidence.
+- **Implementation:** not started; proposed schema/dashboard only.
+- **Application code/dependencies/database/tests:** unchanged.
+- **Merge/deployment:** not performed.
+- **Production status:** no capability marked eligible or approved.
+
 ## 15. Change log
 
 | Version | Change |
@@ -504,3 +515,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.8 | Added the canonical 58-row independent-oracle tracker and reproducible benchmark protocol; no oracle or benchmark was run. |
 | 1.9 | Reconciled exact test references and classified smoke, expected-value, metamorphic, mocked-integration and missing evidence; confirmed no test run in this batch. |
 | 2.0 | Audited CI/test environment and benchmark checkpoint semantics; identified optional-dependency parity and stale cross-version checkpoint reuse gaps. |
+| 2.1 | Defined a draft 19-gate evidence dashboard and release state machine with immutable evidence, freshness invalidation and explicit eligibility semantics. |
