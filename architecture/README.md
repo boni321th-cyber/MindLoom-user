@@ -1096,3 +1096,5 @@ A document may carry more than one status for different claims, but never collap
 - [124 — Raw HTTP/JSON Parser Boundary & Manifest Digest Propagation Audit (Batch 121)](124-raw-http-json-parser-and-manifest-digest-propagation-audit-batch121.md) — confirms default JSON parser behavior, missing body-byte/duplicate-key/non-finite rejection, FastAPI version gate and where the manifest digest currently stops.
 
 - [125 — Strict JSON Boundary, CCM Digest Envelope & Admission Receipt Architecture (Batch 122)](125-strict-json-boundary-ccm-digest-and-admission-receipt-architecture-batch122.md) — specifies ASGI byte limiting, strict JSON parsing, immutable CCM/payload identity and server-owned validation/admission/execution/release receipts.
+
+- [126 — Shadow Schema Telemetry, CI Gates & Target-Runtime Test Matrix (Batch 123)](126-schema-shadow-telemetry-ci-gates-and-target-runtime-test-matrix-batch123.md) — audits existing workflows and tests; defines offline shadow validation, privacy-minimized telemetry, Python 3.12 parity and required CI gates.
