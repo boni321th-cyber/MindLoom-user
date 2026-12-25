@@ -726,6 +726,17 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 33 — Lesson API Payload Budgets & Evidence Retention Audit
+
+- **Status:** IN_RESEARCH / DRAFT; no limits or persistence changed.
+- **Document:** `architecture/36-lesson-api-payload-and-retention-audit.md`.
+- **Scope:** request/response byte limits, lesson output normalization, JSONB size ceiling, release envelope budget and evidence retention.
+- **Key findings:** no configured request body byte cap; 6,000-character field cap occurs after body parsing; lesson_content hard cap is 262,144 bytes; no serialized-byte preflight before persistence.
+- **Candidate budgets:** 64 KiB lesson request, 16 MiB voice request, 200 KiB persisted lesson envelope with 8 KiB evidence target; all provisional pending target measurements.
+- **Open decision:** raw question retention vs digest-only evidence.
+- **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
