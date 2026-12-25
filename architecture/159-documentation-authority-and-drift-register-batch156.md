@@ -691,3 +691,16 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No SQL, migration, database, Storage or API code was changed.
 
 **Next:** obtain read-only Supabase access, inspect live RLS/default ACL/grants/function ACL/Storage/migration history, then prepare a separate migration proposal for the 25-subject constraint mismatch.
+
+
+### Batch 175 — 25-subject database taxonomy reconciliation design
+
+**Status: MIGRATION DESIGN COMPLETED; LIVE PREFLIGHT AND OWNER DECISION PENDING**
+
+- Document 175 defines the exact 25 product subject keys plus reserved general.
+- It compares three database enforcement patterns: generated CHECK constraints, a subject_catalog table with foreign keys, and a shared SQL validation function.
+- It specifies read-only preflight for all subject-bearing tables, existing values, CHECK constraints, nulls and unexpected legacy keys.
+- It defines authenticated lesson persistence and assessment/mastery tests for all 25 subjects, plus negative and rollback tests.
+- It does not choose a schema pattern or write migration SQL; live data and owner approval are required first.
+
+**Next:** inspect the actual Supabase project read-only, then select the taxonomy source-of-truth pattern and write a separate migration proposal.
