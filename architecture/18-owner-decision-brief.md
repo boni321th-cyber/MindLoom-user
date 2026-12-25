@@ -372,3 +372,52 @@ The current model prompt receives needs_review warnings and asks the model to di
 ### Supplemental D13 — Quantity grounding and global tool truthfulness
 
 QuestionRouter currently verifies numeric presence but not number-to-field or unit association. It cannot deterministically convert non-SI units and cannot map “from rest” to zero. Its prompt also calls OCR/document/diagram global tools although only three callable EngineRegistry tools exist. Recommendation: use QuantityEvidence with source spans and units, deterministic unit normalization, reviewed semantic aliases, and derive global-tool descriptions from actual registrations. This remains NEEDS_OWNER_CONFIRMATION.
+
+
+---
+
+## Supplemental D14 — NCTB and third-party content rights / source-ingestion permission (Batch 98)
+
+**Status:** NEEDS_OWNER_CONFIRMATION; no legal permission or licence has been obtained.
+
+### Current evidence
+- NCTB's 2026 Bangla/English Physics metadata records an “All rights reserved by the Publisher” statement.
+- The 1983 NCTB Ordinance expressly vested Board-published textbook copyright in the Board; the 2018 NCTB Act repealed that Ordinance, refers to book covers in section 16(2), and transfers pre-existing rights/IP under section 22(2)(b). Post-2018 textbook ownership needs chain-of-title review.
+- Copyright Act 2023 section 70(1) makes specified exceptions subject to purposes/conditions in rules. The searchable 2006 Rules text is made under the 2000 Act and contains no explicit educational/TDM exception; its mapping to the 2023 Act remains legally unresolved.
+- No author/illustrator/translator contracts, copyright-register extract, licence or written NCTB permission has been obtained.
+- An RTI route may be available for an eligible Bangladeshi citizen, subject to third-party IP/commercial-information exceptions.
+
+### Options
+
+**A. Conservative interim source policy (recommended)**
+- Block full-text OCR/page-image persistence, full-text embeddings/RAG, translation/adaptation, public display and model training for NCTB/third-party protected content unless a valid licence or counsel-approved legal basis is attached.
+- Use original MindLoom teaching explanations and minimal bibliographic/page locators only after legal review.
+- Keep user uploads private and do not add them to shared/global corpora by default.
+
+**B. Obtain an operation-specific licence**
+- Request the exact rightsholder/chain-of-title for the 2026 Bangla and English Physics books.
+- Ask NCTB/actual rightsholder to license OCR, storage, embeddings, RAG, prompt/provider processing, translation, audio/accessibility, public display, commercial use, retention and model training separately.
+- Verify signatory authority and all text/diagram/translation rights layers.
+
+**C. Rely on a section 70 exception**
+- Only if Bangladesh IP counsel identifies the exact operative rule and confirms the exact digital/commercial operation is covered.
+- Do not rely on the product's educational purpose or the PDF's free-download status alone.
+
+**D. Use independently authored or clearly licensed/open sources**
+- Build original lessons from general scientific facts, equations and methods.
+- Use only source materials with clear reuse permissions for ingestion and display.
+
+### Recommendation and owner decisions
+
+Recommendation: adopt A immediately as an interim product guardrail; pursue B in parallel; consider C only after written legal advice; use D for content that needs full-text ingestion before NCTB permission is available.
+
+Owner must confirm:
+1. whether to adopt the interim block policy;
+2. whether to authorize a direct NCTB rights inquiry;
+3. whether to authorize an RTI request if the applicant is eligible under the Act;
+4. which source classes may be used for ingestion, RAG and learner-facing display;
+5. whether any future code implementation of G20 is authorized.
+
+No letter, email or RTI request has been sent. No ingestion, RAG, translation, public display or model training has been enabled by this recommendation.
+
+Related documents: 95, 96, 97, 98, 99, 100 and 101. The proposed source-rights gate is G20 in doc 16; it belongs within existing Shared Knowledge and Governance Control Plane responsibilities, not a new architecture layer.
