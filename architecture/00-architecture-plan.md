@@ -444,6 +444,17 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Production status:** all 58 remain unverified for independent correctness and unmeasured for target resource profiles.
 
+### Batch 11 — Test Reference, Fixture Quality & Oracle Gap Reconciliation
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/14-test-reference-and-oracle-gap-audit.md`.
+- **Scope:** exact test-function map for all shared helper tests and targeted direct/subsystem tests; assertion strength, fixture quality and independent-oracle gaps.
+- **Key findings:** the 55-case matrix is smoke execution, not numerical correctness; shared helpers have dedicated assertion tests but no pinned independent reference provenance; Geography tests assert success without numeric geodesic values; reaction balance is smoke-only; molecule analysis and chemical equilibrium lack dedicated tests; Python AST, crosstab, Cronbach, voice cancellation and browser E2E stress cases are missing.
+- **Tests/benchmarks:** no tests or benchmarks run in this batch.
+- **Application code/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+- **Production status:** no capability certified by source-level test references.
+
 ## 15. Change log
 
 | Version | Change |
@@ -480,3 +491,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.6 | Added source-grounded contracts for all 31 shared-helper handlers and identified crosstab matrix amplification and aggregate matrix/collection risks. |
 | 1.7 | Added document/OCR, RAG, rendering, accessibility, voice/audio and deployment-path audit; recorded capability-health/registry mismatch and same-process voice cancellation gaps. |
 | 1.8 | Added the canonical 58-row independent-oracle tracker and reproducible benchmark protocol; no oracle or benchmark was run. |
+| 1.9 | Reconciled exact test references and classified smoke, expected-value, metamorphic, mocked-integration and missing evidence; confirmed no test run in this batch. |
