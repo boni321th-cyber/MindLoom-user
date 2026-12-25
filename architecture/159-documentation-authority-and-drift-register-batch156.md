@@ -556,3 +556,18 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No oracle library was installed, no benchmark was executed and no capability was promoted to verified.
 
 **Next:** build a small independent oracle corpus for the highest-risk pilot capabilities and measure resource profiles on a constrained environment. Keep the canonical manifest and PR-0 approval gate intact.
+
+
+### Batch 166 — two-pilot adversarial input/output review
+
+**Status: SOURCE AUDIT COMPLETED; ISOLATED SERIALIZATION FAILURE REPRODUCED; API REPRODUCTION PENDING**
+
+- Document 166 maps exact Physics linear_kinematics and ICT base_conversion input/output behavior.
+- Linear kinematics uses float arithmetic with finite/time checks; validator recomputes final velocity/displacement but does not verify average velocity or all metadata, and the recomputation shares the same formulas.
+- Base conversion accepts up to 4096 hexadecimal characters and returns a Python int in the decimal field.
+- A 4096-hex-digit value has about 4933 decimal digits. Python 3.12's default integer-to-string limit is 4300; isolated Python reproduction showed JSON serialization raises ValueError.
+- The same JSON numeric field can exceed JavaScript's exact integer range above 2^53−1, so clients may lose exact precision.
+- The fix direction is a versioned exact-string output schema and an independent digit-array oracle; do not globally disable Python's integer conversion guard.
+- No application code or tests were changed; PR-0 remains blocked.
+
+**Next:** after explicit pilot approval, add strict typed schemas, independent reference fixtures, serialization tests and resource limits in a separate implementation PR.
