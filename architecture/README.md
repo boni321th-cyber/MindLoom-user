@@ -1098,3 +1098,5 @@ A document may carry more than one status for different claims, but never collap
 - [125 — Strict JSON Boundary, CCM Digest Envelope & Admission Receipt Architecture (Batch 122)](125-strict-json-boundary-ccm-digest-and-admission-receipt-architecture-batch122.md) — specifies ASGI byte limiting, strict JSON parsing, immutable CCM/payload identity and server-owned validation/admission/execution/release receipts.
 
 - [126 — Shadow Schema Telemetry, CI Gates & Target-Runtime Test Matrix (Batch 123)](126-schema-shadow-telemetry-ci-gates-and-target-runtime-test-matrix-batch123.md) — audits existing workflows and tests; defines offline shadow validation, privacy-minimized telemetry, Python 3.12 parity and required CI gates.
+
+- [127 — Deterministic Lesson API Route Tests & Explicit Subject Selection Policy (Batch 124)](127-deterministic-lesson-api-route-tests-and-explicit-subject-selection-policy-batch124.md) — defines FakeAI/TestClient end-to-end tests and a CCM-based policy to preserve valid same-subject capabilities without allowing cross-subject execution.
