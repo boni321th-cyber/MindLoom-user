@@ -357,7 +357,7 @@ The v2 output adapter converts the integer to a canonical decimal string:
     "decimal_text": {
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)$",
-      "maxLength": 4934
+      "maxLength": 4933
     },
     "result": {
       "type": "string",
@@ -378,7 +378,7 @@ The v2 output adapter converts the integer to a canonical decimal string:
 }
 ```
 
-The maximum output lengths are mathematical upper-bound candidates derived from a 4,096-digit input:
+The maximum output lengths are mathematical upper bounds derived from a 4,096-digit input (checked from the maximum integer 16^4096 − 1):
 - hexadecimal → binary can produce up to 16,384 output bits/digits;
 - hexadecimal → decimal can produce up to 4,934 decimal digits.
 
