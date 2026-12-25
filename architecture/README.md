@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–7 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–8 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -31,7 +31,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 9. [08 — Capability Dependency & Readiness Matrix](08-capability-dependency-and-readiness-matrix.md) — 58 domain capability IDs, actual dependency edges, optional package inventory, test evidence and readiness gaps.
 10. [09 — Capability Correctness, Dependency & Resource Evidence Matrix](09-capability-correctness-dependency-resource-evidence.md) — 58 capability test references, independent oracle plan, input-complexity evidence, dependency readiness, resource measurement gaps and Runtime Admission sequence.
 11. [10 — Direct Capability Handler Contracts](10-direct-capability-handler-contracts.md) — source-level input/output contracts for 27 direct capabilities, handler validation gaps, parser/native-library risks, aggregate complexity and oracle requirements.
-12. Future documents will be added one at a time; no batch is marked approved without review.
+12. [11 — Shared-Helper Capability Contracts](11-shared-helper-capability-contracts.md) — handler-level contracts for all 31 shared capabilities, nested input bounds, aggregate complexity, crosstab matrix amplification, and independent oracle requirements.
+13. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
