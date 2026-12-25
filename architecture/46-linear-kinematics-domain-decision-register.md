@@ -45,6 +45,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D14 | Lesson claim linkage | Architecture | Structured field references for computation claims; no free-form numeric upgrades | PROPOSED |
 | D15 | First-slice equation coverage | Owner + architecture | Staged solver: stabilize (u,a,t) forward kernel, then add unique branches, then quadratic/algebraic branches | OPEN |
 | D16 | Multiple-root and branch selection | Owner + pedagogy | Use explicit learner constraints; if multiple admissible roots remain, show both and ask | OPEN |
+| D17 | Piecewise constant-acceleration support | Owner + architecture | Exclude from narrow first slice; add bounded segment composer as a later Physics capability | OPEN |
 
 ---
 
@@ -210,6 +211,33 @@ Evidence:
 
 **Dependency:** D16 is required before enabling quadratic branches under D15. D01 physical bounds for root-producing capabilities depend on D15/D16.
 
+### D17 — Piecewise constant-acceleration support
+
+**Why it matters:** some educational problems contain separate acceleration and braking phases. Treating the entire journey as one constant-acceleration interval produces incorrect results.
+
+Options:
+- **A. Exclude piecewise motion from the first slice:** current single-interval contract only; clarify or route such questions.
+- **B. Add a bounded segment composer:** ordered constant-acceleration segments with position/velocity continuity, path-distance aggregation and event handling.
+- **C. Add arbitrary time-varying acceleration:** requires a separate ODE/numerical integration capability and is not a small extension of B.
+
+Recommendation: A for the narrow first release; B as a separately validated Physics capability; C as a future scientific runtime.
+
+Engineering invariants if B is approved:
+- position and velocity continuous at ordinary segment boundaries;
+- acceleration may change at boundaries;
+- no silent gaps/overlaps or invented zero-acceleration intervals;
+- no velocity jumps without a separate impulse/event model;
+- segment path distance and displacement remain distinct;
+- target-position roots are solved and deduplicated across boundaries.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- OpenStax states that strongly changing acceleration should be modelled in separate parts, each with its own constant acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration
+- doc 77 decomposes the NCTB Boi bus-question candidate into two exact segments; the source's displayed solution is third-party and page-image verification remains pending.
+
+**Dependency:** D01 field/range budgets and D16 branch policy must cover each segment and cumulative event set if B is selected.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -358,3 +386,12 @@ See docs 73–74 for the equation coverage audit and source-provenance correctio
 - **Dependency:** D15 quadratic branches require D16 branch-selection policy; D01 field limits must cover whichever branch and distance semantics are approved.
 
 See doc 76. D01, D15 and D16 remain OPEN.
+
+## Addendum — Batch 74 piecewise-motion semantics
+
+- **D17:** piecewise constant-acceleration support is an owner/product decision. Recommendation: exclude from the narrow first slice and add a bounded segment composer later.
+- **Engineering invariant:** segment position and velocity must remain continuous at ordinary boundaries; acceleration may change. Do not invent motion during gaps or silently accept velocity jumps.
+- **Engineering invariant:** global displacement is the sum of signed segment displacements; path distance is the sum of per-segment path lengths.
+- **Dependency:** if piecewise support is approved, D01 and D16 must cover per-segment values, turning points, branch candidates and cumulative resource budgets.
+
+See doc 77. D01, D15, D16 and D17 remain OPEN.
