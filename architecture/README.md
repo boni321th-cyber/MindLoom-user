@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–77 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–78 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -816,4 +816,15 @@ A document may carry more than one status for different claims, but never collap
 - **Algorithm:** solve in local segment time; filter exactly against segment bounds; translate to global time; deduplicate only exact shared-boundary events; classify direction from exact signs.
 - **Safety:** overlapping coarse root intervals do not prove equality; refine or return NEEDS_REVIEW. Do not use rounded floats for event ordering or boundary matching.
 - **Semantic rule:** target position/displacement queries are distinct from total path-distance queries.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 78 — End-to-End Numeric Provenance & Semantic Quantity-Binding Audit
+
+- **Status:** IN_RESEARCH / DRAFT; new owner decision D18 OPEN.
+- **Document:** [81 — End-to-End Numeric Provenance & Semantic Quantity-Binding Audit](81-end-to-end-numeric-provenance-and-semantic-quantity-binding-audit.md).
+- **Source audit:** traced API question → LLM JSON extraction → presence-only number grounding → float Physics handler → same-formula float validator → lesson context serialization.
+- **Critical finding:** current grounding checks whether numbers appear somewhere in the question, not whether the right token was bound to the right field/unit. Scientific notation, grouped values, leading decimals and Unicode-minus signs are not reliably preserved.
+- **Verification gap:** handler and validator use the same float payload/formulas; validator explicitly reports `independent_truth_verification=false`. LLM lesson prompt cannot restore decimal precision already lost.
+- **Recommendation:** server tokenizes first; LLM proposes server-issued token IDs/roles only; server validates source spans, units, dimensions and semantics; exact QuantityEvidence is created.
+- **D18:** numeric source binding/extraction trust. Recommended deterministic token-ID binding with clarification fallback.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
