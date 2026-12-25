@@ -296,6 +296,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Prioritize crosstab cell caps, Shannon normalized-key handling, vote integer limits and independent formula/reference tests before routing helpers to learners."
+    },
+    {
+      "path": "architecture/171-helper-p0-remediation-contract-batch168.md",
+      "role": "helper_crosstab_shannon_vote_allocation_remediation_contract",
+      "status": "in_research_draft_no_owner_policy_or_limits_approved",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Approve category collision and tie-break semantics, benchmark safe cell/output limits, then implement bounded fixes and independent tests."
     }
   ],
   "exclusions": [
