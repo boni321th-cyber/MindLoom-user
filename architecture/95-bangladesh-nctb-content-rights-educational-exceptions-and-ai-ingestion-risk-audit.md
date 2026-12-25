@@ -373,3 +373,9 @@ A follow-up review inspected the full searchable text of the 28-page Copyright R
 This creates a specific unresolved cross-reference issue: section 70(1) of the 2023 Act delegates permitted purposes/conditions to rules, while the publicly available Rules remain old-Act text. WIPO Lex and the Copyright Office continue to list/use the 2006 Rules, and the 2026 Chambers guide says no new rules have been enacted. That does not explain how the old-Act provisions map to section 70(1).
 
 See [96 — Section 70 & Copyright Rules 2006 Implementing-Rule Crosswalk](96-section70-copyright-rules-2006-implementing-rule-crosswalk.md). Until Bangladesh IP counsel or the Copyright Office identifies the exact operative rule, section 70(1) must not be treated as a blanket educational permission.
+
+## Supplemental update — 2026-12-25: NCTB chain-of-title finding
+
+A separate statutory comparison found that the 1983 NCTB Ordinance expressly vested copyright in Board-published textbooks, while the 2018 NCTB Act repealed that Ordinance and section 16(2) refers to the **covers** of Board-published books vesting in the Board. Section 22(2)(b) transfers the former Board's existing intellectual property and rights to the new Board, but does not clearly restate automatic ownership for every new post-2018 textbook. The 2023 Copyright Act's government-work and first-owner rules may apply because NCTB is a statutory body under Government control, but the exact rightsholder and effect of author/publisher contracts remain unresolved.
+
+See [97 — NCTB Textbook Copyright Chain-of-Title: 1983 Ordinance, 2018 Act & 2023 Copyright Act](97-nctb-textbook-copyright-chain-of-title-1983-2018-2023-audit.md). For the 2026 Physics textbook, require a documented chain of title and an operation-specific licence from the actual owner; do not assume the old 1983 vesting clause settles post-2018 ownership.
