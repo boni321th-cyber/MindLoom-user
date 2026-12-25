@@ -541,3 +541,4 @@ A document may carry more than one status for different claims, but never collap
 - **Render inspection:** connected workspace inventory returned three unrelated web services and no MindLoom service; actual deployed runtime and CPU/RSS metrics remain unverified. No unrelated service was inspected or changed.
 - **Recommendation:** keep Python 3.12 baseline for now; evaluate frexp/ldexp, fsum, Fraction and Decimal; do not upgrade runtime or deploy without explicit approval.
 - **Implementation:** none. No tests, dependencies, runtime config, Render service, database, merge or deployment changed.
+- [Chemistry Adapter Deep Audit](appendix-chemistry-adapter-deep-audit.md) — RDKit, ChemPy/SymPy, Cantera, parser/solver semantics, target-image readiness and isolation requirements.
