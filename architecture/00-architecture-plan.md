@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 2.5  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 16; not yet an approved production architecture  
+**Plan version:** 2.6  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 17; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -531,6 +531,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Implementation:** no route, schema, validator or API code changed.
 - **Production status:** no expanded learner-facing capability claim is justified.
 
+### Batch 18 — Final Lesson Claim, Verification & Learner-Visible Release Audit
+
+- **Status:** IN_RESEARCH / DRAFT; owner review pending.
+- **Document:** `architecture/21-lesson-claim-and-release-path-audit.md`.
+- **Scope:** end-to-end status flow from EngineOutputValidator through prompt, final lesson normalization, API response, frontend rendering, persistence and ClaimEvidenceAuditor.
+- **Key findings:** needs_review warning is a prompt instruction, not a post-generation invariant; frontend does not render engine_execution release metadata; lesson persistence omits execution evidence; ClaimEvidenceAuditor is not called by /api/lesson and only produces lexical overlap candidates; _model remains in the lesson object despite a comment saying model details are not returned/persisted.
+- **Implementation:** no prompt, API, UI, schema, database or test changes.
+- **Production status:** final lesson claim-release gate remains incomplete.
+
 ## 15. Change log
 
 | Version | Change |
@@ -551,3 +560,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 2.3 | Prepared an owner decision brief with options and trade-offs for unresolved runtime, ingestion, voice, storage, parser, CI and deployment decisions; none approved. |
 | 2.4 | Traced the actual lesson API execution path and reconciled 58 declared capability IDs against QuestionRouter and EngineOutputValidator reachability; documented the missing Runtime Admission integration. |
 | 2.5 | Created the canonical route/output-validation matrix for all 58 domain capabilities and 50 inherited retrieval declarations. |
+| 2.6 | Traced engine validation warnings through final lesson generation, frontend rendering and persistence; documented the missing enforced learner-visible release state. |
