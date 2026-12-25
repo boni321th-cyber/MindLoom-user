@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 78; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 79; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1223,4 +1223,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Precision/verification gap:** JSON numeric extraction and PhysicsEngine convert values to float; OutputValidator repeats the same float formulas and returns `independent_truth_verification=false`; lesson serialization cannot recover lost source lexemes.
 - **Recommended architecture:** deterministic source tokenization, server-issued token IDs, LLM-proposed roles only, server validation of spans/units/dimensions, exact QuantityEvidence and independent oracle verification.
 - **D18:** numeric source binding and extraction trust. D18 is a prerequisite for D01 token budgets and D04 unit normalization.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 79 — Bangla/English Numeric Lexeme Grammar, Locale Grouping & Unicode Sign Contract
+
+- **Status:** IN_RESEARCH / DRAFT; D19 proposed and OPEN.
+- **Document:** [82 — Bangla/English Numeric Lexeme Grammar, Locale Grouping & Unicode Sign Contract](82-bangla-english-numeric-lexeme-grammar-locale-grouping-and-unicode-sign-contract.md).
+- **Source:** pinned Unicode CLDR 49 (2026-10-22) Bangla and English locale data plus Bengali numbering-system definition.
+- **Locale result:** Bangla uses native Bengali digits and 3-2 grouping; English uses 3-3 grouping; both use period decimal and comma grouping symbols.
+- **Core contract:** source-preserving tokenization, narrow script/sign normalization, strict grouping validation, whole-token scientific notation, separate unit exponents, and codepoint/UTF-8/UTF-16 offsets.
+- **Safety:** mixed-script token rejection, invisible-control rejection, no broad NFKC, no blind comma stripping, no Unicode sign loss.
+- **D19:** locale and mixed-script policy; controlled dual-profile acceptance recommended. D19 precedes final D18 and D01 limits.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
