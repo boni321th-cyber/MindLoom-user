@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–53 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–54 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -77,7 +77,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 55. [54 — Kinematics Interval, Reversal, Piecewise & Average-Speed Semantics](54-kinematics-interval-reversal-piecewise-and-average-speed-semantics.md) — formalizes zero-time, sign reversal, path distance, average speed and piecewise continuity.
 56. [55 — Linear Kinematics Operation-Specific Error Bounds & Source Audit](55-linear-kinematics-operation-specific-error-bounds-and-source-audit.md) — derives gamma-based error bounds from current source order and documents a confirmed subnormal intermediate-underflow failure mode.
 57. [56 — Scaled Arithmetic, Fraction, Decimal & FMA Strategy Research](56-scaled-arithmetic-fraction-decimal-and-fma-strategy-research.md) — compares scaled float, FMA, Decimal and exact Fraction, including a local non-production microbenchmark.
-58. Future documents will be added one at a time; no batch is marked approved without review.
+58. [57 — Python Runtime & Render FMA Compatibility Audit](57-python-runtime-and-render-fma-compatibility-audit.md) — confirms repository target Python 3.12/Render free plan and documents why FMA is unavailable; live Render service was not visible.
+59. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -529,3 +530,14 @@ A document may carry more than one status for different claims, but never collap
 - **Open gates:** exact deployed Python version, Render p50/p95/p99 CPU/RSS/concurrency benchmark, raw JSON numeric-token preservation, scaled-product error proof and final float conversion policy.
 - **Implementation:** none. No tests added/run, no dependencies, application code, database, merge or deployment changed.
 - [Non-Capability Import and Call-Site Audit](appendix-non-capability-import-callsite-audit.md) — document/OCR ingestion, rendering, accessibility, audio worker, dependency placement and active call-site gaps.
+
+
+### Batch 54 — Python Runtime & Render FMA Compatibility Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no production arithmetic strategy approved.
+- **Document:** [57 — Python Runtime & Render FMA Compatibility Audit](57-python-runtime-and-render-fma-compatibility-audit.md).
+- **Repository evidence:** .python-version = 3.12; render.yaml sets PYTHON_VERSION=3.12.0 and plan=free.
+- **Compatibility result:** Python math.fma was added in 3.13; it is unavailable under the declared Python 3.12 target. Batch 53's FMA benchmark was run on Python 3.13.5 and is not representative of the current target.
+- **Render inspection:** connected workspace inventory returned three unrelated web services and no MindLoom service; actual deployed runtime and CPU/RSS metrics remain unverified. No unrelated service was inspected or changed.
+- **Recommendation:** keep Python 3.12 baseline for now; evaluate frexp/ldexp, fsum, Fraction and Decimal; do not upgrade runtime or deploy without explicit approval.
+- **Implementation:** none. No tests, dependencies, runtime config, Render service, database, merge or deployment changed.
