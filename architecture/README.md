@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–73 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–74 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -776,4 +776,14 @@ A document may carry more than one status for different claims, but never collap
 - **Semantic correction:** at the later crossing, displacement is +20 m but path distance is 30 m. Keep `displacement_m` and `path_distance_m` separate.
 - **Branch policy:** new D16 recommends using explicit learner constraints; if multiple admissible roots remain, show both and ask. Never let the LLM silently choose.
 - **Piecewise motion:** acceleration changes must be represented as separate continuous segments, not averaged into one constant value.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 74 — Piecewise Constant-Acceleration Segments, Continuity & Event Composition
+
+- **Status:** IN_RESEARCH / DRAFT; D17 proposed and OPEN.
+- **Document:** [77 — Piecewise Constant-Acceleration Segments, Continuity & Event Composition](77-piecewise-constant-acceleration-segments-continuity-and-event-composition.md).
+- **Core result:** a bus acceleration-then-braking problem must be represented as separate constant-acceleration segments, not one averaged acceleration.
+- **Exact candidate:** first segment: 400 s, +1/20 m/s², 4000 m, ending at 20 m/s; braking segment: 28 s, −5/7 m/s², 280 m; total 4280 m, stopping 20 m short of a 4300 m bus stand.
+- **Architecture:** ordered segment composer with derived continuity, no gaps/overlaps, exact cumulative state, per-segment turning/path-distance checks and deduplicated target events.
+- **D17:** piecewise support. Recommended exclude from narrow first slice; add a bounded composer as a later Physics capability.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
