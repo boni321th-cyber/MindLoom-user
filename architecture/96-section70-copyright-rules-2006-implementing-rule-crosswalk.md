@@ -243,3 +243,13 @@ It does not:
 6. DFDL, AI-Related Disputes in Asia, Series II, 2026: https://www.dfdl.com/wp-content/uploads/dlm_uploads/2026/10/SERIES-II-AI-Related-Disputes-in-Asia.pdf#page=8
 7. Kertha Patrika, “Gray Zone Copyright: Generative AI Images Modified by Human Creativity”, Vol. 48 No. 2 (August 2026): https://doi.org/10.24843/KP.2026.v48.i02.p03
 8. MindLoom doc 95 — Bangladesh NCTB Content Rights, Educational Exceptions & AI Ingestion Risk Audit.
+
+## Supplemental update — Copyright Rules 2026 preliminary draft (Batch 140)
+
+An official Copyright Office-hosted PDF titled `কপিরাইট বিধিমালার প্রাথমিক খসড়া` (Preliminary Draft Copyright Rules 2026) has been located. The first page explicitly labels it a preliminary draft and compares existing 2006 Rules with proposed 2026 provisions. It is not a final Gazette notification in the evidence inspected here.
+
+The proposed Rule 44 contains proposed personal study/research, criticism/review and limited educational reproduction/adaptation provisions. Those are draft terms only. They do not resolve the current section 70(1) rule-mapping issue and cannot be treated as a present permission for commercial AI OCR, full-text storage, embeddings/RAG, prompt submission, translation, vendor processing or model training.
+
+The status conclusion in this crosswalk remains: the 2006 Rules are still the publicly referenced operative rules in the sources inspected, but their compatibility with section 70(1) of the 2023 Act is unresolved. No final Copyright Rules 2026 Gazette instrument was identified in this audit. Obtain the Gazette number/date/effective date from the Copyright Office or counsel before relying on any exception.
+
+Source: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-copyrightoffice/2026/8/de3e531d-f8e1-441f-a59e-2582a8b8671d.pdf
