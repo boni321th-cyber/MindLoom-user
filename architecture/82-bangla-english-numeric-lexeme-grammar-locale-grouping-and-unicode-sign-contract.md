@@ -401,3 +401,23 @@ It does not implement the parser, approve all locale variants or establish numer
 ---
 
 **Final status:** IN_RESEARCH / DRAFT. D19 proposed and OPEN. No parser code, tests, dependencies, database, merge or deployment changed.
+
+
+---
+
+## Canonical offset clarification — Batch 137 / document 140
+
+The offset list in Section 7.2 was a proposed research extension and must not be interpreted as an approved change to the canonical QuantityEvidence schema.
+
+Document 40 is the canonical field owner and defines:
+- persisted `start_codepoint`;
+- persisted `end_codepoint` (exclusive);
+- UTF-16 offsets as derived presentation values.
+
+Until a separately approved schema version says otherwise:
+- persist only codepoint offsets in QuantityMention;
+- derive UTF-8 byte and UTF-16 code-unit offsets from the original, unnormalized source string at the boundary that needs them;
+- never persist multiple independently mutable offset representations;
+- never compute offsets after whole-question normalization.
+
+This resolves the document 40/document 82 wording conflict for the current proposed contract. It does not approve the numeric lexer implementation or D19.
