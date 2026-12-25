@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.5  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 26; not yet an approved production architecture  
+**Plan version:** 3.6  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 27; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -631,6 +631,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 28 — Quantity Grounding Evaluation Corpus Specification
+
+- **Status:** IN_RESEARCH / DRAFT; no corpus/test files created.
+- **Document:** `architecture/31-quantity-grounding-evaluation-corpus.md`.
+- **Scope:** 200-case English/Bangla quantity-grounding corpus, dual annotation, adjudication, source spans, field/unit/sign labels, hard negatives and metrics.
+- **Safety gates:** zero false accepts for wrong dimensions, unsupported units, invented values, unapproved conversions and wrong-sign adjudicated cases.
+- **Open decision:** SI-only initial slice vs approved minimal rational conversions.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -661,3 +671,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 3.3 | Defined a Fraction/Decimal oracle and operation-count-based floating-point tolerance policy for linear kinematics; no repository tests run. |
 | 3.4 | Audited QuestionRouter quantity grounding and unit semantics; identified wrong-field/unit risks, missing semantic defaults and false global-tool descriptions. |
 | 3.5 | Designed QuantityEvidence and deterministic unit normalization so source quantities remain linked to canonical fields and units. |
+| 3.6 | Specified a 200-case English/Bangla gold corpus and zero-false-accept safety gates for natural-language quantity grounding. |
