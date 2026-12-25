@@ -108,20 +108,22 @@ If product analytics requires guaranteed event delivery, use a transactional out
 
 ### 3.1 Problem
 
-If a request is retried after a network failure, the API cannot currently determine whether it already created a session.
+If a request is retried after a network failure, the API cannot currently determine whether it already created a session. Document 40 now reserves request_id for server-generated correlation; idempotency must use a separate client idempotency_key.
 
 ### 3.2 Proposed key
 
-Client generates a cryptographically random request UUID before submitting the lesson request. The same key is reused only when retrying that same logical request.
+Client generates a cryptographically random idempotency_key before submitting the lesson request. The server separately generates request_id for correlation/evidence binding. The idempotency_key is reused only when retrying that same logical request.
 
 Server stores:
 - student_id;
-- request_id;
+- request_id (server-generated correlation ID);
+- idempotency_key (separate client token);
+- request_fingerprint;
 - lesson_generation_id;
 - resulting session_id;
 - completion/persistence state.
 
-Add a unique constraint on (student_id, request_id) after schema/RLS review.
+Add a unique constraint on the approved idempotency scope + idempotency_key after schema/RLS review. Do not use request_id as the idempotency key.
 
 ### 3.3 Retry behavior
 
@@ -254,3 +256,8 @@ This audit traced the current _create_lesson, _sb_request and Supabase migration
 **Next batch:** audit exact session table columns, unique constraints, RLS policies and activity_events schema to determine the smallest safe idempotency migration and whether a narrow return projection is compatible. No code or database changes until owner approval.
 
 **Current conclusion:** a completed lesson must not be lost because a secondary persistence/telemetry write failed. Session save needs idempotency and a narrow response; activity telemetry must not be a hard dependency for learner delivery.
+
+
+### Canonical identity correction
+
+Document 40 defines request_id as a server-generated correlation/evidence ID. It is not an idempotency key. The optional client idempotency_key is a separate value whose scope, TTL, guest behavior and duplicate-response semantics require owner approval. Any earlier reference in this document to request_id as the deduplication key is superseded.
