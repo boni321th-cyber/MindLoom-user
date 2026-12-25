@@ -80,14 +80,16 @@ Proposed response semantics:
 }
 ```
 
-Persistence status enum:
-- SAVED;
-- NOT_REQUESTED_GUEST;
-- SAVE_FAILED_RETRYABLE;
-- SAVE_FAILED_AUTH;
-- SAVE_FAILED_TOO_LARGE;
-- SAVE_FAILED_PERMANENT;
-- SAVE_PENDING.
+Persistence status enum (canonical lowercase values):
+- saved;
+- not_requested_guest;
+- save_failed_retryable;
+- save_failed_auth;
+- save_failed_too_large;
+- save_failed_permanent;
+- save_pending.
+
+Activity telemetry has a separate event_status: recorded / pending / failed / not_applicable. A failed activity event must not change a confirmed session status from saved.
 
 The lesson generation result remains available if persistence fails, unless the product explicitly requires persistence as a precondition for a particular operation.
 
@@ -128,7 +130,8 @@ Add a unique constraint on the approved idempotency scope + idempotency_key afte
 ### 3.3 Retry behavior
 
 - First request: create one session and store request_id.
-- Retry with same request_id: return the existing session ID/status; do not create a second session.
+- Retry with the same idempotency_key in the same approved scope: return the existing session ID/status; do not create a second session.
+- request_id remains a server-generated correlation ID and is not the deduplication key.
 - New learner request: generate a new request_id.
 - Different student with same request_id: no collision because student_id is part of the unique key.
 - Guest request: no student-linked persistence; request_id may still be used for server-side idempotency/rate-limit diagnostics but must not create a student record.
