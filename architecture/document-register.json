@@ -326,6 +326,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Add aggregate observation caps, binomial/distribution parameter bounds, output limits and independent reference fixtures before learner-route admission."
+    },
+    {
+      "path": "architecture/174-supabase-migration-rls-subject-taxonomy-audit-batch171.md",
+      "role": "supabase_migration_rls_subject_taxonomy_and_api_persistence_audit",
+      "status": "in_research_draft_live_project_not_inspected",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Resolve the 25-vs-14 subject constraint mismatch and obtain read-only live inspection of core RLS, default ACL, grants, functions, Storage and migration history before any SQL mutation."
     }
   ],
   "exclusions": [
