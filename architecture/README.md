@@ -67,12 +67,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 45. [44 — Linear Kinematics End-to-End Release State Machine](44-linear-kinematics-end-to-end-release-state-machine.md) — defines ten ordered gates, monotonic states, failure outcomes and verified/provisional/AI-only release classes.
 46. [45 — Linear Kinematics Release Traceability & Test Impact](45-linear-kinematics-release-traceability-and-test-impact.md) — maps each release gate to source, tests, persistence impact, blast radius and rollback slices.
 47. [46 — Linear Kinematics Domain Decision Register](46-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
-39. [38 — Linear Kinematics Canonical Schema & Release Envelope](38-linear-kinematics-canonical-schema-and-release-envelope.md) — consolidates QuantityEvidence, Pydantic input/output, OracleEvidence, release envelope and stable error taxonomy.
-40. [39 — Linear Kinematics Contract Consistency & Threat Review](39-linear-kinematics-contract-consistency-and-threat-review.md) — reconciles QuantityEvidence names, release enums, router trust boundaries, output amplification, replay/idempotency and stale evidence.
-41. [40 — Linear Kinematics Canonical Contract Baseline](40-linear-kinematics-canonical-contract-baseline.md) — consolidates field names, schema ownership, verification tuple, release enums, error codes and safe interim policy.
-42. [41 — Linear Kinematics Adversarial Acceptance Matrix](41-linear-kinematics-adversarial-acceptance-matrix.md) — defines 44 adversarial scenarios, numerical/metamorphic properties, state-transition challenges and zero-false-accept gates.
-43. [42 — Linear Kinematics Owner Approval Brief](42-linear-kinematics-owner-approval-brief.md) — lists owner decisions, engineering invariants, scoped implementation slices, tests, rollback and separate implementation/merge/deploy approvals.
-44. Future documents will be added one at a time; no batch is marked approved without review.
+48. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
