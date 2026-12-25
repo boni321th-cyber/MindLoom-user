@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–80 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–81 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -850,4 +850,14 @@ A document may carry more than one status for different claims, but never collap
 - **Critical sign rule:** deceleration means acceleration opposite to velocity; it is not universally negative acceleration. Deceleration magnitude is nonnegative; signed a depends on velocity direction and axis.
 - **Unit candidates:** CLDR provides Bangla display names for m/s, m/s², km/h, mph, seconds, minutes, gram and g-force; aliases remain subject to D04 review.
 - **D20:** reviewed bilingual Physics lexicon and alias scope; recommendation B with strict semantic types and clarification on ambiguity.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 81 — Bangla/English Kinematics Field-Binding Grammar & Ambiguity State Machine
+
+- **Status:** IN_RESEARCH / DRAFT; D18/D20 review pending.
+- **Document:** [84 — Bangla/English Kinematics Field-Binding Grammar & Ambiguity State Machine](84-bangla-english-kinematics-field-binding-grammar-and-ambiguity-state-machine.md).
+- **Core result:** unit dimension alone cannot distinguish initial velocity, final velocity, speed or velocity; semantic role cues and temporal relations are required.
+- **Binding design:** server-issued numeric/unit/semantic token IDs; deterministic bilingual cue rules; LLM may propose roles only; server validates exact spans, units, dimensions, signs and conflicts.
+- **Safety:** deceleration phrase maps to nonnegative magnitude plus opposite-to-velocity relation; no automatic a<0. Distance/displacement and speed/velocity remain distinct types.
+- **Ambiguity:** duplicate or conflicting field mappings trigger one concise clarification; no silent fallback to LLM numeric payload.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
