@@ -598,3 +598,19 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No route, prompt, validator or UI code was changed.
 
 **Next:** freeze a typed learner release envelope and explicit-subject capability resolver in the architecture, then obtain PR-0 owner approval before implementation.
+
+
+### Batch 169 — voice word alignment and Bangla board synchronization
+
+**Status: SOURCE/TEST AUDIT COMPLETED; NO VOICE OR UI CHANGE**
+
+- Corrected the earlier broad characterization: Edge TTS word boundaries, Piper phoneme/sample alignment, source-span mapping, UTF-16 offset conversion and word-timed captions already exist.
+- The board write string is still revealed by proportional character progress across a combined pronounce+explain segment; no semantic spoken-token-to-board-fragment map exists.
+- Bangla normalization strips combining marks and can collapse distinct words (e.g. কি/কে/কা/কী).
+- Board reveal uses UTF-16 slicing and can split grapheme clusters/conjuncts.
+- Mathematical symbol expansion is not language-aware; short Bengali Piper and Edge/Gemini paths use different normalization paths.
+- Mixed-language narration uses one voice for the whole file; voice-unavailable fallback shows all write units immediately.
+- Provider and browser tests are mostly mocked/synthetic; no live provider/browser/Bangla-grapheme acceptance run was found.
+- Updated VOICE_ENGINE_RELIABILITY.md, TEACHING_SEQUENCE_ARCHITECTURE.md and AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md with the corrected status.
+
+**Next:** preserve the working word-boundary pipeline and design a grapheme-safe, language-aware board-fragment timeline; do not rewrite the player wholesale.
