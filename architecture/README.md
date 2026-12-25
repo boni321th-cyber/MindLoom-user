@@ -1086,3 +1086,5 @@ A document may carry more than one status for different claims, but never collap
 - [119 — Shared Helper Input Schemas, Bounds & Resource Audit (Batch 116)](119-shared-helper-input-schemas-bounds-and-resource-audit-batch116.md) — maps all 31 helper fields/types/bounds and finds a critical 100M-cell worst-case crosstab output risk.
 
 - [120 — Direct 27 Capability Input Schema, Dependency & Resource Audit (Batch 117)](120-direct-capability-input-schema-dependency-resource-audit-batch117.md) — maps all 27 direct handlers and identifies ChemPy bound bypass, 10M-value hypothesis-test path, spaCy request model loading and schema mismatches.
+
+- [121 — Canonical Typed Capability Schema Contract & Admission Preflight Design (Batch 118)](121-canonical-typed-capability-schema-contract-and-preflight-design-batch118.md) — confirms that current CapabilitySpec/EngineRegistry/catalog only validate key presence, not typed inputs/outputs; identifies field-name/default/union mismatches and defines the CCM, strict JSON/Pydantic/JSON Schema preflight and generated CI gates.
