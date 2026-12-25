@@ -1655,3 +1655,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Contract:** one CCM should define namespaced identity, typed input/output schemas, null/default/union rules, units, limits, implementation identity, oracle/dependency/resource references and admission state. Generate Pydantic v2 validators and JSON Schema 2020-12 projections; retain handler validation as defense in depth.
 - **Preflight:** raw body byte cap → strict JSON parse (duplicate keys and NaN/Infinity rejected) → identity/manifest → typed schema → semantic normalization → measured resource admission → handler → output schema/oracle → learner release.
 - **Next:** reconcile these mismatches against current main, all route/client call sites and tests; then design a two-capability shadow-schema pilot. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 119 — Main-Branch Route/Client Compatibility & Schema Pilot Audit
+
+- **Status:** IN_RESEARCH / DRAFT; read-only main-branch audit.
+- **Document:** [122 — Main-Branch Route/Client Compatibility & Two-Capability Schema Pilot Audit](122-main-branch-route-client-compatibility-and-schema-pilot-audit-batch119.md).
+- **Audited main:** `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`.
+- **Finding:** frontend sends only question + subject; model-generated capability payload is server-side. The schema gate belongs after QuestionRouter and must be repeated immediately before handler invocation.
+- **Critical route issue:** `api/index.py` overwrites any direct calculator with `domain_query` whenever a non-general subject is explicitly selected. Direct calculators therefore do not work through the normal UI subject-selection path.
+- **Pipeline gap:** TaskPlanner checks declaration/plan membership, GlobalCore checks required-key presence, and EngineOutputValidator has selected hand-maintained recomputations plus structural-only review; no generated typed output schema exists.
+- **Pilot candidates:** `physics:linear_kinematics` (scalar physical inputs, units, t=0 nullable output) and `ict:base_conversion` (digit string, base enums, output-digit bounds). Both remain shadow-only until route compatibility is fixed and owner approval is given.
+- **API boundary:** LessonRequest max question length is not a raw HTTP body byte cap; no request body limit middleware/config was found in api/index.py.
+- **Next:** audit all GlobalCore/EngineRegistry call sites, define exact two-pilot JSON Schema/Pydantic contracts and raw JSON parsing boundary. No code, tests, dependencies, database, merge or deployment changed.
