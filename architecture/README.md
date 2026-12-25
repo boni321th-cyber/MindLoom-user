@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; research documents 151–169 are IN_RESEARCH / DRAFT; latest authored document is 172 (Batch 169)**.
+- Current document stage: **Batch 1 contract DRAFT; research documents 151–170 are IN_RESEARCH / DRAFT; latest authored document is 173 (Batch 170)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1177,5 +1177,7 @@ A document may carry more than one status for different claims, but never collap
 - [171 — Helper P0 Remediation Contract: Crosstab, Shannon & Vote Allocation (Batch 168)](171-helper-p0-remediation-contract-batch168.md) — defines bounded dense/sparse crosstab options, normalized-category collision policy, exact integer/tie-break contracts and independent oracle tests.
 
 - [172 — Direct Subject Capability Formula, Scope & Resource Audit (Batch 169)](172-direct-subject-capability-formula-and-resource-audit-batch169.md) — audits all 27 direct declarations and identifies aggregate statistics limits, Chemistry/Geography scope, Kepler mass assumptions, MIDI overflow and NLP/static-analysis boundaries.
+
+- [173 — Statistics Engine Correctness, Aggregate Resource & Oracle Audit (Batch 170)](173-statistics-engine-aggregate-resource-and-oracle-audit-batch170.md) — details the 10-million-observation grouped-test path, unbounded binomial/distribution parameters, output cardinality and current oracle/test coverage.
 
 - [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.
