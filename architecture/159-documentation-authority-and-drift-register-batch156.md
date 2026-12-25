@@ -456,9 +456,9 @@ The following documentation-only corrections have now been applied on the resear
 
 **Status: PARTIALLY COMPLETED**
 
-- architecture/00-architecture-plan.md preserves the historical Batch 1–99 narrative and links documents 154–159.
-- architecture/README.md indexes documents 154–159 and records the latest research document.
-- A compact machine-readable document register with owner, type, audited SHA, status, supersedes links and next evidence is still pending.
+- architecture/00-architecture-plan.md preserves the historical Batch 1–99 narrative and links documents 154–159 plus the document register.
+- architecture/README.md indexes documents 154–159 and the machine-readable register.
+- architecture/document-register.json now records 28 document entries with role, status, audited source SHA where applicable, authority rules and next evidence. Owner and explicit supersedes metadata are still pending.
 
 ### Validation boundary
 
