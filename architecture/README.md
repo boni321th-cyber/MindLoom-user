@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–155 contain mixed IN_RESEARCH / DRAFT work; latest authored document is 158 (Batch 155)**.
+- Current document stage: **Batch 1 contract DRAFT; research documents 151–156 are IN_RESEARCH / DRAFT; latest authored document is 159 (Batch 156)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1149,3 +1149,5 @@ A document may carry more than one status for different claims, but never collap
 - [157 — Voice Worker Resource Envelope, Audio Persistence & Concurrency Safety (Batch 154)](157-voice-resource-envelope-and-audio-persistence-batch154.md) — identifies post-allocation audio size checks, base64-in-JSONB storage, missing global concurrency admission, Piper memory accumulation, thread timeout and unbounded cache/lock growth; defines resource benchmarks and private Storage alternatives.
 
 - [158 — Private Voice Audio Asset Lifecycle, Delivery & Cleanup Contract (Batch 155)](158-private-voice-audio-asset-lifecycle-batch155.md) — specifies private Storage objects, owner-checked signed URLs versus JWT/RLS downloads, upload/DB failure recovery, orphan cleanup, quota limits and browser playback migration.
+
+- [159 — Documentation Authority, Source-of-Truth & Drift Register (Batch 156)](159-documentation-authority-and-drift-register-batch156.md) — audits all 20 docs/ files, distinguishes normative contracts from implementation snapshots, identifies stale engine/voice/benchmark/synchronization claims and defines a safe documentation reconciliation order.
