@@ -254,3 +254,224 @@ Document 40 is the canonical contract baseline:
 - display_state and persistence_state use the canonical enums in document 40.
 
 This document is a supplemental repository migration/RLS audit only. It does not define the canonical API contract and does not authorize a migration. The original file number 38 is retained by the canonical schema document. This file is a supplemental appendix and does not create a new numbered batch.
+
+
+## 12. Read-only live Supabase schema evidence query pack
+
+Run these metadata queries in the authorized Supabase SQL Editor before proposing any migration. They inspect schema/policies/grants; they do not read learner lesson content.
+
+### 12.1 Confirm target tables and columns
+
+```sql
+SELECT
+  table_schema,
+  table_name,
+  column_name,
+  ordinal_position,
+  data_type,
+  udt_name,
+  is_nullable,
+  column_default
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND table_name IN ('learning_sessions', 'activity_events')
+ORDER BY table_name, ordinal_position;
+```
+
+### 12.2 Constraints and foreign keys
+
+```sql
+SELECT
+  c.relname AS table_name,
+  con.conname AS constraint_name,
+  con.contype AS constraint_type,
+  pg_get_constraintdef(con.oid) AS definition
+FROM pg_constraint con
+JOIN pg_class c ON c.oid = con.conrelid
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+  AND c.relname IN ('learning_sessions', 'activity_events')
+ORDER BY c.relname, con.conname;
+```
+
+### 12.3 Indexes and uniqueness
+
+```sql
+SELECT
+  schemaname,
+  tablename,
+  indexname,
+  indexdef
+FROM pg_indexes
+WHERE schemaname = 'public'
+  AND tablename IN ('learning_sessions', 'activity_events')
+ORDER BY tablename, indexname;
+```
+
+### 12.4 RLS enabled/forced state
+
+```sql
+SELECT
+  n.nspname AS schema_name,
+  c.relname AS table_name,
+  c.relrowsecurity AS rls_enabled,
+  c.relforcerowsecurity AS rls_forced
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+  AND c.relname IN ('learning_sessions', 'activity_events');
+```
+
+### 12.5 Policies
+
+```sql
+SELECT
+  schemaname,
+  tablename,
+  policyname,
+  permissive,
+  roles,
+  cmd,
+  qual,
+  with_check
+FROM pg_policies
+WHERE schemaname = 'public'
+  AND tablename IN ('learning_sessions', 'activity_events')
+ORDER BY tablename, policyname;
+```
+
+### 12.6 Table and column grants
+
+```sql
+SELECT
+  grantee,
+  table_name,
+  privilege_type,
+  is_grantable
+FROM information_schema.role_table_grants
+WHERE table_schema = 'public'
+  AND table_name IN ('learning_sessions', 'activity_events')
+ORDER BY table_name, grantee, privilege_type;
+```
+
+```sql
+SELECT
+  grantee,
+  table_name,
+  column_name,
+  privilege_type,
+  is_grantable
+FROM information_schema.column_privileges
+WHERE table_schema = 'public'
+  AND table_name IN ('learning_sessions', 'activity_events')
+ORDER BY table_name, grantee, column_name, privilege_type;
+```
+
+### 12.7 Effective privilege checks
+
+```sql
+SELECT
+  has_table_privilege('authenticated', 'public.learning_sessions', 'SELECT') AS sessions_select,
+  has_table_privilege('authenticated', 'public.learning_sessions', 'INSERT') AS sessions_insert_table_level,
+  has_table_privilege('authenticated', 'public.activity_events', 'INSERT') AS events_insert_table_level,
+  has_column_privilege('authenticated', 'public.learning_sessions', 'lesson_content', 'INSERT') AS lesson_content_insert,
+  has_column_privilege('authenticated', 'public.activity_events', 'metadata', 'INSERT') AS event_metadata_insert;
+```
+
+### 12.8 Candidate identity columns and lesson size constraint
+
+```sql
+SELECT
+  column_name,
+  data_type,
+  is_nullable,
+  column_default
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND table_name = 'learning_sessions'
+  AND column_name IN (
+    'request_id',
+    'idempotency_key',
+    'request_fingerprint',
+    'student_id',
+    'lesson_content'
+  )
+ORDER BY column_name;
+```
+
+```sql
+SELECT
+  con.conname,
+  pg_get_constraintdef(con.oid) AS definition
+FROM pg_constraint con
+JOIN pg_class c ON c.oid = con.conrelid
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+  AND c.relname = 'learning_sessions'
+  AND con.contype = 'c';
+```
+
+### 12.9 Triggers
+
+```sql
+SELECT
+  c.relname AS table_name,
+  t.tgname AS trigger_name,
+  pg_get_triggerdef(t.oid) AS definition
+FROM pg_trigger t
+JOIN pg_class c ON c.oid = t.tgrelid
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+  AND c.relname IN ('learning_sessions', 'activity_events')
+  AND NOT t.tgisinternal
+ORDER BY c.relname, t.tgname;
+```
+
+### 12.10 Migration history availability
+
+```sql
+SELECT to_regclass('supabase_migrations.schema_migrations') AS migration_history_table;
+```
+
+If the table exists and the operator is authorized to inspect it:
+
+```sql
+SELECT version, name
+FROM supabase_migrations.schema_migrations
+ORDER BY version;
+```
+
+### 12.11 Authenticated RLS read test
+
+Prefer testing with a real staging user JWT through the PostgREST API. If the SQL environment permits role/claim simulation, use a read-only transaction with a synthetic staging user:
+
+```sql
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '<STAGING_USER_UUID>', true);
+SELECT auth.uid() AS simulated_user_id;
+SELECT id, student_id, status
+FROM public.learning_sessions
+WHERE student_id = auth.uid()
+LIMIT 5;
+ROLLBACK;
+```
+
+Do not use a production user's UUID or write test rows in production. SQL role simulation is not a substitute for an actual HTTP request with a staging user's JWT.
+
+### 12.12 PostgREST projection test
+
+In staging only, use a test session and the user's JWT to verify that an insert representation can return a narrow projection such as id, started_at and status. Never log or paste the JWT. Verify that lesson_content is absent from the response body.
+
+---
+
+## 13. Evidence return checklist
+
+The owner should return:
+- query outputs for 12.1–12.10;
+- confirmation whether RLS simulation was possible;
+- PostgREST narrow projection test result;
+- deployed migration list;
+- no learner lesson content or access tokens.
+
+After this evidence is available, update the migration proposal. If the live SELECT policy differs from the repository assumptions, reconcile it before any idempotency change.
