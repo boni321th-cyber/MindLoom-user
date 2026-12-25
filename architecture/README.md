@@ -1052,3 +1052,5 @@ A document may carry more than one status for different claims, but never collap
 - [102 — Current Main Source-Drift Audit (Batch 99)](102-current-main-source-drift-audit-batch99.md) — compares historical main baseline with current main; reviews adapter metadata, dependency CI, Chemistry target parity, voice ownership and remaining queue/rate-limit risks.
 
 - [103 — Explicit Capability Adapter Binding Contract (Batch 100)](103-explicit-capability-adapter-binding-contract-batch100.md) — replaces bytecode-inferred adapter identity with explicit stable metadata, dependency/fallback contracts and separated CI evidence.
+
+- [104 — Durable Voice Queue & Free-Tier Execution Architecture (Batch 101)](104-durable-voice-queue-free-tier-architecture-batch101.md) — evaluates Supabase pgmq, Render worker costs, visibility leases, idempotency, polling quota and bounded $0 transitional topology.
