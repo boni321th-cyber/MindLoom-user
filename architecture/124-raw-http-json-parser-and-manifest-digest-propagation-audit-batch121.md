@@ -468,16 +468,16 @@ No body-size number, worker capacity or production policy is selected in this do
 
 ## 9. Open decisions
 
-- D39: exact FastAPI/Pydantic/Starlette lock versions.
-- D40: raw lesson/voice JSON body cap derived from maximum accepted UTF-8 and serialized JSON payload.
-- D41: use Starlette native RequestBodyLimitMiddleware vs a custom pure-ASGI limiter; verify exact stack behavior.
-- D42: strict JSON decoder integration point that avoids double parsing.
-- D43: duplicate-key and non-finite-number rejection for every JSON endpoint or only engine-related endpoints (recommend every JSON endpoint).
-- D44: unknown top-level API fields reject immediately or observe in shadow before forbidding.
-- D45: RFC 8785/JCS adoption for CCM and normalized payload digest.
-- D46: whether runtime readiness is excluded from immutable manifest and represented only in per-run admission receipt (recommend yes).
-- D47: digest propagation and cache invalidation protocol for deployment-immutable schemas.
-- D29–D38 remain open from previous batches.
+- CCM-D39: exact FastAPI/Pydantic/Starlette lock versions.
+- CCM-D40: raw lesson/voice JSON body cap derived from maximum accepted UTF-8 and serialized JSON payload.
+- CCM-D41: use Starlette native RequestBodyLimitMiddleware vs a custom pure-ASGI limiter; verify exact stack behavior.
+- CCM-D42: strict JSON decoder integration point that avoids double parsing.
+- CCM-D43: duplicate-key and non-finite-number rejection for every JSON endpoint or only engine-related endpoints (recommend every JSON endpoint).
+- CCM-D44: unknown top-level API fields reject immediately or observe in shadow before forbidding.
+- CCM-D45: RFC 8785/JCS adoption for CCM and normalized payload digest.
+- CCM-D46: whether runtime readiness is excluded from immutable manifest and represented only in per-run admission receipt (recommend yes).
+- CCM-D47: digest propagation and cache invalidation protocol for deployment-immutable schemas.
+- CCM-D29–CCM-D38 remain open from previous batches.
 
 ---
 
