@@ -34,7 +34,7 @@ But registration and successful fixture execution do not prove broad subject exp
 5. Capability handlers remain lazy, bounded and free of ambient credentials; optional libraries load only inside the capability that needs them.
 6. Shared behavior is implemented once and referenced by capabilities; no copied handlers or duplicated catalogues.
 7. Subject-specific capabilities are owned by their domain module; genuinely cross-domain primitives live in shared capability packages with explicit applicability.
-8. All execution ultimately passes through the authoritative runtime admission contract in document 04. Direct `GlobalCore.route` remains a compatibility/test surface until safely enclosed; it must not become a production bypass.
+8. Target rule: all production handler calls must pass the authoritative runtime admission contract in document 04. Current source audit shows `/api/lesson` uses QuestionRouter → TaskPlanner → ExecutionOrchestrator, which then calls `GlobalCore.route` for subject handlers or `EngineRegistry` for shared tools. This is an orchestration boundary, but it does not yet enforce the full document 04 admission contract (AuthorizationReceipt, ResourceBudget, CancellationToken, dependency readiness and isolation). Direct `GlobalCore.route` remains callable and is used by the orchestrator; do not treat the current orchestrator as full Runtime Admission. See document 19.
 9. Source retrieval is a knowledge capability, not a factual-truth oracle. Claim verification and lesson release remain governed by document 05.
 10. Capability gaps produce explicit proposals and evidence requirements; no autonomous code generation or runtime execution of unapproved capabilities.
 
@@ -458,7 +458,7 @@ These are meaningful foundations. They do not prove all 25 engines have broad ca
 | Documentation contradicts current code | `SUBJECT_ENGINE_BATCH_STATUS.md` says only three dedicated engines; current code/tests show 25 | Mark stale documents, reconcile with exact evidence and preserve historical context |
 | Capability execution is not full subject expertise | 55 deterministic cases cover selected tools; many subjects remain narrow | Publish readiness per capability and subject; do not advertise broad expertise from registration |
 | Shared knowledge can be mistaken for verified knowledge | Review approval and retrieval overlap do not prove truth | Apply document 05 claim-level verification and release gate |
-| Direct route can bypass orchestration | `GlobalCore.route` is callable directly | Route all production calls through runtime admission; retain direct route only as a constrained internal adapter/test seam |
+| Current orchestrator path lacks full runtime admission | `/api/lesson` uses `ExecutionOrchestrator` → `GlobalCore.route` / `EngineRegistry`, but does not enforce all document 04 controls | Integrate Runtime Admission before handlers; keep `GlobalCore.route` behind that boundary |
 
 ## 14. Security, privacy and governance invariants
 
