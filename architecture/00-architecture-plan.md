@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 4.1  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 33; not yet an approved production architecture  
+**Plan version:** 4.2  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 34; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -706,6 +706,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Critical finding:** current lesson UI renders generated board steps only; engine_execution release metadata is not displayed; model instructions are not post-generation enforcement.
 - **Recommendation:** LearnerReleaseEnvelope plus canonical result and a compact inline status notice; keep raw execution details server-side.
 - **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 34 — Linear Kinematics Domain Decision Register & Approval Boundaries
+
+- **Status:** IN_RESEARCH / DRAFT; no owner decisions recorded.
+- **Document:** `architecture/37-linear-kinematics-domain-decision-register.md`.
+- **Scope:** 14 decisions across physical input scope, precision, unit/sign semantics, oracle execution, provisional display, guest privacy and persistence.
+- **Key distinction:** owner/domain decisions, non-negotiable engineering invariants and evidence-gated numeric parameters are separated; no magnitude limits or tolerances are guessed.
+- **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
 ## 15. Change log
