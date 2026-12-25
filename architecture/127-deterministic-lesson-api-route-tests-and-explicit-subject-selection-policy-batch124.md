@@ -293,12 +293,12 @@ No production feature flag or behavior change is created in this document.
 
 ## 8. Open decisions
 
-- D55: when explicit subject conflicts with model-proposed subject but the capability belongs to the explicit subject, should capability ownership + grounded payload be sufficient to preserve it? Proposed yes.
-- D56: for incomplete calculation, clarification vs conceptual explanation-only fallback. Proposed clarification by default.
-- D57: whether same-subject direct capability should take precedence over shared symbolic solver when both could solve the task. Proposed direct subject capability when its schema/verification policy is admitted; otherwise shared tool only if its contract explicitly applies.
-- D58: which response fields can be added without breaking current frontend consumers.
-- D59: test-only rate-limit isolation strategy for deterministic API tests.
-- D60: explicit owner approval gate for subject-selection behavior change.
+- CCM-D55: when explicit subject conflicts with model-proposed subject but the capability belongs to the explicit subject, should capability ownership + grounded payload be sufficient to preserve it? Proposed yes.
+- CCM-D56: for incomplete calculation, clarification vs conceptual explanation-only fallback. Proposed clarification by default.
+- CCM-D57: whether same-subject direct capability should take precedence over shared symbolic solver when both could solve the task. Proposed direct subject capability when its schema/verification policy is admitted; otherwise shared tool only if its contract explicitly applies.
+- CCM-D58: which response fields can be added without breaking current frontend consumers.
+- CCM-D59: test-only rate-limit isolation strategy for deterministic API tests.
+- CCM-D60: explicit owner approval gate for subject-selection behavior change.
 
 ---
 
