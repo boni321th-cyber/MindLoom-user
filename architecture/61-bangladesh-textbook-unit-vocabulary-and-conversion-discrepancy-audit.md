@@ -4,7 +4,7 @@
 **Batch:** 58 — textbook unit vocabulary, conversion examples and source reconciliation  
 **Document ID:** MINDLOOM-BD-UNIT-VOCAB-061  
 **Version:** 0.1  
-**Status:** IN_RESEARCH / DRAFT — textbook vocabulary confirmed from available editions; D04 approval pending  
+**Status:** IN_RESEARCH / DRAFT — candidate vocabulary from third-party copies/transcriptions; official page-image verification pending; D04 OPEN  
 **Parent documents:** 00, 49, 50, 51, 52, 57, 59, 60  
 **Repository:** boni321th-cyber/MindLoom-user  
 **Branch:** docs/mindloom-architecture-plan  
@@ -14,25 +14,25 @@
 
 ## 0. Executive result
 
-This batch compares unit notation in:
-- an NCTB-published Class 9–10 Physics textbook prescribed from 2018 (first edition 2012, revised edition 2017; copy hosted by a third party);
-- a current 2026 Class 9–10 Motion chapter transcription that identifies itself as exact printed textbook text;
+This batch compares candidate unit notation from:
+- a third-party-hosted copy that identifies its publisher as NCTB and its edition as the 2018 Class 9–10 Physics textbook (first edition 2012, revised edition 2017); the exact file provenance/page images are not independently verified;
+- a third-party 2026 Class 9–10 Motion chapter transcription that claims to reproduce exact printed textbook text; it is not an official NCTB PDF page image;
 - Bangladesh Open University's HSC Physics 1st Paper, Unit 2;
 - NIST's 2026 unit-conversion tables.
 
 Three important findings:
 
 1. **Bangladesh textbook notation is broader than the candidate registry's first list.** It includes km/hour, miles/hour, km/s, m/s, m/s², cm/s, km h⁻¹, m s⁻¹, rad s⁻¹, rad s⁻², rad/hr, cm², and scientific notation with superscript exponents.
-2. **A textbook conversion example has a real arithmetic/source inconsistency.** The NCTB book states 1 mile = 1.6 km = 1600 m, then converts 60 miles/hour to 26.8 m/s. Using the written 1600 m factor gives 26.666… m/s (26.7 to three significant figures); the exact international mile gives 26.8224 m/s (26.8 to three significant figures). The result matches the exact international mile, not the written approximate conversion. MindLoom must not copy the approximate factor as an exact unit definition.
-3. **The 14-chapter “Physics to Save Life” chapter is not historically new.** The NCTB-published 2018 textbook already lists 14 chapters, with Chapter 14 titled “জীবন বাঁচাতে পদার্থবিজ্ঞান”. The 2026–2027 index's 14-chapter listing therefore does not prove a newly introduced chapter. The 2026 guide's 13-chapter listing remains an unresolved discrepancy.
+2. **A third-party transcription contains an apparent arithmetic/source discrepancy.** The third-party-hosted 2018 copy's extracted text states 1 mile = 1.6 km = 1600 m, while a third-party 2026 transcription reports 60 miles/hour as 26.8 m/s. Using the written 1600 m factor gives 26.666… m/s (26.7 to three significant figures); the exact international mile gives 26.8224 m/s (26.8 to three significant figures). The result matches the exact international mile, not the written approximate conversion. MindLoom must not copy the approximate factor as an exact unit definition.
+3. **The chapter-count evidence is not yet source-verified.** The third-party-hosted 2018 copy lists 14 chapters, including “জীবন বাঁচাতে পদার্থবিজ্ঞান”, while other 2026/2027 indexes/transcriptions differ. No official edition comparison has been completed.
 
-An additional OCR/source conflict exists in the 60 mph stopping example: the extracted 2018 PDF text says 60 s in the acceleration denominator, while the 2026 chapter transcription says 300 s. The question says 5 minutes and the reported acceleration −0.089 m/s² corresponds to 300 s. The official page image still needs direct inspection before this becomes a gold fixture.
+An additional OCR/source conflict exists in the 60 mph stopping example: the extracted 2018 PDF text says 60 s in the acceleration denominator, while the 2026 chapter transcription says 300 s. The question says 5 minutes and the reported acceleration −0.089 m/s² corresponds to 300 s. The official page image still needs direct inspection before this can be attributed to the printed NCTB source or used as a gold fixture.
 
 **D04 remains OPEN.** No unit conversion allowlist is approved.
 
 ## 1. Source provenance
 
-### R1 — NCTB-published Class 9–10 Physics textbook (2018 school year)
+### R1 — Third-party-hosted copy purporting to be the NCTB Class 9–10 Physics textbook (2018 school year)
 
 - PDF copy: https://www.sohopathi.com/wp-content/uploads/2018/07/Secondary-2018-Class-910-Physics-Class-9-10-BV-PDF-Web-.pdf
 - Publisher stated inside the book: National Curriculum and Textbook Board, Bangladesh.
@@ -43,7 +43,7 @@ An additional OCR/source conflict exists in the 60 mph stopping example: the ext
   - NCTB copyright and free distribution.
 - Contents table lists 14 chapters; Chapter 14 is “জীবন বাঁচাতে পদার্থবিজ্ঞান”.
 - Relevant extracted lines: 27–66 (publisher/edition), 97–118 (contents), 405–420 (unit symbol rules), 1218–1232 (km/hour to m/s), 1242–1278 (miles/hour conversion and deceleration), 1280–1295 (km/s and cm example), 1344–1390 (150 km/hour and 10 km/s).
-- Reliability: primary textbook content, but the hosted copy is not on the NCTB domain and its extracted text may contain OCR errors. The official 2026–2027 PDF was not independently retrieved in this batch.
+- Reliability: candidate textbook content; the file is hosted on a third-party domain and this audit did not independently acquire the original official PDF, verify its hash or inspect the relevant page images. Publisher/imprint text is taken from the extracted copy. Treat all vocabulary/examples/page claims as provisional until official-source verification.
 
 ### R2 — Current Class 9–10 Motion chapter transcription
 
@@ -350,7 +350,7 @@ No tests were added or run. Add these as future source-tagged fixtures after off
 9. Do not install a general unit library for this narrow list; revisit only if measured coverage requires it.
 10. Keep D04 OPEN until an owner approves the exact alias, unit, conversion and ambiguity policy.
 
-**D04 remains OPEN.** This batch provides textbook-grounded candidate vocabulary and exposes a unit-conversion discrepancy; it does not approve a production registry.
+**D04 remains OPEN.** This batch provides candidate vocabulary from third-party copies/transcriptions, official BOU material and NIST conversion references. The apparent textbook discrepancy is not yet confirmed against an official NCTB page image; no production registry is approved.
 
 ## 10. Next research sequence
 
@@ -361,3 +361,24 @@ No tests were added or run. Add these as future source-tagged fixtures after off
 5. Prepare D04 owner decision brief after all ambiguity cases are reviewed.
 
 **Audit statement:** research/documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+
+---
+
+## Source-provenance correction — Batch 142 / 2026-12-25
+
+The term “textbook-confirmed” in the original status was too strong. The two textbook sources used in this document are:
+- a third-party-hosted 2018 PDF copy that identifies NCTB as publisher;
+- a third-party 2026 chapter transcription that claims exact printed text.
+
+Neither source was acquired from the official NCTB listing and visually verified against the official PDF page images in this audit. The 2026 NCTB metadata repository separately reports zero human-verified items, so it cannot upgrade these transcriptions to official evidence.
+
+Accordingly:
+- all NCTB-derived unit vocabulary and examples in this document are CANDIDATE / THIRD_PARTY_SOURCE until official page-image review;
+- the 60 mph conversion discrepancy is an apparent conflict between extracted/transcribed text, not a confirmed NCTB printing error;
+- the 60 s vs 300 s conflict is a transcription/OCR conflict, not an established official source error;
+- the 14-chapter comparison is a third-party-copy/index discrepancy, not a verified edition-history conclusion;
+- the BOU HSC source remains official BOU educational evidence, not NCTB SSC evidence;
+- NIST factors remain authoritative metrology evidence independent of textbook transcription.
+
+No source-derived value from this document may be marked `NCTB_VERIFIED` until the exact official edition, PDF hash and page image have been checked by a human reviewer.
