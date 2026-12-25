@@ -2006,3 +2006,5 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Next:** map this threat model to existing MindLoom runtime/source boundaries and current controls, identify controls already present versus missing, then produce a minimum secure implementation order without duplicating existing policy/runtime code.
 
 - [149 — Curriculum Evidence Registry Runtime Integration Audit (Batch 146)](149-curriculum-evidence-registry-runtime-integration-audit-batch146.md) — compares the canonical registry design with current RAG, PDF/OCR, API and Supabase migration sources; defines a safe adapter and additive migration boundary.
+
+- [150 — Curriculum Evidence Registry Relational Model & Transition Design (Batch 147)](150-curriculum-evidence-registry-relational-model-and-transition-design-batch147.md) — normalized entities, source/blob identity, rights operations, reviewer grants, atomic transitions, RAG outbox and migration dependency graph.
