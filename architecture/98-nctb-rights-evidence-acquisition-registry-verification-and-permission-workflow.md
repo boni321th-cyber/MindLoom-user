@@ -105,11 +105,13 @@ Ask NCTB to provide a written answer to each item:
 
 ### 3.1 First owner and current owner
 
-1. Is the 2026 Bangla Physics textbook treated as a government work under section 2(49) of the Copyright Act 2023?
-2. Is the Government, NCTB, a publisher, the authors, or another entity the first/current owner under section 15?
-3. Does NCTB claim rights under the 1983 Ordinance, the 2018 NCTB Act, the 2023 Copyright Act, or an author/publisher contract?
-4. Does the 2018 Act section 22(2)(b) transfer any relevant pre-existing intellectual property used in this 2026 edition?
-5. Does the same ownership position apply to the English edition or is it a separately commissioned translation/adaptation?
+1. Confirm that the exact 2026 Bangla Physics textbook edition was published by the Board within section 16(2) of the NCTB Act 2018.
+2. Confirm that the Board claims copyright in the textbook under section 16(2), and identify the official publication/imprint record and edition-specific rights statement.
+3. Identify any separately owned or licensed third-party components (text, diagrams, photographs, illustrations, maps, translations, tables or other embedded works) and provide the relevant rights/permission records or redacted clauses.
+4. Identify the office-holder/legal representative authorised to grant an operation-specific licence on behalf of the Board, with evidence of that authority.
+5. Confirm whether the same section 16(2) position applies to the 2026 English edition, and identify any separate translation/adaptation rights or translator agreements.
+6. Confirm whether section 22(2)(b) transfer of pre-existing Board intellectual property is relevant to any legacy material used in the edition.
+7. As a secondary legal characterization, state whether the Board also treats the edition as a government work under section 2(49) of the Copyright Act 2023 and how any contributor/commission contracts interact with section 16(2).
 
 ### 3.2 Contributors and components
 
@@ -314,3 +316,22 @@ It does not:
 6. NCTB official 2026 textbook listing: https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612
 7. NCTB 2026 Physics metadata: https://github.com/Imnasir-X/nctb-mcp
 8. MindLoom docs 95–97.
+
+
+---
+
+## Statutory ownership correction — Batch 140 / 2026-12-25
+
+The earlier chain-of-title memo 97 has been corrected after direct inspection of the official 2018 Gazette page image and BDLaws consolidated text. Section 16(2) of the NCTB Act 2018 states that copyright (`গ্রন্থস্বত্ব`) in all textbooks and other books published by the Board vests in the Board. The previous reading of this word as `প্রচ্ছদ` (cover) was wrong.
+
+For a 2026 edition, the first documentary question should therefore be whether that exact edition was published by the Board within section 16(2), not whether the 2018 Act omitted a copyright clause.
+
+The due-diligence request still needs:
+- official edition/imprint/publication evidence;
+- Board confirmation of its section 16(2) claim;
+- identification of third-party incorporated works and separate contributor rights;
+- the authorised licence signatory;
+- operation-specific licence terms;
+- confirmation of the English translation's rights chain.
+
+This statutory ownership basis does **not** grant MindLoom permission to reproduce, OCR, store, embed, translate, display or train on the book. No licence has been obtained; the rights case remains UNKNOWN/UNLICENSED. No request was sent and no code changed.
