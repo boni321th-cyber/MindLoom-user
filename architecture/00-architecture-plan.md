@@ -1831,3 +1831,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Remaining blockers:** 0/58 typed central schemas, no strict body/parser boundary, no exact dependency lock, no independent oracle completion, 0 measured resource profiles, explicit-subject route override unresolved, no full successful lesson route E2E.
 - **Implementation gate:** BLOCKED. Documentation/research may continue, but no runtime implementation, lockfile, DB, merge or deployment until explicit owner approval.
 - **Next:** verify source parity for pilot Pydantic model requirements and produce a file-by-file implementation plan with exact acceptance criteria; keep it research-only pending approval.
+
+
+## Batch 133 — Two-Pilot Pydantic Source-Parity Audit & File-Level Implementation Plan
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and implementation planning only.
+- **Document:** [136 — Two-Pilot Pydantic Source-Parity Audit & File-Level Implementation Plan](136-two-pilot-pydantic-source-parity-and-file-level-implementation-plan-batch133.md).
+- **Audited main:** `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source SHAs recorded in document 136.
+- **Kinematics:** strict Pydantic numeric semantics must match JSON Schema number semantics and actual Python-dict route validation; output adapter must map handler equation/assumption strings to canonical formula/assumption IDs; D01 magnitude policy remains open.
+- **Base conversion:** the 4,096-hex-digit maximum produces exactly 4,933 decimal digits, not 4,934. CPython 3.12 defaults to a 4,300-digit int→decimal-string conversion limit, so the proposed `str(decimal)` adapter fails at the advertised maximum. Do not disable the global interpreter limit; choose a bounded decimal conversion or a lower input ceiling.
+- **Compatibility:** current handler coercion is broader than proposed strict schemas; output v2 changes legacy `decimal:int` to `decimal_text:str`; existing output-validator and route consumers require explicit migration.
+- **Implementation plan:** static Pydantic models, CapabilitySpec model references, static adapter mapping, generated CCM/JSON Schema, route/validator integration, exact dependency lock, oracle and API serialization tests are sequenced file-by-file.
+- **No implementation approval:** no code, tests, dependencies, lockfiles, database, merge or deployment changed. Production admission remains NONE.
+- **Next:** reconcile all source and consumer paths for the two pilot outputs, then produce the final owner decision package and exact staged PR acceptance checklist. Do not start runtime edits without explicit approval.
