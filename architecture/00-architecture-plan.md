@@ -1342,3 +1342,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Edition gate:** the legacy PDF is not evidence of the exact 2026 page; 2026 OCR metadata remains unverified until official page-image review.
 - **D01/D15/D26:** remain OPEN; no corpus item promoted to GOLD.
 - **Implementation:** documentation-only research. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 90 — NCTB 2026 Physics Chapter 2 Bilingual Page-Pointer Reconciliation & Human Review Queue
+
+- **Status:** IN_RESEARCH / DRAFT; metadata reconciliation complete; official page-image review outstanding.
+- **Document:** [93 — NCTB 2026 Physics Chapter 2 Bilingual Page-Pointer Reconciliation & Human Review Queue](93-nctb-2026-physics-chapter2-bilingual-page-pointer-review-queue.md).
+- **Finding:** Bangla and English books have distinct printed-page maps; both use a five-page PDF offset.
+- **Coverage:** eight worked-example pointers mapped in each language; all remain unverified.
+- **Bilingual gap:** 2.6 Acceleration has concept_key_checked=false in both datasets.
+- **Review queue:** exact language-specific PDF page pointers and claim-level human-review requirements recorded.
+- **Metadata caution:** global manifest version and per-book JSON versions differ; pin commit and file hashes.
+- **Implementation:** documentation-only. No tests, dependencies, application code, database, merge or deployment changed.
