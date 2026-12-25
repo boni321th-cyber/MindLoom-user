@@ -306,6 +306,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Approve category collision and tie-break semantics, benchmark safe cell/output limits, then implement bounded fixes and independent tests."
+    },
+    {
+      "path": "architecture/172-direct-subject-capability-formula-and-resource-audit-batch169.md",
+      "role": "direct_subject_capability_formula_scope_and_resource_audit",
+      "status": "in_research_draft_static_review_no_benchmarks",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Prioritize aggregate statistics bounds, chemistry mechanism scope, Kepler total-mass semantics, MIDI finite output and NLP model admission before broad learner routing."
     }
   ],
   "exclusions": [
