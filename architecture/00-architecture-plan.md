@@ -2042,5 +2042,6 @@ The detailed historical batch narrative above is preserved. Subsequent source au
 - [171 — Helper P0 Remediation Contract: Crosstab, Shannon & Vote Allocation](171-helper-p0-remediation-contract-batch168.md)
 - [172 — Direct Subject Capability Formula, Scope & Resource Audit](172-direct-subject-capability-formula-and-resource-audit-batch169.md)
 - [173 — Statistics Engine Correctness, Aggregate Resource & Oracle Audit](173-statistics-engine-aggregate-resource-and-oracle-audit-batch170.md)
+- [174 — Supabase Migration, RLS, Subject Taxonomy & API Persistence Audit](174-supabase-migration-rls-subject-taxonomy-audit-batch171.md)
 
 **Current research disposition:** Documents 154–159 are IN_RESEARCH / DRAFT. They are source-grounded proposals, not approved production architecture. Application code, migrations, live Supabase Storage policies, Render resources, merge and deployment remain unchanged. The next proposed research/maintenance batch is 157: reconcile high-risk implementation snapshots in docs/ against a pinned main commit before further runtime implementation.
