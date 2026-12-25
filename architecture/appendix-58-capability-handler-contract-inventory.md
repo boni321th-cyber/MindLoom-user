@@ -5,7 +5,7 @@
 **Version:** 0.1  
 **Status:** IN_RESEARCH / DRAFT — source-grounded partial inventory  
 **Scope:** exact handler-level input/output contracts, source bounds, dependencies, test evidence and unresolved resource/correctness gaps for the 58 domain/shared capabilities.  
-**Progress:** 10/58 capability IDs audited in this appendix.  
+**Progress:** 27/58 capability IDs audited in this appendix (all 27 direct Subject Engine capabilities; 31 shared-helper capabilities remain).  
 **Change type:** Documentation only. No application code, test, dependency, database, merge or deployment changed.
 
 ---
@@ -508,3 +508,340 @@ Do not assign final A–E execution classes from source inspection alone. Provis
 This appendix is incremental. Next audits should cover the remaining direct Subject Engine capabilities and all 31 shared-helper capabilities, with exact handler symbols, input/output keys, coercion, constraints, optional defaults, dependencies, tests and resource risks.
 
 No capability is production-ready merely because it is registered, executes successfully or has a test reference.
+
+
+---
+
+## 5. Remaining direct Subject Engine capabilities — 17/58
+
+### 5.1 Astronomy — kepler_orbital_period
+
+**Source:** [astronomy_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/astronomy_engine.py#L8-L39)
+
+- Handler: AstronomyEngine → _kepler_period.
+- Required fields: semi_major_axis_au, central_mass_solar.
+- Both reject bool; convert to float; must be finite and >0.
+- No upper magnitude bounds.
+- Formula: Newtonian two-body Kepler period using fixed AU, G and solar-mass constants.
+- Output: ok, orbital_period_seconds, orbital_period_days, orbital_period_years, model.
+- Overflow/non-finite period returns invalid input error.
+- Dependency: standard-library math.
+- Tests: only common capability-matrix success case found; no expected period vector.
+- Oracle: independently calculate known two-body vectors using a separate high-precision formula/reference table.
+- Risk: extreme values may overflow/underflow; no physical-domain upper bounds or explicit orbit-validity check beyond positive semi-major axis/mass.
+
+### 5.2 Bangla — text_profile
+
+**Source:** [bangla_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/bangla_engine.py#L7-L28)
+
+- Handler: BanglaEngine → _text_profile.
+- Required field: text.
+- Input must be non-empty string, <=20,000 characters.
+- Tokenization: contiguous characters in Unicode Bengali block U+0980–U+09FF.
+- Sentence splitting: Bengali danda, exclamation and question punctuation.
+- Output: ok, bangla_word_count, sentence_count, unique_word_count, bangla_character_count, method.
+- Dependency: standard-library re only.
+- Tests: only common capability-matrix success case found.
+- Oracle: hand-labelled Bangla corpus with Unicode normalization, punctuation, combining marks, code-switching and token boundary labels.
+- Risk: this is script-block tokenization, not morphology, grammatical analysis or robust lexical segmentation. Latin words in Bangla sentences are not counted as Bangla words. No Unicode normalization policy.
+
+### 5.3 Biology — dna_sequence_analysis
+
+**Source:** [biology_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/biology_engine.py#L11-L60)
+
+- Handler: BiologyEngine → _sequence_analysis → _normalise_sequence.
+- Required field: sequence.
+- Input must be string; whitespace removed; uppercase; U is normalized to T.
+- Maximum length: 2,000,000 bases after whitespace removal.
+- Allowed alphabet: A, C, G, T, N only.
+- Output: ok, length_bases, base_counts, known_bases, ambiguous_bases, gc_percent_of_known_bases, complement, reverse_complement, rna_transcript, assumptions.
+- Dependency: standard library only.
+- Tests: only common capability-matrix success case found; no sequence oracle suite.
+- Oracle: independent sequence fixtures; assert complement involution, reverse-complement involution, base-count conservation, GC percentage and U→T behavior.
+- Resource risk: up to 2M characters; implementation creates normalized sequence, complement, reverse complement and RNA transcript, so several full-size copies coexist. Output can be several MiB. This cannot be treated as a small lesson-response payload. Requires a separate dataset/sequence upload and result-delivery budget, or a much smaller inline limit.
+
+### 5.4 Chemistry — molecule_analysis
+
+**Source:** [chemistry_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/chemistry_engine.py#L8-L19)
+
+- Handler: ChemistryEngine → _rdkit.
+- Required field: smiles.
+- Coerces input to string, strips whitespace; non-empty and <=10,000 characters.
+- RDKit import occurs inside handler; MolFromSmiles parses native chemistry structure.
+- Output: ok, canonical_smiles, formula, molar_mass_g_mol, atom_count, bond_count, tool.
+- Dependency: RDKit, lazy import.
+- Tests: only common capability-matrix success case found; no curated molecule reference tests.
+- Oracle: curated SMILES fixtures with independently known molecular formula, atom count, bond count and molar mass; include stereochemistry, salts, aromaticity and invalid syntax.
+- Risk: string-length cap does not bound molecular graph complexity, atom count or native parser resource usage. Target-image RDKit readiness is unverified. Broad exception handling returns only exception type, which may hide actionable readiness diagnostics.
+
+### 5.5 Chemistry — reaction_balance
+
+**Source:** [chemistry_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/chemistry_engine.py#L20-L133)
+
+- Handler: ChemistryEngine → _chempy; fallback → _balance_internal.
+- Required fields: reactants, products.
+- Both must be list/tuple, non-empty, combined species count <=24, formulas non-empty and unique after string coercion.
+- ChemPy path: if ChemPy imports, calls balance_stoichiometry directly. The fallback formula parser's 120-character, depth-32 and subscript<=100,000 limits are not applied on the ChemPy path.
+- Fallback path: SymPy matrix nullspace; each formula <=120 chars; nesting depth <=32; integer multiplier 1..100,000; combined species <=24.
+- Output shape differs by dependency path: ChemPy returns reactants/products/tool; fallback additionally returns coefficients/elements/verification. This violates one stable output contract.
+- Dependencies: ChemPy preferred if importable; SymPy lazy fallback.
+- Tests: only common capability-matrix success case found; no cross-solver parity tests.
+- Oracle: curated balanced/unbalanced reactions, atom conservation independently counted, multiple valid nullspace solutions, ambiguous systems and large coefficients.
+- Risks: ChemPy bypasses fallback formula bounds; element symbols are not checked against periodic table; no coefficient magnitude bound; SymPy nullspace cost not measured; dependency installation changes output schema and solver behavior. Must record solver provenance and normalize output shape.
+
+### 5.6 Chemistry — chemical_equilibrium
+
+**Source:** [chemistry_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/chemistry_engine.py#L135-L156)
+
+- Handler: ChemistryEngine → _cantera.
+- Required fields: temperature_k, pressure_atm, composition.
+- Optional mechanism default: gri30.yaml.
+- Mechanism allowlist: gri30.yaml, h2o2.yaml, air.yaml.
+- Temperature/pressure reject bool, convert to float, finite and >0.
+- Composition is string-coerced and must be non-empty; no length cap, species-count cap or concentration syntax bound.
+- Output: ok, temperature_k, pressure_pa, mole_fractions for species with fraction >1e-10, tool.
+- Dependency: Cantera lazy import; mechanism files must exist in target runtime.
+- Tests: only common capability-matrix success case found; no thermodynamic reference fixtures.
+- Oracle: curated equilibrium reference states with exact mechanism/version, temperature, pressure, initial composition and expected equilibrium composition; compare against independent published/reference data.
+- Risks: no T/P upper bounds; arbitrary composition string length; native solver CPU not bounded; no hard worker kill; target Cantera/mechanism readiness unverified.
+
+### 5.7 Computer Science — python_static_analysis
+
+**Source**
+- [computer_science_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/computer_science_engine.py#L1-L24)
+- [python_static_analysis.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/python_static_analysis.py#L1-L175)
+- [test_python_static_analysis.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/tests/test_python_static_analysis.py#L1-L70)
+
+- Handler: ComputerScienceEngine → analyze_python_source.
+- Required field: code.
+- Input must be non-empty string; max 100,000 characters.
+- Parses AST only; never executes submitted code.
+- AST node cap: 20,000.
+- Function/class summaries capped separately at 200 each.
+- Findings list is not capped separately; it can grow with AST call nodes, up to the AST-node limit.
+- Maximum AST depth is measured and returned but not enforced.
+- Output: ok, valid_syntax, syntax_error (when invalid), metrics, imports, functions, functions_truncated, classes, findings, risk_summary, analysis_scope (plus remaining summary fields).
+- Dependencies: standard library ast only.
+- Tests: six focused tests cover complexity metrics, sensitive API calls, syntax error reporting, non-text/oversized source, engine capability exposure and no fixed curriculum.
+- Risks: findings output may be large; depth is telemetry, not a safety limit; source length/node count do not fully bound downstream response bytes. It is static indicator analysis, not a proof of code safety.
+
+### 5.8 Economics — market_equilibrium
+
+**Source:** [economics_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/economics_engine.py#L8-L39)
+
+- Handler: EconomicsEngine → _equilibrium.
+- Required fields: demand_intercept, demand_slope, supply_intercept, supply_slope.
+- Rejects bool; converts to float; all finite; demand slope b>0; supply slope d>=0.
+- Equilibrium price/quantity must be nonnegative.
+- Derived choke price and surplus values must be finite; surplus tolerance uses fixed 1e-9.
+- If supply slope is zero, supply_intercept_price and producer_surplus are null.
+- Output: ok, equilibrium_price, equilibrium_quantity, demand_at_equilibrium, supply_at_equilibrium, consumer_surplus, producer_surplus, supply_intercept_price, demand_choke_price, model.
+- Dependency: standard-library math.
+- Tests: only common capability-matrix success case found.
+- Oracle: independently calculated linear demand/supply fixtures, zero supply slope, boundary zero quantity/price, negative equilibrium and surplus conservation.
+- Risk: no upper magnitude bounds; fixed absolute surplus tolerance may be scale-inappropriate.
+
+### 5.9 Economics — price_elasticity
+
+**Source:** [economics_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/economics_engine.py#L40-L55)
+
+- Handler: EconomicsEngine → _elasticity.
+- Required fields: quantity_initial, quantity_final, price_initial, price_final.
+- Rejects bool; converts to float; all finite and >0; prices must differ.
+- Uses midpoint/arc elasticity.
+- Output: ok, arc_price_elasticity, classification (elastic/inelastic/unit_elastic), method.
+- Dependency: standard-library math.
+- Tests: only common capability-matrix success case found.
+- Oracle: hand-calculated midpoint fixtures, price increase/decrease symmetry, quantity increase/decrease and unit-elastic boundary.
+- Risk: no upper magnitude limits; near-equal prices may amplify numerical sensitivity; no uncertainty or data quality interpretation.
+
+### 5.10 Electronics — ohms_law
+
+**Source:** [electronics_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/electronics_engine.py#L8-L40)
+
+- Handler: ElectronicsEngine → _ohms_law.
+- Required field declaration lists voltage_v, current_a, resistance_ohm, but actual handler requires exactly two non-null values.
+- Rejects bool; converts provided values to float; finite.
+- Resistance must be positive if supplied.
+- If deriving resistance, current must be nonzero and derived resistance >0.
+- Output: ok, voltage_v, current_a, resistance_ohm, equation, model.
+- Dependency: standard-library math.
+- Tests: only common capability-matrix success case found.
+- Oracle: independent Ohm's-law fixtures for all three missing-variable permutations, negative voltage/current sign convention, zero-current rejection and high/low magnitudes.
+- Risks: no upper/lower magnitude bounds; exact-two semantics are not expressed in CapabilitySpec; negative sign conventions need documentation; no power/AC scope.
+
+### 5.11 English — text_profile
+
+**Source:** [english_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/english_engine.py#L7-L39)
+
+- Handler: EnglishEngine → _text_profile.
+- Required field: text.
+- Input must be non-empty string, <=20,000 characters.
+- Optional field: spacy_model; if a non-empty string <=80 characters is supplied, the handler calls spacy.load(model_name) on each request.
+- spaCy import/model failure falls back to standard-library lexical profiling.
+- spaCy success output: ok, word_count, sentence_count, token_count, entities, nlp_model.
+- Fallback output: ok, word_count, sentence_count, average_words_per_sentence, unique_word_count, method.
+- Output shape changes depending on optional dependency/model readiness.
+- Dependencies: standard-library regex; optional spaCy and a locally installed model.
+- Tests: only common capability-matrix success case found.
+- Risks: request-supplied model name may be a package name or filesystem path; no allowlist; no cache; repeated spacy.load is expensive and may create memory churn; no per-model readiness state. Use a strict allowlist and process-level model cache, not arbitrary request paths.
+
+### 5.12 Geography — great_circle_distance
+
+**Source:** [geography_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/geography_engine.py#L14-L48)
+
+- Handler: GeographyEngine → _distance.
+- Required fields: lat1, lon1, lat2, lon2.
+- Coordinates reject bool; convert to float; finite; latitude [-90,90], longitude [-180,180].
+- Uses haversine on spherical mean Earth radius 6,371,008.8 m.
+- Output: ok, great_circle_distance_m, great_circle_distance_km, initial_bearing_deg (null for coincident/nearly coincident points), model.
+- Dependency: standard-library math.
+- Tests: common matrix and geography test execute the capability but assert only ok=true, not expected distance/bearing.
+- Oracle: trusted geodesic vectors from GeographicLib/PROJ or authoritative geodesic tables; compare spherical model separately from ellipsoidal WGS84 values.
+- Risk: spherical model is not an ellipsoidal geodesic; output must state approximation. No dedicated antimeridian/pole/antipodal tests.
+
+### 5.13 Geography — spherical_polygon_area
+
+**Source:** [geography_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/geography_engine.py#L51-L83)
+
+- Handler: GeographyEngine → _polygon_area.
+- Required field: coordinates.
+- List/tuple with 3–10,000 vertices; each vertex is [latitude, longitude].
+- Uses same finite/range coordinate validation.
+- Automatically closes ring if first/last differ.
+- Requires at least 3 distinct vertices and no adjacent duplicates.
+- Uses spherical ring-area formula with longitude delta normalized to [-π,π], then selects smaller of area/complement.
+- Output: ok, area_m2, area_km2, model.
+- Complexity: O(n) time and O(n) coordinate memory.
+- Tests: only asserts successful execution for one unit square; no expected area.
+- Risks: no self-intersection detection; no explicit hole/multi-ring support; no winding/pole-enclosure policy; antimeridian and polar semantics need independent fixtures.
+
+### 5.14 ICT — base_conversion
+
+**Source:** [ict_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/ict_engine.py#L8-L31)
+
+- Handler: ICTEngine → _convert.
+- Required fields: value, source_base, target_base.
+- Values are string-coerced; source/target bases parse as int.
+- Allowed bases: 2, 8, 10, 16.
+- Value length 1–4,096 characters; digits must match source-base regex; no sign.
+- Output: ok, decimal (Python int), result, source_base, target_base.
+- Dependency: standard library int/divmod.
+- Tests: only common capability-matrix success case found.
+- Risk: 4,096 hex digits produce a very large integer/decimal output; no output-byte cap or explicit CPU benchmark. Numeric strings are the intended format, but source/target base types are not strict.
+
+### 5.15 ICT — truth_table
+
+**Source:** [ict_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/ict_engine.py#L33-L51)
+
+- Handler: ICTEngine → _truth.
+- Required field: operator.
+- Operator is uppercased and allowlisted: AND, OR, NOT, XOR, NAND, NOR, XNOR.
+- Output: ok, operator, rows.
+- NOT emits 2 rows; all binary operators emit 4.
+- Dependency: standard library only.
+- Tests: only common capability-matrix success case found.
+- Risk: output is tightly bounded; however, there are no expected truth-table fixtures in dedicated tests.
+
+### 5.16 ICT — boolean_expression_truth_table
+
+**Source:** [ict_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/ict_engine.py#L52-L105)
+
+- Handler: ICTEngine → _expression_truth.
+- Required field: expression.
+- Input must be string; length 1–160.
+- Rewrites AND/OR/XOR/NOT to Python AST operators.
+- Character allowlist; AST node count <=128.
+- Requires 1–8 single-letter variables A–Z.
+- Allowed AST nodes are expression/name/unary invert/binary bitwise AND/OR/XOR/load.
+- Generates 2^n rows, maximum 256.
+- Output: ok, variables, rows, row_count, expression.
+- Dependency: standard library ast/itertools/re.
+- Tests: only common capability-matrix success case found.
+- Risk: no explicit AST depth cap, though input length/node cap limits practical depth; recursive evaluator is not separately guarded for RecursionError. No independent truth-table oracle tests.
+
+### 5.17 Music — midi_pitch_frequency
+
+**Source:** [music_engine.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/music_engine.py#L8-L34)
+
+- Handler: MusicEngine → _midi_pitch.
+- Required field: midi_note; optional concert_a_hz defaults to 440.0.
+- Note rejects bool; converts to float; must be finite and integer-valued; range 0–127.
+- Tuning rejects bool; converts to float; must be finite and >0; no upper bound.
+- Frequency = tuning × 2^((note−69)/12).
+- Output: ok, midi_note, note_name, frequency_hz, concert_a_hz, formula.
+- Dependency: standard-library math.
+- Tests: only common capability-matrix success case found.
+- Risk: extremely large finite tuning may overflow frequency to infinity; there is no post-calculation finite check. Add an approved tuning range and output-finite check before release.
+
+---
+
+## 6. Test and oracle coverage across all 27 direct capabilities
+
+### 6.1 Dedicated test evidence found
+
+- Mathematics symbolic executor: six tests with fixed roots and invalid AST cases.
+- Statistics probability: tests cover all 16 distribution names, several operations, selected fixed expected values, and all 12 hypothesis-test families with p-value range checks.
+- One-sample t-test: direct engine test checks success, df, p-value range and interpretation.
+- Python static analysis: six focused tests including sensitive API detection and 100,001-character rejection.
+- Geography: test file exercises distance and polygon success but does not assert expected numeric values; most of the file tests knowledge ingestion/review behavior.
+
+### 6.2 Common capability matrix
+
+The common matrix references 55 capability IDs and generally asserts that each handler returns ok=true. This is smoke/execution evidence, not independent correctness proof.
+
+### 6.3 Dedicated tests not found in inspected test tree
+
+No dedicated expected-value test suite was found for:
+- projectile_motion;
+- linear_kinematics;
+- work_and_energy;
+- kepler_orbital_period;
+- Bangla text_profile;
+- dna_sequence_analysis;
+- molecule_analysis;
+- reaction_balance;
+- chemical_equilibrium;
+- market_equilibrium;
+- price_elasticity;
+- ohms_law;
+- English text_profile;
+- ICT base_conversion/truth_table/boolean_expression_truth_table;
+- midi_pitch_frequency.
+
+This statement is limited to the inspected repository test tree and current branch. It is not proof that no external test suite exists.
+
+---
+
+## 7. Cross-cutting high-priority findings from direct capability audit
+
+1. **ChemPy path bypasses formula limits:** formula length/nesting/subscript limits are applied only in the SymPy fallback. The preferred ChemPy path bypasses them.
+2. **Chemistry output shape is dependency-dependent:** reaction_balance returns different fields depending on whether ChemPy or SymPy fallback executes.
+3. **Cantera composition is unbounded:** no string length/species-count bound despite a mechanism allowlist.
+4. **Biology output amplification:** a 2M-base sequence returns several full-length derived sequences; response can be multi-megabyte.
+5. **Python static findings are unbounded separately:** function/class summaries cap at 200, but findings can grow up to AST-node count; maximum depth is measured, not enforced.
+6. **English spaCy loading:** model name comes from request payload, is not allowlisted, and spacy.load is invoked per request without a model cache.
+7. **Statistics aggregate cap:** one_way_anova/kruskal can accept up to 100 groups × 100,000 observations = 10M values by independent per-group limits.
+8. **ICT base conversion output amplification:** 4,096 hex digits can create thousands of decimal digits; no output-byte cap.
+9. **Music frequency overflow:** positive finite concert tuning has no upper bound and result frequency is not checked for finiteness.
+10. **Astronomy/economics/electronics/physics magnitude bounds:** several O(1) formulas accept arbitrary finite magnitudes without an explicit educational domain range.
+11. **Geography polygon semantics:** self-intersections, holes, pole enclosure and winding behavior are not explicitly defined or tested.
+12. **No target resource measurements:** no CPU/RSS/p50/p95/p99/cold/warm/concurrency/cancellation data for these 27 direct capabilities.
+
+No tests were run during this audit.
+
+---
+
+## 8. Remaining 31 shared-helper capabilities
+
+The next appendix pass should inventory all 31 shared helper IDs from cross_discipline_capabilities.py. It must record:
+- exact helper function;
+- input/output fields;
+- numeric and structural bounds;
+- type coercion;
+- dependency and lazy-load behavior;
+- output amplification;
+- tests and independent oracle;
+- overlap with direct subject capabilities.
+
+No shared helper should be assumed production-ready merely because it is globally registered.
