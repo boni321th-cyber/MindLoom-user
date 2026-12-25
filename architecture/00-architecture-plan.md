@@ -1332,3 +1332,13 @@ These appendices extend the numbered batch history without creating new numbered
 - **D15/D01:** mathematical solver research remains valid; NCTB attribution and high-deceleration range evidence remain pending.
 - **D26:** verified curriculum claims require official PDF page-image review by a named human.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 89 — Kinematics Source-Discrepancy, Cross-Edition & Numerical-Consistency Audit
+
+- **Status:** IN_RESEARCH / DRAFT; car-braking example marked SOURCE_CONFLICT; official 2026 page-image review remains outstanding.
+- **Document:** [92 — Kinematics Source-Discrepancy, Cross-Edition & Numerical-Consistency Audit](92-kinematics-source-discrepancy-cross-edition-and-numeric-consistency-audit.md).
+- **Finding:** legacy searchable 2018 PDF copies disagree on a 60 s versus 300 s denominator; the stated five-minute duration and reported -0.089 m/s² are consistent with 300 s.
+- **Finding:** stated 1600 m/mile conversion conflicts with the 26.8 m/s intermediate value; exact international-mile conversion rounds to 26.8 m/s.
+- **Edition gate:** the legacy PDF is not evidence of the exact 2026 page; 2026 OCR metadata remains unverified until official page-image review.
+- **D01/D15/D26:** remain OPEN; no corpus item promoted to GOLD.
+- **Implementation:** documentation-only research. No tests, dependencies, application code, database, merge or deployment changed.
