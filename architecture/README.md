@@ -1058,3 +1058,5 @@ A document may carry more than one status for different claims, but never collap
 - [105 — Supabase Queue Eligibility & Voice Schema Evidence Pack (Batch 102)](105-supabase-queue-eligibility-and-voice-schema-evidence-batch102.md) — read-only queries for Postgres/pgmq availability, queue RLS/grants, voice job schema, storage buckets and database headroom.
 
 - [106 — Voice Job Polling Quota Collision (Batch 103)](106-voice-job-polling-quota-collision-batch103.md) — finds the fixed 800 ms frontend poll loop consumes the same 30/min + 300/day bucket as synthesis and can fail long jobs prematurely.
+
+- [107 — Piper Model Supply-Chain & Cache Audit (Batch 104)](107-piper-model-supply-chain-and-cache-audit-batch104.md) — mutable Hugging Face main URLs, missing SHA-256, cache-key mismatch, unbounded cache/locks and synthesis memory amplification.
