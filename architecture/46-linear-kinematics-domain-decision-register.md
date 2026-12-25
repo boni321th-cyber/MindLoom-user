@@ -53,6 +53,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D22 | Independent oracle threshold | Owner + verification architecture | Separate exact implementation, independent algebraic invariants, source/unit validation and offline oracle fixtures | OPEN |
 | D23 | Precision and uncertainty semantics | Owner + Physics/measurement reviewer | Preserve exact nominal value and lexical precision; uncertainty only when explicit or justified | OPEN |
 | D24 | Constant-acceleration assumption policy | Owner + Physics/pedagogy | Explicit or reviewed curriculum-profile assumption; otherwise ask or label conditional | OPEN |
+| D25 | First-slice frame, axis and classical-regime policy | Owner + Physics/architecture | One-dimensional fixed axis, reviewed inertial/ground frame, non-relativistic regime; clarify ambiguity | OPEN |
 
 ---
 
@@ -101,7 +102,8 @@ Options:
 - **C. Infer sign from deceleration word alone:** rejected; sign depends on direction/axis.
 
 Recommendation: A with strict preconditions:
-- direction/axis must be established;
+- direction/axis must be established and remain fixed throughout the interval;
+- reference frame and origin must be declared or established by a reviewed profile;
 - explicit signed values override semantic inference;
 - if motion direction is unknown or multidimensional, clarify;
 - lesson states the chosen axis convention;
@@ -415,6 +417,36 @@ Evidence:
 
 **Dependency:** D24 is required before D15 can enable any input combination whose result depends on constant acceleration.
 
+### D25 — First-slice frame, axis and classical-regime policy
+
+**Why it matters:** position and velocity depend on the reference frame; signed components depend on a fixed coordinate axis; the first solver is one-dimensional and Newtonian.
+
+Options:
+- **A. Narrow fixed-frame profile:** one-dimensional motion, one fixed axis, reviewed ground/inertial-frame assumption, classical speeds only; clarify when frame/axis is unclear.
+- **B. Add explicit Galilean constant-velocity relative frames:** requires relative-frame transforms and separate tests.
+- **C. Add accelerating/rotating frames and relativistic motion:** requires separate mathematical models and capabilities.
+
+Recommendation: A for the first slice. B is a separately validated future capability; C is outside the current narrow solver.
+
+Engineering invariants:
+- frame_id is mandatory for frame-dependent quantities;
+- axis_id and positive direction are fixed for the entire interval;
+- position requires an origin; displacement requires axis/direction but not an absolute origin;
+- relative-frame transformations must be explicit;
+- one-dimensional handler rejects projectile, curved-path and rotational motion;
+- no hard-coded relativistic speed cutoff without an approved approximation/error profile.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- OpenStax §3.1 defines position relative to a frame;
+- OpenStax §4.5 defines relative velocity/acceleration and equality of accelerations for constant-velocity frame shifts;
+- OpenStax §5.6 distinguishes inertial and accelerating/rotating frames;
+- OpenStax §5.1 states Newtonian mechanics applies at speeds much less than c;
+- doc 89 records the frame/axis/regime contract.
+
+**Dependency:** D25 is required before D05 sign convention and D24 model assumptions can be treated as fully specified.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -630,3 +662,12 @@ See doc 87. D01, D03–D06, D09–D23 remain OPEN.
 - **D15 dependency:** every equation/input combination must declare its model assumption requirements before it is enabled.
 
 See docs 85 and 88. D01, D03–D06, D09, D15–D24 remain OPEN.
+
+## Addendum — Batch 86 frame, axis and classical-regime policy
+
+- **D25:** first slice recommendation is one-dimensional, one fixed axis, reviewed inertial/ground frame, classical regime only.
+- **D05 refinement:** axis and frame are part of the signed quantity contract; no axis changes mid-problem; origin is required for position.
+- **Model gate:** relative-frame, non-inertial, curved/projectile/rotational and relativistic problems require separate capabilities or clarification.
+- **No arbitrary cutoff:** do not invent a fixed fraction of c; use a versioned approximation/error profile if a numerical threshold is later required.
+
+See doc 89. D01, D03–D06, D09, D15–D25 remain OPEN.
