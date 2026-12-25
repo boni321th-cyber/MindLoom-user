@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.9  
+**Plan version:** 6.0  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 102 — Supabase Queue Eligibility & Voice Schema Evidence Pack
+### Batch 103 — Voice Job Polling Quota Collision
+
+- **Status:** IN_RESEARCH / DRAFT; source-level defect analysis; no implementation/test change.
+- **Document:** [106 — Voice Job Polling Quota Collision](106-voice-job-polling-quota-collision-batch103.md).
+- **Finding:** frontend polls every 800 ms for up to 5 minutes; GET job status uses the same authenticated 30/min + 300/day voice bucket as synthesis creation.
+- **Impact:** rate limit can be reached after roughly 24 seconds (or sooner with other requests), causing the frontend to treat 429 as terminal while the background job may continue.
+- **Correction:** separate voice_generate and voice_poll buckets; server-directed Retry-After/backoff; 100-poll regression test and DB-load measurement.
+- **Implementation:** none. No code/tests/database/merge/deployment changed.
+
+## Batch 102 — Supabase Queue Eligibility & Voice Schema Evidence Pack
 
 - **Status:** IN_RESEARCH / DRAFT; connected project not introspected.
 - **Document:** [105 — Supabase Queue Eligibility & Voice Schema Evidence Pack](105-supabase-queue-eligibility-and-voice-schema-evidence-batch102.md).
