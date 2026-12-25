@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; research documents 151–171 are IN_RESEARCH / DRAFT; latest authored document is 174 (Batch 171)**.
+- Current document stage: **Batch 1 contract DRAFT; research documents 151–172 are IN_RESEARCH / DRAFT; latest authored document is 175 (Batch 172)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1181,5 +1181,7 @@ A document may carry more than one status for different claims, but never collap
 - [173 — Statistics Engine Correctness, Aggregate Resource & Oracle Audit (Batch 170)](173-statistics-engine-aggregate-resource-and-oracle-audit-batch170.md) — details the 10-million-observation grouped-test path, unbounded binomial/distribution parameters, output cardinality and current oracle/test coverage.
 
 - [174 — Supabase Migration, RLS, Subject Taxonomy & API Persistence Audit (Batch 171)](174-supabase-migration-rls-subject-taxonomy-audit-batch171.md) — finds the 25-API-subject versus 14-database-subject mismatch, core RLS/default-ACL proof gaps, rate-limit retention and persistence partial-failure risks.
+
+- [175 — 25-Subject Database Taxonomy Reconciliation Design (Batch 172)](175-25-subject-database-taxonomy-reconciliation-design-batch172.md) — compares generated CHECK constraints, a subject_catalog table and a shared SQL function, with safe read-only preflight and rollout/rollback tests.
 
 - [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.
