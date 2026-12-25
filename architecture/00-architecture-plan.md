@@ -455,6 +455,17 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Production status:** no capability certified by source-level test references.
 
+### Batch 12 — CI Workflow, Test Environment & Benchmark Checkpoint Audit
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/15-ci-test-environment-and-benchmark-checkpoint-audit.md`.
+- **Scope:** GitHub Actions trigger/job topology, Python dependency parity, frontend Chromium mocks, live topic benchmark semantics, checkpoint reuse and deployment-documentation consistency.
+- **Key findings:** Python CI installs optional science-core and pypdf packages absent from Render base requirements; Playwright uses a real browser but mocks backend and Audio; live topic benchmark explicitly records subject_engine_executed_for_lesson=false and concurrency=1; checkpoint identity omits source/model/prompt/schema/evaluator digests and can reuse stale mechanically valid cases.
+- **Workflow execution:** none; source inspection only.
+- **Application code/dependencies/workflows/tests:** unchanged.
+- **Merge/deployment:** not performed.
+- **Production status:** CI source configuration is not proof of a successful current run or target-image parity.
+
 ## 15. Change log
 
 | Version | Change |
@@ -492,3 +503,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.7 | Added document/OCR, RAG, rendering, accessibility, voice/audio and deployment-path audit; recorded capability-health/registry mismatch and same-process voice cancellation gaps. |
 | 1.8 | Added the canonical 58-row independent-oracle tracker and reproducible benchmark protocol; no oracle or benchmark was run. |
 | 1.9 | Reconciled exact test references and classified smoke, expected-value, metamorphic, mocked-integration and missing evidence; confirmed no test run in this batch. |
+| 2.0 | Audited CI/test environment and benchmark checkpoint semantics; identified optional-dependency parity and stale cross-version checkpoint reuse gaps. |
