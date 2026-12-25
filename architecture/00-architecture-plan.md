@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 4.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 36; not yet an approved production architecture  
+**Plan version:** 4.5  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 37; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -754,6 +754,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Critical finding:** activity-event failure after session creation can turn a successful lesson into HTTP 5xx; retry may duplicate the session. The current return=representation can echo lesson_content.
 - **Recommendation:** preserve generated lesson when save fails, use request idempotency, make telemetry best-effort and return minimal session metadata.
 - **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 37 — Canonical Linear Kinematics Contract Baseline & Pre-Coding Approval Package
+
+- **Status:** IN_RESEARCH / DRAFT; not approved for implementation.
+- **Document:** `architecture/40-linear-kinematics-canonical-contract-baseline.md`.
+- **Scope:** canonical QuantityEvidence fields, Pydantic input/output models, OracleEvidence tuple, release envelope/enums, error taxonomy, request identity/idempotency and requirements-to-evidence mapping.
+- **Resolution:** this baseline is the latest proposed naming/state contract; earlier drafts remain historical and are not deleted.
+- **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
 ## 15. Change log
