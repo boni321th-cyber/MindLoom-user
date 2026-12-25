@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–70 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–71 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -744,4 +744,15 @@ A document may carry more than one status for different claims, but never collap
 - **Oracle gap:** Fraction-only exact arithmetic does not exactly represent irrational roots; full any-three support needs algebraic-root or certified-interval verification.
 - **Critical D01 correction:** the NCTB 1.5 km/s / 10 cm example is a valid wider-curriculum `(u,v,s)` exercise, but it is not a direct input case for the current `(u,a,t)` handler.
 - **New owner decision:** D15 — first-slice equation coverage. Recommended staged solver; no “any three” claim until all branches are verified.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 71 — NCTB Source Provenance Audit: Textbook Content vs Platform-Added Solver
+
+- **Status:** IN_RESEARCH / DRAFT; D15 remains OPEN as a MindLoom product decision.
+- **Document:** [74 — NCTB Source Provenance Audit: Textbook Content vs Platform-Added Solver](74-nctb-source-provenance-textbook-content-vs-platform-added-solver.md).
+- **Critical correction:** NCTB Boi's “any three quantities” solver is a website-added interactive widget, not proven printed textbook text or an official NCTB requirement.
+- **Answer provenance:** the NCTB Boi sample-question page explicitly says the displayed answers are the site's own; question stems remain candidate transcriptions pending official page-image verification.
+- **2026 edition metadata:** third-party NCTB-MCP dataset points to the official 2026 NCTB Physics PDF (366 pages; Chapter 2 pp. 31–60; eight worked examples), but marks the chapter `verified=false`; use as locator only.
+- **Source access:** official government-cloud download endpoint returned a server-side database connection-limit error during this audit; no PDF page image was verified.
+- **Architecture impact:** D15 remains a product decision; staged solver recommendation is based on engineering verifiability, not curriculum compliance.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
