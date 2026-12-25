@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–60 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–61 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -84,7 +84,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 62. [61 — Bangladesh Textbook Unit Vocabulary & Conversion Discrepancy Audit](61-bangladesh-textbook-unit-vocabulary-and-conversion-discrepancy-audit.md) — reconciles NCTB/BOU unit notation, finds a mile-conversion inconsistency and corrects the 2026–2027 chapter-novelty assumption.
 63. [62 — Bangladesh Source-Tagged Kinematics Example Corpus](62-bangladesh-source-tagged-kinematics-example-corpus.md) — maps NCTB/BOU examples to 1D, free-fall, piecewise, projectile, circular and graph models, with source-quality flags.
 64. [63 — Exact Precision, Rounding & Measurement-Uncertainty Contract](63-exact-precision-rounding-and-measurement-uncertainty-contract.md) — separates exact values, numerical error, measured uncertainty, model approximation and display rounding.
-65. Future documents will be added one at a time; no batch is marked approved without review.
+65. [64 — Exact Interval Propagation & Reversal Classification](64-exact-interval-propagation-and-reversal-classification.md) — derives corner and interior-stationary-point bounds for 1D velocity/displacement and interval-aware reversal states.
+66. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -619,4 +620,15 @@ A document may carry more than one status for different claims, but never collap
 - **NCTB evidence:** teaches absolute/relative error and worst-case intervals (e.g. 4.0±0.5 cm, area and volume bounds); no explicit universal significant-figure rule found in retrieved text.
 - **NIST guidance:** exact conversion factors carried through; round at the end; half-even for exact ties; display precision based on source uncertainty rather than a simplistic universal significant-figure rule.
 - **Architecture recommendation:** exact oracle result retained; source-specific textbook reproduction profile; NCTB interval mode; optional GUM advanced uncertainty mode; explicit display policy.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 61 — Exact Interval Propagation & Reversal Classification
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D09 and interval policy remain OPEN.
+- **Document:** [64 — Exact Interval Propagation & Reversal Classification](64-exact-interval-propagation-and-reversal-classification.md).
+- **Completed scope:** exact extrema for final velocity; displacement range including interior stationary time; average-velocity range; reversal certainty/possibility; path distance vs displacement; outward float conversion from exact Fraction endpoints.
+- **Key mathematical result:** for independent rectangular intervals with nonnegative time, final velocity and average velocity extrema occur at corners; displacement may have an interior extremum at t* = −u/a, so endpoint-only propagation is unsafe.
+- **Example:** u=10 m/s, a=−2 m/s², T∈[0,10] gives displacement maximum 25 m at t=5 s even though both time endpoints give zero.
+- **Semantics:** reversal and total path distance are distinct from displacement and average velocity; signed zero is preserved as metadata, display remains pending D09.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
