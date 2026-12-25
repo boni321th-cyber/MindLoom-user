@@ -1050,3 +1050,5 @@ A document may carry more than one status for different claims, but never collap
 - [Numeric Evidence Cross-Document Consistency Audit](62-numeric-evidence-cross-document-consistency-audit.md) — reconciles canonical QuantityEvidence names, unit allowlist, locale grammar, precision, semantic sign rules and open owner decisions.
 
 - [102 — Current Main Source-Drift Audit (Batch 99)](102-current-main-source-drift-audit-batch99.md) — compares historical main baseline with current main; reviews adapter metadata, dependency CI, Chemistry target parity, voice ownership and remaining queue/rate-limit risks.
+
+- [103 — Explicit Capability Adapter Binding Contract (Batch 100)](103-explicit-capability-adapter-binding-contract-batch100.md) — replaces bytecode-inferred adapter identity with explicit stable metadata, dependency/fallback contracts and separated CI evidence.
