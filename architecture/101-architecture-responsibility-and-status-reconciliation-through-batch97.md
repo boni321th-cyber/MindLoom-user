@@ -256,3 +256,8 @@ It does not:
 - merge or deploy.
 
 **Final status:** IN_RESEARCH / DRAFT. The architecture is more internally consistent after the documentation corrections, but major owner decisions, external rights evidence, source freshness review and implementation authorization remain open.
+
+
+### Supplemental update — C30: renamed document links
+
+A repository-tree check found that the Batch 31–34 records in the master plan and README pointed to kinematics documents numbered 34–37, while the actual files are numbered 43–46. Both index files have been corrected. This was a real broken-link defect missed by the earlier Batch 14 audit. All local Markdown links in README are rechecked in the final verification.
