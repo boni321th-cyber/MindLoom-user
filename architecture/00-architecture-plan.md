@@ -1844,3 +1844,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Implementation plan:** static Pydantic models, CapabilitySpec model references, static adapter mapping, generated CCM/JSON Schema, route/validator integration, exact dependency lock, oracle and API serialization tests are sequenced file-by-file.
 - **No implementation approval:** no code, tests, dependencies, lockfiles, database, merge or deployment changed. Production admission remains NONE.
 - **Next:** reconcile all source and consumer paths for the two pilot outputs, then produce the final owner decision package and exact staged PR acceptance checklist. Do not start runtime edits without explicit approval.
+
+
+## Batch 134 — Pilot Output Consumer Call-Graph & Staged PR Acceptance Plan
+
+- **Status:** IN_RESEARCH / DRAFT; read-only call-graph and release planning.
+- **Document:** [137 — Pilot Output Consumer Call-Graph & Staged PR Acceptance Plan](137-pilot-output-consumer-callgraph-and-staged-pr-acceptance-plan-batch134.md).
+- **Consumer trace:** handler → output validator → `format_engine_context` → lesson generation → API response → frontend. The frontend currently renders lesson steps and has no direct typed/rendered capability-result panel.
+- **Base conversion:** the teacher-context formatter drops any serialized result above 6,000 characters. A 16,384-digit binary result is therefore silently omitted; the 4,933-digit integer also triggers the CPython 4,300-digit decimal conversion guard during JSON context serialization.
+- **Verification correction:** current kinematics and base-conversion output-validator recomputations are second code-path consistency checks, not independent oracles; base conversion repeats the same `int(value, base)` + `divmod` approach.
+- **Kinematics:** canonical formula/assumption IDs need a code-owned presentation projection so the teacher model can explain them without restoring free-form handler provenance.
+- **Reachability:** explicit non-general subject selection currently replaces direct capability proposals with `domain_query`; CCM-D55/60 approval is still required.
+- **PR sequence:** separate decision freeze, typed models, output adapters/oracles, generated CCM/route parity, teacher context/UI, and lock/CI/rollout stages. Exact acceptance and rollback conditions are documented.
+- **No implementation:** no application code, tests, dependencies, lockfiles, database, merge or deployment changed.
+- **Next:** finalize a consolidated owner decision package, evidence checklist and PR-0 scope. Continue research only; no runtime changes without explicit approval.
