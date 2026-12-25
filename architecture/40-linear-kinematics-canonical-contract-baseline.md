@@ -190,23 +190,26 @@ CI must run the complete fixed and metamorphic corpus. A per-request exact oracl
 
 ---
 
-## 6. Canonical release envelope
+## 6. Canonical learner release envelope
 
-Top-level API field: release.
+Top-level API field: release. This envelope is server-computed, independent of generated lesson prose.
 
-Fields:
-- release_version;
+Top-level fields:
+- release_schema_version;
 - request_id;
 - execution_state;
 - capability;
 - schemas;
 - verification;
-- display;
+- release_state;
+- canonical_result;
+- calculation_reference_catalog;
+- learner_notice;
 - evidence_ref;
 - persistence;
 - failure_code.
 
-### 6.1 Canonical enums
+### 6.1 Canonical state vocabulary
 
 **execution_state**
 - executed
@@ -236,37 +239,109 @@ Fields:
 - failed
 - not_run
 
-**display_state**
-- verified_within_scope
-- provisional_computation
-- ai_explanation_only
-- blocked
+**release_state**
+- ORACLE_VERIFIED_WITHIN_SCOPE
+- INTERNAL_CROSS_CHECK_PASSED
+- NEEDS_REVIEW
+- BLOCKED
+- NO_ENGINE_RESULT
+- GENERAL_MODEL_UNVERIFIED
 
-**persistence_state**
-- saved
-- not_saved
-- failed
-- not_applicable
+**persistence_status**
+- SAVED
+- NOT_REQUESTED_GUEST
+- SAVE_FAILED_RETRYABLE
+- SAVE_FAILED_AUTH
+- SAVE_FAILED_TOO_LARGE
+- SAVE_FAILED_PERMANENT
+- SAVE_PENDING
+
+**event_status**
+- RECORDED
+- PENDING
+- FAILED
+- NOT_APPLICABLE
 
 **disclosure_code**
 - CALCULATION_VERIFIED_WITHIN_SCOPE
 - CALCULATION_NOT_INDEPENDENTLY_VERIFIED
 - AI_EXPLANATION_ONLY
 - CALCULATION_BLOCKED
+- GENERAL_MODEL_UNVERIFIED
 
-Do not expose legacy ready_with_checks as the canonical public display state. For this capability, legacy ready_with_checks + independent_truth_verification=false maps at most to provisional_computation.
+Legacy ready_with_checks + independent_truth_verification=false maps at most to INTERNAL_CROSS_CHECK_PASSED. Legacy needs_review maps to NEEDS_REVIEW. Neither may be labelled independently verified.
 
-### 6.2 Derived release rules
+### 6.2 Verification object
 
-- verified_within_scope: input/output schema passed, handler executed, internal check passed, independent oracle passed for exact current evidence tuple, lesson_state passed.
-- provisional_computation: input/output schema passed, handler executed, internal check passed, oracle not_run/stale/unavailable, lesson_state passed with mandatory disclosure.
-- ai_explanation_only: no deterministic capability result used; lesson cannot claim an engine computed or verified the result.
-- blocked: any required schema/oracle/result/lesson check failed.
+The verification object contains separate evidence dimensions:
+- input_schema_state;
+- output_schema_state;
+- handler_succeeded;
+- internal_check_state;
+- oracle_state;
+- independent_truth_verification;
+- lesson_state;
+- evidence_tuple_current.
 
-The server computes display_state. The model and frontend cannot upgrade it.
+The server computes release_state from these fields. The model and frontend cannot upgrade it.
+
+### 6.3 Canonical result object
+
+canonical_result is built by the server from the fully validated output model, never from model prose.
+
+For linear_kinematics it contains:
+- normalized input values and canonical units;
+- final velocity and m/s;
+- displacement and m;
+- average velocity and m/s, or explicit null/not-defined at t=0;
+- formula IDs;
+- assumption ID;
+- capability/schema/handler version references.
+
+If release_state is BLOCKED or NO_ENGINE_RESULT, canonical_result is null. A provisional or internally checked result may be present only under the approved disclosure policy.
+
+### 6.4 Numeric claim binding
+
+The lesson may refer to stable IDs:
+- input.initial_velocity_m_s;
+- input.acceleration_m_s2;
+- input.time_s;
+- result.final_velocity_m_s;
+- result.displacement_m;
+- result.average_velocity_m_s.
+
+The server resolves IDs to canonical values and units. Calculation-specific board steps should use structured references; the post-generation validator rejects unknown IDs, altered values, altered units and unsupported numeric claims. The canonical result is rendered independently of model prose.
+
+A free-form numeric-token scan alone is insufficient because the same number may be attached to the wrong physical quantity. Separate illustrative examples require a separately validated example payload.
+
+### 6.5 Learner notice
+
+The API returns a stable disclosure code and locale. Localized notice text is selected by server-owned resources, not invented by the LLM.
+
+If independent_truth_verification=false, the notice must say that only an internal check passed and an independent oracle has not yet run. The notice remains visible during board playback and seeking.
+
+### 6.6 Persistence sub-envelope
+
+The persistence object contains:
+- status from persistence_status;
+- session_id only when a session row is confirmed;
+- event_status for secondary telemetry;
+- evidence_ref when durably stored.
+
+Do not claim SAVED without a confirmed session_id. Activity-event failure must not turn an already-created lesson/session into a learner-facing 5xx; telemetry is secondary unless a separately approved transactional design makes it mandatory.
+
+### 6.7 Derived release rules
+
+- **ORACLE_VERIFIED_WITHIN_SCOPE:** input/output schema passed; handler succeeded; internal check passed; independent oracle passed for the exact current evidence tuple; lesson validation passed; canonical result and evidence reference are consistent.
+- **INTERNAL_CROSS_CHECK_PASSED:** all required schemas and internal checks passed, but oracle is not_run/unavailable/stale; lesson validation passed and mandatory notice is present. This state may be displayed only if the owner approves provisional release.
+- **NEEDS_REVIEW:** output is structurally acceptable but one or more domain/evidence dimensions remain unresolved; do not label verified.
+- **BLOCKED:** input/output/oracle/lesson check failed; canonical result is null and blocked result is not passed to the lesson model.
+- **NO_ENGINE_RESULT:** no capability executed; no engine-backed calculation claim is permitted.
+- **GENERAL_MODEL_UNVERIFIED:** lesson relies on general model knowledge without an approved source/oracle; do not claim source or calculation verification.
+
+The UI renders the exact server state. Unknown or missing legacy state is unverified, never verified.
 
 ---
-
 ## 7. Canonical failure codes
 
 Use the 37 stable codes defined in document 38. The list is frozen by identifier only after review; localized text and retryable behavior are separate metadata.
