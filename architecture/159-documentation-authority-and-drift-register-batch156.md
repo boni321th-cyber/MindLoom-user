@@ -582,3 +582,19 @@ The next task is to design the minimal, non-brittle document register and drift 
 - It includes the 4096-hex-digit JSON serialization failure and JavaScript exact-string round-trip as mandatory tests.
 - It specifies an independent Fraction oracle for kinematics and a custom digit-array oracle for base conversion; neither may import the production handler or validator.
 - No tests were implemented or run. PR-0 owner and subject-matter approval remains mandatory before implementation.
+
+
+### Batch 168 — learner-facing route and disclosure audit
+
+**Status: END-TO-END SOURCE PATH AUDITED; NO UI OR ROUTE CHANGE**
+
+- Document 168 confirms the frontend defaults to general but always sends selectedSubject.
+- Explicit non-general subject selection overwrites the router's specific capability with domain_query.
+- QuestionRouter knows 22 direct pairs (21 unique ID strings); it knows none of the 31 helper declarations.
+- EngineOutputValidator has 18 unique direct IDs, seven recomputation branches and eleven structure-only needs_review paths.
+- All 31 helpers and eight direct IDs absent from the validator allowlist are blocked if attempted.
+- needs_review is display_allowed=true and forwarded to the AI prompt with a warning instruction; there is no deterministic post-generation warning enforcement.
+- The API returns engine_execution, but the frontend does not render a structured release status or blocked/fallback explanation.
+- No route, prompt, validator or UI code was changed.
+
+**Next:** freeze a typed learner release envelope and explicit-subject capability resolver in the architecture, then obtain PR-0 owner approval before implementation.
