@@ -1,5 +1,11 @@
 # MindLoom subject-engine architecture
 
+**Document type:** Commit-bound implementation inventory  
+**Audited branch:** main  
+**Audited commit:** 56bb17cee4f6416a10aa33e1bd8664a921ac86aa  
+**Audit date:** 2026-12-25  
+**Status:** 25 engines registered; capability coverage is partial and learner-route parity is incomplete.
+
 ## Actual architecture
 
 MindLoom registers **25 dedicated subject engines** and a separate shared
@@ -29,18 +35,26 @@ implemented; it is not a claim of complete sector coverage.
 | English | `text_profile` | Supplied-text profiling, not comprehensive language tutoring |
 | Bangla | `text_profile` | Supplied-text profiling, not comprehensive Bangla NLP |
 | Music | `midi_pitch_frequency` | MIDI pitch-to-frequency conversion |
-| History | None beyond shared source-grounded retrieval | No dedicated historical analysis tools yet |
+| History | `chronology_audit`, `timeline_interval_analysis` | Sort supplied dated events/check source fields; calendar interval arithmetic. Does not establish historical truth. |
 | Computer Science | `python_static_analysis` | Bounded Python AST inspection: syntax, structure, complexity and sensitive API indicators; never executes submitted code |
-| Business & Management | None beyond shared source-grounded retrieval | No dedicated business tools yet |
-| Accounting & Finance | None beyond shared source-grounded retrieval | No dedicated accounting/finance tools yet |
-| Psychology | None beyond shared source-grounded retrieval | No dedicated psychology tools yet |
-| Sociology & Anthropology | None beyond shared source-grounded retrieval | No dedicated sociology/anthropology tools yet |
-| Political Science | None beyond shared source-grounded retrieval | No dedicated political-science tools yet |
-| Philosophy & Ethics | None beyond shared source-grounded retrieval | No dedicated philosophy/ethics tools yet |
-| Law | None beyond shared source-grounded retrieval | No dedicated legal-analysis tools yet |
-| Engineering | None beyond shared source-grounded retrieval | No dedicated engineering tools yet |
-| Health & Sports Science | None beyond shared source-grounded retrieval | No dedicated health/sports-science tools yet |
-| Arts & Design | None beyond shared source-grounded retrieval | No dedicated arts/design tools yet |
+| Business & Management | `break_even_analysis`, `unit_economics`, `discounted_cash_flow`, `inventory_turnover` | Bounded calculations from supplied assumptions; not business advice or forecast validation. |
+| Accounting & Finance | `financial_ratios`, `straight_line_depreciation`, `cash_conversion_cycle` | Supplied-statement ratios, depreciation and working-capital cycle calculations; excludes accounting/tax review. |
+| Psychology | `likert_scale_score`, `cronbach_alpha`, `z_score_standardization` | Descriptive scoring/statistics from supplied matrices; not clinical assessment or psychometric validation. |
+| Sociology & Anthropology | `categorical_crosstab`, `shannon_diversity`, `gini_coefficient` | Descriptive categorical and distribution summaries; does not infer social causes. |
+| Political Science | `dhondt_seat_allocation`, `largest_remainder_allocation`, `voter_turnout` | Mathematical allocation and supplied-count summaries; does not verify election data. |
+| Philosophy & Ethics | `argument_structure`, `propositional_truth_table`, `propositional_argument_validity` | Structures arguments and tests formal validity; does not judge premise truth or ethical correctness. |
+| Law | `legal_citation_completeness`, `irac_structure_check` | Checks user-supplied citation fields and IRAC structure; does not verify law or give legal advice. |
+| Engineering | `axial_member_analysis`, `simply_supported_beam_center_load`, `thermal_expansion` | Bounded idealized mechanics calculations; not engineering design approval or code compliance. |
+| Health & Sports Science | `session_training_load`, `weekly_training_load_summary` | Descriptive session-RPE and seven-day load/monotony/strain calculations; not medical advice or diagnosis. |
+| Arts & Design | `color_contrast`, `hsl_color_harmony`, `palette_contrast_audit` | WCAG contrast and HSL palette calculations; does not assess aesthetic or cultural suitability. |
+
+The 11 engines above register their deterministic handlers through
+`src/engines/cross_discipline_capabilities.py`. This helper currently declares
+31 capability IDs across those 11 subjects. The other 14 engines declare 27
+direct capability IDs in their own modules. These declarations form a 58-ID
+inventory; the execution matrix records 55 deterministic calls. Do not treat
+those counts as interchangeable: regenerate the exact manifest-to-test parity
+before reporting coverage percentages.
 
 Every engine also inherits `domain_query` and `knowledge_search` from
 `SourceGroundedSubjectEngine`. Those capabilities search approved, attributable
