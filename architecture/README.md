@@ -937,3 +937,14 @@ A document may carry more than one status for different claims, but never collap
 - **D15/D01:** algebraic solver research remains valid mathematically, but NCTB curriculum attribution and high-deceleration range evidence remain pending.
 - **D26:** official PDF plus named human page-image verification required for verified curriculum claims.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 89 — Kinematics Source-Discrepancy, Cross-Edition & Numerical-Consistency Audit
+
+- **Status:** IN_RESEARCH / DRAFT; car-braking example marked SOURCE_CONFLICT; official 2026 page-image review remains outstanding.
+- **Document:** [92 — Kinematics Source-Discrepancy, Cross-Edition & Numerical-Consistency Audit](92-kinematics-source-discrepancy-cross-edition-and-numeric-consistency-audit.md).
+- **Finding 1:** two searchable legacy 2018 PDF transcriptions disagree on the braking-equation denominator: 60 s versus 300 s; the stated five-minute duration and reported -0.089 m/s² agree with 300 s.
+- **Finding 2:** the stated 1 mile = 1600 m conversion yields 26.667 m/s, not the intermediate 26.8 m/s; 26.8 m/s matches the exact international mile rounded.
+- **Edition control:** legacy 2018 searchable text is historical comparison only; the 2026 official PDF remains scanned/OCR-derived and unverified at page-image level.
+- **Bullet example:** the 1.5 km/s, 10 cm constant-acceleration arithmetic is independently reproducible, but its 2026 curriculum attribution is unverified.
+- **D01/D15/D26:** remain OPEN; no owner decision or gold-corpus promotion.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
