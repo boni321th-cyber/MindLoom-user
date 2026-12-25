@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–55 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–56 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -79,7 +79,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 57. [56 — Scaled Arithmetic, Fraction, Decimal & FMA Strategy Research](56-scaled-arithmetic-fraction-decimal-and-fma-strategy-research.md) — compares scaled float, FMA, Decimal and exact Fraction, including a local non-production microbenchmark.
 58. [57 — Python Runtime & Render FMA Compatibility Audit](57-python-runtime-and-render-fma-compatibility-audit.md) — confirms repository target Python 3.12/Render free plan and documents why FMA is unavailable; live Render service was not visible.
 59. [58 — Scaled Product-Sum Error Analysis & Python 3.12 Options](58-scaled-product-sum-error-analysis-and-python312-options.md) — formalizes a scaled signed-product-sum candidate and its error proof requirements without relying on FMA.
-60. Future documents will be added one at a time; no batch is marked approved without review.
+60. [59 — Question Numeric-Token & Unit-Evidence Pipeline Audit](59-question-numeric-token-unit-evidence-pipeline-audit.md) — audits the API→LLM→router→engine numeric path and proposes token-ID mapping with deterministic unit validation.
+61. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -556,3 +557,15 @@ A document may carry more than one status for different claims, but never collap
 - **Implementation:** none. No tests, dependencies, runtime config, Render service, database, merge or deployment changed.
 - [58-Capability Benchmark Protocol](appendix-58-capability-benchmark-protocol.md) — reproducible CPU/RSS/latency/output/concurrency/cancellation measurement design; no benchmarks run yet.
 - [P0 Resource Amplification Threat Review](appendix-p0-resource-amplification-threat-review.md) — source-level worst-case complexity and output-amplification risks; no benchmarks run.
+
+
+### Batch 56 — Question Numeric-Token & Unit-Evidence Pipeline Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D04 remain OPEN; no input schema or unit policy approved.
+- **Document:** [59 — Question Numeric-Token & Unit-Evidence Pipeline Audit](59-question-numeric-token-unit-evidence-pipeline-audit.md).
+- **Source audit:** main-branch API, QuestionRouter, TaskPlanner, ExecutionOrchestrator, EngineRegistry, DemandDrivenSubjectEngine, GlobalCore and PhysicsEngine; exact blob SHAs are in the document.
+- **Confirmed parser gaps:** scientific notation split; grouped thousands split; leading decimal omitted; Unicode minus sign lost; trailing zeros normalized away; no source spans or unit metadata.
+- **Confirmed semantic gap:** numeric grounding is presence-only, not field-bound. A number from 60 km/h may be accepted as 60 m/s; a correct converted value may fail grounding because it does not appear verbatim in the question.
+- **Architecture recommendation:** deterministic source-span-preserving numeric/unit scanner; LLM maps fields to token IDs only; server validates units/dimensions and builds QuantityEvidence and canonical engine payload.
+- **Important correction:** the public API receives numbers inside a question string, so original lexemes survive initial Pydantic validation. The loss occurs in LLM JSON extraction/float conversion and the regex grounding stage—not in the user's JSON numeric fields.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
