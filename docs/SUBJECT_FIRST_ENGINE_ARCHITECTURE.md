@@ -51,8 +51,9 @@ implemented; it is not a claim of complete sector coverage.
 The 11 engines above register their deterministic handlers through
 `src/engines/cross_discipline_capabilities.py`. This helper currently declares
 31 capability IDs across those 11 subjects. The other 14 engines declare 27
-direct capability IDs in their own modules. These declarations form a 58-ID
-inventory; the execution matrix records 55 deterministic calls. Do not treat
+direct capability IDs in their own modules. These declarations form 58 subject-capability declaration pairs (57 unique ID
+strings because text_profile is shared by English and Bangla); the execution
+matrix records 55 deterministic subject-capability pairs. Do not treat
 those counts as interchangeable: regenerate the exact manifest-to-test parity
 before reporting coverage percentages.
 
