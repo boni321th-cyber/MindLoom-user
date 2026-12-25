@@ -1913,3 +1913,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Docs corrected:** documents 60 and 82 now carry CLDR default/native and repeated-slash clarification notes.
 - **Owner decisions:** D04, D19 and D20 remain OPEN; no code, tests, dependencies, database, merge or deployment changed.
 - **Next:** construct a collision-tested canonical unit/alias table with source evidence and reviewer fields, then prepare a separate bilingual term adjudication corpus from official textbook pages. Continue research only.
+
+
+## Batch 139 — Collision-Tested Kinematics Unit/Alias Register & NCTB Term-Review Queue
+
+- **Status:** IN_RESEARCH / DRAFT; candidate registry and review packet only.
+- **Document:** [142 — Kinematics Unit/Alias Collision Register & NCTB Term-Review Queue](142-collision-tested-kinematics-unit-alias-table-and-nctb-term-review-queue-batch139.md).
+- **Unit registry:** candidate canonical units, exact rational factors, alias classes, case sensitivity, reviewer/provenance fields and 15 collision classes recorded.
+- **Standards corrections:** repeated-slash aliases disabled; `km/h²` and `km/(h·s)` kept separate (3,600× factor difference); colloquial aliases such as sec/hr/mps/kmph/mph/g are disabled by default.
+- **NCTB evidence limitation:** 2026 Physics page pointers come from third-party OCR metadata and all remain `verified:false`; official PDF page-image review was not completed. A private 2025 guide was excluded as non-authoritative/copyrighted.
+- **Term queue:** candidate Bangla/English concepts (দ্রুতি/বেগ, দূরত্ব/সরণ, ত্বরণ, মন্দন, etc.) mapped to review page targets; no term marked official/verified.
+- **Owner decisions:** D04, D19 and D20 remain OPEN.
+- **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
+- **Next:** build the reviewer-ready official NCTB page verification protocol and rights-safe evidence record; resolve PDF access/source hash and page-image review before approving any Bangla term. Continue research only.
