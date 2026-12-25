@@ -1074,3 +1074,5 @@ A document may carry more than one status for different claims, but never collap
 - [113 — Teaching Sequence Schema-to-Runtime Conformance Audit (Batch 110)](113-teaching-sequence-schema-to-runtime-conformance-batch110.md) — identifies prompt/validator count mismatch, pronounce+explain phase collapse and missing semantic word-to-board mapping.
 
 - [114 — Lesson Claim Verification & Release-Gate Audit (Batch 111)](114-lesson-claim-verification-and-release-gate-audit-batch111.md) — finds ClaimEvidenceAuditor is standalone/not invoked by lesson generation; current source grounding is lexical heuristic and unverified status is not surfaced in UI.
+
+- [115 — 25-Subject Engine Topology & Capability Coverage Audit (Batch 112)](115-25-subject-engine-topology-and-capability-coverage-batch112.md) — reconciles 25 dedicated factories, 14 direct engines, 11 shared-helper wrappers, 58 domain capabilities and 50 inherited retrieval declarations.
