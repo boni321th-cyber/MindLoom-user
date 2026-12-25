@@ -215,7 +215,7 @@ Proposed release states:
 - NEEDS_REVIEW;
 - BLOCKED.
 
-Only ORACLE_VERIFIED_WITHIN_SCOPE may be described as independently verified. The Decimal oracle test run must be linked to exact handler digest, input/output schema versions and fixture digest.
+Only ORACLE_VERIFIED_WITHIN_SCOPE may be described as independently verified. The Fraction/Decimal oracle test run must be linked to exact handler digest, input/output schema versions, tolerance policy version and fixture digest.
 
 ---
 
