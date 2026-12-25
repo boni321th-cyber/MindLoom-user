@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–33 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–34 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -57,7 +57,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 35. [34 — QuantityEvidence JSON & Unicode Contract](34-quantity-evidence-json-and-unicode-contract.md) — defines machine-readable evidence receipts, corpus row shape, source-span semantics, Unicode normalization and alias-collision rules.
 36. [35 — Linear Kinematics End-to-End Release State Machine](35-linear-kinematics-end-to-end-release-state-machine.md) — defines ten ordered gates, monotonic states, failure outcomes and verified/provisional/AI-only release classes.
 37. [36 — Linear Kinematics Release Traceability & Test Impact](36-linear-kinematics-release-traceability-and-test-impact.md) — maps each release gate to source, tests, persistence impact, blast radius and rollback slices.
-38. Future documents will be added one at a time; no batch is marked approved without review.
+38. [37 — Linear Kinematics Domain Decision Register](37-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
+39. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -331,4 +332,12 @@ A document may carry more than one status for different claims, but never collap
 - **Completed scope:** reconciled Batch 30 runtime validation gaps with AI prompt, lesson normalization, API response, chalkboard rendering and authenticated persistence.
 - **Critical finding:** the learner sees generated board steps only; no server-computed release state or canonical result is rendered. Model instructions to preserve values are not post-generation enforcement.
 - **Recommendation:** server-computed LearnerReleaseEnvelope, separate canonical result object, numeric result references, compact inline board notice and privacy-minimized persistence.
+- **Implementation:** none.
+
+### Batch 34 — Linear Kinematics Domain Decision Register & Approval Boundaries
+
+- **Status:** IN_RESEARCH / DRAFT; no owner decisions recorded.
+- **Document:** [37 — Linear Kinematics Domain Decision Register](37-linear-kinematics-domain-decision-register.md).
+- **Completed scope:** 14 decision records covering numeric bounds, input types, decimal precision, unit coverage, sign convention, semantic aliases, zero-time, signed zero, oracle frequency, provisional display, guest retention and persistence failure.
+- **Important separation:** engineering invariants are distinguished from owner/domain decisions and parameters that require measured evidence; no numeric bounds were invented.
 - **Implementation:** none.
