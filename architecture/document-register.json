@@ -190,6 +190,12 @@
       "path": "architecture/159-documentation-authority-and-drift-register-batch156.md",
       "role": "documentation_authority_and_drift_audit",
       "status": "in_research_draft"
+    },
+    {
+      "path": "architecture/160-deterministic-documentation-drift-check-design-batch157.md",
+      "role": "documentation_drift_check_design",
+      "status": "in_research_draft",
+      "next_action": "Implement only after canonical capability declaration format is stable; add offline AST parser tests before CI integration."
     }
   ],
   "exclusions": [
