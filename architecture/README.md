@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–75 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–76 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -796,4 +796,14 @@ A document may carry more than one status for different claims, but never collap
 - **Resource implication:** for nominal piecewise time/velocity/displacement, denominator growth can be bounded by maximum input prime exponents rather than multiplying every segment denominator; numerator growth is symbolically O(B+E+log n).
 - **Preconditions:** no arbitrary slash fractions, no unit factor with unsupported denominator primes, exact normalization after every operation, and registry/parser version binding.
 - **Critical exception:** turning-point path distance may introduce acceleration-numerator primes; target-event roots add algebraic interval costs. Keep nominal, path-distance and event-root budgets separate.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 76 — Path-Distance Denominator Growth & Certified Fixed-Scale Aggregation
+
+- **Status:** IN_RESEARCH / DRAFT; scale/precision/resource budgets remain unapproved.
+- **Document:** [79 — Path-Distance Denominator Growth & Certified Fixed-Scale Aggregation](79-path-distance-denominator-growth-and-certified-fixed-scale-aggregation.md).
+- **Core risk:** summing exact reversal path-distance fractions can accumulate distinct acceleration-numerator primes into a large common denominator.
+- **Proposed method:** preserve each segment's exact rational distance; enclose each at a shared integer scale S using exact floor/ceiling division; accumulate integer lower/upper ticks.
+- **Certified bound:** for m terms, aggregate width is at most m/S; display is accepted only when both interval endpoints round identically.
+- **Architecture:** retain per-segment exact evidence and a certified aggregate interval; do not claim an exact rational total unless it is actually constructed and verified.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
