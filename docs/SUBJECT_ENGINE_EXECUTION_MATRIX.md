@@ -1,5 +1,12 @@
 # Subject-engine execution matrix
 
+**Document type:** Commit-bound test inventory  
+**Audited branch:** main  
+**Audited commit:** 56bb17cee4f6416a10aa33e1bd8664a921ac86aa  
+**Audit date:** 2026-12-25  
+**Status:** 55 deterministic calls are documented; complete manifest parity and independent-oracle coverage remain separate checks.
+
+
 ## Scope
 
 This matrix tests real calls through `GlobalCore.route`, not just module
@@ -9,7 +16,11 @@ are not stored as curriculum, source passages, or learner records.
 ## Implemented capability execution
 
 The integration matrix now exercises 55 deterministic capability calls across
-all 25 registered subject engines. The calls include the previous 24
+all 25 registered subject engines. The current source manifest inventory has
+58 capability IDs (27 direct declarations plus 31 cross-discipline helper
+declarations). A call count is not the same as a unique capability count or
+oracle-verification count; the exact 58-to-55 parity must be generated and
+reconciled before a coverage percentage is reported. The calls include the previous 24
 capabilities plus 23 calls across the eleven previously source-only engines:
 
 - Accounting & Finance: financial ratios and straight-line depreciation.
