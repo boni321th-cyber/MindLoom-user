@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 65; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 66; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1085,4 +1085,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Confirmed hazard:** float("-1e-10000") becomes -0.0 and -0.0 < 0 is False; current handler's post-conversion time check can accept a negative nonzero token that underflowed.
 - **State distinctions:** exact zero, explicit signed zero, input/arithmetic underflow-to-zero, subnormal, zero duration, starts-from-rest, endpoint turn and return-to-origin.
 - **Semantics:** average velocity/speed undefined at T=0; endpoint turn is not reversal within the interval; zero displacement may coexist with positive path distance; IEEE sign bit is not physical direction.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 66 — Educational Numeric Domain Profiles & Pre-Allocation Admission
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric owner limits approved.
+- **Document:** [69 — Educational Numeric Domain Profiles & Pre-Allocation Admission](69-educational-numeric-domain-profiles-and-preallocation-admission.md).
+- **Completed research:** NCTB/BOU source-corpus range audit; Python 3.12 float/Decimal/Fraction/integer-conversion behavior; pre-allocation numeric-token and arbitrary-precision resource risks.
+- **Core architecture result:** numeric admission has four separate gates—transport/source-text budget, lexical complexity preflight, exact value plus domain admission, and derived arithmetic/resource admission.
+- **Critical curriculum counterexample:** NCTB's idealized 1.5 km/s stopping-distance example yields 11,250,000 m/s²; a narrow “school values are small” cap is unsound. A 10 km/s constant-g example is a model-limit lesson, not permission to extend the constant-g model.
+- **Recommendation:** versioned capability/curriculum profiles with per-field dimensions and bounds; separate lexical and computational budgets; no global magnitude cap, no silent clamping.
+- **Open gates:** owner-approved curriculum/source scope, page-image verification, coefficient/exponent/bit-length budgets, Python 3.12 target-runtime CPU/RSS/concurrency benchmarks and Physics reviewer sign-off.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
