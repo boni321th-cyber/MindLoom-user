@@ -1104,3 +1104,5 @@ A document may carry more than one status for different claims, but never collap
 - [128 — Complete 58-Capability Contract Parity & Schema Migration Baseline (Batch 125)](128-complete-58-capability-contract-parity-and-schema-migration-baseline-batch125.md) — consolidates all 27 direct + 31 shared helper IDs, typed input/output schema gaps, route/validator parity, field conflicts and migration states.
 
 - [129 — Source-Derived Success Output Shape Inventory for All 58 Capabilities (Batch 126)](129-source-derived-success-output-shape-inventory-for-58-capabilities-batch126.md) — extracts success keys and nested shapes from all 58 handlers; flags solver-dependent unions, nullable outputs, raw-input echo and output amplification.
+
+- [130 — Two-Pilot Canonical Capability Manifest Records & Schema Adapter Design (Batch 127)](130-two-pilot-canonical-capability-manifest-records-and-schema-adapter-design-batch127.md) — drafts complete CCM records for linear kinematics and base conversion, including schema versions, adapter mapping, nullable outputs and exact arbitrary-precision output ceilings.
