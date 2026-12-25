@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–68 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–69 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -722,4 +722,15 @@ A document may carry more than one status for different claims, but never collap
 - **Symbolic result:** for normalized input numerator/denominator bit lengths ≤ B, conservative bounds are approximately 3B for final velocity, 5B for displacement, 6B for average velocity via s/T, and 3B for the equivalent u+aT/2 path.
 - **Architecture recommendation:** a small budget-aware rational arithmetic layer must preflight every product/sum before allocation; exact nominal and interval/path-distance DAGs need separate budgets.
 - **Important caveat:** cancellation can make a small final result after large intermediate products; budget the full DAG, not only final output size.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 69 — Exact Unit Conversion, Rational Factor Growth & Canonicalization Order
+
+- **Status:** IN_RESEARCH / DRAFT; D04 remains OPEN; no unit alias or conversion approved.
+- **Document:** [72 — Exact Unit Conversion, Rational Factor Growth & Canonicalization Order](72-exact-unit-conversion-rational-factor-growth-and-canonicalization-order.md).
+- **Core result:** source values must be dimension-checked, converted once to canonical SI using exact reduced rational factors, and accompanied by a conversion receipt.
+- **Exact factor audit:** km/h = 5/18; international mi/h = 1397/3125; ft/s = 381/1250; km/h/s = 5/18 m/s²; km/h² = 1/12960 m/s².
+- **Critical parser hazard:** km/h/s and km/h² share acceleration dimension but differ by a factor of 3600; they require distinct unit IDs and grammar productions.
+- **Historical ambiguity:** international and U.S. survey mile/foot definitions must not be collapsed under an unqualified alias.
+- **Resource integration:** conversion factor numerator/denominator bit lengths are included in the exact arithmetic DAG; cross-cancellation may reduce intermediate growth but must be checked before allocation.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
