@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 87; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 88; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1320,4 +1320,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Average acceleration:** can determine endpoint velocity but not displacement without a full velocity-time profile.
 - **Quadratic branches:** only (u,a,s) and (v,a,s) require quadratic time roots; retain all admissible nonnegative roots unless learner intent selects one.
 - **Release staging:** forward kernel → definition-only average-a capabilities → unique non-quadratic combinations → singular/quadratic branches.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 88 — NCTB Physics Edition Provenance, OCR Status & Curriculum-Claim Confidence Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D26 proposed and OPEN; docs 73/90 corrected.
+- **Document:** [91 — NCTB Physics Edition Provenance, OCR Status & Curriculum-Claim Confidence Audit](91-nctb-physics-edition-provenance-ocr-and-curriculum-claim-confidence-audit.md).
+- **Critical correction:** the 2027-labelled secondary page is not verified against an official 2027 PDF; inspected official file metadata identifies the 2026 NCTB Physics edition.
+- **Source evidence:** official listing URL, 2026 PDF file name/hash/size/pages; scanned file has no text layer and the OCR dataset reports zero human-verified items.
+- **Curriculum claims:** “any three quantities” and the high-deceleration example remain secondary leads, not verified NCTB requirements.
+- **D15/D01:** mathematical solver research remains valid; NCTB attribution and high-deceleration range evidence remain pending.
+- **D26:** verified curriculum claims require official PDF page-image review by a named human.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
