@@ -215,3 +215,28 @@ For every batch:
 - Current learner analytics must not be described as a validated long-term mastery/retention model without evidence and a persistent-state/privacy review.
 
 These are explicit gaps to close, not reasons to create parallel placeholder frameworks.
+
+
+---
+
+## Current source disposition — 2026-12-25
+
+**Current source baseline:** main at 56bb17cee4f6416a10aa33e1bd8664a921ac86aa.  
+The normative requirements above remain in force. The implementation notes in earlier sections are historical snapshots unless they match this current disposition.
+
+| Contract area | Current source evidence | Remaining gap |
+|---|---|---|
+| 25 topic-independent subject engines | GlobalCore registers 25 lazy factories | Registration is not broad expertise, full route reachability or production deployment |
+| Capability inventory | 27 direct declarations plus 31 cross-discipline helper declarations are documented as 58 IDs | Execution matrix records 55 deterministic calls; exact manifest/test parity must be generated |
+| Planner binding | API now passes the TaskPlanner plan to ExecutionOrchestrator; plan is checked against route/candidate consistency | Manifest binding/version and full typed schema parity need continued verification |
+| Router/validator single source | QuestionRouter and EngineOutputValidator still maintain separate contract/allowlist data | Canonical manifest must replace duplicate maps without weakening fail-closed behavior |
+| Resource budgets | No complete aggregate CPU/memory/time/cost budget is enforced by the orchestrator | Per-action deadline, aggregate deadline, cancellation, concurrency and retry classification |
+| Independent verification | Selected numerical recomputation paths exist | Independent oracle/reference coverage is incomplete across capabilities |
+| Teaching sequence | write/pronounce/explain sequence and provider source-word mapping exist | Exact word-to-grapheme/semantic board-event mapping is not proven |
+| Voice | Edge-TTS, Piper and opt-in Gemini TTS paths exist | Poll quota collision, in-process job execution, hard cancellation, output/storage bounds and natural prosody remain open |
+| Learner intelligence | pyBKT adapter and River ADWIN helper exist | No validated production BKT+FSRS loop; FSRS integration not found; consented outcome evaluation required |
+| Browser adaptive runtime | Next.js/React and KaTeX teaching UI exist | No proven WASM/ONNX device-adaptive capability runtime |
+
+The previous CI run number/head recorded in the historical section belongs to its original branch snapshot. It must not be reused as current CI evidence. For any release claim, inspect the GitHub Actions run whose head SHA exactly matches the candidate commit.
+
+See architecture documents 154–159 for the latest source-grounded voice, capability-release, deployment and documentation-drift audits.
