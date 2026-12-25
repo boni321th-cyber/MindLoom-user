@@ -671,6 +671,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 31 — Linear Kinematics Learner-Visible Release Path & API/UI Reconciliation
+
+- **Status:** IN_RESEARCH / DRAFT; source audit only; no tests run.
+- **Document:** `architecture/34-linear-kinematics-learner-visible-release-audit.md`.
+- **Scope:** re-audited QuestionRouter/subject override, ExecutionOrchestrator, AIEngine context/prompt/normalization, API response/persistence, Next.js lesson state/rendering and lesson-context tests.
+- **Critical findings:** explicit UI subject can replace a router-selected deterministic capability with domain_query; ready_with_checks does not trigger the needs_review-only independent-verification disclosure; frontend does not render engine release evidence; authenticated persistence stores lesson content without the matching evidence envelope; _model remains in the lesson object.
+- **Application code/tests/dependencies/database:** unchanged; no tests run.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
