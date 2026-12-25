@@ -1133,3 +1133,5 @@ A document may carry more than one status for different claims, but never collap
 - [149 — Curriculum Evidence Registry Runtime Integration Audit (Batch 146)](149-curriculum-evidence-registry-runtime-integration-audit-batch146.md) — compares the canonical registry design with current RAG, PDF/OCR, API and Supabase migration sources; defines a safe adapter and additive migration boundary.
 
 - [150 — Curriculum Evidence Registry Relational Model & Transition Design (Batch 147)](150-curriculum-evidence-registry-relational-model-and-transition-design-batch147.md) — normalized entities, source/blob identity, rights operations, reviewer grants, atomic transitions, RAG outbox and migration dependency graph.
+
+- [151 — Supabase Migration Security & Reviewer Identity Boundary (Batch 148)](151-supabase-migration-security-and-reviewer-identity-boundary-batch148.md) — audits all nine committed migrations, default-privilege gaps, private-schema pattern, RPC ACLs and human reviewer identity requirements.
