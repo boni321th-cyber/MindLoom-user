@@ -327,7 +327,7 @@ A document may carry more than one status for different claims, but never collap
 ### Batch 31 — Linear Kinematics Learner-Visible Release Path & API/UI Reconciliation
 
 - **Status:** IN_RESEARCH / DRAFT; source audit only; no tests run.
-- **Document:** [34 — Linear Kinematics Learner-Visible Release Audit](34-linear-kinematics-learner-visible-release-audit.md).
+- **Document:** [34 — Linear Kinematics Learner-Visible Release Audit](43-linear-kinematics-learner-visible-release-audit.md).
 - **Critical findings:** selected UI subject can overwrite a router-selected deterministic capability with domain_query; the prompt's independent-verification disclosure is conditional on needs_review, while linear_kinematics is ready_with_checks with independent_truth_verification=false; frontend does not render engine_execution/release evidence; persistence does not retain a corresponding evidence envelope; _model remains in lesson content despite API comment.
 - **Recommendation:** status-aware server-generated release envelope, post-generation disclosure/result checks, typed UI rendering and minimal evidence persistence.
 - **Implementation:** none.
@@ -335,7 +335,7 @@ A document may carry more than one status for different claims, but never collap
 ### Batch 32 — Linear Kinematics End-to-End Release State Machine & Failure Contract
 
 - **Status:** IN_RESEARCH / DRAFT; proposed contract, not implemented or approved.
-- **Document:** [35 — Linear Kinematics End-to-End Release State Machine](35-linear-kinematics-end-to-end-release-state-machine.md).
+- **Document:** [35 — Linear Kinematics End-to-End Release State Machine](44-linear-kinematics-end-to-end-release-state-machine.md).
 - **Completed scope:** ten ordered gates from route selection to persistence; monotonic request states; per-gate evidence; full failure matrix; release truth table; API/UI/persistence envelope and implementation sequence.
 - **Core rule:** only independent-oracle evidence bound to exact handler/schema/corpus digests can permit VERIFIED_WITHIN_SCOPE; missing oracle permits provisional disclosure only.
 - **Implementation:** none.
@@ -343,7 +343,7 @@ A document may carry more than one status for different claims, but never collap
 ### Batch 33 — Linear Kinematics Release Contract Traceability & Test Impact Matrix
 
 - **Status:** IN_RESEARCH / DRAFT; source/test/migration mapping only; no tests run.
-- **Document:** [36 — Linear Kinematics Release Traceability & Test Impact](36-linear-kinematics-release-traceability-and-test-impact.md).
+- **Document:** [36 — Linear Kinematics Release Traceability & Test Impact](45-linear-kinematics-release-traceability-and-test-impact.md).
 - **Completed scope:** ten-gate source mapping, exact existing test references, missing coverage, persistence/RLS constraints, shared-code blast-radius ranking and five reversible implementation slices.
 - **Key finding:** current tests cover isolated routing/execution/prompt propagation and mocked playback, not the complete release state, independent oracle, learner disclosure or evidence persistence.
 - **Implementation:** none.
@@ -351,7 +351,7 @@ A document may carry more than one status for different claims, but never collap
 ### Batch 34 — Linear Kinematics Domain Decision Register & Approval Boundaries
 
 - **Status:** IN_RESEARCH / DRAFT; no owner decisions recorded.
-- **Document:** [37 — Linear Kinematics Domain Decision Register](37-linear-kinematics-domain-decision-register.md).
+- **Document:** [37 — Linear Kinematics Domain Decision Register](46-linear-kinematics-domain-decision-register.md).
 - **Completed scope:** 14 decision records covering numeric bounds, input types, decimal precision, unit coverage, sign convention, semantic aliases, zero-time, signed zero, oracle frequency, provisional display, guest retention and persistence failure.
 - **Important separation:** engineering invariants are distinguished from owner/domain decisions and parameters that require measured evidence; no numeric bounds were invented.
 - **Implementation:** none.
