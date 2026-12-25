@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–43 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–44 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -67,7 +67,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 45. [44 — Linear Kinematics End-to-End Release State Machine](44-linear-kinematics-end-to-end-release-state-machine.md) — defines ten ordered gates, monotonic states, failure outcomes and verified/provisional/AI-only release classes.
 46. [45 — Linear Kinematics Release Traceability & Test Impact](45-linear-kinematics-release-traceability-and-test-impact.md) — maps each release gate to source, tests, persistence impact, blast radius and rollback slices.
 47. [46 — Linear Kinematics Domain Decision Register](46-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
-48. Future documents will be added one at a time; no batch is marked approved without review.
+48. [47 — Release, Payload & Persistence Integration Audit](47-release-payload-and-persistence-integration-audit.md) — reconciles release states, API body limits, lesson output bounds, JSONB cap, save failures, idempotency and response minimization.
+49. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -405,4 +406,13 @@ A document may carry more than one status for different claims, but never collap
 - **Document:** [34 — QuantityEvidence JSON & Unicode Contract](34-quantity-evidence-json-and-unicode-contract.md).
 - **Completed scope:** machine-readable evidence receipt, JSONL gold-corpus record, original Unicode source spans, Bengali digit normalization, longest-match aliases and collision rejection.
 - **Open decisions:** Arabic-Indic digits, comma decimals, scientific notation, mixed Bangla/English abbreviations and raw-question retention.
+- **Implementation:** none.
+
+### Batch 44 — Learner Release, API Payload & Persistence Reliability Integration Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source audit only; no limits/tests/database changes.
+- **Document:** [47 — Release, Payload & Persistence Integration Audit](47-release-payload-and-persistence-integration-audit.md).
+- **Completed scope:** current request/response limits, lesson normalizer bounds, 262,144-byte JSONB ceiling, two-write persistence sequence, activity telemetry failure, response minimization and request idempotency.
+- **Critical findings:** no raw API body byte cap identified; activity-event failure can return 5xx after session creation; Supabase representation may echo full lesson_content; current route has no idempotency key.
+- **Contract correction:** document 40 now distinguishes request_id from idempotency_key, uses six learner release states, carries canonical_result and structured numeric claim references, and separates persistence_status from event_status.
 - **Implementation:** none.
