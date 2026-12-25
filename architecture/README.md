@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–58 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–59 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -82,7 +82,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 60. [59 — Question Numeric-Token & Unit-Evidence Pipeline Audit](59-question-numeric-token-unit-evidence-pipeline-audit.md) — audits the API→LLM→router→engine numeric path and proposes token-ID mapping with deterministic unit validation.
 61. [60 — Bangla/English Numeric Grammar & Kinematics Unit Registry Research](60-bangla-english-numeric-grammar-and-kinematics-unit-registry.md) — defines CLDR-backed Bangla grouping, Unicode digit/sign rules, scientific notation and candidate exact-rational kinematics unit conversions.
 62. [61 — Bangladesh Textbook Unit Vocabulary & Conversion Discrepancy Audit](61-bangladesh-textbook-unit-vocabulary-and-conversion-discrepancy-audit.md) — reconciles NCTB/BOU unit notation, finds a mile-conversion inconsistency and corrects the 2026–2027 chapter-novelty assumption.
-63. Future documents will be added one at a time; no batch is marked approved without review.
+63. [62 — Bangladesh Source-Tagged Kinematics Example Corpus](62-bangladesh-source-tagged-kinematics-example-corpus.md) — maps NCTB/BOU examples to 1D, free-fall, piecewise, projectile, circular and graph models, with source-quality flags.
+64. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -594,4 +595,15 @@ A document may carry more than one status for different claims, but never collap
 - **Confirmed conversion inconsistency:** NCTB text states 1 mile=1.6 km=1600 m but reports 60 miles/hour=26.8 m/s. The written factor gives 26.666… m/s; the exact international mile gives 26.8224 m/s. Canonical conversion must use the exact factor; textbook approximation remains source-specific evidence.
 - **OCR conflict:** 2018 PDF text extraction reads 60 s in the 5-minute stopping example; 2026 transcription reads 300 s and the result corresponds to 300 s. Page image review required before gold-fixture use.
 - **Correction to Batch 49:** the NCTB-published 2018 book already has 14 chapters including “Physics to Save Life”; it is not historically new. 2026–2027 PDF remains unverified.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 59 — Bangladesh Source-Tagged Kinematics Example Corpus
+
+- **Status:** IN_RESEARCH / DRAFT; not a gold test set; D01/D04 remain OPEN.
+- **Document:** [62 — Bangladesh Source-Tagged Kinematics Example Corpus](62-bangladesh-source-tagged-kinematics-example-corpus.md).
+- **Completed scope:** 8 NCTB Class 9–10 examples and 7 BOU HSC examples; exact SI conversion calculations; model classification; source rounding; OCR/arithmetic discrepancy flags; proposed corpus schema.
+- **Coverage:** 1D constant acceleration/deceleration, vertical free fall, variable-gravity model limit, graph-derived motion, piecewise bus braking, 2D projectile, circular/angular motion and scientific notation.
+- **High-value fixture:** NCTB bus problem decomposes into 400 s acceleration at 0.05 m/s² (to 20 m/s), then 28 s braking at −5/7 m/s² (280 m stopping distance), leaving 20 m before the bus stand. It requires a piecewise model.
+- **Quality flags:** 60 mph written approximation vs reported conversion; 2018 PDF OCR 60 s vs 2026 transcription 300 s; BOU π=3.14 approximation; intermediate rounding; distance/displacement wording.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
