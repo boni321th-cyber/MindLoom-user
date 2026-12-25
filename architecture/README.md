@@ -981,3 +981,13 @@ A document may carry more than one status for different claims, but never collap
 - **Product gate:** proposed block on full OCR/page-image persistence, full-text embeddings/RAG and model training until written permission or counsel-approved legal basis; prefer original explanations and minimal source locators.
 - **Accessibility:** section 70(2) is a narrow accessible-format exception with non-profit, cost and anti-commercialisation conditions; do not generalise it.
 - **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 93 — Copyright Act 2023 Section 70 & Copyright Rules 2006 Implementing-Rule Crosswalk
+
+- **Status:** IN_RESEARCH / DRAFT; rule text inspected; legal compatibility unresolved.
+- **Document:** [96 — Section 70 & Copyright Rules 2006 Implementing-Rule Crosswalk](96-section70-copyright-rules-2006-implementing-rule-crosswalk.md).
+- **Finding:** the 2006 Rules were made under the repealed 2000 Act and define “the Act” as the 2000 Act; their searchable text contains no explicit educational/research/TDM exception or section 70 reference.
+- **Status conflict:** WIPO Lex and Copyright Office list/use the 2006 Rules with the 2023 Act; Chambers 2026 says no new rules have been enacted. This does not explain the section 70(1) mapping.
+- **Decision:** section 70(1) must not be treated as blanket educational permission until the exact operative rule is identified by counsel/Copyright Office.
+- **Product gate:** keep full NCTB OCR, embeddings/RAG, translation, public display and model training blocked absent operation-specific permission/legal approval.
+- **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
