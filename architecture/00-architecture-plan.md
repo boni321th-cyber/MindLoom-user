@@ -967,3 +967,5 @@ These appendices extend the numbered batch history without creating new numbered
 - [Session Schema, RLS & Idempotency Audit](appendix-session-schema-rls-idempotency-audit.md) — live-schema evidence requirements and read-only Supabase query pack.
 
 **Evidence state:** 58/58 capabilities have a first-pass handler-level source inventory. Independent oracle implementations, target-image readiness and measured CPU/RSS/latency/resource budgets remain incomplete. No capability is production-admitted by these appendices.
+
+- [P0 Resource Amplification Threat Review](appendix-p0-resource-amplification-threat-review.md) — worst-case input→output complexity analysis and P0 admission blockers.
