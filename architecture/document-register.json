@@ -206,6 +206,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Complete manifest source/handler/test parity, then obtain explicit PR-0 owner and subject-matter decisions before implementing typed pilot models."
+    },
+    {
+      "path": "architecture/162-curriculum-evidence-source-rights-and-release-gap-batch159.md",
+      "role": "curriculum_evidence_source_rights_and_release_audit",
+      "status": "in_research_draft_no_registry_runtime",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Inspect live Supabase read-only when connected; approve rights/reviewer/tenant boundaries before any registry migration."
     }
   ],
   "exclusions": [
