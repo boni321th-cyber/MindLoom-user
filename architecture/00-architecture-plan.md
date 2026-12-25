@@ -1776,3 +1776,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Parser fixtures:** duplicate keys, NaN/Infinity, UTF-8, oversized body, numeric token and nesting/node limits.
 - **JCS vectors:** seven canonical UTF-8 JSON/SHA-256 vectors include key order, Bengali text, big integer string, null, array order, negative zero and exponent formatting.
 - **Next:** design deterministic source-to-schema parity checks and the generated CCM artifact format, then decide the lock-file and canonicalization implementation. No tests or code were added/run.
+
+## Batch 129 — CCM Artifact Layout, Deterministic Generation, Schema Parity Gates & Python Lock Strategy
+
+- **Status:** IN_RESEARCH / DRAFT; artifact/build design only.
+- **Document:** [132 — CCM Artifact Layout, Deterministic Generation, Schema Parity Gates & Python Lock Strategy](132-ccm-artifact-layout-deterministic-generation-schema-parity-and-python-lock-strategy-batch129.md).
+- **Canonical source:** versioned JSON CCM records + versioned input/output schemas and rule/profile references. Separate 58 domain capabilities, 3 shared global tools and 50 retrieval declarations.
+- **Adapter safety:** manifest IDs resolve only through a code-owned static adapter registry; no dynamic imports from manifest strings.
+- **Generation:** build-time Pydantic v2 models, JSON Schema 2020-12 projections, router/planner/validator maps, digest and parity report; generated outputs are immutable and CI-checked.
+- **Canonicalization:** RFC 8785 JCS for manifest/payload digests; exact large integers/decimals remain strings; runtime readiness remains in admission receipts.
+- **Dependency strategy:** pip-tools proposed as build-time compiler; requirements.in source → exact-pinned/hash-generated requirements.txt; optional dependency locks stay separate; Python 3.12 is required production parity.
+- **Next:** finish the two pilot's rule-ID registry and exact error model, then define migration/rollback and shadow telemetry storage. No code, lockfiles, workflows or tests changed.
