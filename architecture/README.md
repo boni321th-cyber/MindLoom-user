@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–72 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–73 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -765,4 +765,15 @@ A document may carry more than one status for different claims, but never collap
 - **Method:** exact discriminant sign; rational-square detection; exact root-sign comparison; bounded dyadic/decimal square-root enclosure; refine until both interval endpoints round identically.
 - **Safety:** never use float sqrt for existence/branch selection; never silently choose between two nonnegative roots; stop refinement at a measured bit/CPU budget.
 - **D15 impact:** quadratic branches are design-feasible in standard library, but any-three support still requires algebraic-root evidence, ambiguity UX and independent tests.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 73 — Quadratic Time-Branch Semantics, Turning Points & Distance/Displacement Separation
+
+- **Status:** IN_RESEARCH / DRAFT; D16 proposed and OPEN.
+- **Document:** [76 — Quadratic Time-Branch Semantics, Turning Points & Distance/Displacement Separation](76-quadratic-time-branch-semantics-turning-points-and-distance-displacement.md).
+- **Core result:** a constant-acceleration problem can have two positive times for the same signed displacement; earliest-root selection is not universally correct.
+- **Exact example:** u=10 m/s, a=−2 m/s², s=20 m gives t=5±√5 seconds; one crossing is before and one after the turning point.
+- **Semantic correction:** at the later crossing, displacement is +20 m but path distance is 30 m. Keep `displacement_m` and `path_distance_m` separate.
+- **Branch policy:** new D16 recommends using explicit learner constraints; if multiple admissible roots remain, show both and ask. Never let the LLM silently choose.
+- **Piecewise motion:** acceleration changes must be represented as separate continuous segments, not averaged into one constant value.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
