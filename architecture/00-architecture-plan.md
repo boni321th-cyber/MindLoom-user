@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.7  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 28; not yet an approved production architecture  
+**Plan version:** 3.8  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 30; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -649,6 +649,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Recommendation:** small deterministic unit table; no new dependency; no LLM unit conversion.
 - **Open review:** approved conversion set, Bangla aliases and one-dimensional sign convention.
 - **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 30 — Linear Kinematics Runtime Validation Gap & Evidence Reconciliation
+
+- **Status:** IN_RESEARCH / DRAFT; source audit only; no tests executed.
+- **Document:** `architecture/33-linear-kinematics-runtime-validation-gap-audit.md`.
+- **Scope:** reconciles the independent oracle/tolerance proposal with the real PhysicsEngine handler, EngineOutputValidator, ExecutionOrchestrator and existing tests.
+- **Critical finding:** current validator performs same-formula float recomputation, not independent Fraction/Decimal verification; successful kinematics numeric checks bypass generic output-structure validation; average velocity, echoed inputs, equations and assumption are not validated.
+- **Evidence status:** handler and basic tests exist; independent oracle and full output schema enforcement do not.
+- **Application code/tests/dependencies/database:** unchanged; no tests run.
 - **Merge/deployment:** not performed.
 
 ## 15. Change log
