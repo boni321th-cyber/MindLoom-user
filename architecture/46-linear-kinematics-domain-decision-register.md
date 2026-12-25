@@ -46,6 +46,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D15 | First-slice equation coverage | Owner + architecture | Staged solver: stabilize (u,a,t) forward kernel, then add unique branches, then quadratic/algebraic branches | OPEN |
 | D16 | Multiple-root and branch selection | Owner + pedagogy | Use explicit learner constraints; if multiple admissible roots remain, show both and ask | OPEN |
 | D17 | Piecewise constant-acceleration support | Owner + architecture | Exclude from narrow first slice; add bounded segment composer as a later Physics capability | OPEN |
+| D18 | Numeric source binding and extraction trust | Owner + architecture | Server tokenizes first; LLM proposes token IDs/roles; server validates spans, units, dimensions and semantics | OPEN |
 
 ---
 
@@ -238,6 +239,37 @@ Evidence:
 
 **Dependency:** D01 field/range budgets and D16 branch policy must cover each segment and cumulative event set if B is selected.
 
+### D18 — Numeric source binding and extraction trust
+
+**Why it matters:** the current QuestionRouter asks the LLM to create numeric engine payloads and checks only whether each number appears somewhere in the original question. It does not prove the source token was assigned to the correct field or unit. The engine then converts values to float, and the validator repeats the same float formulas.
+
+Options:
+- **A. Keep LLM-generated numeric payload plus number-presence check:** rejected for verified calculations.
+- **B. Server tokenizes the original question; LLM proposes server-issued token IDs and semantic roles; server validates source spans, units, dimensions and field semantics; exact QuantityEvidence is constructed:** recommended.
+- **C. Require structured numeric entry for every calculation:** reliable but too restrictive as the default.
+- **D. Use two LLM extractors and compare their outputs:** not an independent correctness proof.
+
+Recommendation: B, with C as a fallback when ambiguity remains. A verified calculation must not depend solely on model-generated numbers.
+
+Engineering invariants:
+- model output cannot introduce a numeric value not tied to a source token ID;
+- server owns raw lexeme parsing, unit conversion and exact SI value;
+- source spans are bound to the exact original question;
+- field-role ambiguity triggers clarification;
+- the engine receives typed QuantityEvidence, not unverified floats;
+- validator verifies the source evidence and exact calculation independently.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- main `question_router.py` parses LLM JSON with default `json.loads`, then uses a Counter of normalized numbers to check occurrence in the question;
+- current numeric regex does not preserve all scientific-notation, grouping, leading-decimal or Unicode-minus forms;
+- main `physics_engine.py` converts payload values to float;
+- main `output_validator.py` recomputes the same formulas from the same float payload and reports `independent_truth_verification=false`;
+- doc 81 records the full source trace and proposed QuantityEvidence contract.
+
+**Dependency:** D18 is required before D01 numeric token budgets can be finalized and before D04 unit conversions can be treated as source-grounded.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -395,3 +427,11 @@ See doc 76. D01, D15 and D16 remain OPEN.
 - **Dependency:** if piecewise support is approved, D01 and D16 must cover per-segment values, turning points, branch candidates and cumulative resource budgets.
 
 See doc 77. D01, D15, D16 and D17 remain OPEN.
+
+## Addendum — Batch 78 numeric provenance
+
+- **D18:** server-owned numeric tokenization and source binding is required for verified calculations. LLMs may propose token IDs/roles but cannot author numeric values or conversion factors.
+- **Current-source gap:** number-presence grounding is not semantic field binding; the current validator repeats the same float formulas and explicitly reports no independent truth verification.
+- **Dependency:** D18 precedes final D01 token/magnitude limits and D04 unit normalization.
+
+See doc 81. D01, D04, D15, D16, D17 and D18 remain OPEN.
