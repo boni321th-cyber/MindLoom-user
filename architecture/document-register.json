@@ -286,6 +286,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Preserve existing provider timestamps while designing grapheme-safe reveal, mark-preserving normalization, language-aware symbols and explicit board-fragment mappings."
+    },
+    {
+      "path": "architecture/170-cross-discipline-helper-formula-and-resource-audit-batch167.md",
+      "role": "cross_discipline_helper_formula_input_bound_and_adversarial_audit",
+      "status": "in_research_draft_static_source_review_no_benchmark",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Prioritize crosstab cell caps, Shannon normalized-key handling, vote integer limits and independent formula/reference tests before routing helpers to learners."
     }
   ],
   "exclusions": [
