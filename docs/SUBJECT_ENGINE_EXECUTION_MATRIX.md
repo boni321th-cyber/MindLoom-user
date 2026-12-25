@@ -17,9 +17,10 @@ are not stored as curriculum, source passages, or learner records.
 
 The integration matrix now exercises 55 deterministic capability calls across
 all 25 registered subject engines. The current source manifest inventory has
-58 capability IDs (27 direct declarations plus 31 cross-discipline helper
-declarations). A call count is not the same as a unique capability count or
-oracle-verification count; the exact 58-to-55 parity must be generated and
+58 subject-capability declaration pairs (27 direct declarations plus 31 cross-discipline helper
+declarations), representing 57 unique ID strings because text_profile is used by
+both English and Bangla. A call count is not the same as a declaration-pair count
+or oracle-verification count; the exact 58-to-55 parity must be generated and
 reconciled before a coverage percentage is reported. The calls include the previous 24
 capabilities plus 23 calls across the eleven previously source-only engines:
 
