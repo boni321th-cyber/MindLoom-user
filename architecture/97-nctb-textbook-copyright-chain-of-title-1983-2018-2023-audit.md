@@ -15,12 +15,12 @@ The rights chain is not as simple as “NCTB published the book, therefore NCTB 
 The statutes show a material historical change:
 
 1. **1983 Ordinance:** section 15(2) expressly said that copyright in all textbooks and other books published by the Board vested in the Board.
-2. **2018 NCTB Act:** repealed the 1983 Ordinance. Its section 16(2) says the **covers** of textbooks and other books published by the Board vest in the Board; it does not repeat the old section 15(2) wording that all copyright in those books vests in the Board.
+2. **2018 NCTB Act:** repealed the 1983 Ordinance, but its section 16(2) expressly states that the copyright (ৗ্রন্থস্বত্ব) in all textbooks and other books published by the Board shall vest in the Board. The earlier reading of this word as প্রচ্ছদ (cover) was incorrect; the official Gazette page image and BDLaws text both show গ্রন্থস্বত্ব (copyright).
 3. **2018 transition:** section 22(2)(b) transfers the former Board's existing property, rights, intellectual property and interests to the re-established Board. This is important for rights already held under the old Ordinance.
 4. **2023 Copyright Act:** section 15 generally makes the author first owner, subject to exceptions including employer-owned works and government works. Government is first owner of a government work unless a different contract applies. “Government work” includes work issued under order, direction or control of government departments/agencies/institutions, local authorities or statutory government authorities.
 5. **NCTB status:** the 2018 NCTB Act calls the Board a statutory body, government appoints its chair/members, and the Board is guided by government directions. It may therefore fall within the government-work definition, but the exact statutory interpretation and ownership of each new textbook edition require legal confirmation.
 
-**Critical implication:** for a 2026 textbook, MindLoom should not assume the 1983 Ordinance's explicit “copyright vests in the Board” clause automatically governs a book published after that Ordinance was repealed. The chain may depend on the 2023 government-work rule, the author/employment/commission contracts, assignments, publisher agreements and separate illustration rights.
+**Corrected critical implication:** if the 2026 textbook is a textbook published by NCTB/Board, section 16(2) of the 2018 NCTB Act provides a direct statutory basis for the Board's copyright ownership in that textbook. The repeal of the 1983 Ordinance does not create the previously claimed gap because the 2018 Act itself repeats the copyright-vesting rule. The exact edition's Board-publication status, any third-party incorporated works, contributor agreements and the identity/authority of the licensing signatory still require documentary verification and Bangladesh IP counsel review.
 
 The “All rights reserved by the Publisher” line in the 2026 textbook metadata is a meaningful rights warning, but does not by itself prove which legal person owns every text, diagram, photograph, translation, cover or edition right.
 
@@ -68,15 +68,15 @@ Section 22(1) of the 2018 Act repeals the 1983 Ordinance.
 
 ### 3.2 The new section 16(2) wording
 
-The 2018 Gazette's section 16(2) states that the **প্রচ্ছদ** (cover) of all textbooks and other books published by the Board shall vest in the Board.
+The 2018 Gazette's section 16(2) states: “সকল পাঠ্যপুস্তক এবং বোর্ড কর্তৃক প্রকাশিত অন্যান্য পুস্তকের গ্রন্থস্বত্ব বোর্ডের অধিকারে থাকিবে।” The operative term is **গ্রন্থস্বত্ব**, meaning copyright.
 
-The word is “প্রচ্ছদ” (cover), not “কপিরাইট” (copyright). It must not be silently translated as “copyright”.
+The earlier draft incorrectly transcribed/read this as **প্রচ্ছদ** (cover). That was a source-reading error. The official Gazette page image (Bangladesh Gazette, 22 October 2018, printed page 13186; PDF page 8/zero-based index 7) visibly shows the word গ্রন্থস্বত্ব. The official BDLaws consolidated text also reproduces the same clause.
 
 Official Gazette, section 16:
 - https://www.dpp.gov.bd/upload_file/gazettes/28310_73675.pdf#page=6
 - searchable Gazette text lines 213–218.
 
-This is materially narrower wording than the old Ordinance's express vesting of copyright in all Board-published textbooks. It is not safe to treat the 2018 Act as repeating the old copyright clause.
+This is materially the same core copyright-vesting rule as the old Ordinance: copyright in all textbooks and other books published by the Board vests in the Board. The earlier conclusion that the 2018 Act only vested cover rights is withdrawn.
 
 ### 3.3 Savings and transfer of existing intellectual property
 
@@ -86,7 +86,7 @@ Official Gazette:
 - https://www.dpp.gov.bd/upload_file/gazettes/28310_73675.pdf#page=6
 - searchable Gazette text lines 228–232.
 
-This supports continuity for rights and intellectual property that the old Board already held. It does not clearly state that every copyright in every future textbook created after the 2018 Act automatically vests in the Board under the same old section 15(2) rule.
+This supports continuity for pre-existing rights, while section 16(2) separately provides a direct copyright-vesting rule for textbooks and other books published by the Board under the 2018 Act.
 
 ### 3.4 Ownership timeline
 
@@ -94,7 +94,7 @@ This supports continuity for rights and intellectual property that the old Board
 |---|---|---|
 | Books published by NCTB under the 1983 Ordinance | Old section 15(2) expressly vested copyright in the Board | Confirm book falls within that period and old Board held the rights |
 | Pre-2018 Board-held copyright/IP transferred on 2018 repeal | Section 22(2)(b) transfers former Board's existing IP/rights/interests to new Board | Identify each asset/right and confirm no prior assignment/licence |
-| New books published after the 2018 Act | 2018 section 16(2) expressly mentions covers, not all underlying book copyright | Determine under Copyright Act 2023, government-work status, author/employment/commission contracts and assignments |
+| New textbooks and other books published by the Board after the 2018 Act | Section 16(2) expressly vests copyright in the Board | Verify Board publication, edition identity, any third-party incorporated works and licensing authority |
 | 2026 textbook illustrations/photographs/diagrams | Separate artistic works may have different first-owner rules and contracts | Identify each creator, commissioning entity and assignment |
 | English translation of Bangla textbook | Translation/adaptation rights are separate from original text rights | Confirm translator and licence/assignment chain |
 | 2026 edition page layout/typographical arrangement | Separate publisher right may apply | Identify publisher and edition publication agreement |
@@ -188,7 +188,7 @@ Source:
 
 The metadata is a rights warning, not a complete chain-of-title. It does not identify whether the publisher is the sole owner, an agent, or a licensee; nor does it identify author/illustrator agreements.
 
-The 2026 edition is post-2018 and post-2023. Therefore the old 1983 Ordinance's copyright vesting clause cannot be applied to it without analyzing the 2018 repeal/savings and the 2023 Act.
+The 2026 edition is post-2018. If it was published by the Board, the direct ownership question is section 16(2) of the 2018 NCTB Act. The 2023 Copyright Act remains relevant to the interaction with author/employment/commission arrangements and third-party components, but the earlier premise that the 2018 Act omitted copyright vesting is withdrawn.
 
 ## 7. Required chain-of-title request to NCTB
 
@@ -196,8 +196,8 @@ Before any OCR/RAG/translation/display/model training, request:
 
 1. Written identification of the copyright owner(s) of the 2026 Bangla Physics textbook.
 2. Written identification of the copyright owner(s) of the 2026 English Physics textbook.
-3. Confirmation whether each work is treated as a “government work” under section 2(49) of the Copyright Act 2023.
-4. Confirmation whether Government, NCTB or another entity is the first owner under section 15(2)(ঙ).
+3. Confirmation that each edition was published by the Board within section 16(2) of the NCTB Act 2018 and that the Board claims copyright in the textbook as a whole.
+4. Identification of any excluded or separately owned third-party text, diagrams, photographs, illustrations, translations or other embedded works, and the legal basis/contract for each.
 5. Copies or certified summaries of author, editor, illustrator, translator and publisher contracts/assignments relevant to digital use.
 6. Confirmation whether the 2018 Act section 22(2)(b) transfer covers any relevant legacy source materials used in the 2026 edition.
 7. Confirmation of rights in page layout, cover, diagrams, tables, photographs and third-party assets.
@@ -211,7 +211,7 @@ A licence should be signed by the actual owner or an authorised representative w
 
 1. Does NCTB's statutory-body status make its 2026 textbooks government works under section 2(49)?
 2. Does section 15(2)(ঙ) vest first ownership in Government, or can NCTB itself be the relevant statutory public authority/rightsholder?
-3. How does the 2018 Act's section 16(2) “cover” clause interact with section 22(2)(b)'s transfer of pre-existing intellectual property?
+3. How does section 16(2)'s express copyright vesting in Board-published textbooks interact with the Copyright Act 2023's first-ownership provisions and any third-party contributor/commission contracts?
 4. Does the 1983 Ordinance's section 15(2) copyright vesting survive only for pre-2018 books and rights already vested, or is there any continuing application to later editions?
 5. What ownership rules apply to new books written by external subject experts appointed to NCTB committees?
 6. What contracts/assignments are required to transfer rights in commissioned text, illustrations, translation and page layout?
@@ -250,7 +250,7 @@ It does not:
 - provide a legal opinion;
 - enable any NCTB content ingestion.
 
-**Final status:** IN_RESEARCH / DRAFT. The 1983 Ordinance's explicit copyright-vesting clause and the 2018 Act's narrower cover clause create a material post-2018 chain-of-title question. No full-text NCTB ingestion, RAG, translation, public display or model training should be enabled until the owner and licence scope are confirmed. No code, tests, dependencies, database, merge or deployment changed.
+**Final status:** IN_RESEARCH / DRAFT. The official 2018 Act section 16(2) expressly vests copyright in all textbooks and other books published by the Board; the earlier contrary reading is withdrawn. The exact 2026 edition's Board-publication record, third-party component rights, authorised licensor and operation-specific licence still require documentary verification and counsel review. No full-text NCTB ingestion, RAG, translation, public display or model training should be enabled until a licence covering the required operations is obtained. No code, tests, dependencies, database, merge or deployment changed.
 
 ## 11. References
 
@@ -264,3 +264,23 @@ It does not:
 8. Ministry of Education, NCTB profile: https://shed.gov.bd/pages/static-pages/694146bea31054345f0fcb03
 9. NCTB 2026 Physics metadata, Bangla and English: https://github.com/Imnasir-X/nctb-mcp
 10. MindLoom docs 95 and 96.
+
+
+---
+
+## Source correction addendum — Batch 140 / 2026-12-25
+
+The earlier version of this document misread the operative word in section 16(2) of the National Curriculum and Text-Book Board Act 2018.
+
+**Correct primary-source text:** the official BDLaws text at section 16(2) states: `সকল পাঠ্যপুস্তক এবং বোর্ড কর্তৃক প্রকাশিত অন্যান্য পুস্তকের গ্রন্থস্বত্ব বোর্ডের অধিকারে থাকিবে।` The official Gazette page image (22 October 2018, printed page 13186, PDF page index 7) visibly confirms the word `গ্রন্থস্বত্ব`, not `প্রচ্ছদ`.
+
+**Correct legal reading for this research:** section 16(2) expressly vests copyright in the Board for all textbooks and other books published by the Board. Section 22(1) repeals the 1983 Ordinance; section 22(2)(b) transfers the old Board's existing rights/intellectual property to the new Board. The 2018 Act therefore does not create the previously asserted omission of a copyright-vesting clause.
+
+**What remains to verify for a specific 2026 edition:**
+1. The exact Bangla/English edition was published by the Board within section 16(2).
+2. Any separately owned third-party works incorporated into the book (photos, diagrams, illustrations, maps, translations or other licensed materials).
+3. The named office/signatory authorised to grant the licence.
+4. The operation-specific licence scope for OCR, extraction, storage, embeddings, RAG, prompt submission, translation, adaptation, audio, accessibility, public display, commercial use, vendor processing, retention and AI training.
+5. Bangladesh IP counsel's view on the interaction between section 16(2), the Copyright Act 2023 and contributor/commission contracts.
+
+This correction is based on the official Gazette page image and the official BDLaws text, not OCR from the third-party NCTB metadata project. The earlier “cover” interpretation and conclusions derived from it are withdrawn.
