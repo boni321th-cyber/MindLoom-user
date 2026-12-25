@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 77; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 78; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1212,4 +1212,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Algorithm:** solve locally, filter roots exactly within segment duration, translate to global time, deduplicate only proven shared-boundary equality, classify direction using exact signs.
 - **Safety:** overlapping coarse intervals do not prove root equality; refine or return NEEDS_REVIEW. No rounded-float root ordering.
 - **Semantic rule:** target-position events are distinct from path-distance target queries.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 78 — End-to-End Numeric Provenance & Semantic Quantity-Binding Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D18 proposed and OPEN.
+- **Document:** [81 — End-to-End Numeric Provenance & Semantic Quantity-Binding Audit](81-end-to-end-numeric-provenance-and-semantic-quantity-binding-audit.md).
+- **Source audit:** traced the full main-branch flow from API question through QuestionRouter, ExecutionOrchestrator, PhysicsEngine, OutputValidator and AI lesson context.
+- **Critical finding:** current LLM numeric payload is checked for number presence somewhere in the question, not semantic binding to the correct field or unit. Numeric token regex does not reliably support scientific notation, grouped values, leading decimals or Unicode minus.
+- **Precision/verification gap:** JSON numeric extraction and PhysicsEngine convert values to float; OutputValidator repeats the same float formulas and returns `independent_truth_verification=false`; lesson serialization cannot recover lost source lexemes.
+- **Recommended architecture:** deterministic source tokenization, server-issued token IDs, LLM-proposed roles only, server validation of spans/units/dimensions, exact QuantityEvidence and independent oracle verification.
+- **D18:** numeric source binding and extraction trust. D18 is a prerequisite for D01 token budgets and D04 unit normalization.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
