@@ -1668,3 +1668,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Pilot candidates:** `physics:linear_kinematics` (scalar physical inputs, units, t=0 nullable output) and `ict:base_conversion` (digit string, base enums, output-digit bounds). Both remain shadow-only until route compatibility is fixed and owner approval is given.
 - **API boundary:** LessonRequest max question length is not a raw HTTP body byte cap; no request body limit middleware/config was found in api/index.py.
 - **Next:** audit all GlobalCore/EngineRegistry call sites, define exact two-pilot JSON Schema/Pydantic contracts and raw JSON parsing boundary. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 120 — Complete Execution Call-Site, Bypass & Two-Pilot Contract Crosswalk
+
+- **Status:** IN_RESEARCH / DRAFT; read-only source/test call-site audit and schema examples.
+- **Document:** [123 — Complete Execution Call-Site, Bypass & Two-Pilot Contract Crosswalk](123-execution-callsite-bypass-and-two-pilot-schema-crosswalk-batch120.md).
+- **Finding:** production has two execution paths: Orchestrator→GlobalCore→DemandDrivenSubjectEngine for subject capabilities, and Orchestrator→EngineRegistry for shared tools. Manifest/catalog calls are metadata-only.
+- **Bypass:** GlobalCore.route and EngineRegistry.execute are callable below the orchestrator; both currently validate only payload type/key presence and neither enforces a typed schema or admission state. The subject engine validates required-key presence only.
+- **Tests:** direct GlobalCore/engine/registry calls are intentional unit tests and do not prove API-to-lesson end-to-end reachability.
+- **Pilot schemas:** draft JSON Schema projections for physics:linear_kinematics and ict:base_conversion. Base conversion's current Python arbitrary-precision integer output is not a safe cross-language exact JSON-number contract at the 4,096-character input ceiling; a versioned string output or numeric ceiling is required.
+- **Required enforcement:** early router proposal validation plus authoritative revalidation at GlobalCore/EngineRegistry boundaries and output-schema validation before release.
+- **Next:** audit the exact FastAPI/Starlette raw JSON parser boundary and define manifest digest propagation; then complete pilot compatibility/CI gate design. No code, tests, dependencies, database, merge or deployment changed.
