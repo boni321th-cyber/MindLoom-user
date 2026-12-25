@@ -381,3 +381,20 @@ This pass did not:
 **Next batch:** create a canonical 58-row independent-oracle implementation tracker and a reproducible benchmark protocol/data schema. Then complete a targeted callsite proof for legacy ingestion/rendering helpers and reconcile health/registry declarations against actual runtime capability state. Only after that should Runtime Admission implementation sequencing be frozen.
 
 **Current conclusion:** optional package groups, source modules and health labels are not proof of deployed services. The most important cross-cutting blockers are hard voice cancellation/worker isolation, durable shared ingestion storage, OCR adapter readiness, crosstab-like output limits in ingestion/retrieval, SymPy parse_expr security review, and a derived capability health registry. No code or deployment changes were made.
+
+
+## 9. Supplemental API call-graph reconciliation
+
+A later focused source pass traced the actual /api/lesson route through QuestionRouter, TaskPlanner, ExecutionOrchestrator, CapabilityCatalog, EngineRegistry, GlobalCore, EngineOutputValidator and AIEngine.generate_lesson.
+
+Important correction to the earlier subsystem summary:
+- GlobalCore.route is not called directly by the API route handler; it is called by ExecutionOrchestrator.
+- ExecutionOrchestrator validates the plan and catalogue hash, but it does not enforce the complete Runtime Admission contract in document 04.
+- QuestionRouter currently exposes 22 direct capability names; 31 shared-helper IDs are absent from its route contracts.
+- EngineOutputValidator accepts 18 direct capability IDs plus domain_query. Six routeable direct IDs are blocked by the validator; five direct IDs are not routeable.
+- The 22 knowledge_search route contracts are not accepted by EngineOutputValidator.
+- The 55-case matrix calls GlobalCore directly and therefore does not test this full production path.
+
+See architecture/19-api-lesson-execution-and-capability-reachability.md for the exact counts and capability lists.
+
+This is a high-priority integration gap, not evidence that the 58 direct handlers are absent from source. No code or tests were changed.
