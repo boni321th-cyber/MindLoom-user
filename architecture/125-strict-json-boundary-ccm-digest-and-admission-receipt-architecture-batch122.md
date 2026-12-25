@@ -486,14 +486,14 @@ No performance budgets are assigned before measurements.
 
 ## 11. Open decisions
 
-- D48: choose ASGI body limiter integration after compatibility spike.
-- D49: choose strict JSON integration (one-pass custom route vs bounded double-parse).
-- D50: define exact depth/node/numeric-token limits.
-- D51: approve canonical CCM/payload serialization (RFC 8785 or equivalent).
-- D52: define receipt persistence vs structured logs; minimize sensitive payload retention.
-- D53: define future worker envelope authentication only when a real process boundary exists.
-- D54: define exact response-body cap and large artifact handling.
-- D39–D47 remain open.
+- CCM-D48: choose ASGI body limiter integration after compatibility spike.
+- CCM-D49: choose strict JSON integration (one-pass custom route vs bounded double-parse).
+- CCM-D50: define exact depth/node/numeric-token limits.
+- CCM-D51: approve canonical CCM/payload serialization (RFC 8785 or equivalent).
+- CCM-D52: define receipt persistence vs structured logs; minimize sensitive payload retention.
+- CCM-D53: define future worker envelope authentication only when a real process boundary exists.
+- CCM-D54: define exact response-body cap and large artifact handling.
+- CCM-D39–CCM-D47 remain open.
 
 ---
 
