@@ -216,6 +216,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Inspect live Supabase read-only when connected; approve rights/reviewer/tenant boundaries before any registry migration."
+    },
+    {
+      "path": "architecture/163-curriculum-registry-migration-and-security-gap-matrix-batch160.md",
+      "role": "curriculum_registry_schema_migration_security_gap_audit",
+      "status": "in_research_draft_no_sql_or_live_schema",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Read-only inspect the connected Supabase project and reconcile live schema/default ACL/RLS/function ACL with the ten repository migrations before drafting any DDL."
     }
   ],
   "exclusions": [
