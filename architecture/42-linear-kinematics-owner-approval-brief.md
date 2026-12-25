@@ -290,3 +290,10 @@ Until then, further work should remain limited to research, consistency checks, 
 A separate source audit is available at [Session Schema, RLS & Idempotency Appendix](appendix-session-schema-rls-idempotency-audit.md). It confirms the repository's column-level grants and owner-scoped INSERT/UPDATE policies, but also establishes that the original table definitions and complete SELECT policy are absent from the committed migration set. Live Supabase schema/policy introspection is required before any idempotency migration.
 
 Canonical identity correction: document 40 reserves request_id for server-generated correlation. Any retry deduplication must use a separate optional client idempotency_key with owner-approved scope/TTL and request fingerprint. Do not reuse request_id as the idempotency key.
+
+
+### Live Supabase evidence required before persistence migration
+
+The read-only query pack is in [Session Schema, RLS & Idempotency Appendix](appendix-session-schema-rls-idempotency-audit.md), sections 12–13. It captures columns, constraints, indexes, RLS state, policies, table/column grants, effective privileges, triggers and migration history. The PostgREST narrow-projection test must run in staging with a real authenticated test user's JWT.
+
+No SQL migration should be authored against guessed table definitions or policies. The repository migration set does not contain the original learning_sessions/activity_events CREATE TABLE statements, and the live SELECT policy is not fully established by committed migrations.
