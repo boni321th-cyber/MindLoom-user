@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–62 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–63 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -86,7 +86,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 64. [63 — Exact Precision, Rounding & Measurement-Uncertainty Contract](63-exact-precision-rounding-and-measurement-uncertainty-contract.md) — separates exact values, numerical error, measured uncertainty, model approximation and display rounding.
 65. [64 — Exact Interval Propagation & Reversal Classification](64-exact-interval-propagation-and-reversal-classification.md) — derives corner and interior-stationary-point bounds for 1D velocity/displacement and interval-aware reversal states.
 66. [65 — Branch-Aware Path-Distance Interval Bounds](65-branch-aware-path-distance-interval-bounds.md) — derives exact nominal path distance and convex interval bounds, including non-corner minima involving √2.
-67. Future documents will be added one at a time; no batch is marked approved without review.
+67. [66 — Path-Distance Edge-Minimum Proof & Degenerate Cases](66-path-distance-edge-minimum-proof-and-degenerate-cases.md) — completes the analytic proof for independent rectangular inputs, including zero and degenerate intervals.
+68. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -643,4 +644,15 @@ A document may carry more than one status for different claims, but never collap
 - **Key result:** total path distance is not |displacement| when velocity reverses. For fixed T, path distance is convex in (u,a), but its minimum can occur inside a rectangle edge rather than at a corner.
 - **Interior-minimum examples:** U=[10,10], A=[−3,−1], T=10 has a minimum at a=−√2; U=[5,15], A=[−2,−2], T=10 has a minimum at u=10.
 - **Resource/precision:** rational enclosures for √2 can use integer-square-root bounds; ambiguous membership or correlated inputs require certified fallback/NEEDS_REVIEW.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 63 — Path-Distance Edge-Minimum Proof & Degenerate Cases
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D09 remain OPEN; correlated-input support unapproved.
+- **Document:** [66 — Path-Distance Edge-Minimum Proof & Degenerate Cases](66-path-distance-edge-minimum-proof-and-degenerate-cases.md).
+- **Completed scope:** subgradient proof that no nonzero smooth interior minimum exists; convex maximum at four corners; edge stationary points; degenerate and zero-boundary cases; exact membership and rational √2 enclosure.
+- **Candidate set:** fixed-u edges use a*=−√2u/T; fixed-a edges use u*=−aT/2; origin gives zero when admissible; time monotonicity reduces the interval to tL/tH.
+- **Exactness:** stationary membership uses squared rational comparisons; algebraic minimum uses isqrt-based rational enclosure.
+- **Scope limitation:** proof applies only to independent rectangular input intervals, nonnegative time and constant acceleration; correlated inputs are not covered.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
