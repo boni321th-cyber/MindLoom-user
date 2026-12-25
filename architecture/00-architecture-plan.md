@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 73; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 74; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1172,4 +1172,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Semantic result:** at the later crossing, displacement remains +20 m while path distance is 30 m. These must be distinct typed quantities.
 - **D16:** multiple-root selection. Recommended explicit learner constraints; if ambiguity remains, show both roots and ask. No LLM branch choice.
 - **Piecewise motion:** represent changing acceleration as ordered continuous segments, not a single averaged constant acceleration.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 74 — Piecewise Constant-Acceleration Segments, Continuity & Event Composition
+
+- **Status:** IN_RESEARCH / DRAFT; D17 proposed and OPEN.
+- **Document:** [77 — Piecewise Constant-Acceleration Segments, Continuity & Event Composition](77-piecewise-constant-acceleration-segments-continuity-and-event-composition.md).
+- **Core result:** accelerate-then-brake motion must be represented as separate constant-acceleration segments; a single averaged acceleration is invalid.
+- **Exact candidate:** segment 1: 400 s at +1/20 m/s², displacement 4000 m, end velocity 20 m/s; segment 2: 28 s at −5/7 m/s², displacement 280 m; total path/displacement 4280 m, 20 m short of the bus stand.
+- **Architecture:** ordered segment composer with position/velocity continuity, explicit gaps/overlaps rejection, exact state propagation, per-segment turning/path-distance calculation and target-event deduplication.
+- **D17:** piecewise constant-acceleration scope. Recommendation: exclude from first narrow slice; add a bounded Physics segment composer later.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
