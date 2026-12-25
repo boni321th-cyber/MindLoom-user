@@ -240,3 +240,18 @@ The normative requirements above remain in force. The implementation notes in ea
 The previous CI run number/head recorded in the historical section belongs to its original branch snapshot. It must not be reused as current CI evidence. For any release claim, inspect the GitHub Actions run whose head SHA exactly matches the candidate commit.
 
 See architecture documents 154–159 for the latest source-grounded voice, capability-release, deployment and documentation-drift audits.
+
+
+## Current voice and board synchronization evidence (2026-12-25)
+
+The current source contains provider word-boundary alignment (Edge TTS), Piper phoneme/sample alignment, source-span mapping, UTF-16 offset conversion and word-timed captions. The remaining gap is not the absence of word timestamps: it is the missing semantic mapping from each spoken word/token to a grapheme-safe board fragment. The current board reveals a write string proportionally across a combined pronounce+explain segment.
+
+The contract must additionally require:
+- Unicode grapheme-cluster-safe Bangla reveal;
+- normalization that preserves Bengali combining marks and virama;
+- language-aware symbol pronunciation;
+- explicit mixed-language voice policy;
+- progressive board animation even when audio is unavailable;
+- real provider/browser timing acceptance tests and human-rated teacher prosody evaluation.
+
+See architecture/169 for the current implementation audit. Do not claim full word-to-board synchronization until these acceptance gates pass.
