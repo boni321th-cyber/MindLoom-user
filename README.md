@@ -1172,3 +1172,16 @@ The live Groq benchmark is a separate, manually dispatched evaluation—not a pr
 The benchmark runs sequentially, uses per-model output-token caps, blocks models whose daily quota is exhausted, and respects a provider `Retry-After` value only within a bounded wait window. An incomplete quota-paused run is reported separately from a completed run with invalid lessons. It never weakens the lesson sequence validator to improve the pass rate.
 
 See [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md) for the exact budgets, resume procedure, failure categories and limitations. The checkpoint is not learner-facing lesson persistence.
+
+
+## ULIA architecture weakness audit and remediation
+
+The expanded Universal Learning Intelligence Architecture (ULIA), evidence-based weakness
+register, corrected target design, capability lifecycle, open-knowledge safety rules,
+bounded DAG execution contract, library runtime policy and staged acceptance gates are
+maintained in [docs/ULIA_WEAKNESS_REMEDIATION.md](docs/ULIA_WEAKNESS_REMEDIATION.md).
+This is an architecture remediation specification, not a claim that all target layers are
+implemented. In particular, canonical typed contracts, open extension proposals, DAG
+execution, aggregate runtime budgets, full evidence-aware teaching and measured learner
+outcomes remain gated implementation work. Preserve existing guest access, Supabase/RLS,
+teaching-sequence and voice-timing behavior during migration.
