@@ -630,13 +630,13 @@ A pilot cannot move to production-admitted until independent oracle, target depe
 
 ## 7. Open decisions
 
-- D61: accept linear kinematics output schema v1 as the first typed output contract.
-- D62: approve base_conversion output v2 decimal_text migration vs retain legacy integer with a lower safe ceiling.
-- D63: approve candidate output ceilings (4,934 decimal digits and 16,384 target digits) only after exact proof and target response-size test.
-- D64: define physical magnitude limits for linear kinematics from domain validity and numerical/resource evidence.
-- D65: define whether equations/assumption text remain output fields or become stable presentation IDs.
-- D66: define exact adapter source digest and manifest canonicalization implementation.
-- D67: owner approval before any CCM generation or shadow enforcement.
+- CCM-D61: accept linear kinematics output schema v1 as the first typed output contract.
+- CCM-D62: approve base_conversion output v2 decimal_text migration vs retain legacy integer with a lower safe ceiling.
+- CCM-D63: approve candidate output ceilings (4,934 decimal digits and 16,384 target digits) only after exact proof and target response-size test.
+- CCM-D64: define physical magnitude limits for linear kinematics from domain validity and numerical/resource evidence.
+- CCM-D65: define whether equations/assumption text remain output fields or become stable presentation IDs.
+- CCM-D66: define exact adapter source digest and manifest canonicalization implementation.
+- CCM-D67: owner approval before any CCM generation or shadow enforcement.
 
 ---
 
