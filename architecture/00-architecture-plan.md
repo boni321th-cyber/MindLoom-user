@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.3  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 24; not yet an approved production architecture  
+**Plan version:** 3.4  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 25; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -611,6 +611,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 26 — QuestionRouter Grounding, Quantity Semantics & Unit Safety Audit
+
+- **Status:** IN_RESEARCH / DRAFT; no routing code changed.
+- **Document:** `architecture/29-question-router-unit-grounding-audit.md`.
+- **Scope:** QuestionRouter contract prompt, numeric grounding algorithm, field/unit association, semantic defaults, sign handling, Bengali/English units and global-tool claims.
+- **Key findings:** numeric-presence check does not prove field association; units are not validated/converted; “from rest” zero is not grounded; deceleration sign is not verified; OCR/document/diagram prompt claims exceed actual EngineRegistry registrations.
+- **Recommendation:** quantity evidence with exact source spans/units, deterministic conversion/semantic rules, and prompt tool descriptions generated from actual registrations.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -639,3 +649,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 3.1 | Selected existing Pydantic v2 as the preferred input/output schema mechanism for the first slice; no new dependency added. |
 | 3.2 | Specified the linear-kinematics Pydantic contract and identified a JSON Schema generation pitfall for constrained numeric unions. |
 | 3.3 | Defined a Fraction/Decimal oracle and operation-count-based floating-point tolerance policy for linear kinematics; no repository tests run. |
+| 3.4 | Audited QuestionRouter quantity grounding and unit semantics; identified wrong-field/unit risks, missing semantic defaults and false global-tool descriptions. |
