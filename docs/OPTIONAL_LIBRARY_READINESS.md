@@ -48,6 +48,12 @@ Browser packages and external APIs are not checked by Python module discovery.
 
 No curriculum chapters, topics or sample knowledge are bundled by this module.
 
+## Current main dependency boundary (2026-12-25)
+
+The root requirements.txt now includes the voice packages edge-tts, piper-tts[alignment], lameenc, miniaudio and google-genai because the current API voice path imports them. These core voice dependencies are not part of the optional-library readiness inventory. The optional audio-worker.txt group adds speech-recognition/audio-analysis packages such as faster-whisper, soundfile and librosa.
+
+The Render blueprint installs the root requirements only. It does not automatically install all 20 optional groups, and the connected Render workspace inventory did not show a MindLoom-linked worker. A readiness response must therefore be interpreted for the exact runtime that produced it; do not use local package discovery as proof that a production worker has the same packages.
+
 
 ## Advanced optional groups
 
