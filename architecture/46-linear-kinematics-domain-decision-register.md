@@ -44,6 +44,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D13 | Persistence failure policy | Owner/product + engineering | Never claim saved/auditable if evidence write fails | OPEN |
 | D14 | Lesson claim linkage | Architecture | Structured field references for computation claims; no free-form numeric upgrades | PROPOSED |
 | D15 | First-slice equation coverage | Owner + architecture | Staged solver: stabilize (u,a,t) forward kernel, then add unique branches, then quadratic/algebraic branches | OPEN |
+| D16 | Multiple-root and branch selection | Owner + pedagogy | Use explicit learner constraints; if multiple admissible roots remain, show both and ask | OPEN |
 
 ---
 
@@ -182,6 +183,32 @@ Evidence:
 - doc 73 enumerates the ten triples and their singular/quadratic branches; doc 74 records source provenance and official PDF verification limits.
 
 **Dependency:** D01 physical magnitude bounds cannot be finalized until D15 is resolved. Under option A, D01 direct-input bounds apply to u/a/t; v/s are derived-output bounds. Under B/C, all five quantities and algebraic-root/intermediate budgets must be covered.
+
+### D16 — Multiple-root and branch-selection policy
+
+**Why it matters:** quadratic kinematics can produce two physically admissible positive times for the same signed displacement. The earliest root is not always the intended event; a later root may represent a return after the turning point.
+
+Options:
+- **A. Always choose earliest nonnegative root:** rejected as a universal policy; it fails return-time questions.
+- **B. Always display all roots:** safe but ignores explicit learner constraints such as “first reaches” or “after turning back”.
+- **C. Use explicit learner constraints; if multiple admissible roots remain, show both and ask:** recommended.
+- **D. Let the LLM choose the most plausible root:** rejected; generated prose must not decide a verified numerical branch.
+
+Engineering invariants:
+- never silently discard an admissible root;
+- use exact/certified root ordering and sign classification;
+- distinguish signed displacement from total path distance;
+- do not infer first/return branch from formula order;
+- treat piecewise acceleration as separate time segments with continuity checks.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- OpenStax notes that quadratic time equations can have two solutions and that both may be meaningful in some problems: https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration
+- OpenStax defines displacement as change in position and distance travelled as total path length: https://openstax.org/books/university-physics-volume-1/pages/3-1-position-displacement-and-average-velocity
+- doc 76 provides the exact two-positive-root example and branch semantics.
+
+**Dependency:** D16 is required before enabling quadratic branches under D15. D01 physical bounds for root-producing capabilities depend on D15/D16.
 
 ## 3. Engineering invariants — no owner override
 
@@ -322,3 +349,12 @@ D01, D03 and D09 remain OPEN. See document 69 for the canonical contract crosswa
 - **Scope invariant:** piecewise acceleration must not be collapsed into one constant-acceleration interval.
 
 See docs 73–74 for the equation coverage audit and source-provenance correction. D01 and D15 remain OPEN.
+
+## Addendum — Batch 73 quadratic branch and path-distance semantics
+
+- **D16:** when two admissible roots remain, use explicit learner constraints; otherwise show both and ask. Do not always choose the earliest root.
+- **Engineering invariant:** displacement is signed change in position; path distance is total accumulated length. They differ after a reversal.
+- **Engineering invariant:** piecewise acceleration must be modelled as separate continuous segments, not averaged into one constant acceleration.
+- **Dependency:** D15 quadratic branches require D16 branch-selection policy; D01 field limits must cover whichever branch and distance semantics are approved.
+
+See doc 76. D01, D15 and D16 remain OPEN.
