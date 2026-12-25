@@ -1787,3 +1787,23 @@ These appendices extend the numbered batch history without creating new numbered
 - **Canonicalization:** RFC 8785 JCS for manifest/payload digests; exact large integers/decimals remain strings; runtime readiness remains in admission receipts.
 - **Dependency strategy:** pip-tools proposed as build-time compiler; requirements.in source → exact-pinned/hash-generated requirements.txt; optional dependency locks stay separate; Python 3.12 is required production parity.
 - **Next:** finish the two pilot's rule-ID registry and exact error model, then define migration/rollback and shadow telemetry storage. No code, lockfiles, workflows or tests changed.
+
+
+### Batch 129 canonical-source consistency correction
+
+The initial Batch 129 draft proposed hand-authored JSON CCM records as the source and generated Pydantic models from them. That conflicted with the previously reviewed decisions in documents 24, 26 and 40. Document 132 was corrected:
+- **Canonical source:** CapabilitySpec declarations + Pydantic v2 input/output model classes referenced by each spec.
+- **Generated artifacts:** CapabilityCatalog serializes the CCM manifest and Pydantic emits JSON Schema projections.
+- **No duplicate FieldContract/JSON registry:** do not maintain a second hand-authored field schema.
+- **Static model classes:** first-slice default; no per-request/dynamically generated model classes.
+- D68/D69 are resolved accordingly. This correction is part of Batch 129, not a new implementation decision.
+
+## Batch 130 — Pilot Validation Rule IDs, Canonical Error Taxonomy & Failure Mapping
+
+- **Status:** IN_RESEARCH / DRAFT; rule metadata and error mapping only.
+- **Document:** [133 — Pilot Validation Rule IDs, Canonical Error Taxonomy & Failure Mapping](133-pilot-validation-rule-ids-canonical-error-taxonomy-and-failure-mapping-batch130.md).
+- **No duplicate numeric evidence:** reuse document 40 QuantityEvidence field names, document 32 semantic/conversion rule IDs and document 40 formula/assumption IDs.
+- **ICT-specific rules:** allowed radix set, digit grammar, sign/whitespace policy, uppercase output, exact decimal_text v2 and output length ceilings.
+- **Error model:** extend existing ExecutionResult.error and document 40 failure_code; preserve existing retry_advice and release/execution/verification states.
+- **Error semantics:** distinguish malformed HTTP request from internal LLM route proposal failure; invalid model proposals must not become learner-facing 422 responses or unverified calculation prose.
+- **Next:** design per-capability migration/rollback and privacy-minimized shadow telemetry persistence; then produce the implementation approval checklist. No code, tests, dependencies, database, merge or deployment changed.
