@@ -418,3 +418,27 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.2 | Added source-reconciled capability runtime architecture: dependency graph, execution placement, admission, resource/concurrency controls, cache and durable-job recovery. |
 | 1.3 | Added the 58-capability dependency/readiness inventory and reconciled actual optional package imports with the 20-group discoverability catalogue. |
 | 1.4 | Added the capability correctness, dependency and resource evidence matrix; separated test-reference presence from independent oracle verification and measured resource readiness. |
+
+### Batch 7 — Direct Capability Handler Contracts
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/10-direct-capability-handler-contracts.md`.
+- **Baseline:** branch `docs/mindloom-architecture-plan`; source files inspected at the branch state preceding the documentation commit.
+- **Repository inspection:** direct engine modules, `CapabilitySpec`, `DemandDrivenSubjectEngine.execute()`, Python static analysis, Chemistry RDKit/ChemPy/Cantera adapters, Statistics SciPy paths, and external Python/RDKit/Cantera/OWASP references.
+- **Scope:** source-level contracts for all 27 direct capability IDs, exact handler mappings, declared keys versus actual validation, successful output fields, complexity risks and independent-oracle requirements.
+- **Key findings:** required-field validation is presence-only; Python AST node cap is applied after parsing; English accepts request-selected spaCy model loading; Chemistry adapters have native/iterative solver resource risks; Statistics group workloads need aggregate caps; DNA and list/array handlers can amplify output; Ohm's law descriptor does not express its exactly-two-non-null conditional schema.
+- **Application code/dependencies/database/tests:** unchanged; no tests or benchmarks run.
+- **Merge/deployment:** not performed.
+- **Open evidence:** all 31 shared-helper handlers; non-capability documents/OCR, rendering, accessibility and audio import/call-site map; target-image dependency probes; oracle implementation; resource benchmarks.
+- **Production status:** all 27 remain uncertified; no resource profiles measured.
+
+
+
+| Version | Change |
+|---|---|
+| 1.0 | Established the canonical architecture documentation workspace, six-component/four-cross-cutting baseline, sequential work programme, evidence vocabulary and batch gates. |
+| 1.1 | Reconciled the Global Core batch documents and separated claim-level lesson release design from future capability-by-capability verification coverage. |
+| 1.2 | Added source-reconciled capability runtime architecture: dependency graph, execution placement, admission, resource/concurrency controls, cache and durable-job recovery. |
+| 1.3 | Added the 58-capability dependency/readiness inventory and reconciled actual optional package imports with the 20-group discoverability catalogue. |
+| 1.4 | Added the capability correctness, dependency and resource evidence matrix; separated test-reference presence from independent oracle verification and measured resource readiness. |
+| 1.5 | Added source-grounded contracts for 27 direct capability handlers and recorded parser, model-loading, native-solver, aggregate-complexity and output-amplification gaps. |
