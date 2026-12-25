@@ -1926,3 +1926,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Owner decisions:** D04, D19 and D20 remain OPEN.
 - **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
 - **Next:** build the reviewer-ready official NCTB page verification protocol and rights-safe evidence record; resolve PDF access/source hash and page-image review before approving any Bangla term. Continue research only.
+
+
+## Batch 140 — NCTB Official Page Verification, Statutory Rights Correction & AI Licence Gate
+
+- **Status:** IN_RESEARCH / DRAFT; legal/source workflow only; no licence obtained.
+- **Document:** [143 — NCTB Official Page Verification, Statutory Rights Correction & AI Licence Gate](143-nctb-official-page-verification-statutory-rights-correction-and-ai-licence-gate-batch140.md).
+- **Critical legal correction:** NCTB Act 2018 section 16(2) expressly vests copyright (`গ্রন্থস্বত্ব`) in all textbooks and other books **published by the Board**. Earlier docs 97–99 misread this as `প্রচ্ছদ` (cover); the error is corrected in all three documents.
+- **Scope distinction:** section 16(1) covers published or approved textbooks for prescription; section 16(2) copyright vesting applies to Board-published books. Exact 2026 edition publication/imprint must be verified.
+- **Copyright Rules 2026:** the official Copyright Office PDF is explicitly a preliminary draft; proposed Rule 44 is not treated as current law or general commercial AI permission.
+- **NCTB page review:** official PDF source/imprint/hash/page-image verification is still pending; third-party OCR page pointers remain unverified.
+- **Rights status:** NCTB is the statutory rightsholder if section 16(2) applies, but MindLoom has no operation-specific licence. Full-text OCR/storage/embedding/RAG/translation/public display/vendor processing/model training remain BLOCKED.
+- **Docs corrected:** 97, 98, 99 and 142 contain statutory/rights-gate addenda.
+- **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
+- **Next:** perform a final cross-document consistency and citation audit of the NCTB rights correction; verify that every earlier “cover-only” claim is removed or explicitly superseded, and update the legal decision register/README with the corrected conditional ownership rule. Continue research only.
