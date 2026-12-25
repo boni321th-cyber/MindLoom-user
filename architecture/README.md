@@ -1062,3 +1062,5 @@ A document may carry more than one status for different claims, but never collap
 - [107 — Piper Model Supply-Chain & Cache Audit (Batch 104)](107-piper-model-supply-chain-and-cache-audit-batch104.md) — mutable Hugging Face main URLs, missing SHA-256, cache-key mismatch, unbounded cache/locks and synthesis memory amplification.
 
 - [108 — TTS Provider Cost, Alignment & Bengali Coverage Audit (Batch 105)](108-tts-provider-cost-alignment-and-bengali-coverage-batch105.md) — audits Piper, Edge-TTS and Gemini 3.8; identifies paid Gemini, opt-in configuration, exact alignment gaps and default free-tier routing.
+
+- [109 — Bengali Piper Voice Profile & Alignment Audit (Batch 106)](109-bengali-piper-voice-profile-and-alignment-audit-batch106.md) — audits 16-speaker model, model-card vs code noise settings, speaker selection and greedy phoneme-to-word alignment risks.
