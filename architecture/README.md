@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–46 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–47 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -70,7 +70,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 48. [47 — Release, Payload & Persistence Integration Audit](47-release-payload-and-persistence-integration-audit.md) — reconciles release states, API body limits, lesson output bounds, JSONB cap, save failures, idempotency and response minimization.
 49. [48 — FastAPI Request Body Limit Compatibility](48-fastapi-request-body-limit-compatibility.md) — verifies native max_body_size availability, minimum FastAPI version and route-specific body-limit requirements.
 50. [49 — Linear Kinematics Final Readiness & Branch Hygiene](49-linear-kinematics-final-readiness-and-branch-hygiene.md) — consolidates blockers, owner decisions, implementation gates, branch divergence and separate merge/deploy approvals.
-51. Future documents will be added one at a time; no batch is marked approved without review.
+51. [50 — Numerical Domain, Magnitude & Precision Policy Research](50-linear-kinematics-numerical-domain-and-precision-policy-research.md) — researches D01's separate lexical/resource, numeric-representation, physical-domain and result-quality limits; numeric endpoints remain unapproved.
+52. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -441,3 +442,13 @@ A document may carry more than one status for different claims, but never collap
 - **GitHub branch comparison:** docs/mindloom-architecture-plan is diverged from main (230 ahead, 53 behind); the 51-file diff is architecture-only. Do not use this stale docs branch as the implementation base.
 - **Recommendation:** after explicit owner approval, create a fresh implementation branch from latest main; keep implementation, merge and deployment approvals separate.
 - **Implementation:** none.
+
+
+### Batch 47 — Linear Kinematics Numerical Domain, Magnitude & Precision Policy Research
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no owner/domain limits approved.
+- **Document:** [50 — Numerical Domain, Magnitude & Precision Policy Research](50-linear-kinematics-numerical-domain-and-precision-policy-research.md).
+- **Completed scope:** authoritative numerical/measurement evidence; four separate limit classes (lexical/resource, representation, physical-domain, numerical result quality); binary64/Decimal distinctions; cancellation, intermediate overflow/underflow, significant figures and uncertainty reporting; candidate policy architecture and acceptance matrix.
+- **Key decision:** reject one global numeric range and finite-only validation as complete policies. Recommend a versioned capability-specific educational profile with separate resource, representation, physical-domain and result-quality controls.
+- **Open evidence:** exact Bangladesh NCTB grade/curriculum scope, realistic problem envelope, per-field numeric endpoints, lexical/exponent budgets, target-runtime measurements and owner/domain approval.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
