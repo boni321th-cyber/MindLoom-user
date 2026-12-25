@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 25; not yet an approved production architecture  
+**Plan version:** 3.5  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 26; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -621,6 +621,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 27 — QuantityEvidence & Deterministic Unit-Normalization Contract
+
+- **Status:** IN_RESEARCH / DRAFT; no parser or route code changed.
+- **Document:** `architecture/30-quantity-evidence-and-unit-normalization.md`.
+- **Scope:** source-span quantity mentions, field assignments, dimension validation, exact rational unit conversion, semantic aliases and route-evaluation corpus metrics.
+- **Recommendation:** the model proposes mention-to-field mapping; deterministic parser/normalizer validates unit, dimension, sign and source evidence before Pydantic admission.
+- **Open evidence:** labelled English/Bangla corpus, approved unit conversions and semantic-rule review.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -650,3 +660,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 3.2 | Specified the linear-kinematics Pydantic contract and identified a JSON Schema generation pitfall for constrained numeric unions. |
 | 3.3 | Defined a Fraction/Decimal oracle and operation-count-based floating-point tolerance policy for linear kinematics; no repository tests run. |
 | 3.4 | Audited QuestionRouter quantity grounding and unit semantics; identified wrong-field/unit risks, missing semantic defaults and false global-tool descriptions. |
+| 3.5 | Designed QuantityEvidence and deterministic unit normalization so source quantities remain linked to canonical fields and units. |
