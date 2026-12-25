@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–45 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–46 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -69,7 +69,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 47. [46 — Linear Kinematics Domain Decision Register](46-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
 48. [47 — Release, Payload & Persistence Integration Audit](47-release-payload-and-persistence-integration-audit.md) — reconciles release states, API body limits, lesson output bounds, JSONB cap, save failures, idempotency and response minimization.
 49. [48 — FastAPI Request Body Limit Compatibility](48-fastapi-request-body-limit-compatibility.md) — verifies native max_body_size availability, minimum FastAPI version and route-specific body-limit requirements.
-50. Future documents will be added one at a time; no batch is marked approved without review.
+50. [49 — Linear Kinematics Final Readiness & Branch Hygiene](49-linear-kinematics-final-readiness-and-branch-hygiene.md) — consolidates blockers, owner decisions, implementation gates, branch divergence and separate merge/deploy approvals.
+51. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -431,3 +432,12 @@ A document may carry more than one status for different claims, but never collap
 
 - [58-Capability Handler Contract Inventory](appendix-58-capability-handler-contract-inventory.md) — incremental source-grounded inventory of exact handler inputs/outputs, limits, dependencies, tests and correctness/resource gaps. Current progress: 10/58 capability IDs.
 - [Session Schema, RLS & Idempotency Audit](appendix-session-schema-rls-idempotency-audit.md) — repository grant/policy evidence, unknown live-schema facts and read-only Supabase introspection query pack.
+
+### Batch 46 — Final Pre-Implementation Readiness, Evidence Checklist & Branch Hygiene
+
+- **Status:** IN_RESEARCH / DRAFT; implementation not authorized.
+- **Document:** [49 — Linear Kinematics Final Readiness & Branch Hygiene](49-linear-kinematics-final-readiness-and-branch-hygiene.md).
+- **Completed scope:** evidence status, owner decision blockers, engineering invariants, implementation exit criteria, controlled implementation order and branch hygiene.
+- **GitHub branch comparison:** docs/mindloom-architecture-plan is diverged from main (230 ahead, 53 behind); the 51-file diff is architecture-only. Do not use this stale docs branch as the implementation base.
+- **Recommendation:** after explicit owner approval, create a fresh implementation branch from latest main; keep implementation, merge and deployment approvals separate.
+- **Implementation:** none.
