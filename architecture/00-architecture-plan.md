@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 80; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 81; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1245,4 +1245,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Sign correction:** deceleration is acceleration opposite to velocity; it is not synonymous with a<0. Deceleration magnitude is nonnegative; signed acceleration depends on velocity direction and axis.
 - **Unit candidates:** localized CLDR display names for m/s, m/s², km/h, mph, seconds, minutes, gram and g-force are candidate aliases, not auto-approved parser inputs.
 - **D20:** reviewed bilingual Physics semantic lexicon and alias scope. D20 precedes final D18 field binding and D04 unit alias approval.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 81 — Bangla/English Kinematics Field-Binding Grammar & Ambiguity State Machine
+
+- **Status:** IN_RESEARCH / DRAFT; D18/D20 review pending.
+- **Document:** [84 — Bangla/English Kinematics Field-Binding Grammar & Ambiguity State Machine](84-bangla-english-kinematics-field-binding-grammar-and-ambiguity-state-machine.md).
+- **Core result:** unit dimension cannot distinguish initial/final velocity or speed/velocity; semantic role and temporal evidence are required.
+- **Binding design:** server-issued numeric/unit/cue token IDs; deterministic bilingual grammar; LLM proposes roles only; server validates spans, units, dimensions, sign and contradictions.
+- **Safety:** deceleration is nonnegative magnitude plus opposite-to-velocity relation; never map মন্দন directly to negative acceleration. Keep distance/displacement and speed/velocity distinct.
+- **Ambiguity:** duplicate/conflicting field mappings trigger one concise clarification; no silent LLM numeric fallback.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
