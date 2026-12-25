@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–24 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–25 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -48,7 +48,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 26. [25 — CapabilitySpec Compatibility Audit](25-capabilityspec-compatibility-audit.md) — audits all 25 engine ownership patterns, 108 Subject Engine declarations, constructor compatibility and manifest consumers.
 27. [26 — Pydantic Contract Reuse Decision](26-pydantic-contract-reuse-decision.md) — assesses using the existing Pydantic v2 dependency for canonical input/output schemas without another validation package.
 28. [27 — Linear Kinematics Pydantic Contract](27-linear-kinematics-pydantic-contract.md) — specifies strict numeric input/output models, JSON Schema projection, SI units, zero-time semantics and validation tests.
-29. Future documents will be added one at a time; no batch is marked approved without review.
+29. [28 — Linear Kinematics Oracle & Tolerance Policy](28-linear-kinematics-oracle-tolerance-policy.md) — defines exact Fraction/Decimal reference arithmetic, operation-count error bounds, metamorphic tests and underflow/overflow boundaries.
+30. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -227,4 +228,13 @@ A document may carry more than one status for different claims, but never collap
 - **Completed scope:** strict input/output model proposal, SI unit metadata, t=0 average-velocity semantics, cross-field checks and generated schema behavior.
 - **Technical finding:** in exploratory Pydantic 2.13.5, constrained int|float union schema output used a non-standard ge keyword; float + strict=False + before-validator generated standard number/minimum while rejecting bool/string/non-finite values.
 - **Open evidence:** target Pydantic version, approved magnitude bounds, unit conversion scope and Decimal tolerance.
+- **Implementation:** none.
+
+### Batch 25 — Linear Kinematics Independent Oracle & Tolerance Policy
+
+- **Status:** IN_RESEARCH / DRAFT; no tests added or run against repository code.
+- **Document:** [28 — Linear Kinematics Oracle & Tolerance Policy](28-linear-kinematics-oracle-tolerance-policy.md).
+- **Completed scope:** exact Fraction/Decimal oracle, gamma_n-based floating-point tolerance, eight fixed vectors, six metamorphic properties and invalid/boundary suite.
+- **Exploratory result:** 100,000 random mathematical cases in non-production sample ranges passed the proposed tolerance; this is not a repository test or production benchmark.
+- **Open evidence:** approved educational magnitude bounds, minimum positive time, underflow policy and target runtime measurements.
 - **Implementation:** none.
