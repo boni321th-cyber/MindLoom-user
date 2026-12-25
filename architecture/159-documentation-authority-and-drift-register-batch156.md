@@ -454,11 +454,11 @@ The following documentation-only corrections have now been applied on the resear
 
 ### Batch 159 — master plan and index
 
-**Status: PARTIALLY COMPLETED**
+**Status: COMPLETED — documentation only**
 
-- architecture/00-architecture-plan.md preserves the historical Batch 1–99 narrative and links documents 154–159 plus the document register.
-- architecture/README.md indexes documents 154–159 and the machine-readable register.
-- architecture/document-register.json now records 28 document entries with role, status, audited source SHA where applicable, authority rules and next evidence. Owner and explicit supersedes metadata are still pending.
+- architecture/00-architecture-plan.md preserves the historical Batch 1–99 narrative and links documents 154–160 plus the document register.
+- architecture/README.md indexes documents 154–160 and the machine-readable register.
+- architecture/document-register.json records 29 document entries with role, status, audited source SHA where applicable, authority rules and next evidence. Owner and explicit supersedes metadata remain optional follow-up fields.
 
 ### Validation boundary
 
@@ -470,3 +470,16 @@ The following documentation-only corrections have now been applied on the resear
 - Batch 160 automated documentation-drift checks have not started.
 
 The next task is to design the minimal, non-brittle document register and drift check. It must derive counts from source manifests/reports rather than hardcode prose metrics.
+
+
+### Batch 160 — automated drift-check design
+
+**Status: RESEARCH DESIGN COMPLETED; IMPLEMENTATION NOT STARTED**
+
+- Document 160 defines an offline, standard-library AST checker.
+- It covers document-register integrity, engine/capability declaration counts, test parity, router/validator drift, benchmark prompt count and Markdown links.
+- It explicitly forbids importing application engines, optional packages or external services.
+- It requires dynamic declarations to be reported as unknown rather than silently skipped.
+- The checker must wait until the canonical capability declaration format is stable; it must not create another registry.
+
+**Next:** freeze/verify the canonical capability manifest contract, then implement the parser and fixture tests in small independent steps.
