@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 7.4  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — historical master-plan narrative through Batch 99; supporting source audits and design documents continue through research Batch 156 (Documents 154–159); not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2014,3 +2014,19 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - [152 — Curriculum Registry Database Test Architecture (Batch 149)](152-curriculum-registry-database-test-architecture-and-security-acceptance-batch149.md) — pgTAP/schema/RLS/function ACL/reviewer separation/replay/concurrency/rights/outbox/Storage test matrix; no tests written or run.
 
 - [153 — Shared RAG Runtime Durability & Ingestion Reachability Audit (Batch 150)](153-shared-rag-runtime-durability-and-ingestion-reachability-audit-batch150.md) — confirms the Render Free blueprint has ephemeral local storage, traces all 25 subject-engine retrieval paths, and distinguishes reachable retrieval code from durable production ingestion.
+
+
+---
+
+## 14. Supporting research documents after the historical Batch 99 narrative
+
+The detailed historical batch narrative above is preserved. Subsequent source audits and design research are maintained as separately versioned documents and indexed in [architecture/README.md](README.md). They do not retroactively change the historical Batch 1–99 record.
+
+- [154 — Learner-Facing Capability Execution, Voice Reliability & Release-Boundary Audit](154-learner-runtime-voice-audit-batch151.md)
+- [155 — Voice Polling Quota Isolation & Asynchronous Status Protocol](155-voice-polling-quota-and-async-status-contract-batch152.md)
+- [156 — Voice Job Durability, Queue Topology & Free-Tier Worker Feasibility](156-voice-job-durability-and-free-tier-worker-topology-batch153.md)
+- [157 — Voice Worker Resource Envelope, Audio Persistence & Concurrency Safety](157-voice-resource-envelope-and-audio-persistence-batch154.md)
+- [158 — Private Voice Audio Asset Lifecycle, Delivery & Cleanup Contract](158-private-voice-audio-asset-lifecycle-batch155.md)
+- [159 — Documentation Authority, Source-of-Truth & Drift Register](159-documentation-authority-and-drift-register-batch156.md)
+
+**Current research disposition:** Documents 154–159 are IN_RESEARCH / DRAFT. They are source-grounded proposals, not approved production architecture. Application code, migrations, live Supabase Storage policies, Render resources, merge and deployment remain unchanged. The next proposed research/maintenance batch is 157: reconcile high-risk implementation snapshots in docs/ against a pinned main commit before further runtime implementation.
