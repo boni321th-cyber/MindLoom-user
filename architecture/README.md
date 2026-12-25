@@ -1131,3 +1131,5 @@ A document may carry more than one status for different claims, but never collap
 - [148 — Curriculum Evidence Registry Threat Model](148-curriculum-evidence-registry-threat-model-and-source-acquisition-security-batch145.md) — SSRF, malicious PDF/OCR, indirect prompt injection, Unicode confusables, reviewer abuse, replay, rights misuse and provenance controls.
 
 - [149 — Curriculum Evidence Registry Runtime Integration Audit (Batch 146)](149-curriculum-evidence-registry-runtime-integration-audit-batch146.md) — compares the canonical registry design with current RAG, PDF/OCR, API and Supabase migration sources; defines a safe adapter and additive migration boundary.
+
+- [150 — Curriculum Evidence Registry Relational Model & Transition Design (Batch 147)](150-curriculum-evidence-registry-relational-model-and-transition-design-batch147.md) — normalized entities, source/blob identity, rights operations, reviewer grants, atomic transitions, RAG outbox and migration dependency graph.
