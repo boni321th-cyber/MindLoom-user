@@ -1752,3 +1752,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Nullable outputs:** kinematics average velocity at t=0, statistics sample variance for n=1, training monotony/strain at zero SD, and selected statistical boundary results.
 - **Output risks:** DNA full-length strings, crosstab dense matrix, 100K frequency/mode rows, D'Hondt 10K allocation trace, Python static-analysis findings and raw-input echoes.
 - **Next:** design exact CCM registry records for the two pilot capabilities, with output union/nullable semantics and adapter mapping; then create source-to-schema parity acceptance fixtures. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 127 — Two-Pilot Canonical Capability Manifest Records & Schema Adapter Design
+
+- **Status:** IN_RESEARCH / DRAFT; candidate CCM records only.
+- **Document:** [130 — Two-Pilot Canonical Capability Manifest Records & Schema Adapter Design](130-two-pilot-canonical-capability-manifest-records-and-schema-adapter-design-batch127.md).
+- **Pilot A:** physics:linear_kinematics — typed SI scalar inputs; t=0 nullable average velocity; output cross-field invariants; stdlib adapter; oracle/resource remain unverified/unmeasured.
+- **Pilot B:** ict:base_conversion — bounded digit string + base enums; current Python big-int output requires versioned decimal_text output v2 adapter for cross-language exactness.
+- **Exact output ceilings:** for 4,096 hex digits, decimal output is at most 4,933 digits and binary output at most 16,384 digits; these are mathematical output-length bounds, not resource budgets.
+- **CCM records:** identity, input/output schema refs, adapter digest, normalization/validation/oracle/dependency/resource profiles, route state and admission state specified for both.
+- **Current route limitation:** both are shadow-only because explicit subject selection still overwrites direct capability with domain_query.
+- **Next:** build source-to-schema acceptance fixture design for both pilots and define deterministic cross-language digest vectors. No CCM/schema/application code or tests were generated or run.
