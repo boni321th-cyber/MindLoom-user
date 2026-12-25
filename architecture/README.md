@@ -72,5 +72,49 @@ A document may carry more than one status for different claims, but never collap
 - **Key findings:** required-field validation is presence-only; Python AST node cap is post-parse; English accepts request-selected spaCy model loading; Chemistry adapters have native/iterative solver resource risks; Statistics group workloads need aggregate caps; DNA and list/array handlers can amplify output; Ohm's law has a conditional-field/descriptor mismatch.
 - **Application code/dependencies/database/tests:** unchanged; no tests or benchmarks run.
 - **Merge/deployment:** not performed.
-- **Open evidence:** all 31 shared-helper handlers; non-capability documents/OCR, rendering, accessibility and audio import/call-site map; target-image dependency probes; oracle implementation; resource benchmarks.
+- **Open evidence:** target-image dependency probes, independent oracle implementation/runs, measured resource benchmarks and formal review.
 - **Production status:** all 27 remain uncertified; no resource profiles measured.
+
+### Batch 8 — Shared-Helper Capability Contracts & Complexity Audit
+
+- **Status:** IN_RESEARCH / DRAFT.
+- **Document:** [11 — Shared-Helper Capability Contracts](11-shared-helper-capability-contracts.md).
+- **Completed scope:** all 31 shared helper functions, their canonical registrations, per-handler bounds and output complexity.
+- **Critical finding:** crosstab can allocate a dense 100-million-cell theoretical result from 10,000 records; Cronbach alpha permits two million matrix cells; D'Hondt can perform about one million comparisons.
+- **Open evidence:** independent oracles, target resource benchmarks and admission enforcement.
+
+### Batch 9 — Non-Capability Subsystem Path Audit
+
+- **Status:** IN_RESEARCH / DRAFT.
+- **Document:** [12 — Subsystem Import, Call-Site & Runtime Audit](12-subsystem-import-callsite-runtime-audit.md).
+- **Completed scope:** document/OCR, RAG, graph/diagram, HTML/SVG, accessibility, voice/audio and Render blueprint source paths.
+- **Critical finding:** GlobalCore health labels are not registry-derived; OCR is callback-only; voice timeout does not hard-kill its inner thread; no dedicated worker or persistent disk is declared in Render blueprint.
+- **Open evidence:** target deployment probes, complete repository-wide import proof and actual worker/provider integration.
+
+### Batch 10 — Oracle Tracker & Benchmark Protocol
+
+- **Status:** IN_RESEARCH / DRAFT.
+- **Document:** [13 — 58-Capability Oracle Tracker & Benchmark Protocol](13-oracle-tracker-and-benchmark-protocol.md).
+- **Completed scope:** one oracle strategy row per capability and reproducible benchmark profiles/data schema.
+- **Open evidence:** implement/run independent oracles and collect target-runtime measurements.
+
+### Batch 11 — Test Reference & Oracle Gap Audit
+
+- **Status:** IN_RESEARCH / DRAFT.
+- **Document:** [14 — Test Reference & Oracle Gap Audit](14-test-reference-and-oracle-gap-audit.md).
+- **Completed scope:** exact test function references and smoke/expected-value/metamorphic/mock classification.
+- **Critical finding:** the 55-case matrix is smoke coverage, not numerical correctness; Geography numeric oracles, Chemistry tests, parser stress and voice cancellation tests remain gaps.
+
+### Batch 12 — CI & Benchmark Checkpoint Audit
+
+- **Status:** IN_RESEARCH / DRAFT.
+- **Document:** [15 — CI, Test Environment & Benchmark Checkpoint Audit](15-ci-test-environment-and-benchmark-checkpoint-audit.md).
+- **Completed scope:** workflow triggers, environment parity, mocked browser coverage, live topic benchmark semantics and checkpoint reuse.
+- **Critical finding:** topic benchmark does not execute Subject Engine capabilities; checkpoint identity omits source/model/prompt/schema/evaluator versions.
+
+### Batch 13 — Evidence Dashboard & Release Gates
+
+- **Status:** IN_RESEARCH / DRAFT.
+- **Document:** [16 — Capability Evidence Dashboard & Release Gates](16-capability-evidence-dashboard-and-release-gates.md).
+- **Completed scope:** 19 evidence gates, immutable evidence records, freshness/invalidation and release state machine.
+- **Open evidence:** owner review and future implementation authorization.
