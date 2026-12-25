@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 63; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 64; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1063,4 +1063,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Degenerate handling:** T=0, zero velocity/acceleration, endpoint turn, point intervals and intervals containing origin explicitly specified.
 - **Exactness:** squared rational comparisons for stationary membership and integer-square-root rational enclosure for √2.
 - **Scope:** independent rectangular intervals only; correlated inputs remain out of scope.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 64 — Correlation Semantics & Conservative Interval Envelopes
+
+- **Status:** IN_RESEARCH / DRAFT; D01 and uncertainty-model policy remain OPEN.
+- **Document:** [67 — Correlation Semantics & Conservative Interval Envelopes](67-correlation-semantics-and-conservative-interval-envelopes.md).
+- **Core correction:** rectangular bounds do not require statistical independence to be safe outer enclosures. If the true joint feasible set is a subset of the marginal box, box bounds remain conservative but may not be tight.
+- **Statistical uncertainty:** GUM propagation requires covariance terms when inputs are correlated; covariance matrices need symmetry, PSD and unit validation.
+- **v1 candidate:** exact values and bounded intervals; explicit RECTANGULAR_OUTER_BOUND when correlation is unmodeled; covariance/joint-set support advanced-only.
+- **Correction addenda:** docs 64–66 now distinguish exact extrema over a box from conservative bounds over correlated subsets.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
