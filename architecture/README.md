@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; research documents 151–160 are IN_RESEARCH / DRAFT; latest authored document is 163 (Batch 160)**.
+- Current document stage: **Batch 1 contract DRAFT; research documents 151–161 are IN_RESEARCH / DRAFT; latest authored document is 164 (Batch 161)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1159,5 +1159,7 @@ A document may carry more than one status for different claims, but never collap
 - [162 — Curriculum Evidence, Source Rights & Learner-Release Integration Gap (Batch 159)](162-curriculum-evidence-source-rights-and-release-gap-batch159.md) — audits PDF/OCR, local ingestion, SQLite RAG, claim verifiers, reviewer identity, NCTB rights, Supabase migrations and the missing lesson-release gate.
 
 - [163 — Curriculum Registry Schema, Migration & Security Gap Matrix (Batch 160)](163-curriculum-registry-migration-and-security-gap-matrix-batch160.md) — compares registry entities, RLS/grants/default ACL, reviewer roles, SECURITY DEFINER boundaries, pgTAP tests and transactional RAG projection with the ten current migrations.
+
+- [164 — Complete Subject Capability Declaration, Test, Router & Validator Parity (Batch 161)](164-complete-58-capability-test-route-validator-parity-batch161.md) — enumerates all 58 subject-capability declarations (57 unique ID strings), maps 55 matrix calls and three separate tests, and identifies exact router/validator gaps and partial correctness evidence.
 
 - [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.
