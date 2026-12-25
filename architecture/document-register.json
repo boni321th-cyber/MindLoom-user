@@ -266,6 +266,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "After PR-0 approval, implement Fraction and digit-array test oracles, then verify Python 3.12 JSON serialization and JavaScript exact-string round trips."
+    },
+    {
+      "path": "architecture/168-learner-capability-route-and-disclosure-audit-batch165.md",
+      "role": "learner_facing_capability_route_validation_and_release_disclosure_audit",
+      "status": "in_research_draft_source_path_confirmed",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Resolve canonical capability and release envelope decisions before changing explicit-subject routing or learner UI disclosure."
     }
   ],
   "exclusions": [
