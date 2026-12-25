@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 53; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 54; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -929,3 +929,14 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Recommendation:** Fraction is the leading oracle candidate; scaled float may be a fast path; Decimal is a decimal-intent option with explicit context; FMA is optional and requires runtime compatibility.
 - **Open gates:** deployed Python version; Render latency/RSS/concurrency benchmark; raw JSON token preservation; scaled-product error proof; output conversion/underflow contract.
 - **Implementation:** none. Documentation-only research; no tests added/run, no dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 54 — Python Runtime & Render FMA Compatibility Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no production arithmetic strategy approved.
+- **Document:** [57 — Python Runtime & Render FMA Compatibility Audit](57-python-runtime-and-render-fma-compatibility-audit.md).
+- **Repository config:** .python-version declares 3.12; render.yaml sets PYTHON_VERSION=3.12.0 and plan=free.
+- **FMA compatibility:** Python math.fma was added in 3.13; it is not available in the declared 3.12 target. The Batch 53 FMA benchmark was run in Python 3.13.5 and is not a target-runtime benchmark.
+- **Render account inspection:** connected workspace inventory contained three unrelated web services and no MindLoom service; actual deployed Python patch version and CPU/RSS/concurrency metrics remain unverified. No unrelated service was opened or changed.
+- **Recommendation:** retain Python 3.12 baseline; evaluate frexp/ldexp, fsum, Fraction and Decimal; runtime upgrade is a separate approval and compatibility task.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, runtime config, Render service, database, merge or deployment changed.
