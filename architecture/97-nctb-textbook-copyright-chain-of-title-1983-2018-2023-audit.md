@@ -15,7 +15,7 @@ The rights chain is not as simple as “NCTB published the book, therefore NCTB 
 The statutes show a material historical change:
 
 1. **1983 Ordinance:** section 15(2) expressly said that copyright in all textbooks and other books published by the Board vested in the Board.
-2. **2018 NCTB Act:** repealed the 1983 Ordinance, but its section 16(2) expressly states that the copyright (ৗ্রন্থস্বত্ব) in all textbooks and other books published by the Board shall vest in the Board. The earlier reading of this word as প্রচ্ছদ (cover) was incorrect; the official Gazette page image and BDLaws text both show গ্রন্থস্বত্ব (copyright).
+2. **2018 NCTB Act:** repealed the 1983 Ordinance, but its section 16(2) expressly states that the copyright (গ্রন্থস্বত্ব) in all textbooks and other books published by the Board shall vest in the Board. The earlier reading of this word as প্রচ্ছদ (cover) was incorrect; the official Gazette page image and BDLaws text both show গ্রন্থস্বত্ব (copyright).
 3. **2018 transition:** section 22(2)(b) transfers the former Board's existing property, rights, intellectual property and interests to the re-established Board. This is important for rights already held under the old Ordinance.
 4. **2023 Copyright Act:** section 15 generally makes the author first owner, subject to exceptions including employer-owned works and government works. Government is first owner of a government work unless a different contract applies. “Government work” includes work issued under order, direction or control of government departments/agencies/institutions, local authorities or statutory government authorities.
 5. **NCTB status:** the 2018 NCTB Act calls the Board a statutory body, government appoints its chair/members, and the Board is guided by government directions. It may therefore fall within the government-work definition, but the exact statutory interpretation and ownership of each new textbook edition require legal confirmation.
@@ -235,7 +235,7 @@ Until the above is answered in writing:
 This batch:
 - confirms NCTB is a statutory body under the 2018 Act;
 - confirms government appointments and directions;
-- compares old 1983 section 15(2) copyright vesting with new 2018 section 16(2) cover wording;
+- confirms both 1983 section 15(2) and 2018 section 16(2) vest copyright in Board-published books; earlier cover-only reading withdrawn;
 - identifies the 2018 savings transfer of existing intellectual property;
 - maps 2023 Copyright Act government-work and first-owner provisions;
 - distinguishes pre-2018 rights from new post-2018 works;
