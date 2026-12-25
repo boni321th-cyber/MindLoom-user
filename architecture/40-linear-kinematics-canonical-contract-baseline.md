@@ -453,3 +453,21 @@ Conduct an adversarial acceptance review of this consolidated baseline:
 Then present the final owner approval brief. No code change until explicit authorization.
 
 **Conclusion:** the first slice now has one canonical proposed contract. The architecture is closer to implementation, but still not approved, and all numeric/domain/product decisions remain visibly open rather than hidden in code.
+
+
+
+## Proposed addendum — Batch 66: zero-state and numeric admission integration
+
+**Status:** proposal only; the canonical schema and release enum are not approved for change.
+
+- Preserve the existing release_state vocabulary. Zero/motion states are domain semantics, not release states.
+- Preserve the existing t=0 contract: displacement=0 and average_velocity=null. A zero-duration average is undefined, not zero.
+- Parse and validate the original exact decimal/rational token, exponent and sign before conversion to the handler float.
+- Explicit -0 is exact zero with source-sign metadata. A negative nonzero token that converts to -0.0 is underflow and must not be accepted as zero.
+- A nonzero input that converts to float zero, or an input that converts to infinity, is blocked for the current float-only v1 handler unless an exact-capable path is separately approved.
+- Subnormal acceptance requires D01 numeric bounds and a measured tolerance policy.
+- Path distance, average speed, piecewise trajectories and covariance propagation are not part of the current LinearKinematicsOutputV1 schema.
+- Add a versioned domain_semantics/numeric_conversion evidence extension only after schema review; do not add new release states.
+- Numeric token, exponent, Fraction bit-size, intermediate bit-size, output-size, CPU and memory budgets remain UNKNOWN until D01 and target-runtime evidence are approved.
+
+See document 69 for the full crosswalk. No implementation is authorized by this addendum.
