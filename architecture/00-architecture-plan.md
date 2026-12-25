@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 76; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 77; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1202,4 +1202,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Proposed solution:** keep each segment's exact rational term, convert it to outward-rounded integer ticks at a shared scale S, and accumulate lower/upper integer sums.
 - **Certified property:** for m terms, the aggregate interval width is at most m/S; learner display is certified only when both endpoints round identically.
 - **Evidence contract:** per-segment exact terms remain linked; aggregate is a certified interval, not an exact Fraction unless separately constructed.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 77 — Piecewise Target-Position Events, Root Ordering & Boundary Deduplication
+
+- **Status:** IN_RESEARCH / DRAFT; no event precision/resource budgets approved.
+- **Document:** [80 — Piecewise Target-Position Events, Root Ordering & Boundary Deduplication](80-piecewise-target-position-events-root-ordering-and-boundary-deduplication.md).
+- **Core result:** each non-stationary constant-a segment has at most two point roots; a stationary segment at the target is represented as a time interval.
+- **Algorithm:** solve locally, filter roots exactly within segment duration, translate to global time, deduplicate only proven shared-boundary equality, classify direction using exact signs.
+- **Safety:** overlapping coarse intervals do not prove root equality; refine or return NEEDS_REVIEW. No rounded-float root ordering.
+- **Semantic rule:** target-position events are distinct from path-distance target queries.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
