@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.1  
+**Plan version:** 7.2  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 114 — Complete 58-Capability Lesson-Route Reachability Matrix
+### Batch 115 — Canonical Capability Manifest & Generated Routing Contract
+
+- **Status:** IN_RESEARCH / DRAFT; design only.
+- **Document:** [118 — Canonical Capability Manifest & Generated Routing Contract](118-canonical-capability-manifest-and-generated-routing-contract-batch115.md).
+- **Recommendation:** one versioned CCM should define capability identity, subject, route policy, typed input/output schemas, adapter binding, validation/oracle profiles, dependency requirements, execution/resource class and admission state.
+- **Generated consumers:** QuestionRouter, TaskPlanner, EngineOutputValidator, dependency audit and test coverage must use the same manifest digest.
+- **Explicit subject:** constrain subject but preserve a valid selected capability; fall back to domain_query only when no valid capability exists.
+- **Migration:** report-only → metadata-only → generated contracts → explicit-subject fix → staged capability cohorts → remove legacy lists.
+- **Implementation:** none. No code/tests/dependencies/database/merge/deployment changed.
+
+## Batch 114 — Complete 58-Capability Lesson-Route Reachability Matrix
 
 - **Status:** IN_RESEARCH / DRAFT; static source crosswalk.
 - **Document:** [117 — Complete 58-Capability Lesson-Route Reachability Matrix](117-complete-58-capability-reachability-matrix-batch114.md).
