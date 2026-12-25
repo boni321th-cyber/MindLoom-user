@@ -395,7 +395,7 @@ Do not write brittle tests that merely search arbitrary prose or force a hardcod
 - No docs file in main was changed.
 - No source code, tests, dependencies, SQL or production configuration was changed.
 - No claim that all 25 engines are production-ready.
-- No claim that 55 test calls or 58 declaration pairs are 55/58 declaration pairs independently verified capabilities.
+- No claim that 55 test calls and 58 declaration pairs imply 55/58 independently oracle-verified capabilities.
 - No claim that the live lesson benchmark has passed; its latest artifact was not run/reviewed in this batch.
 - No claim that RAG is durable on Render Free.
 - No claim that BKT/FSRS is a production learner model.
