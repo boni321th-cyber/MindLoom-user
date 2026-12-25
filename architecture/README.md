@@ -959,3 +959,14 @@ A document may carry more than one status for different claims, but never collap
 - **Review queue:** exact Bangla/English PDF pages for speed/velocity, acceleration, equations of motion and falling-body examples are listed.
 - **Metadata caution:** manifest version 0.3.0 and per-book JSON version 0.1.0 differ; pin repository commit and book-file SHA-256.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 91 — NCTB Curriculum Human-Review Pipeline Integrity & Verification-State Audit
+
+- **Status:** IN_RESEARCH / DRAFT; static source audit complete; no external scripts/tests executed.
+- **Document:** [94 — NCTB Curriculum Human-Review Pipeline Integrity & Verification-State Audit](94-nctb-human-review-pipeline-integrity-and-verification-state-audit.md).
+- **Critical finding:** review.py does not emit item-level CSV rows for worked examples or exercise records; it aggregates their page pointers/counts into chapter rows.
+- **Critical finding:** apply_review.py does not enforce the documented verdict allowlist; unexpected values can take the verification path.
+- **Critical finding:** fix with unsupported/empty correction can still set verified=true and clear flags.
+- **Additional gaps:** unmatched IDs silently no-op; reviewer identity is an unauthenticated string; review packets lack source/page-image hashes; schema permits verified=true with null reviewer/time; no review-script tests were found in the inspected test tree.
+- **MindLoom policy:** do not treat the external verified boolean as a complete curriculum evidence certificate.
+- **Implementation:** documentation only. No external repo or MindLoom code/tests/dependencies/database changed; no merge or deployment.
