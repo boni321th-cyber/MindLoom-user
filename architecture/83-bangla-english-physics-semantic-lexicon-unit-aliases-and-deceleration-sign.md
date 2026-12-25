@@ -381,3 +381,28 @@ It does **not** approve the alias inventory, change D05, implement the parser or
 ---
 
 **Final status:** IN_RESEARCH / DRAFT. D20 proposed and OPEN. No code, tests, dependencies, database, merge or deployment changed.
+
+
+---
+
+## Source-tier and CLDR alias clarification — Batch 142
+
+The semantic evidence in this document comes from three different source classes and must not be collapsed:
+
+1. Bangladesh Open University HSC Physics Unit 2 — official educational source, HSC-level; supports the speed/velocity/distance/displacement/acceleration/deceleration distinctions and terms such as আদিবেগ, প্রাথমিক বেগ, শেষবেগ and মন্দন in that source.
+2. Bangladesh Teachers Portal — government-hosted teacher-authored explanation of দ্রুতি versus বেগ; supporting educational evidence, not an NCTB textbook definition.
+3. CLDR 49 Bangla unit display data — locale display-name data, not a Physics textbook glossary or a safe parser alias allowlist.
+
+None of these sources alone verifies the exact wording/definition in the 2026 NCTB SSC Physics textbook. The NCTB metadata repository has 0 human-verified Physics topics, so all NCTB page/title pointers remain provisional.
+
+### CLDR short/narrow aliases are display candidates only
+
+The CLDR chart includes display forms such as `mph`, `kph`, `sec`, `মি/সেক`, `সেঃ` and `মিঃ`. These are not automatically canonical SI symbols or safe parser aliases. Under D04:
+- canonical symbols remain case-sensitive and standards-based;
+- CLDR narrow forms may be stored as `DISPLAY_ONLY_CANDIDATE`;
+- they stay disabled for verified calculation until alias class, ambiguity and exact unit expansion are reviewed;
+- `mph` must not be confused with a generic “mile” or survey mile;
+- `sec` is not the canonical SI symbol `s`;
+- `kph` is not silently normalized without an approved explicit alias mapping.
+
+The candidate semantic distinctions remain useful, but the source authority must be stored per term. D20 remains OPEN; no NCTB term is promoted to verified.
