@@ -1392,3 +1392,13 @@ These appendices extend the numbered batch history without creating new numbered
 - **Post-2018 ownership:** government-work/first-owner rules may apply; exact owner and contracts need legal confirmation.
 - **Product gate:** obtain documented chain-of-title and operation-specific permission before ingesting or exposing full NCTB content.
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 95 — NCTB Rights-Evidence Acquisition, Registry Verification & Permission Workflow
+
+- **Status:** IN_RESEARCH / DRAFT; public procedures identified; no request sent and no rights evidence obtained.
+- **Document:** [98 — NCTB Rights-Evidence Acquisition, Registry Verification & Permission Workflow](98-nctb-rights-evidence-acquisition-registry-verification-and-permission-workflow.md).
+- **Official routes:** NCTB Member (Textbook) and Copyright Office Registrar/register-information service.
+- **Registry caution:** registration is not mandatory; a register extract is evidence, not a licence.
+- **Request scope:** chain-of-title, contributor/assignment evidence, signatory authority and operation-specific permission for every digital/AI use.
+- **Status:** no request sent, response received or licence obtained; full-text NCTB operations remain blocked.
+- **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
