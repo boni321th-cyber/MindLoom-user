@@ -555,3 +555,4 @@ A document may carry more than one status for different claims, but never collap
 - **Runtime:** no Python 3.12 interpreter was available; no 3.12 benchmark. FMA remains excluded from the declared 3.12 baseline.
 - **Implementation:** none. No tests, dependencies, runtime config, Render service, database, merge or deployment changed.
 - [58-Capability Benchmark Protocol](appendix-58-capability-benchmark-protocol.md) — reproducible CPU/RSS/latency/output/concurrency/cancellation measurement design; no benchmarks run yet.
+- [P0 Resource Amplification Threat Review](appendix-p0-resource-amplification-threat-review.md) — source-level worst-case complexity and output-amplification risks; no benchmarks run.
