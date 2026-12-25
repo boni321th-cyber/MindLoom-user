@@ -177,8 +177,9 @@ Owner approval required. No choice is recorded.
 
 Evidence:
 - current `physics_engine.py` accepts `initial_velocity_m_s`, `acceleration_m_s2`, `time_s` and derives v/s;
-- NCTB Boi equations page: https://nctbboi.talukdaracademy.com.bd/book/class-9/physics/en/section-2/motion/lesson/equations-of-motion (secondary transcription; official PDF page-image verification pending);
-- doc 73 enumerates the ten triples and their singular/quadratic branches.
+- NCTB Boi equations page contains a third-party interactive solver widget, not proven printed textbook text: https://nctbboi.talukdaracademy.com.bd/book/class-9/physics/en/section-2/motion/lesson/equations-of-motion;
+- the NCTB Boi sample page says its displayed answers are the site's own;
+- doc 73 enumerates the ten triples and their singular/quadratic branches; doc 74 records source provenance and official PDF verification limits.
 
 **Dependency:** D01 physical magnitude bounds cannot be finalized until D15 is resolved. Under option A, D01 direct-input bounds apply to u/a/t; v/s are derived-output bounds. Under B/C, all five quantities and algebraic-root/intermediate budgets must be covered.
 
@@ -315,9 +316,9 @@ D01, D03 and D09 remain OPEN. See document 69 for the canonical contract crosswa
 ## Addendum — Batch 70 equation coverage and D01 dependency
 
 - **D01:** physical numeric endpoints are downstream of D15; do not finalize bounds before the accepted input triples are fixed.
-- **D15:** first-slice solver coverage is an owner decision. Current source supports only (u,a,t)→(v,s); the NCTB Boi 2027 transcription expresses an any-three expectation, but that source is secondary and needs official PDF verification.
+- **D15:** first-slice solver coverage is an owner/product decision. Current source supports only (u,a,t)→(v,s); NCTB Boi's any-three solver is a website-added interactive feature, not an established textbook requirement.
 - **Engineering invariant:** quadratic input combinations may produce zero, one or two admissible roots; the system must not silently select a branch.
 - **Oracle invariant:** a Fraction-only rational oracle does not exactly represent irrational quadratic roots; algebraic or certified-interval evidence is required before claiming full any-three verification.
 - **Scope invariant:** piecewise acceleration must not be collapsed into one constant-acceleration interval.
 
-See doc 73 for the full equation coverage audit. D01 and D15 remain OPEN.
+See docs 73–74 for the equation coverage audit and source-provenance correction. D01 and D15 remain OPEN.
