@@ -542,3 +542,17 @@ The next task is to design the minimal, non-brittle document register and drift 
 - The three direct capabilities outside the primary matrix have separate tests, but those tests are limited and do not establish independent oracle coverage.
 
 **Next:** prioritize independent oracles and resource bounds for high-risk numerical/scientific capabilities; do not bulk-add all 58 declarations to router or validator.
+
+
+### Batch 165 — independent oracle and resource profile matrix
+
+**Status: RESEARCH MATRIX COMPLETED; BENCHMARKING NOT RUN**
+
+- Document 165 defines independent-oracle, external-reference and human-review evidence for all 58 subject-capability declaration pairs (57 unique ID strings).
+- It separates a handler's own dependency from an independent oracle; e.g. a handler using Cantera cannot use the same Cantera result as its only oracle.
+- It defines algorithmic complexity classes and the input caps that must be enforced for O(n²), O(2^n), symbolic, iterative and native-library workloads.
+- It records candidate independent references for Chemistry, Geography, Statistics, Astronomy, WCAG contrast, law, psychometrics and other domains.
+- It identifies major breadth gaps: no linear algebra/ODE/symbolic calculus capability, no SQL static analysis, and narrow subject-specific coverage despite 25 engine registrations.
+- No oracle library was installed, no benchmark was executed and no capability was promoted to verified.
+
+**Next:** build a small independent oracle corpus for the highest-risk pilot capabilities and measure resource profiles on a constrained environment. Keep the canonical manifest and PR-0 approval gate intact.
