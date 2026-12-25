@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–76 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–77 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -806,4 +806,14 @@ A document may carry more than one status for different claims, but never collap
 - **Proposed method:** preserve each segment's exact rational distance; enclose each at a shared integer scale S using exact floor/ceiling division; accumulate integer lower/upper ticks.
 - **Certified bound:** for m terms, aggregate width is at most m/S; display is accepted only when both interval endpoints round identically.
 - **Architecture:** retain per-segment exact evidence and a certified aggregate interval; do not claim an exact rational total unless it is actually constructed and verified.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 77 — Piecewise Target-Position Events, Root Ordering & Boundary Deduplication
+
+- **Status:** IN_RESEARCH / DRAFT; event precision/resource budgets remain open.
+- **Document:** [80 — Piecewise Target-Position Events, Root Ordering & Boundary Deduplication](80-piecewise-target-position-events-root-ordering-and-boundary-deduplication.md).
+- **Core result:** each constant-acceleration segment has at most two point roots; a stationary segment at the target is an interval event, not infinitely many point records.
+- **Algorithm:** solve in local segment time; filter exactly against segment bounds; translate to global time; deduplicate only exact shared-boundary events; classify direction from exact signs.
+- **Safety:** overlapping coarse root intervals do not prove equality; refine or return NEEDS_REVIEW. Do not use rounded floats for event ordering or boundary matching.
+- **Semantic rule:** target position/displacement queries are distinct from total path-distance queries.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
