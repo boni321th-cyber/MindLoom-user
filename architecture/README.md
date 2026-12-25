@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–52 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–53 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -76,7 +76,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 54. [53 — Kinematics Capability/Model Boundary & Source-Tagged Corpus Mapping](53-kinematics-capability-model-boundary-and-corpus-mapping.md) — defines the current 1D constant-acceleration boundary and separates free fall, piecewise, projectile, circular, variable-acceleration and graph models.
 55. [54 — Kinematics Interval, Reversal, Piecewise & Average-Speed Semantics](54-kinematics-interval-reversal-piecewise-and-average-speed-semantics.md) — formalizes zero-time, sign reversal, path distance, average speed and piecewise continuity.
 56. [55 — Linear Kinematics Operation-Specific Error Bounds & Source Audit](55-linear-kinematics-operation-specific-error-bounds-and-source-audit.md) — derives gamma-based error bounds from current source order and documents a confirmed subnormal intermediate-underflow failure mode.
-57. Future documents will be added one at a time; no batch is marked approved without review.
+57. [56 — Scaled Arithmetic, Fraction, Decimal & FMA Strategy Research](56-scaled-arithmetic-fraction-decimal-and-fma-strategy-research.md) — compares scaled float, FMA, Decimal and exact Fraction, including a local non-production microbenchmark.
+58. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -516,3 +517,14 @@ A document may carry more than one status for different claims, but never collap
 - **Confirmed numerical counterexample:** with u=0, a=5e-324 and t=1e200, current expression order rounds 0.5*a to zero and returns zero displacement, while exact arithmetic on the same binary64 inputs gives approximately 2.4703282292062326e76. The average-velocity output also contradicts (u+v)/2.
 - **Important qualification:** adversarial values are not curriculum inputs; they demonstrate the need for explicit input bounds and intermediate-underflow handling.
 - **Implementation:** none. No tests were added/run, and no application code, dependencies, database, merge or deployment changed.
+
+
+### Batch 53 — Scaled Arithmetic, Fraction, Decimal & FMA Strategy Research
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no production arithmetic strategy approved.
+- **Document:** [56 — Scaled Arithmetic, Fraction, Decimal & FMA Strategy Research](56-scaled-arithmetic-fraction-decimal-and-fma-strategy-research.md).
+- **Completed scope:** official Python Fraction/Decimal/math docs; frexp/ldexp scaled-product design; FMA limitations; exact binary-vs-decimal semantics; local single-process microbenchmark.
+- **Exploratory microbenchmark:** ordinary float ≈0.156 µs/call; scaled float ≈2.30 µs; FMA+scaled ≈1.98 µs; Fraction from binary64 ≈8.85 µs; Decimal(50) ≈3.0 µs; Fraction from decimal strings ≈10.24 µs. Python 3.13.5 notebook only; not Render/production/load-test evidence.
+- **Recommendation:** Fraction is the leading independent oracle candidate; scaled float may be a fast path; Decimal preserves decimal semantics but needs explicit context; FMA is optional and runtime-gated.
+- **Open gates:** exact deployed Python version, Render p50/p95/p99 CPU/RSS/concurrency benchmark, raw JSON numeric-token preservation, scaled-product error proof and final float conversion policy.
+- **Implementation:** none. No tests added/run, no dependencies, application code, database, merge or deployment changed.
