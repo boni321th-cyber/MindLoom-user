@@ -48,12 +48,12 @@ Registration is lazy. It does not mean all 25 engines are instantiated at startu
 |---|---|---|
 | Registered subject engines | 25 factories in src/engines/global_core.py | Complete capability coverage |
 | Deterministic execution matrix | 55 direct calls recorded across 25 engines in docs/SUBJECT_ENGINE_EXECUTION_MATRIX.md | 55 independently verified capabilities or 25 expert systems |
-| Capability ID inventory | 58 capability IDs in the source-derived manifest audit documented in architecture/128 | 58 end-to-end reachable or verified capabilities |
+| Capability ID inventory | 58 subject-capability declaration pairs (57 unique ID strings) in the source-derived manifest audit documented in architecture/128 | 58 end-to-end reachable or verified capabilities |
 | Shared capabilities | domain_query and knowledge_search inherited from SourceGroundedSubjectEngine; additional shared helpers exist | Independent domain expertise |
 | Independent oracle verification | Partial, capability-specific evidence only | Universal correctness |
 | Learner outcome evidence | No learning gain is established by engine smoke tests or lesson-generation benchmarks | Mastery, retention or transfer |
 
-The 55 execution calls and 58 declared capability IDs are different measures. Their parity must be regenerated from the same current manifest and test inventory before reporting a definitive coverage percentage.
+The 55 execution pairs and 58 subject-capability declaration pairs (57 unique ID strings) are different measures. Their parity must be regenerated from the same current manifest and test inventory before reporting a definitive coverage percentage.
 
 A deterministic call proves only that the handler returned a result for its test fixture. It does not prove legal validity, clinical interpretation, engineering design approval, historical truth, causal inference, or teaching quality.
 
@@ -115,7 +115,7 @@ A capability is not production-ready merely because it is registered, declared, 
 ## 7. Required next work
 
 1. Generate a single current capability inventory from all 25 engine capability_manifest() outputs.
-2. Reconcile the 58 declared IDs with the 55 execution calls and identify any uncovered or duplicated capability.
+2. Reconcile the 58 declaration pairs with the 55 primary matrix pairs and identify any uncovered or duplicated capability.
 3. Derive router and validator coverage from the same manifest rather than maintaining separate hand-written allowlists.
 4. Add end-to-end tests for the actual learner-facing API route and release-state payload.
 5. Verify independent oracles and resource limits per capability.
