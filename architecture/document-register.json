@@ -196,6 +196,16 @@
       "role": "documentation_drift_check_design",
       "status": "in_research_draft",
       "next_action": "Implement only after canonical capability declaration format is stable; add offline AST parser tests before CI integration."
+    },
+    {
+      "path": "architecture/161-canonical-capability-manifest-source-reality-batch158.md",
+      "role": "canonical_capability_contract_source_audit",
+      "status": "in_research_draft_pr0_blocked",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Complete manifest source/handler/test parity, then obtain explicit PR-0 owner and subject-matter decisions before implementing typed pilot models."
     }
   ],
   "exclusions": [
