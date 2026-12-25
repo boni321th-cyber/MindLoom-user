@@ -252,7 +252,7 @@ The Batch 157 drift checker must derive:
 - validator allowlist;
 - test case pairs.
 
-It must not assume the 58 domain-specific IDs equal a per-subject capability_catalog().capability_count. It must not count repeated inherited capabilities as unique domain-specific capabilities.
+It must not assume the 58 domain-specific declaration pairs (57 unique ID strings) equal a per-subject capability_catalog().capability_count. It must not count repeated inherited capabilities as unique domain-specific capabilities.
 
 The checker should report:
 - direct declaration vs helper declaration;
