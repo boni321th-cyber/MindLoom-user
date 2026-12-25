@@ -35,7 +35,7 @@ No application/runtime change is authorized by this register.
 
 | ID | Severity | Documents/source | Conflict or ambiguity | Resolution | State |
 |---|---|---|---|---|---|
-| C01 | Medium | 00 master plan header vs its change log | Header said Plan version 1.0 and PLANNED while change log and active package had reached version 2.1 / Batches 2–13 | Header aligned to Plan version 2.1 and IN_RESEARCH / DRAFT; baseline commit retained as historical starting point | RESOLVED |
+| C01 | Medium | 00 master plan header vs its change log | At Batch 14 the header lagged the change log and active package | Resolved at Batch 14 to version 2.1; later research advanced the plan to version 5.5 in Batch 98. The original resolution is historical, not the current version number | RESOLVED HISTORICALLY; CURRENT HEADER UPDATED |
 | C02 | Medium | 06 Subject Engine Integration vs 07/08/09 optional-library inventory | Doc 06 said “16 optional groups”; current library inventory and later audits consistently define 20 | Corrected doc 06 to 20 optional groups; no dependency installation implied | RESOLVED |
 | C03 | Medium | 00 master plan structure | Batch 7 had been appended after the first change-log table and a duplicate version table was created | Normalized the master plan: Batch 7–13 are in the current batch record; one change-log heading/table remains | RESOLVED |
 | C04 | Medium | README Batch 7 summary | Open-evidence line still said the 31 helper audit and subsystem call-site audit were pending after Batches 8 and 9 had completed | Updated Batch 7 open evidence and added Batch 8–13 summaries | RESOLVED |
@@ -54,6 +54,16 @@ No application/runtime change is authorized by this register.
 | C17 | High | /api/lesson route, QuestionRouter, TaskPlanner and EngineOutputValidator; documented in 19/20 | 58 domain capabilities are declared, but only 16 direct IDs are both routeable and allowlisted; six routeable direct IDs are blocked, five direct IDs and all 31 shared helpers are not routeable; 22 knowledge_search contracts are not allowlisted | Generate one versioned route/input/output contract from the canonical catalogue; integrate full Runtime Admission and test the actual API path before claiming learner-facing capability coverage | OPEN PRODUCTION INTEGRATION GAP |
 | C18 | High | AIEngine.generate_lesson, format_engine_context, api/index.py and app/page.tsx; documented in 21 | needs_review warning reaches the prompt but is not enforced in final lesson text or separately rendered; ready_with_checks does not trigger the explicit needs_review disclosure instruction despite independent_truth_verification=false; engine_execution is not persisted with lesson_content; ClaimEvidenceAuditor is not called; _model remains in the lesson despite API comment | Add server-computed release metadata, post-generation disclosure validation, learner-visible status and privacy-minimized evidence persistence; do not treat lexical overlap as truth | OPEN FINAL-RELEASE GAP |
 | C19 | Medium | QuestionRouter prompt and EngineRegistry; documented in 29 | Router prompt describes diagram/OCR/document as callable global tools, but EngineRegistry exposes only safe_arithmetic, symbolic_math and graph_engine; OCR/document modules are not registered callable tools | Prompt only for actually registered/admitted tools; describe OCR/document as unavailable until their adapters, schemas, dependencies and worker boundary exist | OPEN PROMPT/REGISTRY CONSISTENCY GAP |
+| C20 | High | 01 X1/X4; 03; 05; 16 G01–G19; docs 95–100 | Source licensing is mentioned, but no explicit dashboard gate verifies operation-specific legal permission; user authorization and factual provenance are not copyright permission | Add proposed G20 source_rights_and_operation_permission under existing X1/X4; keep separate from G14 and G15 | RESOLVED IN DOCUMENTATION DRAFT; OWNER/COUNSEL APPROVAL PENDING |
+| C21 | Medium | 00 header; README; batch history 89–97 | Current status still said “through Batch 88” after Batches 89–97 were indexed | Update plan version/status and README to Batch 97; retain IN_RESEARCH / DRAFT | RESOLVED IN BATCH 98 |
+| C22 | High | 00 section 7 vs actual batch history and files 09–16 | Architecture phases were labelled “Batches 0–12” while actual research batches use the same numbers; planned filenames collide with existing capability documents | Rename to architecture workstream roadmap, use Phase/Workstream, correct current paths and mark future documents as not yet authored | RESOLVED IN BATCH 98 |
+| C23 | Medium | 16 section 12 vs 17 and 00 Batch 14 | Doc 16 still requested the contradiction audit that doc 17 already completed as Batch 14 | Mark doc16 pointer as historical/superseded and link the Batch 98 follow-up | RESOLVED IN BATCH 98 |
+| C24 | Medium | 17 C01 vs current 00 plan version | C01 records the Batch 14 version 2.1 correction but current plan has advanced to 5.5 | Clarify C01 is a historical resolution; update current master header to 5.5 | RESOLVED IN BATCH 98 |
+| C25 | High | docs 95–100; NCTB 2026 Physics rights statement; Copyright Act 2023 | NCTB files are free to download but marked all rights reserved; actual 2026 rightsholder/author/illustrator chain and section 70/Rules mapping remain unresolved | Keep full OCR, page-image persistence, embeddings/RAG, translation/adaptation, public display and model training blocked absent operation-specific permission/legal approval; add D14 | OPEN EXTERNAL EVIDENCE / OWNER DECISION |
+| C26 | Medium | 03 policy authorization; 05 claim verification; 16 G14/G15/G20 | User/tenant authorization, factual correctness/provenance and legal source-use permission could be conflated | Define G14 authorization, G15 factual provenance/claim semantics and G20 legal permission as separate gates | RESOLVED IN DOCUMENTATION DRAFT |
+| C27 | Medium | docs 95–100 vs 01/03/05/16 | Rights research was not integrated into canonical source-ingestion and lesson-release contracts | Extend X1/X4 and docs 03/05/16; keep one rights ledger and no duplicate knowledge registry | RESOLVED IN DOCUMENTATION DRAFT |
+| C28 | Low | 02 lifecycle vs 04/07 runtime admission | Doc 02 has 13 end-to-end lifecycle stages while doc 04/07 describes a 15-step Runtime Admission protocol | Keep both; they describe different scopes. Label request/lesson lifecycle separately from per-capability admission | RESOLVED AS SCOPE CLARIFICATION |
+| C29 | Medium | 00 initial baseline vs current main/docs branch heads | Initial source baseline is historical; main has advanced and its full source delta has not been re-audited | Preserve baseline SHA as historical; record current heads and refresh source call graphs/migrations/config before implementation | OPEN SOURCE-DELTA REVIEW |
 
 ---
 
@@ -132,7 +142,7 @@ The next architecture review should resolve, in order:
 5. process-isolation policy for AST, SymPy, RDKit, Cantera and other parser/native workloads;
 6. exact schema/evidence versioning and the point at which runtime admission becomes mandatory;
 7. actual API reachability for all 58 capabilities and the route/validator contract intersection;
-7. owner approval for implementation order and repository branch strategy.
+8. owner approval for implementation order and repository branch strategy.
 
 Do not choose Redis, Celery, paid workers, additional microservices or new infrastructure before measuring the minimum required isolation and persistence needs.
 
@@ -154,6 +164,11 @@ These are documentation-structure checks, not application tests.
 
 ## 8. Next batch
 
-**Next:** architecture owner review and decision register. Present only the unresolved high-impact decisions (C06, C09–C12, C14, C16–C19) with evidence, options, trade-offs and the minimum safe recommendation. After decisions are approved, freeze the architecture baseline and produce an implementation-ready sequence. Do not begin application-code changes or deployment until explicitly authorized.
+**Historical next step:** the owner decision brief was created as doc 18 with D01–D13. Batch 98 extends it with D14 for source-content rights. The current next action is owner review of D01–D14, external rights evidence acquisition where authorized, and a refreshed source-delta audit before any implementation. Do not begin application-code changes or deployment until explicitly authorized.
 
 **Current conclusion:** the architecture documents now agree on core component ownership, subject/capability counts and evidence status. The remaining issues are source/runtime/deployment gaps or explicit owner decisions—not hidden document contradictions. All documents remain IN_RESEARCH / DRAFT; no implementation or production approval is implied.
+
+
+### Supplemental update — Batch 98
+
+This document's original C01–C19 register and final consistency checks are a historical Batch 14 snapshot. Batch 98 extends the register through C29 and audits the later documents 18–100. The original Batch 14 findings remain useful historical evidence; current branch consistency is governed by doc 101 and the updated README/master plan.
