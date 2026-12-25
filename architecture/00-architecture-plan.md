@@ -2040,5 +2040,6 @@ The detailed historical batch narrative above is preserved. Subsequent source au
 - [169 — Word-Level Voice Alignment, Bangla Grapheme Safety & Board Synchronization Audit](169-word-level-voice-alignment-and-bangla-board-sync-audit-batch166.md)
 - [170 — Cross-Discipline Helper Formula, Input-Bound & Adversarial Audit](170-cross-discipline-helper-formula-and-resource-audit-batch167.md)
 - [171 — Helper P0 Remediation Contract: Crosstab, Shannon & Vote Allocation](171-helper-p0-remediation-contract-batch168.md)
+- [172 — Direct Subject Capability Formula, Scope & Resource Audit](172-direct-subject-capability-formula-and-resource-audit-batch169.md)
 
 **Current research disposition:** Documents 154–159 are IN_RESEARCH / DRAFT. They are source-grounded proposals, not approved production architecture. Application code, migrations, live Supabase Storage policies, Render resources, merge and deployment remain unchanged. The next proposed research/maintenance batch is 157: reconcile high-risk implementation snapshots in docs/ against a pinned main commit before further runtime implementation.
