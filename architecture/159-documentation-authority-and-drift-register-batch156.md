@@ -527,3 +527,18 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No production SQL or remote database test was run.
 
 **Next:** obtain read-only access to the actual Supabase project and reconcile its schema, grants, RLS, default ACL, function ACL/search_path and Storage policies with these ten migrations. Do not write registry DDL until that reconciliation and owner approval are complete.
+
+
+### Batch 164 — exact 58-declaration parity audit
+
+**Status: SOURCE/TEST/ROUTER/VALIDATOR AUDIT COMPLETED; CORRECTNESS EVIDENCE PARTIAL**
+
+- Document 164 enumerates 27 direct declarations and 31 helper declarations: 58 subject-capability pairs, 57 unique ID strings because text_profile is shared by English and Bangla.
+- The primary execution matrix contains 55 pairs: 24 direct and all 31 helpers. The three remaining direct declarations have separate narrow tests.
+- QuestionRouter contains 22 direct subject-capability pairs (21 unique strings); five direct pairs are absent and all 31 helper pairs are absent.
+- EngineOutputValidator has 18 unique direct IDs; eight unique direct names are missing and all 31 helper declarations are absent.
+- The 55-case matrix checks successful execution/result shape, not expected output correctness for every case.
+- Eight helper capabilities have 200 regression fixtures; eight metamorphic tests cover a related set. The combined set is nine helper IDs. This is partial correctness evidence, not a complete independent-oracle matrix.
+- The three direct capabilities outside the primary matrix have separate tests, but those tests are limited and do not establish independent oracle coverage.
+
+**Next:** prioritize independent oracles and resource bounds for high-risk numerical/scientific capabilities; do not bulk-add all 58 declarations to router or validator.
