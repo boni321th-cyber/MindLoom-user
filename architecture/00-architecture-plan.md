@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 82; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 83; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1266,4 +1266,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **CapabilityContract:** typed inputs/outputs, accepted input combinations, model assumptions, unit/parser/lexicon versions, frame/axis policy, numeric/resource budgets and independent verification policy.
 - **Architecture:** one broad Physics Subject Engine; scientific functions remain internal capabilities, not topic-specific engines.
 - **D21:** strict semantic quantity typing; explicit server-owned conversions only.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 83 — Independent Oracle Portfolio, Common-Mode Failure & Release Verification
+
+- **Status:** IN_RESEARCH / DRAFT; D22 proposed and OPEN.
+- **Document:** [86 — Independent Oracle Portfolio, Common-Mode Failure & Release Verification](86-independent-oracle-portfolio-common-mode-failure-and-release-verification.md).
+- **Source finding:** current Physics handler and OutputValidator share the same float payload and formulas; validator reports independent_truth_verification=false.
+- **Verification portfolio:** source binding, unit conversion, semantic schema, model assumptions, arithmetic oracle, output consistency, lesson claim linkage, resource validity and freshness.
+- **Forward-kernel oracle:** exact rational primary result; separate trapezoidal and velocity-displacement invariants; exact integer residual checks; optional offline SymPy/Decimal reference.
+- **Release rule:** same-formula recomputation is INTERNAL_CROSS_CHECK only; ORACLE_VERIFIED_WITHIN_SCOPE requires every mandatory verification dimension and version to pass.
+- **D22:** independent oracle threshold. Recommendation B.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
