@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–17 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–18 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -41,7 +41,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 19. [18 — Architecture Owner Decision Brief](18-owner-decision-brief.md) — compares safe options for health registry, optional ingestion/OCR, voice isolation, durable storage, parser boundaries, legacy rendering, CI parity and deployment topology.
 20. [19 — API Lesson Execution & Capability Reachability](19-api-lesson-execution-and-capability-reachability.md) — traces the actual learner-facing API path and reconciles the 58 declared capabilities against router and output-validator contracts.
 21. [20 — Route & Output-Validation Contract Matrix](20-route-and-output-validation-matrix.md) — maps all 58 capabilities to input keys, QuestionRouter routeability, validator allowlist, validation strength and test references.
-22. Future documents will be added one at a time; no batch is marked approved without review.
+22. [21 — Final Lesson Claim & Release Path Audit](21-lesson-claim-and-release-path-audit.md) — follows needs_review, source support and engine evidence through prompt generation, API response, frontend display and persisted lesson.
+23. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -158,3 +159,12 @@ A document may carry more than one status for different claims, but never collap
 - **Completed scope:** all 58 domain capabilities and 50 inherited retrieval declarations reconciled across QuestionRouter and EngineOutputValidator.
 - **Key finding:** 16 direct capability IDs are both routeable and allowlisted; six are routeable but blocked; five are not routeable; all 31 shared helpers are not routeable. Of 50 retrieval declarations, 25 domain_query are accepted, 22 knowledge_search are routeable but validator-blocked, and three knowledge_search declarations are not routeable.
 - **Implementation:** no route, schema, validator or API code changed.
+
+### Batch 18 — Final Lesson Claim, Verification & Learner-Visible Release Audit
+
+- **Status:** IN_RESEARCH / DRAFT; owner review pending.
+- **Document:** [21 — Final Lesson Claim & Release Path Audit](21-lesson-claim-and-release-path-audit.md).
+- **Completed scope:** traced EngineOutputValidator → format_engine_context → AIEngine prompt/normalization → API response/persistence → Next.js rendering → ClaimEvidenceAuditor.
+- **Critical finding:** needs_review warnings reach the prompt but are not enforced after generation or separately rendered; engine_execution evidence is not persisted with lesson_content; ClaimEvidenceAuditor is not integrated into /api/lesson; _model remains in lesson metadata despite the API comment.
+- **Recommended direction:** server-computed release status, post-generation disclosure check, explicit UI status and privacy-minimized evidence persistence.
+- **Implementation:** none; no prompt/UI/API/schema/database changes.
