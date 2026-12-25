@@ -316,3 +316,8 @@ The additional source audit in architecture/47 adds these requirements to any im
 - Guest response must explicitly say not_requested_guest and must not create student-linked persistence.
 
 These are implementation acceptance requirements; no corresponding code/database change is authorized by this addendum.
+
+
+### Supplemental framework version gate
+
+FastAPI's official release notes identify native configurable request-body size limits as introduced in 0.164.0. MindLoom currently declares fastapi>=0.115.0, which does not guarantee this feature. Before implementation, capture exact CI/Render versions and verify actual app/route enforcement, including chunked requests. If the resolved version is below the feature version or enforcement fails, use a separately tested ASGI/ingress body counter. Do not assume a Starlette option is enforced by an older FastAPI wrapper.
