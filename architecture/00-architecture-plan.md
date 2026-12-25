@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 52; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 53; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -916,4 +916,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Concrete underflow failure mode:** current expression order computes 0.5*a before multiplying by time. For a=5e-324 and t=1e200, this intermediate rounds to zero and the handler returns zero displacement, whereas exact arithmetic on the same binary64 inputs gives about 2.4703282292062326e76. The returned average velocity also fails the independent identity (u+v)/2.
 - **Qualification:** these are adversarial numerical cases, not educational physical inputs. They prove finite-only final checks are insufficient when no explicit domain/resource profile exists.
 - **Recommendation:** preserve tokens, detect underflow, derive operation-specific error bounds, use reference-based sign classification, and keep roundoff/measurement/model uncertainty separate.
+- **Implementation:** none. Documentation-only research; no tests added/run, no dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 53 — Scaled Arithmetic, Fraction, Decimal & FMA Strategy Research
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no production arithmetic strategy approved.
+- **Document:** [56 — Scaled Arithmetic, Fraction, Decimal & FMA Strategy Research](56-scaled-arithmetic-fraction-decimal-and-fma-strategy-research.md).
+- **Evidence:** Python official Fraction/Decimal/math docs; NIST DLMF exact rational/interval arithmetic; local exploratory microbenchmark.
+- **Options compared:** ordinary binary64; scaled binary64 via frexp/ldexp; FMA; Decimal with explicit context; exact Fraction from binary floats or decimal lexemes.
+- **Exploratory results:** approximately 0.156 µs float, 2.30 µs scaled float, 1.98 µs FMA+scaled, 8.85 µs Fraction-from-float, 3.0 µs Decimal(50), 10.24 µs Fraction-from-decimal-string. Python 3.13.5 notebook only; not Render or load-test evidence.
+- **Recommendation:** Fraction is the leading oracle candidate; scaled float may be a fast path; Decimal is a decimal-intent option with explicit context; FMA is optional and requires runtime compatibility.
+- **Open gates:** deployed Python version; Render latency/RSS/concurrency benchmark; raw JSON token preservation; scaled-product error proof; output conversion/underflow contract.
 - **Implementation:** none. Documentation-only research; no tests added/run, no dependencies, application code, database, merge or deployment changed.
