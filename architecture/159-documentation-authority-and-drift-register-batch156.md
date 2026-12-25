@@ -22,7 +22,7 @@ The most dangerous problem is not that documents disagree on design philosophy. 
 - one document says only three dedicated subject engines exist;
 - another says 25 are registered and lists newer capabilities;
 - a later execution matrix records 55 deterministic calls;
-- a separate capability contract counts 58 capability IDs and shows route/validator parity gaps;
+- a separate capability contract counts 58 subject-capability declaration pairs (57 unique ID strings) and shows route/validator parity gaps;
 - the live lesson benchmark document says 215 cases while the subject architecture document says 145;
 - the voice reliability document describes an Edge-TTS-only, guest/user rate-limited path, while current code has multiple provider paths and account-only voice authorization;
 - the teaching sequence document claims board units reveal at their corresponding spoken word boundaries, while current frontend tests prove only unit-level start at synthetic boundaries, not word-to-grapheme mapping;
@@ -303,7 +303,7 @@ ADAPTIVE_CAPABILITY_RUNTIME.md and CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md ci
 
 These are not interchangeable:
 - 25 registered subject engine modules;
-- 58 declared capability IDs;
+- 58 subject-capability declaration pairs (57 unique ID strings);
 - 55 deterministic execution calls in a test matrix;
 - 215 live shared lesson-generator prompts;
 - number of capabilities independently oracle-verified;
@@ -395,7 +395,7 @@ Do not write brittle tests that merely search arbitrary prose or force a hardcod
 - No docs file in main was changed.
 - No source code, tests, dependencies, SQL or production configuration was changed.
 - No claim that all 25 engines are production-ready.
-- No claim that 55 test calls or 58 declarations are 55/58 independently verified capabilities.
+- No claim that 55 test calls or 58 declaration pairs are 55/58 declaration pairs independently verified capabilities.
 - No claim that the live lesson benchmark has passed; its latest artifact was not run/reviewed in this batch.
 - No claim that RAG is durable on Render Free.
 - No claim that BKT/FSRS is a production learner model.
@@ -435,7 +435,7 @@ The following documentation-only corrections have now been applied on the resear
 
 - SUBJECT_ENGINE_BATCH_STATUS.md now reports 25 registered factories and separates registration, declarations, direct execution calls, route reachability, oracle verification and live deployment.
 - SUBJECT_FIRST_ENGINE_ARCHITECTURE.md now lists the 31 cross-discipline helper capabilities across the 11 additional engines and no longer labels them source-only.
-- SUBJECT_ENGINE_EXECUTION_MATRIX.md distinguishes 58 declared capability IDs from 55 deterministic calls.
+- SUBJECT_ENGINE_EXECUTION_MATRIX.md distinguishes 58 subject-capability declaration pairs (57 unique ID strings) from 55 deterministic calls.
 - VOICE_ENGINE_RELIABILITY.md now describes Edge-TTS, Piper and opt-in Gemini TTS, account-only voice routes, the shared rate-limit bucket and exact synchronization gaps.
 - TEACHING_SEQUENCE_ARCHITECTURE.md now distinguishes unit-start-at-first-word behavior from the unimplemented word-to-grapheme/board-event target.
 - LIVE_LESSON_BENCHMARK.md now pins the 215 expected prompts to the audited source commit and makes the generated report count authoritative.
@@ -493,7 +493,7 @@ The next task is to design the minimal, non-brittle document register and drift 
 - capability_catalog.py returns declarations_only with field_types not_declared, output_schema not_declared, resource_profile unmeasured and timeout_policy not_enforced.
 - Current catalogue digest uses Python sorted JSON, not RFC 8785 JCS.
 - Router, planner catalogue, output validator and shared EngineRegistry remain separate contracts; planner/orchestrator manifest binding is a useful existing guard.
-- The 58 domain-specific IDs must be distinguished from inherited domain_query/knowledge_search and the three global EngineRegistry callables.
+- The 58 domain-specific declaration pairs (57 unique ID strings) must be distinguished from inherited domain_query/knowledge_search and the three global EngineRegistry callables.
 - Documents 134–139 record no owner approvals, PR-0 BLOCKED and implementation approval NOT GRANTED.
 
 **Next:** complete source/handler/test parity for all declarations and resolve the PR-0 owner decision package. Do not create Pydantic models or alter learner routing before explicit approval.
