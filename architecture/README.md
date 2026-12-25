@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–19 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–20 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -43,7 +43,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 21. [20 — Route & Output-Validation Contract Matrix](20-route-and-output-validation-matrix.md) — maps all 58 capabilities to input keys, QuestionRouter routeability, validator allowlist, validation strength and test references.
 22. [21 — Final Lesson Claim & Release Path Audit](21-lesson-claim-and-release-path-audit.md) — follows needs_review, source support and engine evidence through prompt generation, API response, frontend display and persisted lesson.
 23. [22 — Linear Kinematics Vertical Slice Plan](22-linear-kinematics-vertical-slice-plan.md) — proposes one deterministic, low-dependency capability end-to-end, with Decimal oracle, runtime admission, lesson release and UI/persistence evidence.
-24. Future documents will be added one at a time; no batch is marked approved without review.
+24. [23 — Linear Kinematics File Impact & Rollback Review](23-linear-kinematics-file-impact-and-rollback-review.md) — maps exact source/test/database files, shared-code blast radius, persistence options and rollback boundary.
+25. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -178,3 +179,12 @@ A document may carry more than one status for different claims, but never collap
 - **Scope:** one capability only; no new engine, no new dependencies and no bulk activation of 58 capabilities.
 - **Required gates:** typed schema, Decimal oracle, Runtime Admission, orchestrator integration, post-generation release validation, learner-visible status and privacy-reviewed persistence.
 - **Implementation:** none; owner approval required.
+
+### Batch 20 — Linear Kinematics File-Level Impact & Rollback Review
+
+- **Status:** IN_RESEARCH / DRAFT; implementation not authorized.
+- **Document:** [23 — Linear Kinematics File Impact & Rollback Review](23-linear-kinematics-file-impact-and-rollback-review.md).
+- **Completed scope:** exact source function/file map, current tests to extend, proposed new tests, shared-code blast radius, Supabase lesson_content constraints and rollback plan.
+- **Additional finding:** current validator checks final velocity and displacement but not average velocity/equations/assumption; it returns ready_with_checks while independent_truth_verification=false, and the prompt's explicit disclaimer branch only applies to needs_review.
+- **Persistence:** existing lesson_content JSONB has a 256 KiB cap; evidence summary placement needs a schema/size review.
+- **Implementation:** no code/tests/schema/dependencies/database changes.
