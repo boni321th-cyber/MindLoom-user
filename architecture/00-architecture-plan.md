@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 81; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 82; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1255,4 +1255,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Binding design:** server-issued numeric/unit/cue token IDs; deterministic bilingual grammar; LLM proposes roles only; server validates spans, units, dimensions, sign and contradictions.
 - **Safety:** deceleration is nonnegative magnitude plus opposite-to-velocity relation; never map মন্দন directly to negative acceleration. Keep distance/displacement and speed/velocity distinct.
 - **Ambiguity:** duplicate/conflicting field mappings trigger one concise clarification; no silent LLM numeric fallback.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 82 — Typed Physical Quantities, Dimensional Contracts & Capability Schema
+
+- **Status:** IN_RESEARCH / DRAFT; D21 proposed and OPEN.
+- **Document:** [85 — Typed Physical Quantities, Dimensional Contracts & Capability Schema](85-typed-physical-quantities-dimensional-contracts-and-capability-schema.md).
+- **Source audit:** main EngineRegistry and DemandDrivenSubjectEngine enforce required field presence but do not declare typed field schemas; capability_catalog explicitly reports field_types=not_declared, output type=not_declared, resource_profile=unmeasured and timeout_policy=not_enforced.
+- **Core design:** dimension vectors and semantic quantity kinds are separate. Speed/velocity, distance/displacement, and deceleration/signed acceleration cannot be implicitly coerced.
+- **CapabilityContract:** typed inputs/outputs, accepted input combinations, model assumptions, unit/parser/lexicon versions, frame/axis policy, numeric/resource budgets and independent verification policy.
+- **Architecture:** one broad Physics Subject Engine; scientific functions remain internal capabilities, not topic-specific engines.
+- **D21:** strict semantic quantity typing; explicit server-owned conversions only.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
