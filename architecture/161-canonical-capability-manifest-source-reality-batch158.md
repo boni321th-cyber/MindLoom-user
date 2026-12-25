@@ -265,43 +265,44 @@ It should wait until the canonical CapabilitySpec/Pydantic schema-reference form
 
 ---
 
-## 8. Exact next research/implementation sequence
+## 8. CCM workstream stage sequence (not project batch IDs)
 
-### Batch 159 — Finish current manifest source audit
+These stages belong to the capability-contract workstream. They do not create a second project batch numbering sequence. The project-level implementation order remains in document 154.
+
+### Stage A — Finish manifest source audit
 - inspect all CapabilitySpec constructors and positional compatibility;
 - map each of the 58 domain-specific IDs to exact handler, test and validator state;
 - distinguish inherited shared and global registry capabilities;
-- identify any declaration IDs that have no direct handler or duplicate helper registration.
+- identify declaration IDs without a direct handler or with duplicate helper registration.
 
-### Batch 160 — Owner decision freeze (PR-0)
+### Stage B — Owner decision freeze (PR-0)
 - no code;
 - record each required decision as APPROVED, DEFERRED or REJECTED with owner, date, scope and evidence;
 - keep implementation blocked if mandatory decisions remain open.
 
-### Batch 161 — Typed pilot schema design finalization
+### Stage C — Typed pilot schema design finalization
 - only after PR-0 approval;
 - exact Pydantic v2 model definitions and JSON Schema projections for the two pilots;
 - field type, bounds, nullability, unknown fields, unit/rule IDs and output adapter;
 - strict parity fixtures.
 
-### Batch 162 — Report-only CCM artifact
+### Stage D — Report-only CCM artifact
 - deterministic generated artifact;
 - RFC 8785 digest vectors in Python and TypeScript;
 - no runtime behavior change.
 
-### Batch 163 — Shadow validation and rollback proof
+### Stage E — Shadow validation and rollback proof
 - no handler behavior change in shadow mode;
 - privacy-minimized telemetry;
 - false-reject threshold and rollback evidence.
 
-### Batch 164 — One pilot enforcement
+### Stage F — One pilot enforcement
 - only one capability;
 - authoritative validation before handler load;
 - output validation and independent oracle;
 - explicit route ownership and learner release disclosure.
 
 Do not combine both pilots or all 58 capabilities into one migration.
-
 ---
 
 ## 9. Final evidence status
