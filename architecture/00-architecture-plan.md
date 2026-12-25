@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 2.3  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 14; not yet an approved production architecture  
+**Plan version:** 2.4  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 15; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -510,6 +510,18 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Production status:** no architecture option or capability approved for production.
 
+### Batch 16 — API Lesson Execution Call Graph & Capability Reachability Audit
+
+- **Status:** IN_RESEARCH / DRAFT; owner review pending.
+- **Document:** `architecture/19-api-lesson-execution-and-capability-reachability.md`.
+- **Scope:** actual /api/lesson route from QuestionRouter through TaskPlanner, CapabilityCatalog, ExecutionOrchestrator, EngineRegistry/GlobalCore, EngineOutputValidator and AIEngine.
+- **Key findings:** 16/58 domain capability IDs are both routeable and output-allowlisted; six direct IDs are routeable but validator-blocked; five direct IDs are absent from QuestionRouter; all 31 shared helpers are absent from QuestionRouter contracts; 22 knowledge_search contracts are not output-allowlisted.
+- **Runtime gap:** orchestration and manifest-hash binding exist, but full document 04 Runtime Admission (typed schema, authorization receipt, resource reservation, dependency readiness, isolation and hard cancellation) is not integrated into the API handler path.
+- **Tests:** common matrix calls GlobalCore directly; no dedicated ExecutionOrchestrator integration test file found in inspected test tree.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+- **Production status:** manifest presence is not learner-facing reachability; no new capability is certified.
+
 ## 15. Change log
 
 | Version | Change |
@@ -528,3 +540,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 2.1 | Defined a draft 19-gate evidence dashboard and release state machine with immutable evidence, freshness invalidation and explicit eligibility semantics. |
 | 2.2 | Reconciled cross-document contradictions, normalized batch history, corrected the optional dependency group count and recorded unresolved owner/runtime decisions. |
 | 2.3 | Prepared an owner decision brief with options and trade-offs for unresolved runtime, ingestion, voice, storage, parser, CI and deployment decisions; none approved. |
+| 2.4 | Traced the actual lesson API execution path and reconciled 58 declared capability IDs against QuestionRouter and EngineOutputValidator reachability; documented the missing Runtime Admission integration. |
