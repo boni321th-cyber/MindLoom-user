@@ -335,3 +335,18 @@ The due-diligence request still needs:
 - confirmation of the English translation's rights chain.
 
 This statutory ownership basis does **not** grant MindLoom permission to reproduce, OCR, store, embed, translate, display or train on the book. No licence has been obtained; the rights case remains UNKNOWN/UNLICENSED. No request was sent and no code changed.
+
+
+## Additional rights-workflow update — 2026 Copyright Rules preliminary draft
+
+The official Copyright Office-hosted `কপিরাইট বিধিমালার প্রাথমিক খসড়া` (Preliminary Draft Copyright Rules 2026) has been located. It is explicitly a draft comparing existing 2006 rules with proposed 2026 rules. It is not evidence that the proposed Rule 44 or other proposed exceptions have been gazetted or come into force.
+
+The proposed Rule 44 includes personal study/research, criticism/review, some limited educational compilation extracts, and teacher/student reproduction or adaptation in teaching/examinations. These are proposed terms only. They must not be treated as a general licence for MindLoom's commercial digital operations.
+
+Add to the NCTB/Copyright Office request:
+1. Has the Copyright Rules 2026 been finally made and gazetted? If yes, provide Gazette number, date, effective date and final text.
+2. If not, what rules currently govern section 70 of the Copyright Act 2023?
+3. Does any current rule expressly permit digital OCR, full-text storage, embeddings/RAG, AI prompt submission, translation/adaptation, vendor processing or model training for a commercial learning platform?
+4. If an exception is relied upon, identify the exact rule, purpose, user class, quantity/portion limits, attribution requirements and commercial-use conditions.
+
+Until a final rule and counsel interpretation are verified, the permission workflow continues to require a signed, operation-specific licence from NCTB/the proven rightsholder.
