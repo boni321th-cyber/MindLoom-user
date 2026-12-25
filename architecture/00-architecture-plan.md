@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 61; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 62; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1040,4 +1040,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Reversal:** exact sign/turning-time interval statuses proposed; total path distance distinguished from signed displacement and average speed from average velocity.
 - **Numerical boundary:** exact Fraction endpoints with outward float conversion; signed-zero source metadata retained separately.
 - **Example:** u=10, a=−2, T∈[0,10] has displacement maximum 25 m at 5 s although both endpoints give zero.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 62 — Branch-Aware Path-Distance Interval Bounds
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D09 remain OPEN; correlated-input interval support unresolved.
+- **Document:** [65 — Branch-Aware Path-Distance Interval Bounds](65-branch-aware-path-distance-interval-bounds.md).
+- **Result:** nominal total path distance uses a piecewise reversal formula; it is distinct from signed displacement and average speed is distinct from average velocity.
+- **Interval method:** path distance is nondecreasing in T and convex in (u,a). Maximum over a rectangle occurs at a corner; minimum can occur at an interior edge stationary point.
+- **Interior candidates:** a*=−√2u/T for fixed-u edges; u*=−aT/2 for fixed-a edges; origin gives zero when admissible.
+- **Exactness:** use rational bounds for √2 via integer square-root; correlated/ambiguous cases require fallback.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
