@@ -1436,3 +1436,13 @@ These appendices extend the numbered batch history without creating new numbered
 - **Link integrity:** four stale kinematics paths were corrected; README local Markdown links resolve against the repository tree.
 - **Branch diff:** all changed paths are under architecture/ or docs/; no application source, tests, dependencies, database migrations, merge or deployment changed.
 - **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+
+### Supplemental numeric lexer threat model
+
+- **Status:** IN_RESEARCH / DRAFT; no parser implementation.
+- **Document:** `architecture/61-numeric-lexer-adversarial-and-exact-value-policy.md`.
+- **Scope:** locale/script ambiguity, grouping validation, Unicode signs, scientific notation, exact rational conversion, significant-figure metadata and bounded parser resource policy.
+- **Key rule:** complete-token parsing with fail-closed ambiguity; never split malformed grouped/scientific numbers into smaller tokens.
+- **Open decisions:** D01/D03/D04/D06, token/exponent budgets, mixed-script policy and display rounding.
+- **Implementation:** none.
