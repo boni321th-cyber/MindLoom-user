@@ -2004,3 +2004,5 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Security standards:** OWASP SSRF/file upload/LLM prompt-injection, Unicode UTS #39/UAX #15, NIST FIPS 180-4 and SLSA provenance.
 - **No implementation/tests:** no security control has been implemented or tested; resource limits remain UNKNOWN pending isolated benchmarks.
 - **Next:** map this threat model to existing MindLoom runtime/source boundaries and current controls, identify controls already present versus missing, then produce a minimum secure implementation order without duplicating existing policy/runtime code.
+
+- [149 — Curriculum Evidence Registry Runtime Integration Audit (Batch 146)](149-curriculum-evidence-registry-runtime-integration-audit-batch146.md) — compares the canonical registry design with current RAG, PDF/OCR, API and Supabase migration sources; defines a safe adapter and additive migration boundary.
