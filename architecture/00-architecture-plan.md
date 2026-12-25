@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 62; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 63; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1051,4 +1051,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Interval method:** path distance is nondecreasing in T and convex in (u,a). Maximum over a rectangle occurs at a corner; minimum can occur at an interior edge stationary point.
 - **Interior candidates:** a*=−√2u/T for fixed-u edges; u*=−aT/2 for fixed-a edges; origin gives zero when admissible.
 - **Exactness:** use rational bounds for √2 via integer square-root; correlated/ambiguous cases require fallback.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 63 — Path-Distance Edge-Minimum Proof & Degenerate Cases
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D09 remain OPEN; correlated-input support unapproved.
+- **Document:** [66 — Path-Distance Edge-Minimum Proof & Degenerate Cases](66-path-distance-edge-minimum-proof-and-degenerate-cases.md).
+- **Proof:** path distance is convex in (u,a) and monotone in T; maximum occurs at four corners; no nonzero smooth interior minimum exists.
+- **Minimum candidates:** rectangle corners; origin if admissible; fixed-u edge stationary a*=−√2u/T; fixed-a edge stationary u*=−aT/2.
+- **Degenerate handling:** T=0, zero velocity/acceleration, endpoint turn, point intervals and intervals containing origin explicitly specified.
+- **Exactness:** squared rational comparisons for stationary membership and integer-square-root rational enclosure for √2.
+- **Scope:** independent rectangular intervals only; correlated inputs remain out of scope.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
