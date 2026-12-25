@@ -64,6 +64,7 @@ No application/runtime change is authorized by this register.
 | C27 | Medium | docs 95–100 vs 01/03/05/16 | Rights research was not integrated into canonical source-ingestion and lesson-release contracts | Extend X1/X4 and docs 03/05/16; keep one rights ledger and no duplicate knowledge registry | RESOLVED IN DOCUMENTATION DRAFT |
 | C28 | Low | 02 lifecycle vs 04/07 runtime admission | Doc 02 has 13 end-to-end lifecycle stages while doc 04/07 describes a 15-step Runtime Admission protocol | Keep both; they describe different scopes. Label request/lesson lifecycle separately from per-capability admission | RESOLVED AS SCOPE CLARIFICATION |
 | C29 | Medium | 00 initial baseline vs current main/docs branch heads | Initial source baseline is historical; main has advanced and its full source delta has not been re-audited | Preserve baseline SHA as historical; record current heads and refresh source call graphs/migrations/config before implementation | OPEN SOURCE-DELTA REVIEW |
+| C30 | Medium | 00 Batch 31–34 records; README Batch 31–34 links | Kinematics document links pointed to 34–37 filenames, but the actual renamed documents are 43–46; the referenced 34–37 paths do not exist | Correct master plan and README links to the actual 43–46 paths; verify every local Markdown link against the repository tree | RESOLVED IN BATCH 98 |
 
 ---
 
