@@ -62,7 +62,7 @@ s = ut + rac{1}{2}at^2
 ar v = rac{s}{t}quad(t>0)
 ]
 
-The source includes the constant-acceleration assumption. The output validator recomputes final velocity and displacement from the original inputs in a separate code path. It reports independent_truth_verification=false, so this internal recomputation is not the same as an external oracle.
+The source includes the constant-acceleration assumption. The output validator recomputes final velocity and displacement from the original inputs in a separate code path. It does not validate average_velocity_m_s, the equations list or assumption text. It reports status=ready_with_checks and independent_truth_verification=false, with a warning that the checks do not prove general factual truth. This internal recomputation is not the same as an external oracle.
 
 Current learner-facing route:
 1. QuestionRouter can select physics:linear_kinematics.
@@ -141,12 +141,12 @@ The output must preserve the original exact numeric values and units. The canoni
 ### 3.3 Release/evidence status
 
 The vertical slice should expose a server-computed status:
-- INTERNAL_CROSS_CHECK_PASSED — handler and internal validator agree;
+- INTERNAL_CROSS_CHECK_PASSED — handler and internal validator agree on the checked fields only;
 - ORACLE_VERIFIED_WITHIN_SCOPE — independent Decimal oracle and fixture suite pass;
 - NEEDS_REVIEW — no independent oracle run or an unresolved assumption remains;
 - BLOCKED — schema, validator or admission failed.
 
-Only ORACLE_VERIFIED_WITHIN_SCOPE may be described as independently verified. An internal duplicate formula check alone is not enough.
+Only ORACLE_VERIFIED_WITHIN_SCOPE may be described as independently verified. An internal duplicate formula check alone is not enough. The current ready_with_checks status must map to INTERNAL_CROSS_CHECK_PASSED and still carry a visible “external independent oracle not yet run” disclosure.
 
 ---
 
@@ -272,7 +272,7 @@ Required tests:
 - ExecutionOrchestrator calls the declared handler;
 - Runtime Admission rejects wrong type/range before handler;
 - handler matches independent Decimal oracle;
-- output validator rejects tampered numeric result;
+- output validator rejects tampered final velocity, displacement and average velocity;
 - needs_review status is rendered independently of model prose;
 - final lesson cannot silently replace canonical numeric result;
 - no_engine_result is visible on fallback;
@@ -351,3 +351,8 @@ This document proposes a vertical slice only. It did not:
 **Next batch:** conduct a final dependency and file-level impact review for this vertical slice, including exact functions, existing tests to extend, tests to add, rollback surface and any shared code that could affect other capabilities. Then present the complete implementation batch plan for explicit approval. No code changes until the owner authorizes them.
 
 **Current conclusion:** linear_kinematics is a suitable first vertical slice because it is already routeable, allowlisted, deterministic and low-dependency. It is not production-ready until route selection, typed admission, independent oracle, final learner-visible release status and persistence are all proven.
+
+
+### Supplemental source correction — output completeness
+
+The existing PhysicsEngine returns average_velocity_m_s, equations and assumption. The current output validator compares only final_velocity_m_s and displacement_m. The first vertical slice must not call the full result verified while those other contract fields remain unchecked. The test suite must include a tampered average-velocity result and t=0 behavior before any release promotion.
