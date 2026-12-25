@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; research documents 151–157 are IN_RESEARCH / DRAFT; latest authored document is 160 (Batch 157)**.
+- Current document stage: **Batch 1 contract DRAFT; research documents 151–158 are IN_RESEARCH / DRAFT; latest authored document is 161 (Batch 158)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1153,5 +1153,7 @@ A document may carry more than one status for different claims, but never collap
 - [159 — Documentation Authority, Source-of-Truth & Drift Register (Batch 156)](159-documentation-authority-and-drift-register-batch156.md) — audits all 20 docs/ files, distinguishes normative contracts from implementation snapshots, identifies stale engine/voice/benchmark/synchronization claims and defines a safe documentation reconciliation order.
 
 - [160 — Deterministic Documentation Drift Check Design (Batch 157)](160-deterministic-documentation-drift-check-design-batch157.md) — specifies an offline standard-library AST checker for engine/capability/test/route/validator parity, benchmark counts, register integrity and Markdown links; implementation is deliberately deferred until the canonical manifest stabilizes.
+
+- [161 — Canonical Capability Manifest: Source Reality, Parity Gaps & PR-0 Gate (Batch 158)](161-canonical-capability-manifest-source-reality-batch158.md) — compares the proposed CapabilitySpec+Pydantic CCM with current source, records declaration/catalogue/router/validator differences, and confirms that the two-pilot owner approval gate remains blocked.
 
 - [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.
