@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–61 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–62 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -85,7 +85,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 63. [62 — Bangladesh Source-Tagged Kinematics Example Corpus](62-bangladesh-source-tagged-kinematics-example-corpus.md) — maps NCTB/BOU examples to 1D, free-fall, piecewise, projectile, circular and graph models, with source-quality flags.
 64. [63 — Exact Precision, Rounding & Measurement-Uncertainty Contract](63-exact-precision-rounding-and-measurement-uncertainty-contract.md) — separates exact values, numerical error, measured uncertainty, model approximation and display rounding.
 65. [64 — Exact Interval Propagation & Reversal Classification](64-exact-interval-propagation-and-reversal-classification.md) — derives corner and interior-stationary-point bounds for 1D velocity/displacement and interval-aware reversal states.
-66. Future documents will be added one at a time; no batch is marked approved without review.
+66. [65 — Branch-Aware Path-Distance Interval Bounds](65-branch-aware-path-distance-interval-bounds.md) — derives exact nominal path distance and convex interval bounds, including non-corner minima involving √2.
+67. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -631,4 +632,15 @@ A document may carry more than one status for different claims, but never collap
 - **Key mathematical result:** for independent rectangular intervals with nonnegative time, final velocity and average velocity extrema occur at corners; displacement may have an interior extremum at t* = −u/a, so endpoint-only propagation is unsafe.
 - **Example:** u=10 m/s, a=−2 m/s², T∈[0,10] gives displacement maximum 25 m at t=5 s even though both time endpoints give zero.
 - **Semantics:** reversal and total path distance are distinct from displacement and average velocity; signed zero is preserved as metadata, display remains pending D09.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 62 — Branch-Aware Path-Distance Interval Bounds
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D09 remain OPEN; correlated-input interval support unresolved.
+- **Document:** [65 — Branch-Aware Path-Distance Interval Bounds](65-branch-aware-path-distance-interval-bounds.md).
+- **Completed scope:** exact nominal path-distance formula; monotonicity in time; convexity in (u,a); maximum at corners; minimum candidate set on rectangle edges; algebraic √2 handling.
+- **Key result:** total path distance is not |displacement| when velocity reverses. For fixed T, path distance is convex in (u,a), but its minimum can occur inside a rectangle edge rather than at a corner.
+- **Interior-minimum examples:** U=[10,10], A=[−3,−1], T=10 has a minimum at a=−√2; U=[5,15], A=[−2,−2], T=10 has a minimum at u=10.
+- **Resource/precision:** rational enclosures for √2 can use integer-square-root bounds; ambiguous membership or correlated inputs require certified fallback/NEEDS_REVIEW.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
