@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–83 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–84 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -882,4 +882,15 @@ A document may carry more than one status for different claims, but never collap
 - **Forward-kernel oracle:** exact rational primary result plus independent trapezoidal/invariant checks and integer residual verification; optional SymPy/Decimal offline oracles, not required in production.
 - **Release rule:** same-formula recomputation is INTERNAL_CROSS_CHECK, never ORACLE_VERIFIED. All mandatory dimensions and versions must pass.
 - **D22:** independent oracle threshold; recommendation B.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 84 — Decimal Precision, Significant Figures, Measurement Uncertainty & Rounding
+
+- **Status:** IN_RESEARCH / DRAFT; D23 proposed and OPEN; D03/D09 refined.
+- **Document:** [87 — Decimal Precision, Significant Figures, Measurement Uncertainty & Rounding](87-decimal-precision-significant-figures-measurement-uncertainty-and-rounding.md).
+- **Core distinction:** exact nominal value, lexical precision, measurement uncertainty and numerical/display error are separate data layers.
+- **Key rule:** preserve 1.2 versus 1.20 metadata; do not infer ±half the last digit for every decimal; exact unit conversions do not limit significant figures.
+- **Measurement mode:** explicit uncertainty uses typed uncertainty and NIST sensitivity/covariance propagation; idealized textbook values do not receive fabricated uncertainty.
+- **Rounding:** retain exact values internally and round once for display; with uncertainty, align reported value to uncertainty precision under the chosen standard.
+- **D23:** preserve exact nominal value plus lexical precision; attach uncertainty only when explicit or justified by a reviewed convention.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
