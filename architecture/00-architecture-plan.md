@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 2.2  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 13; not yet an approved production architecture  
+**Plan version:** 2.3  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 14; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -499,6 +499,17 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Production status:** all batches remain IN_RESEARCH / DRAFT; no capability is production-approved.
 
+### Batch 15 — Architecture Owner Decision Brief
+
+- **Status:** IN_RESEARCH / DRAFT; no owner decision approved.
+- **Document:** `architecture/18-owner-decision-brief.md`.
+- **Scope:** options, trade-offs, recommended directions and dependencies for health registry, optional ingestion/OCR, voice execution, durable storage, parser/native isolation, legacy rendering, CI parity, deployment topology and claim verification.
+- **Recommendations:** use the existing canonical catalogue rather than add a registry; keep upload optional/simple; use bounded supervised execution only where benchmarks justify it; prefer durable storage already available; avoid vector infrastructure and worker fleets until required by evidence.
+- **Owner decisions:** D01–D10 remain NEEDS_OWNER_CONFIRMATION.
+- **Application code/dependencies/tests/database:** unchanged.
+- **Merge/deployment:** not performed.
+- **Production status:** no architecture option or capability approved for production.
+
 ## 15. Change log
 
 | Version | Change |
@@ -516,3 +527,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 2.0 | Audited CI/test environment and benchmark checkpoint semantics; identified optional-dependency parity and stale cross-version checkpoint reuse gaps. |
 | 2.1 | Defined a draft 19-gate evidence dashboard and release state machine with immutable evidence, freshness invalidation and explicit eligibility semantics. |
 | 2.2 | Reconciled cross-document contradictions, normalized batch history, corrected the optional dependency group count and recorded unresolved owner/runtime decisions. |
+| 2.3 | Prepared an owner decision brief with options and trade-offs for unresolved runtime, ingestion, voice, storage, parser, CI and deployment decisions; none approved. |
