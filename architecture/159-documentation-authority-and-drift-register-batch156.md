@@ -614,3 +614,19 @@ The next task is to design the minimal, non-brittle document register and drift 
 - Updated VOICE_ENGINE_RELIABILITY.md, TEACHING_SEQUENCE_ARCHITECTURE.md and AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md with the corrected status.
 
 **Next:** preserve the working word-boundary pipeline and design a grapheme-safe, language-aware board-fragment timeline; do not rewrite the player wholesale.
+
+
+### Batch 170 — 31 cross-discipline helper implementation audit
+
+**Status: STATIC SOURCE REVIEW COMPLETED; NO BENCHMARK OR CODE CHANGE**
+
+- Document 170 reviews all 31 helper handlers, including formulas, input limits, complexity and domain limitations.
+- Confirmed a cardinality risk in categorical_crosstab: 10,000 records can still produce up to 10,000×10,000 output cells because row/column cardinality is uncapped.
+- Confirmed a normalization collision in shannon_diversity: distinct category keys that strip to the same label overwrite instead of aggregate/reject.
+- D'Hondt and largest-remainder use exact integer comparisons, but vote integer size and tie-break policy are not bounded/explicit.
+- Financial ratios reject COGS above revenue, excluding negative gross-margin periods; thermal expansion disallows negative coefficients.
+- IRAC/argument structure fields can be labelled complete when merely non-empty; chronology duplicate-date detection is O(n²) at a 500-event cap.
+- Other helper implementations have useful bounded inputs, assumptions and limitations that should be preserved.
+- No tests were added/run and no helper was routed or promoted.
+
+**Next:** design bounded fixes for crosstab/Shannon/vote allocation and independent formula fixtures before any of the 31 helpers enter learner-facing routing.
