@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.6  
+**Plan version:** 6.7  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 109 — Language-Aware Pronunciation Normalization & Source Alignment
+### Batch 110 — Teaching Sequence Schema-to-Runtime Conformance
+
+- **Status:** IN_RESEARCH / DRAFT; source/prompt/test audit only.
+- **Document:** [113 — Teaching Sequence Schema-to-Runtime Conformance Audit](113-teaching-sequence-schema-to-runtime-conformance-batch110.md).
+- **Finding:** prompt asks for 1–8 sequence units while server validator accepts 1–12. Frontend combines pronounce+explain into one audio segment and reveals board writing over the combined duration.
+- **Semantic gap:** validator proves write fragments reconstruct draw.content, but does not prove pronounce corresponds to write or explain is correct.
+- **Recommendation:** versioned TeachingSequence schema; distinct write/reveal, pronounce and explain phases; explicit fragment-to-spoken-token reveal events; fail-closed graph sanitization.
+- **Legacy:** lesson_pipeline uses a different say/text/more schema; no active call site found in inspected paths.
+- **Implementation:** none. No code, lesson generation, tests, dependencies, database, merge or deployment changed.
+
+## Batch 109 — Language-Aware Pronunciation Normalization & Source Alignment
 
 - **Status:** IN_RESEARCH / DRAFT; source-level audit; no audio generated.
 - **Document:** [112 — Language-Aware Pronunciation Normalization & Source Alignment Audit](112-language-aware-pronunciation-normalization-and-source-alignment-batch109.md).
