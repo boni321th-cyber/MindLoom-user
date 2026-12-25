@@ -1872,3 +1872,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **No approvals inferred:** no owner decisions recorded as approved; implementation approval NOT GRANTED; production admission NONE.
 - **No implementation:** no code, tests, dependencies, lockfiles, database, merge or deployment changed.
 - **Next:** prepare a final source-to-decision traceability audit: each owner decision must point to the exact source contract, runtime enforcement point, independent evidence and rollback trigger. Continue research only.
+
+
+## Batch 136 — Pilot Owner-Decision-to-Source Traceability & Rollback Evidence Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; read-only traceability audit.
+- **Document:** [139 — Pilot Decision-to-Source Traceability & Rollback Evidence Matrix](139-pilot-owner-decision-source-traceability-and-rollback-evidence-matrix-batch136.md).
+- **Coverage:** D01–D26, ICT-01–09 and relevant CCM decisions mapped to current source state, authoritative enforcement point, independent evidence, implementation PR and rollback trigger.
+- **Current gaps:** exact numeric evidence/field binding, approved unit registry, semantic sign/frame gates, independent oracles, typed models/adapters, large-output learner delivery, strict route reachability and exact dependency lock are absent or partial.
+- **Verification classification:** existing kinematics/base-conversion output-validator calculations are internal consistency checks, not independent oracles.
+- **Evidence contract:** every passing decision must bind source/schema/adapter/dependency/fixture/oracle/environment digests, run ID, reviewer and rollback target.
+- **PR-0:** remains BLOCKED; no owner decisions approved, no implementation approval, no production admission.
+- **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
+- **Next:** audit the source-level numeric lexer and QuantityEvidence implementation/reachability against the canonical contract, then define a no-loss exact-token bridge acceptance corpus. Continue research only.
