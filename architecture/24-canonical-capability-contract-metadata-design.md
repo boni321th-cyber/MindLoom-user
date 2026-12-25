@@ -381,3 +381,16 @@ This document defines a proposed schema architecture. It did not:
 ### Supplemental declaration-count reconciliation
 
 The contract model applies to 108 Subject Engine CapabilitySpec instances (27 direct + 31 shared helper + 50 inherited retrieval). The three EngineRegistry tools are separate definitions today. The first vertical slice should migrate only physics:linear_kinematics; it must not automatically expose the remaining 107 Subject Engine declarations or refactor EngineRegistry.
+
+
+---
+
+## Supersession note — Pydantic model source
+
+This document's early `FieldContract` / `InputContract` dataclass sketch in §2.2–2.4 is historical design exploration. The later decisions in document 26 and canonical baseline document 40 select **Pydantic v2 input/output model classes referenced by CapabilitySpec** as the typed schema source. Do not implement a second hand-maintained FieldContract or JSON field registry from this early sketch.
+
+Current canonical direction:
+- CapabilitySpec owns capability identity/metadata and references `input_model` / `output_model`;
+- Pydantic models own typed field/null/default/nested/cross-field validation;
+- CapabilityCatalog serializes the CCM and generated JSON Schema;
+- route/planner/validator consume projections of that single declaration source.
