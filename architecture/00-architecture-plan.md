@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 4.0  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 32; not yet an approved production architecture  
+**Plan version:** 4.1  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 33; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -686,6 +686,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Document:** `architecture/35-linear-kinematics-end-to-end-release-state-machine.md`.
 - **Scope:** ten ordered gates, monotonic state transitions, per-gate evidence dimensions, failure matrix, release truth table and API/UI/persistence envelope.
 - **Core rule:** VERIFIED_WITHIN_SCOPE requires independent oracle evidence bound to exact handler/schema/corpus digests; missing/stale oracle allows provisional disclosure only.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 33 — Linear Kinematics Release Contract Traceability & Test Impact Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; source/test/migration mapping only; no tests run.
+- **Document:** `architecture/36-linear-kinematics-release-traceability-and-test-impact.md`.
+- **Scope:** map ten release gates to exact source functions, existing test functions, missing test cases, Supabase JSONB/RLS constraints, shared-code blast radius and reversible implementation slices.
+- **Key finding:** current tests prove selected isolated paths and mocked playback, not independent oracle correctness, full output contract, final learner disclosure, UI release state or evidence persistence.
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
