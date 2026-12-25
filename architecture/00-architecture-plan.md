@@ -812,3 +812,7 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 3.5 | Designed QuantityEvidence and deterministic unit normalization so source quantities remain linked to canonical fields and units. |
 | 3.6 | Specified a 200-case English/Bangla gold corpus and zero-false-accept safety gates for natural-language quantity grounding. |
 | 3.7 | Proposed a small exact-rational unit table and narrow semantic aliases for linear kinematics; no code or dependency added. |
+| 4.8 | Added the learner-visible release envelope, canonical calculation object and structured numeric-claim binding requirements. |
+| 4.9 | Audited API request/response byte budgets, AI output limits, Supabase JSONB cap and evidence retention; budgets remain provisional. |
+| 5.0 | Audited persistence failure sequencing and retry recovery; identified session/event partial-write and duplicate-session risks. |
+| 5.1 | Specified machine-readable QuantityEvidence receipts, JSONL corpus records and Unicode/source-span collision rules. |
