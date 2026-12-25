@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–44 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–45 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -68,7 +68,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 46. [45 — Linear Kinematics Release Traceability & Test Impact](45-linear-kinematics-release-traceability-and-test-impact.md) — maps each release gate to source, tests, persistence impact, blast radius and rollback slices.
 47. [46 — Linear Kinematics Domain Decision Register](46-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
 48. [47 — Release, Payload & Persistence Integration Audit](47-release-payload-and-persistence-integration-audit.md) — reconciles release states, API body limits, lesson output bounds, JSONB cap, save failures, idempotency and response minimization.
-49. Future documents will be added one at a time; no batch is marked approved without review.
+49. [48 — FastAPI Request Body Limit Compatibility](48-fastapi-request-body-limit-compatibility.md) — verifies native max_body_size availability, minimum FastAPI version and route-specific body-limit requirements.
+50. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -415,4 +416,12 @@ A document may carry more than one status for different claims, but never collap
 - **Completed scope:** current request/response limits, lesson normalizer bounds, 262,144-byte JSONB ceiling, two-write persistence sequence, activity telemetry failure, response minimization and request idempotency.
 - **Critical findings:** no raw API body byte cap identified; activity-event failure can return 5xx after session creation; Supabase representation may echo full lesson_content; current route has no idempotency key.
 - **Contract correction:** document 40 now distinguishes request_id from idempotency_key, uses six learner release states, carries canonical_result and structured numeric claim references, and separates persistence_status from event_status.
+- **Implementation:** none.
+
+### Batch 45 — FastAPI Request Body Limit Feature & Dependency Compatibility Audit
+
+- **Status:** IN_RESEARCH / DRAFT; official release-note/documentation review only; no dependency/runtime changes.
+- **Document:** [48 — FastAPI Request Body Limit Compatibility](48-fastapi-request-body-limit-compatibility.md).
+- **Finding:** FastAPI's native configurable request-body limit is listed as added in 0.164.0, while MindLoom currently declares fastapi>=0.115.0; the minimum therefore does not guarantee the feature.
+- **Recommendation:** verify exact CI/Render resolved version and enforcement before using native max_body_size; otherwise use a separately tested ASGI/ingress limit.
 - **Implementation:** none.
