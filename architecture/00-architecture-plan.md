@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 4.6  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 38; not yet an approved production architecture  
+**Plan version:** 4.7  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 39; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -771,6 +771,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Document:** `architecture/41-linear-kinematics-adversarial-acceptance-matrix.md`.
 - **Scope:** 44 adversarial route/quantity/schema/output/lesson/API/privacy scenarios, numerical/metamorphic property groups, release-state challenges and zero-false-accept gates.
 - **Acceptance principle:** unsafe quantity mappings, malformed outputs, false disclosures and stale evidence must have zero false accepts; overall accuracy cannot mask these failures.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 39 — Linear Kinematics Owner Approval Brief & Controlled Implementation Gate
+
+- **Status:** IN_RESEARCH / DRAFT; owner decisions not recorded; implementation not authorized.
+- **Document:** `architecture/42-linear-kinematics-owner-approval-brief.md`.
+- **Scope:** owner/domain decisions, mandatory engineering invariants, five scoped implementation slices, test/evidence requirements, rollback controls and separate implementation/merge/deployment approvals.
+- **Current decision:** architecture is ready for owner review only; no coding, merge or deployment approval is inferred.
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
