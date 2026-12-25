@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; research documents 151–166 are IN_RESEARCH / DRAFT; latest authored document is 169 (Batch 166)**.
+- Current document stage: **Batch 1 contract DRAFT; research documents 151–167 are IN_RESEARCH / DRAFT; latest authored document is 170 (Batch 167)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1171,5 +1171,7 @@ A document may carry more than one status for different claims, but never collap
 - [168 — Learner-Facing Capability Route, Validation State & Disclosure Audit (Batch 165)](168-learner-capability-route-and-disclosure-audit-batch165.md) — traces frontend subject selection through router/planner/orchestrator/validator/AI/UI and identifies blocked capabilities and prompt-only verification warnings.
 
 - [169 — Word-Level Voice Alignment, Bangla Grapheme Safety & Board Synchronization Audit (Batch 166)](169-word-level-voice-alignment-and-bangla-board-sync-audit-batch166.md) — distinguishes implemented provider word timestamps/captions from missing semantic board-fragment sync, and audits Bangla normalization, grapheme slicing, language-aware pronunciation and fallback behavior.
+
+- [170 — Cross-Discipline Helper Formula, Input-Bound & Adversarial Audit (Batch 167)](170-cross-discipline-helper-formula-and-resource-audit-batch167.md) — reviews all 31 helper handlers and identifies crosstab cardinality explosion, Shannon normalized-key overwrite, unbounded election integers, and domain-semantics gaps.
 
 - [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.
