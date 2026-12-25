@@ -1402,3 +1402,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Request scope:** chain-of-title, contributor/assignment evidence, signatory authority and operation-specific permission for every digital/AI use.
 - **Status:** no request sent, response received or licence obtained; full-text NCTB operations remain blocked.
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 96 — NCTB Chain-of-Title Records: RTI Request Route & Disclosure Limits
+
+- **Status:** IN_RESEARCH / DRAFT; public-record procedure mapped; no request submitted.
+- **Document:** [99 — NCTB Chain-of-Title Records: RTI Request Route & Disclosure Limits](99-nctb-rti-chain-of-title-records-and-disclosure-limits.md).
+- **Finding:** NCTB is a statutory-body Authority under RTI Act 2009; contracts/electronic records are within the information definition.
+- **Limits:** third-party IP/commercial information may be withheld; reasonably separable non-exempt records should be supplied.
+- **Process:** 20/30 working-day deadlines and appeal/complaint route recorded; applicant must be a Bangladeshi citizen.
+- **Request scope:** rights-owner, contract, assignment, registration, digital licence and authorised signatory records.
+- **Status:** no request submitted or records received.
+- **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
