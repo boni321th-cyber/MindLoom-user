@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–35 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–36 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -59,7 +59,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 37. [36 — Linear Kinematics Release Traceability & Test Impact](36-linear-kinematics-release-traceability-and-test-impact.md) — maps each release gate to source, tests, persistence impact, blast radius and rollback slices.
 38. [37 — Linear Kinematics Domain Decision Register](37-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
 39. [38 — Linear Kinematics Canonical Schema & Release Envelope](38-linear-kinematics-canonical-schema-and-release-envelope.md) — consolidates QuantityEvidence, Pydantic input/output, OracleEvidence, release envelope and stable error taxonomy.
-40. Future documents will be added one at a time; no batch is marked approved without review.
+40. [39 — Linear Kinematics Contract Consistency & Threat Review](39-linear-kinematics-contract-consistency-and-threat-review.md) — reconciles QuantityEvidence names, release enums, router trust boundaries, output amplification, replay/idempotency and stale evidence.
+41. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -359,4 +360,12 @@ A document may carry more than one status for different claims, but never collap
 - **Key findings:** no configured API request body byte cap; 6,000-character field limits apply after body parsing; lesson_content hard cap is 262,144 bytes; no API preflight byte measurement; generated lesson may fail persistence after generation.
 - **Candidate budgets:** 64 KiB lesson request, 16 MiB voice request, 200 KiB persisted lesson envelope with 8 KiB evidence target — provisional pending target measurements.
 - **Open decision:** raw question retention vs digest-only evidence.
+- **Implementation:** none.
+
+### Batch 36 — Pre-Implementation Contract Consistency & Threat-Model Review
+
+- **Status:** IN_RESEARCH / DRAFT; review only; no tests run.
+- **Document:** [39 — Linear Kinematics Contract Consistency & Threat Review](39-linear-kinematics-contract-consistency-and-threat-review.md).
+- **Critical findings:** QuantityEvidence field/offset names drift across docs; release-state enums need one canonical vocabulary; current router numeric-presence grounding does not prove field/unit meaning; request_id is not idempotency; successful validator branch permits output-structure bypass and serialization amplification.
+- **Blockers:** 4 critical, 4 high and 4 medium items listed with exit criteria.
 - **Implementation:** none.
