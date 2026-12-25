@@ -1,4 +1,4 @@
-# 34 — Linear Kinematics Learner-Visible Release Path & API/UI Reconciliation
+# 43 — Linear Kinematics Learner-Visible Release Path & API/UI Reconciliation
 
 **Architecture:** MindLoom Universal Teaching Intelligence Architecture  
 **Batch:** Learner-Visible Release and Evidence Delivery Audit  
