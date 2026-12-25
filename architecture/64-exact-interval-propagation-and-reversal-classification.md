@@ -347,3 +347,8 @@ No tests were added or run. These are future requirements.
 5. Build a teacher-reviewed measurement corpus and exact rational oracle corpus.
 
 **Audit statement:** research/documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+
+Correction addendum — Batch 64 (25 December 2026)
+
+The interval formulas in this document compute extrema over the rectangular box U×A×T. Statistical independence is not required for the resulting interval to be a safe outer enclosure if the true joint feasible set is a subset of that box. If correlations are known but not modeled, the result may be conservative rather than tight. Use the status RECTANGULAR_OUTER_BOUND; do not claim exact joint extrema. See document 67.
