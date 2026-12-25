@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 72; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 73; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1161,4 +1161,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Method:** exact discriminant sign, exact root-sign comparison, perfect-square detection, bounded integer-square-root enclosure and interval-certified display rounding.
 - **Safety:** no float sqrt for branch decisions; never silently choose between two admissible roots; preflight scale/intermediate bit growth and stop at a measured resource budget.
 - **D15 impact:** quadratic branches are feasible without adding a symbolic-algebra dependency, but full any-three support still requires branch policy, algebraic evidence, independent tests and learner-facing ambiguity behavior.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 73 — Quadratic Time-Branch Semantics, Turning Points & Distance/Displacement Separation
+
+- **Status:** IN_RESEARCH / DRAFT; D16 proposed and OPEN.
+- **Document:** [76 — Quadratic Time-Branch Semantics, Turning Points & Distance/Displacement Separation](76-quadratic-time-branch-semantics-turning-points-and-distance-displacement.md).
+- **Core result:** quadratic kinematics can yield two positive times for the same signed displacement; choosing the earliest root by default can be wrong for return-time questions.
+- **Exact example:** u=10 m/s, a=−2 m/s², s=20 m gives t=5±√5 s, with roots on opposite sides of the turning point.
+- **Semantic result:** at the later crossing, displacement remains +20 m while path distance is 30 m. These must be distinct typed quantities.
+- **D16:** multiple-root selection. Recommended explicit learner constraints; if ambiguity remains, show both roots and ask. No LLM branch choice.
+- **Piecewise motion:** represent changing acceleration as ordered continuous segments, not a single averaged constant acceleration.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
