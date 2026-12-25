@@ -397,7 +397,7 @@ Disposition:
 
 ### BOU-04 — Circular track, radius 8 m, speed 50 km/h
 
-**Source:** R3, circular-motion example around lines 3230–3280.
+**Source:** R3, circular-motion example around lines 3081–3123.
 
 Exact speed conversion:
 - 50 km/h × 5/18 = 125/9 ≈ 13.8889 m/s.
