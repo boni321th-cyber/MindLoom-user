@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 71; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 72; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1151,4 +1151,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **2026 PDF metadata:** third-party NCTB-MCP index records official listing URL, PDF filename/hash/size/page count and Motion page range, but chapter review is `verified=false`; metadata is a locator, not content verification.
 - **Source limitation:** government-cloud download endpoint returned a database connection-limit error during this audit; no printed page image was verified.
 - **D15 correction:** solver coverage is a MindLoom product choice. Staged expansion remains recommended for verifiability, not curriculum compliance.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 72 — Certified Quadratic Roots with Rational Arithmetic & Integer Square Roots
+
+- **Status:** IN_RESEARCH / DRAFT; no root precision/resource budgets approved.
+- **Document:** [75 — Certified Quadratic Roots with Rational Arithmetic & Integer Square Roots](75-certified-quadratic-roots-rational-arithmetic-and-integer-square-roots.md).
+- **Core result:** Python 3.12 `math.isqrt` and bounded rational arithmetic are sufficient in principle to classify rational quadratic discriminants, detect rational roots and construct certified rational intervals for irrational roots.
+- **Method:** exact discriminant sign, exact root-sign comparison, perfect-square detection, bounded integer-square-root enclosure and interval-certified display rounding.
+- **Safety:** no float sqrt for branch decisions; never silently choose between two admissible roots; preflight scale/intermediate bit growth and stop at a measured resource budget.
+- **D15 impact:** quadratic branches are feasible without adding a symbolic-algebra dependency, but full any-three support still requires branch policy, algebraic evidence, independent tests and learner-facing ambiguity behavior.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
