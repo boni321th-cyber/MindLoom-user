@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–13 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–14 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -37,7 +37,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 15. [14 — Test Reference & Oracle Gap Audit](14-test-reference-and-oracle-gap-audit.md) — exact test function references, smoke-vs-correctness classification, fixture quality and highest-priority oracle/test gaps.
 16. [15 — CI, Test Environment & Benchmark Checkpoint Audit](15-ci-test-environment-and-benchmark-checkpoint-audit.md) — workflow triggers, dependency parity, mocked browser coverage, live benchmark semantics and stale checkpoint reuse risks.
 17. [16 — Capability Evidence Dashboard & Release Gates](16-capability-evidence-dashboard-and-release-gates.md) — canonical evidence dimensions, immutable run records, freshness rules, computed eligibility and release-state transitions.
-18. Future documents will be added one at a time; no batch is marked approved without review.
+18. [17 — Architecture Contradiction Register](17-architecture-contradiction-register.md) — reconciles component ownership, counts, status, optional groups, test evidence, deployment claims and remaining source/runtime gaps.
+19. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -118,3 +119,12 @@ A document may carry more than one status for different claims, but never collap
 - **Document:** [16 — Capability Evidence Dashboard & Release Gates](16-capability-evidence-dashboard-and-release-gates.md).
 - **Completed scope:** 19 evidence gates, immutable evidence records, freshness/invalidation and release state machine.
 - **Open evidence:** owner review and future implementation authorization.
+
+### Batch 14 — Architecture Contradiction Register & Cross-Document Reconciliation
+
+- **Status:** IN_RESEARCH / DRAFT; owner review pending.
+- **Document:** [17 — Architecture Contradiction Register](17-architecture-contradiction-register.md).
+- **Completed scope:** reconciled subject/capability counts, optional dependency group count, test evidence semantics, master plan version/history, README batch status and runtime-health terminology.
+- **Resolved documentation defects:** optional group count corrected to 20; master plan version/status and duplicate change-log structure normalized; Batch 7 summary updated.
+- **Open owner/runtime decisions:** health registry derivation, document/OCR path, voice worker/cancellation, persistent RAG storage, parser isolation and Vercel/Render topology.
+- **Implementation:** none; documentation-only consistency pass.
