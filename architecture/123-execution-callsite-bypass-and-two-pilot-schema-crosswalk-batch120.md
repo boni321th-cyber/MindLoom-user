@@ -388,12 +388,12 @@ No tests were added or executed.
 
 ## 8. Open decisions
 
-- D34: authoritative schema check at both GlobalCore.route and EngineRegistry.execute.
-- D35: whether the two pilot schemas are generated from CCM or authored as source schemas and CCM references them.
-- D36: base-conversion exact output v2 string migration vs approved safe integer limit.
-- D37: whether schema failure triggers one bounded constrained router retry or immediate clarification.
-- D38: whether a signed server-side validation receipt is needed or repeat validation at admission is sufficient (recommend repeat validation first; avoid complexity until measured).
-- D29–D33 remain open from document 122.
+- CCM-D34: authoritative schema check at both GlobalCore.route and EngineRegistry.execute.
+- CCM-D35: whether the two pilot schemas are generated from CCM or authored as source schemas and CCM references them.
+- CCM-D36: base-conversion exact output v2 string migration vs approved safe integer limit.
+- CCM-D37: whether schema failure triggers one bounded constrained router retry or immediate clarification.
+- CCM-D38: whether a signed server-side validation receipt is needed or repeat validation at admission is sufficient (recommend repeat validation first; avoid complexity until measured).
+- CCM-D29–CCM-D33 remain open from document 122.
 
 ---
 
