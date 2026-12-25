@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–49 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–50 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -73,7 +73,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 51. [50 — Numerical Domain, Magnitude & Precision Policy Research](50-linear-kinematics-numerical-domain-and-precision-policy-research.md) — researches D01's separate lexical/resource, numeric-representation, physical-domain and result-quality limits; numeric endpoints remain unapproved.
 52. [51 — Bangladesh Physics Curriculum & Kinematics Numeric-Envelope Research](51-bangladesh-physics-curriculum-and-kinematics-numeric-envelope.md) — reconciles 2026 SSC/HSC curriculum differences and extracts observed Class 9–10/HSC motion-example magnitudes; no limits approved.
 53. [52 — Bangladesh 2027 SSC Curriculum Version & Textbook Drift Audit](52-bangladesh-2027-ssc-curriculum-version-and-textbook-drift-audit.md) — confirms the official 2027 full-syllabus assessment and records an unresolved 2026–2027 textbook chapter-count discrepancy.
-54. Future documents will be added one at a time; no batch is marked approved without review.
+54. [53 — Kinematics Capability/Model Boundary & Source-Tagged Corpus Mapping](53-kinematics-capability-model-boundary-and-corpus-mapping.md) — defines the current 1D constant-acceleration boundary and separates free fall, piecewise, projectile, circular, variable-acceleration and graph models.
+55. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -477,4 +478,16 @@ A document may carry more than one status for different claims, but never collap
 - **Confirmed:** 2027 SSC/equivalent full syllabus; Physics 100 marks (75 theory + 25 practical), theory split 40 creative + 10 short answer + 25 MCQ.
 - **Unresolved discrepancy:** independent index claims 2026–2027 textbook has 14 chapters including “Physics to Save Life”; 2026 guide lists 13 chapters. Official PDF bytes not retrieved/page-verified, so no canonical change is made.
 - **Architecture recommendation:** curriculum profiles must include academic year, exam cohort/type, curriculum version, stream, textbook edition and assessment syllabus version; keep these separate from capability/model profiles.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 50 — Kinematics Capability/Model Boundary & Source-Tagged Corpus Mapping
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric bounds approved.
+- **Document:** [53 — Kinematics Capability/Model Boundary & Source-Tagged Corpus Mapping](53-kinematics-capability-model-boundary-and-corpus-mapping.md).
+- **Completed scope:** OpenStax evidence for constant-acceleration, free-fall, projectile, circular-motion and average-speed/velocity assumptions; Bangladesh textbook/HSC example classification; 1D reversal semantics; model-routing and acceptance scenarios.
+- **Key result:** current vertical slice is one-dimensional, straight-line, single-interval constant acceleration. Free fall can reuse the kernel through a specialized adapter; projectile needs 2D components; circular motion needs vector/radial dynamics; piecewise motion needs segment composition; variable acceleration needs integration/ODE.
+- **Critical semantic guard:** average velocity is signed displacement/time; average speed is total distance/time. Reversal does not invalidate displacement, but it changes path-distance calculation.
+- **Architecture recommendation:** one shared Physics math kernel with capability-specific model contracts/adapters; do not add topic-specific engines or widen the handler silently.
+- **Open evidence:** official 2026–2027 textbook PDF page verification, source-tagged corpus, owner approval for initial scope, and measured numeric/resource limits.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
