@@ -47,6 +47,7 @@ All decisions are currently NEEDS_OWNER_CONFIRMATION.
 | D09 | Should OCR be active in the first upload release? | No; defer OCR until a real isolated worker and language-pack readiness exist | Scanned documents unavailable initially |
 | D10 | How should claim verification integrate? | Reuse existing claim_evidence_auditor; build adapters around it, not a duplicate verifier | Existing primitive still needs coverage/integration |
 | D11 / C17 | How do all intended capabilities become learner-facing? | Generate route and output validation contracts from the canonical capability manifest, but expose only schema/oracle/resource-ready capabilities | More contract work before UI coverage; avoids unverified capability exposure |
+| D12 / C18 | How should verification/release status reach the learner and persisted lesson? | Server-computed evidence state, post-generation disclosure validation, explicit UI status and privacy-minimized evidence record | Requires response/schema/UI/persistence changes; avoids relying on model prose alone |
 
 ---
 
@@ -360,3 +361,8 @@ This document does not:
 ### Supplemental D11 — Learner-facing capability reachability
 
 The current 58-row manifest is not the same as the learner-facing route surface. The API call-graph audit finds 16 direct capability IDs that are both routeable and output-allowlisted, six direct IDs that are routeable but validator-blocked, five direct IDs absent from QuestionRouter, and all 31 shared helpers absent from QuestionRouter. The route and output allowlists must be generated from the same reviewed schema, and Runtime Admission must be inserted before handler execution. This remains a decision, not an implementation authorization.
+
+
+### Supplemental D12 — Final lesson release status
+
+The current model prompt receives needs_review warnings and asks the model to disclose them, but there is no post-generation check that the disclaimer appears, the frontend does not render engine_execution validation metadata, and authenticated persistence stores lesson_content without the corresponding execution evidence. The ClaimEvidenceAuditor is not called by /api/lesson and is only a lexical overlap signal. Recommendation: make release status server-computed, enforce a post-generation disclosure contract, display it in the UI and persist the minimal evidence reference. This remains NEEDS_OWNER_CONFIRMATION.
