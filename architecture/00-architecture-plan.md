@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 86; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 87; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1310,4 +1310,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Scope:** projectile, curved-path, rotational, non-inertial and relativistic problems route to separate capabilities or clarification.
 - **Safety:** no invented c-fraction cutoff; any future regime threshold must derive from an approved approximation/error profile.
 - **D25:** first-slice frame/axis/classical regime. Recommendation A.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 87 — Ten-Combination Kinematics Solver Matrix, Degeneracy & Staged Capability Release
+
+- **Status:** IN_RESEARCH / DRAFT; D15 remains OPEN.
+- **Document:** [90 — Ten-Combination Kinematics Solver Matrix, Degeneracy & Staged Capability Release](90-ten-combination-kinematics-solver-matrix-degeneracy-and-staged-release.md).
+- **Core result:** all ten triples of (u,v,a,t,s) require one-dimensional constant acceleration, consistent frame and fixed axis.
+- **Average acceleration:** can determine endpoint velocity but not displacement without a full velocity-time profile.
+- **Quadratic branches:** only (u,a,s) and (v,a,s) require quadratic time roots; retain all admissible nonnegative roots unless learner intent selects one.
+- **Release staging:** forward kernel → definition-only average-a capabilities → unique non-quadratic combinations → singular/quadratic branches.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
