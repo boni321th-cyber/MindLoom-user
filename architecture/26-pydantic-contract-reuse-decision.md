@@ -269,3 +269,8 @@ This document relies on the repository's declared Pydantic v2 dependency and ins
 **Next batch:** define the exact linear_kinematics Pydantic input/output model contract and its JSON Schema projection, then cross-check the proposed constraints against the current handler, QuestionRouter extraction and Decimal oracle. Keep all upper magnitude bounds unset until the educational scope is approved.
 
 **Current conclusion:** Pydantic v2 is already installed and is the simplest single validation system for the first slice. Use it as the typed input/output contract source, while keeping independent correctness, authorization, resource admission and release status as separate evidence dimensions.
+
+
+### Supplemental schema-generation finding
+
+An exploratory Pydantic 2.13.5 test found that a constrained int|float union can serialize a ge constraint as a non-standard JSON Schema "ge" keyword. A float field with strict=False and a before-validator that rejects bool/string/non-finite values generated the standard type=number and minimum=0 schema while accepting JSON integer/decimal inputs. See architecture/27-linear-kinematics-pydantic-contract.md. The target Pydantic version must be verified in CI.
