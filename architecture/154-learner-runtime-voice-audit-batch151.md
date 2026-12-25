@@ -547,6 +547,20 @@ The product must expose an honest state such as “voice is preparing” and all
 
 No pass is claimed in this document. The matrix defines work to be executed later.
 
+### 10.1 Existing tests — what they do and do not prove
+
+The current repository already has useful voice tests; this audit does not label the entire voice subsystem untested.
+
+| Existing test file | Existing coverage | Missing proof relevant to this audit |
+|---|---|---|
+| tests/test_rate_limiting.py | Config defaults, guest/lesson endpoint behavior, trusted-proxy/IP bucketing and Retry-After on lesson rate limit | No voice endpoint test proving create and poll use separate budgets; no sustained 800 ms poll simulation; no fixed-window boundary integration |
+| tests/test_voice_job_api.py | Authentication, owner isolation, expiry filter, job insertion ordering, status response and worker scheduling | Tests patch _enforce_rate_limits; no process-restart recovery, durable claim, lease, retry, fencing or duplicate-create idempotency |
+| tests/test_voice_engine_reliability.py | Cache reuse, provider metadata, failure isolation and chunked Piper output decoding | No hard cancellation proof, bounded lock-map test, cache byte ceiling, model digest or immutable revision check |
+| tests/test_voice_alignment.py | Provider word boundaries, source-span mapping, missing-span handling and one UTF-16 offset conversion | No board-event mapping, grapheme-safe reveal, mixed-locale expansion mapping or timeline-level synchronization corpus |
+| tests/test_writing_voice_integration.py | Structured lesson writing and backend audio fallback behavior | Tests older lesson_pipeline.prepare_lesson_step behavior; they do not prove app/page.tsx plus app/lesson-audio.mjs word-to-board synchronization |
+
+The test suite demonstrates several component behaviors, but the gaps above remain. In particular, voice-job API tests deliberately mock the limiter, so they cannot detect the shared create/poll quota collision. A test that asserts BackgroundTasks.add_task was called proves task scheduling, not durable execution.
+
 ---
 
 ## 11. Adversarial scenarios that must be included
