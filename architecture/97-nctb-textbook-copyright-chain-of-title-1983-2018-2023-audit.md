@@ -284,3 +284,25 @@ The earlier version of this document misread the operative word in section 16(2)
 5. Bangladesh IP counsel's view on the interaction between section 16(2), the Copyright Act 2023 and contributor/commission contracts.
 
 This correction is based on the official Gazette page image and the official BDLaws text, not OCR from the third-party NCTB metadata project. The earlier “cover” interpretation and conclusions derived from it are withdrawn.
+
+
+## Additional correction — Copyright Rules 2026 preliminary draft (Batch 140)
+
+An official Copyright Office-hosted PDF titled `কপিরাইট বিধিমালার প্রাথমিক খসড়া` (Preliminary Draft Copyright Rules) was located. Its first page expressly labels it a preliminary draft and compares the existing 2006 Rules with proposed 2026 provisions. It is not a gazetted final rule in the evidence inspected here.
+
+The draft proposes a Rule 44 under Copyright Act 2023 section 70, including proposed exceptions for:
+- personal study/research and personal use;
+- criticism/review;
+- certain short extracts for educational compilations under conditions;
+- reproduction/adaptation by teachers or students in teaching or examinations;
+- limited performances within educational institutions.
+
+These are **proposed draft terms**, not current enacted permissions. The draft does not expressly establish a general permission for commercial AI textbook ingestion, full-text OCR/RAG, embeddings, prompt submission, model training, public display or vendor processing. Even if a final rule later contains an educational exception, its exact scope and conditions must be read before relying on it.
+
+The current Copyright Act 2023 section 70(1) itself makes the exception dependent on purposes and conditions specified in rules. The draft's publication cannot be treated as the final rules. Until a final Gazette notification and effective date are verified, MindLoom must not rely on the draft as a defence to reproduction.
+
+Primary/source records:
+- official Copyright Office-hosted preliminary draft: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-copyrightoffice/2026/8/de3e531d-f8e1-441f-a59e-2582a8b8671d.pdf
+- Copyright Act 2023 section 70: https://bdlaws.minlaw.gov.bd/act-1452/act-chapter-print-2424.html
+
+No legal opinion is provided. The statutory ownership correction in this document remains: NCTB Act 2018 section 16(2) expressly vests copyright in Board-published textbooks.
