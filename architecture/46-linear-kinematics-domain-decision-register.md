@@ -54,6 +54,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D23 | Precision and uncertainty semantics | Owner + Physics/measurement reviewer | Preserve exact nominal value and lexical precision; uncertainty only when explicit or justified | OPEN |
 | D24 | Constant-acceleration assumption policy | Owner + Physics/pedagogy | Explicit or reviewed curriculum-profile assumption; otherwise ask or label conditional | OPEN |
 | D25 | First-slice frame, axis and classical-regime policy | Owner + Physics/architecture | One-dimensional fixed axis, reviewed inertial/ground frame, non-relativistic regime; clarify ambiguity | OPEN |
+| D26 | Curriculum source acceptance policy | Owner + curriculum governance | Official PDF plus human page-image verification for verified curriculum claims; OCR/secondary sources remain provisional | OPEN |
 
 ---
 
@@ -463,6 +464,28 @@ Evidence:
 
 **Dependency:** D25 is required before D05 sign convention and D24 model assumptions can be treated as fully specified.
 
+### D26 — Curriculum source acceptance policy
+
+**Why it matters:** a secondary page labelled “2027” was previously treated as an NCTB 2027 source lead. The available official NCTB file metadata inspected in doc 91 identifies the 2026 Physics PDF; the secondary page's edition mapping is unresolved and the OCR dataset has zero human-verified items.
+
+Options:
+- **A. Official PDF + human page-image verification:** recommended for claims labelled as official curriculum requirements.
+- **B. Official PDF OCR plus independent secondary corroboration:** provisional/draft only; never verified curriculum evidence.
+- **C. Secondary transcription alone:** rejected for verified claims.
+- **D. LLM confidence or text similarity:** rejected as source verification.
+
+Recommendation: A for verified curriculum claims. B may be used for discovery with explicit provisional status. A curriculum claim must store edition, language, printed/PDF page, official file URL/hash, extraction method and human reviewer record.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- NCTB 2026 Physics file metadata is recorded in the inspected nctb-mcp dataset with official listing URL, file name, SHA-256, size and page count;
+- that dataset explicitly marks OCR-extracted items verified=false and reports zero human-verified items;
+- a secondary 2027 catalogue says its page still uses 2026 files pending a new official list;
+- doc 91 reconciles the source chain and corrects docs 73/90.
+
+**Dependency:** D26 is required before any curriculum-specific requirement or test corpus is labelled NCTB-verified.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -695,3 +718,12 @@ See doc 89. D01, D03–D06, D09, D15–D25 remain OPEN.
 - **Release staging:** forward kernel → definition-only average-a capabilities → unique non-quadratic combinations → singular/quadratic branches.
 
 See doc 90. D15 remains OPEN.
+
+## Addendum — Batch 88 NCTB edition provenance
+
+- **D26:** official curriculum claims require official PDF page-image review by a named human; OCR and secondary transcriptions remain provisional.
+- **D15 refinement:** ten-combination mathematics is a model/equation analysis; the “any three quantities” NCTB requirement remains unverified against official page images.
+- **D01 refinement:** the high-deceleration example from the 2027-labelled secondary page is not an approved physical input-bound source until official-page verification.
+- **Source correction:** docs 73 and 90 now identify the 2027-labelled page as edition-unresolved and link to doc 91.
+
+See doc 91. D01, D03–D06, D09, D15–D26 remain OPEN.
