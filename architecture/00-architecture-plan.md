@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 56; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 57; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -980,4 +980,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Confirmed grounding gap:** numbers are checked for presence anywhere in the question, not bound to semantic fields or dimensions. Unit-converted values may be rejected while unconverted values with incorrect SI interpretation may be accepted.
 - **Key correction:** user numbers are inside the question string and survive initial API/Pydantic validation. Loss occurs during LLM JSON parsing and later number normalization, not at the user's JSON numeric boundary.
 - **Recommendation:** deterministic source-span-preserving numeric/unit scanner; LLM returns token-ID field mapping only; server builds QuantityEvidence and canonical engine payload after unit/dimension validation.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 57 — Bangla/English Numeric Grammar & Kinematics Unit Registry Research
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D04 remain OPEN; no unit allowlist approved.
+- **Document:** [60 — Bangla/English Numeric Grammar & Kinematics Unit Registry Research](60-bangla-english-numeric-grammar-and-kinematics-unit-registry.md).
+- **Evidence:** Unicode CLDR Bangla locale data; Python 3.12 Unicode database; BIPM SI Brochure; NIST conversion factors.
+- **Grammar:** Bengali/Latin digits; Bangla 3+2 grouping; decimal point; locale-specific comma grouping; sign variants; E/× scientific notation; superscript unit exponents kept separate from decimal digits.
+- **Candidate unit registry:** velocity and acceleration aliases with dimension vectors and exact rational conversion factors; D04 approval pending.
+- **Architecture recommendation:** deterministic locale-aware numeric scanner, case-sensitive unit parser, exact dimension validation, rational conversion provenance; no model-generated numeric literals.
+- **Dependency policy:** standard-library parser candidate for first kinematics slice; no Babel/Pint dependency added.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
