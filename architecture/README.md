@@ -1106,3 +1106,5 @@ A document may carry more than one status for different claims, but never collap
 - [129 — Source-Derived Success Output Shape Inventory for All 58 Capabilities (Batch 126)](129-source-derived-success-output-shape-inventory-for-58-capabilities-batch126.md) — extracts success keys and nested shapes from all 58 handlers; flags solver-dependent unions, nullable outputs, raw-input echo and output amplification.
 
 - [130 — Two-Pilot Canonical Capability Manifest Records & Schema Adapter Design (Batch 127)](130-two-pilot-canonical-capability-manifest-records-and-schema-adapter-design-batch127.md) — drafts complete CCM records for linear kinematics and base conversion, including schema versions, adapter mapping, nullable outputs and exact arbitrary-precision output ceilings.
+
+- [131 — Two-Pilot Source-to-Schema Acceptance Fixtures & Cross-Language Digest Vectors (Batch 128)](131-two-pilot-source-schema-acceptance-fixtures-and-cross-language-digest-vectors-batch128.md) — specifies exact positive/negative/boundary fixtures for both pilots and seven RFC 8785 canonical JSON/SHA-256 golden vectors.
