@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–151 contain mixed IN_RESEARCH / DRAFT work; latest authored document is 154 (Batch 151)**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–152 contain mixed IN_RESEARCH / DRAFT work; latest authored document is 155 (Batch 152)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1141,3 +1141,5 @@ A document may carry more than one status for different claims, but never collap
 - [153 — Shared RAG Runtime Durability & Ingestion Reachability Audit (Batch 150)](153-shared-rag-runtime-durability-and-ingestion-reachability-audit-batch150.md) — confirms the Render Free blueprint has ephemeral local storage, traces all 25 subject-engine retrieval paths, and distinguishes reachable retrieval code from durable production ingestion.
 
 - [154 — Learner-Facing Capability Execution, Voice Reliability & Release-Boundary Audit (Batch 151)](154-learner-runtime-voice-audit-batch151.md) — traces the voice create/poll quota collision, in-process job lifecycle, timeout/lock/cache/model integrity risks, word-to-board alignment gap, capability release boundary and gated $0 implementation sequence.
+
+- [155 — Voice Polling Quota Isolation & Asynchronous Status Protocol (Batch 152)](155-voice-polling-quota-and-async-status-contract-batch152.md) — specifies generation/poll bucket separation without a schema migration, bounded backoff, 429/503 retry semantics, private status responses, load tests and file-level implementation gates.
