@@ -1819,3 +1819,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Rollback:** revert the full contract bundle (CapabilitySpec/model, manifest digest, schemas, adapter, route and release policy), not just the handler. Base conversion v2 needs explicit decimal_text consumer migration.
 - **Approval:** complete owner checklist includes D01 physical bounds, strict parser/body cap, target Python 3.12 lock, independent oracle, resource/cancellation profile, route E2E and subject-selection fix.
 - **Next:** produce a consolidated architecture consistency/decision register and final pre-implementation gate; do not implement until owner approval. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 132 — Architecture Consistency Audit, Namespaced Decision Register & Pre-Implementation Gate
+
+- **Status:** IN_RESEARCH / DRAFT; consistency audit and gate definition only.
+- **Document:** [135 — Architecture Consistency Audit, Namespaced Decision Register & Pre-Implementation Gate](135-architecture-consistency-audit-namespaced-decision-register-and-preimplementation-gate-batch132.md).
+- **Canonical-source reconciliation:** CapabilitySpec + referenced Pydantic v2 input/output models are canonical; CapabilityCatalog emits CCM and JSON Schema projections. Early FieldContract/JSON-source proposals are explicitly superseded.
+- **Numeric evidence:** document 40 QuantityEvidence/release envelope and document 32 semantic/conversion rule catalogue remain canonical. Kinematics output uses formula_ids/assumption_id.
+- **Decision namespace:** existing domain D01–D26 remain separate; new architecture decisions use CCM-D23 onward to avoid ID collisions.
+- **Remaining blockers:** 0/58 typed central schemas, no strict body/parser boundary, no exact dependency lock, no independent oracle completion, 0 measured resource profiles, explicit-subject route override unresolved, no full successful lesson route E2E.
+- **Implementation gate:** BLOCKED. Documentation/research may continue, but no runtime implementation, lockfile, DB, merge or deployment until explicit owner approval.
+- **Next:** verify source parity for pilot Pydantic model requirements and produce a file-by-file implementation plan with exact acceptance criteria; keep it research-only pending approval.
