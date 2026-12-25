@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 75; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 76; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1192,4 +1192,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Symbolic implication:** nominal denominator exponents are bounded by expression degree and maximum input exponents, independent of segment count; numerator growth is O(B+E+log n) under the stated preconditions.
 - **Critical preconditions:** reject arbitrary slash fractions and unsupported unit denominator primes; enforce exact reduction and version-bind the parser/unit registry.
 - **Exception split:** path-distance turning-time denominators can include acceleration-numerator primes; target-event roots add algebraic interval work. Nominal, path-distance and event-root budgets remain separate.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 76 — Path-Distance Denominator Growth & Certified Fixed-Scale Aggregation
+
+- **Status:** IN_RESEARCH / DRAFT; no scale/precision/resource limits approved.
+- **Document:** [79 — Path-Distance Denominator Growth & Certified Fixed-Scale Aggregation](79-path-distance-denominator-growth-and-certified-fixed-scale-aggregation.md).
+- **Core risk:** exact path-distance terms at reversal points may introduce distinct acceleration-numerator primes; their common denominator can grow with segment count.
+- **Proposed solution:** keep each segment's exact rational term, convert it to outward-rounded integer ticks at a shared scale S, and accumulate lower/upper integer sums.
+- **Certified property:** for m terms, the aggregate interval width is at most m/S; learner display is certified only when both endpoints round identically.
+- **Evidence contract:** per-segment exact terms remain linked; aggregate is a certified interval, not an exact Fraction unless separately constructed.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
