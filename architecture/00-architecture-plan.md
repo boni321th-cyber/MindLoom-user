@@ -1413,3 +1413,12 @@ These appendices extend the numbered batch history without creating new numbered
 - **Request scope:** rights-owner, contract, assignment, registration, digital licence and authorised signatory records.
 - **Status:** no request submitted or records received.
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 97 — Copyright-Safe Independent Curriculum Authoring & Clean-Room Lesson Pipeline
+
+- **Status:** IN_RESEARCH / DRAFT; legal review required.
+- **Document:** [100 — Copyright-Safe Independent Curriculum Authoring](100-copyright-safe-independent-curriculum-authoring-clean-room-pipeline.md).
+- **Finding:** TRIPS Article 9(2) protects expression, not ideas/methods/mathematical concepts; Article 10(2) protects original data selection/arrangement.
+- **Architecture:** source locator → factual claim → original lesson artifact, with separate source-rights gate, expression quarantine, independent authoring, oracle and rights review.
+- **Critical caveat:** original output does not cure unlicensed source OCR/storage/RAG/provider processing.
+- **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
