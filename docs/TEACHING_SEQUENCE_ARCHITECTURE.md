@@ -57,3 +57,19 @@ Implemented in the audited main snapshot (56bb17cee4f6416a10aa33e1bd8664a921ac86
 New lesson prompts explicitly prohibit chat-style paragraph dumps. They require short board lines, small ordered write units, pronunciation of the exact unit, and one brief explanation of why that unit is being written before proceeding. The player does not show the complete `say` fallback before playback for sequence-based lessons; it reveals only the active narration segment. The final board display retains the existing KaTeX rendering for complete math expressions. The board uses a smaller Bengali type scale and tighter line spacing. Legacy lessons without a sequence remain readable, but do not claim progressive word-level teaching.
 
 Voice IDs are not guessed: the current Bangladesh Bengali voice IDs are verified against Microsoft's published voice catalogue. A voice-generation failure now returns a safe diagnostic category (dependency missing, timeout, unavailable voice ID, provider unreachable, missing alignment, empty audio, or generic provider error) without exposing raw provider exception text or credentials. The actual runtime cause still needs to be checked against the returned diagnostic and deployment logs.
+
+
+## 8. Voice-to-board synchronization — current implementation boundary
+
+The runtime now supports provider word timestamps and word-timed captions. Edge TTS boundaries and Piper phoneme/sample alignments are mapped to source spans; the API converts Python code-point offsets to browser UTF-16 offsets. Exact boundaries are retained and missing boundaries are estimated with an alignment notice.
+
+The board is not yet synchronized at semantic word/fragment granularity. Each sequence unit combines pronounce and explain into one spoken segment, and the write string is revealed by proportional character progress across that entire segment. It can therefore continue writing while the explanation is spoken.
+
+Bangla safety gaps:
+- the board reveal uses UTF-16 String.slice rather than grapheme clusters;
+- provider word normalization strips combining marks and may collapse distinct Bangla words;
+- math-symbol normalization is not language-aware;
+- mixed Bangla-English narration uses one voice for the whole lesson;
+- voice failure causes all board write units to appear immediately.
+
+Preserve the existing provider word-boundary and caption pipeline. The next design should add a versioned mapping from spoken tokens to board reveal groups, use grapheme-safe segmentation, separate pronunciation from explanation timing, and keep progressive writing available when audio fails. See architecture/169.
