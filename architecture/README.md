@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–81 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–82 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -860,4 +860,15 @@ A document may carry more than one status for different claims, but never collap
 - **Binding design:** server-issued numeric/unit/semantic token IDs; deterministic bilingual cue rules; LLM may propose roles only; server validates exact spans, units, dimensions, signs and conflicts.
 - **Safety:** deceleration phrase maps to nonnegative magnitude plus opposite-to-velocity relation; no automatic a<0. Distance/displacement and speed/velocity remain distinct types.
 - **Ambiguity:** duplicate or conflicting field mappings trigger one concise clarification; no silent fallback to LLM numeric payload.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 82 — Typed Physical Quantities, Dimensional Contracts & Capability Schema
+
+- **Status:** IN_RESEARCH / DRAFT; D21 proposed and OPEN.
+- **Document:** [85 — Typed Physical Quantities, Dimensional Contracts & Capability Schema](85-typed-physical-quantities-dimensional-contracts-and-capability-schema.md).
+- **Source audit:** main EngineRegistry and DemandDrivenSubjectEngine declare required field names but not typed schemas; capability_catalog explicitly reports field_types=not_declared, output type=not_declared, resource_profile=unmeasured and timeout_policy=not_enforced.
+- **Core design:** separate SI dimension vectors from semantic quantity kinds. Speed/velocity, distance/displacement, and deceleration/signed acceleration share dimensions but are not interchangeable.
+- **Contract:** versioned CapabilityContract with typed inputs/outputs, accepted input sets, model assumptions, unit/parser/lexicon versions, axis/frame rules, numeric/resource budgets and independent verification policy.
+- **Architecture:** preserve one broad Physics Subject Engine; kinematics and piecewise motion remain internal capabilities.
+- **D21:** strict semantic typing; only explicit server-owned conversions with evidence are allowed.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
