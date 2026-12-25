@@ -1010,3 +1010,14 @@ A document may carry more than one status for different claims, but never collap
 - **Request scope:** actual rightsholder, contributor contracts, assignments, publisher/translation/image rights, signatory authority, and separate permission for OCR, storage, embeddings, RAG, provider processing, translation, display, accessibility and training.
 - **Status:** no letter sent, no response received, no licence obtained. Full-text NCTB operations remain blocked.
 - **Implementation:** documentation only; no code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 96 — NCTB Chain-of-Title Records: RTI Request Route & Disclosure Limits
+
+- **Status:** IN_RESEARCH / DRAFT; public-record procedure mapped; no request submitted.
+- **Document:** [99 — NCTB Chain-of-Title Records: RTI Request Route & Disclosure Limits](99-nctb-rti-chain-of-title-records-and-disclosure-limits.md).
+- **Finding:** NCTB is a statutory-body Authority under the RTI Act; contracts and electronic records fall within “information”.
+- **Limits:** section 7(d) may protect third-party IP/commercial secrets; section 9(9) requires reasonably separable non-exempt portions to be provided.
+- **Process:** 20 working days (30 if multiple units), then appeal/Information Commission routes; applicant must be a Bangladeshi citizen.
+- **Request scope:** redacted author/translator/illustrator/publisher rights clauses, registration/assignment records, digital rights policy and authorised licensor; not full textbook content.
+- **Status:** no RTI request, email or communication sent; no records received.
+- **Implementation:** documentation only; no code/tests/dependencies/database/merge/deployment changed.
