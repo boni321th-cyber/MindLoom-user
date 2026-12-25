@@ -23,7 +23,7 @@ The runtime checks that required keys exist, then calls the handler. It does not
 
 **Critical result:** registration metadata is not a typed contract. A manifest with `required_fields` cannot safely generate API schemas, router payloads, runtime admission or output validation.
 
-This batch proposes one canonical Capability Contract Manifest (CCM) as the metadata authority, plus generated Pydantic v2 validators and JSON Schema 2020-12 projections. Handler-level validation remains defense in depth. It does not propose hand-writing 58 duplicate validators or duplicating the 31 shared helper implementations.
+This batch proposes CapabilitySpec + referenced Pydantic v2 input/output model classes as the canonical source. CapabilityCatalog serializes those declarations/models into the versioned CCM manifest and JSON Schema 2020-12 projections. Handler-level validation remains defense in depth. It does not propose hand-writing 58 duplicate validators or duplicating the 31 shared helper implementations.
 
 ## 1. Direct source audit: exact gaps in current code
 
@@ -515,7 +515,7 @@ Do not implement 58 schemas in one uncontrolled migration. Do not modify the can
 
 ## 13. Open decisions and evidence gaps
 
-- D23: JSON Schema 2020-12 as the canonical language-neutral schema projection.
+- D23: RESOLVED — JSON Schema 2020-12 is the generated language-neutral projection; CapabilitySpec + referenced Pydantic v2 models remain canonical source.
 - D24: strict unknown-field policy and compatibility window for legacy clients.
 - D25: raw JSON duplicate-key/nonstandard-number rejection boundary.
 - D26: schema and manifest digest canonicalization policy (RFC 8785 or equivalent proven cross-language canonical form).
