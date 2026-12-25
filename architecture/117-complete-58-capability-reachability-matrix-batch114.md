@@ -17,7 +17,6 @@
 
 The 58-entry crosswalk produces these mutually exclusive states:
 
-<|endoftext|>
 | State | Count | Meaning |
 |---|---:|---|
 | Router + validator present | 16 | model can select and validator recognizes the name |
