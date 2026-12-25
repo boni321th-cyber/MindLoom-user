@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.3  
+**Plan version:** 6.4  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 106 — Bengali Piper Voice Profile & Alignment Audit
+### Batch 107 — Voice-to-Board Word Synchronization Contract Audit
+
+- **Status:** IN_RESEARCH / DRAFT; frontend source/test audit only.
+- **Document:** [110 — Voice-to-Board Word Synchronization Contract Audit](110-voice-to-board-word-synchronization-contract-audit-batch107.md).
+- **Finding:** captions can reveal by word boundaries, but board writing uses overall segment progress and write-string character count; it does not map each spoken word to its corresponding symbol/fragment.
+- **Additional gap:** exact and estimated boundaries are merged without per-word timing_source; global alignment_complete is trusted without client-side coverage validation.
+- **Recommendation:** explicit write_fragments/reveal_events mapping; validate spans and order; retain PROVIDER_WORD/PHONEME_DERIVED/FORCED_ALIGNER/ESTIMATED provenance; animate each fragment at its spoken anchor.
+- **Tests:** existing tests use synthetic boundaries/fake audio and do not prove real word-to-symbol synchronization.
+- **Implementation:** none. No code, tests, audio, dependencies, database, merge or deployment changed.
+
+## Batch 106 — Bengali Piper Voice Profile & Alignment Audit
 
 - **Status:** IN_RESEARCH / DRAFT; no audio generated or human listening test performed.
 - **Document:** [109 — Bengali Piper Voice Profile & Alignment Audit](109-bengali-piper-voice-profile-and-alignment-audit-batch106.md).
