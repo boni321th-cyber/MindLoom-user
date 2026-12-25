@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 49; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 50; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -879,4 +879,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Cohort distinction:** 2026 SSC regular cohort used a rearranged syllabus; 2027 SSC cohort is full syllabus.
 - **Unresolved source discrepancy:** independent index reports 2026–2027 Physics textbook as 14 chapters (including “Physics to Save Life”), while the 2026 guide lists 13. The official PDF was not retrieved/page-verified; do not alter canonical taxonomy yet.
 - **Architecture recommendation:** curriculum profile must version academic year, exam year/type, curriculum, stream, textbook edition and assessment syllabus independently from capability/model profiles.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 50 — Kinematics Capability/Model Boundary & Source-Tagged Corpus Mapping
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric bounds approved.
+- **Document:** [53 — Kinematics Capability/Model Boundary & Source-Tagged Corpus Mapping](53-kinematics-capability-model-boundary-and-corpus-mapping.md).
+- **Evidence:** OpenStax College Physics/University Physics references for 1D constant acceleration, free fall, projectile motion, circular motion, average velocity and average speed.
+- **Boundary:** current vertical slice is 1D straight-line single-interval constant acceleration. Free fall is a conditional specialization; piecewise motion requires segment composition; projectile requires 2D components; circular motion requires vector/radial dynamics; variable acceleration requires integration/ODE; graph interpretation is a separate capability.
+- **Semantic guard:** average velocity is signed displacement divided by elapsed time; average speed is total distance divided by elapsed time. Direction reversal can leave displacement correct while making distance-based speed a separate calculation.
+- **Architecture recommendation:** shared Physics mathematical kernel plus capability-specific model contracts/adapters; no topic-specific engines and no silent model widening.
+- **Open gates:** official 2026–2027 textbook page verification, source-tagged example corpus, owner-approved initial scope, and measured numerical/resource limits.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
