@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–67 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–68 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -712,4 +712,14 @@ A document may carry more than one status for different claims, but never collap
 - **Security evidence:** CVE-2020-10735 documents costly decimal integer/string conversion; the interpreter's global digit limit does not cap exponent-driven Fraction allocation.
 - **Core design:** bounded finite-state lexical scan; exponent comparison without unbounded int conversion; conservative numerator/denominator bit-length preflight; operation-DAG budgets; separately bounded output formatting.
 - **Critical acceptance case:** `1e1000000000` and `1e-1000000000` must be rejected before constructing a power of ten.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 68 — Exact Kinematics Arithmetic DAG & Intermediate Bit-Growth Proof
+
+- **Status:** IN_RESEARCH / DRAFT; symbolic bounds proposed; no numeric bit/resource budgets approved.
+- **Document:** [71 — Exact Kinematics Arithmetic DAG & Intermediate Bit-Growth Proof](71-exact-kinematics-arithmetic-dag-and-intermediate-bit-growth-proof.md).
+- **Source audit:** CPython 3.12 Fraction addition/multiplication/division uses GCD cross-cancellation and internal integer products; post-operation bit checks occur too late to prevent large intermediate allocation.
+- **Symbolic result:** for normalized input numerator/denominator bit lengths ≤ B, conservative bounds are approximately 3B for final velocity, 5B for displacement, 6B for average velocity via s/T, and 3B for the equivalent u+aT/2 path.
+- **Architecture recommendation:** a small budget-aware rational arithmetic layer must preflight every product/sum before allocation; exact nominal and interval/path-distance DAGs need separate budgets.
+- **Important caveat:** cancellation can make a small final result after large intermediate products; budget the full DAG, not only final output size.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
