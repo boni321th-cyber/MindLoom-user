@@ -379,3 +379,8 @@ No tests were added or run. These are future requirements.
 5. Add the path-distance states to the canonical release/traceability matrix after owner approval.
 
 **Audit statement:** research/documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+
+Correction addendum — Batch 64 (25 December 2026)
+
+The path-distance extrema derived here are exact for the rectangular box U×A×T. If the box is only the product of marginal intervals and the actual inputs are correlated, the result remains a safe outer bound for any true joint subset, but may be conservative. The word “independent” is not required for enclosure safety; it is required only if the box is claimed to be the actual feasible set. See document 67.
