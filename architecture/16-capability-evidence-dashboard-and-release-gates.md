@@ -125,6 +125,7 @@ Each capability has separate gate records:
 | G17 | recovery_and_idempotency | Retry, duplicate execution, crash/restart, stale job and cache recovery are tested |
 | G18 | domain_scope_review | Domain limitations and risk-tier-specific expert review are recorded |
 | G19 | release_review | Technical gates pass and authorized owner approves shadow/canary/production promotion |
+| G20 | source_rights_and_operation_permission | Every source-processing/use operation is covered by a valid licence or counsel-approved legal basis bound to the exact source/version and operation scope |
 
 Some gates may be NOT_APPLICABLE for a pure deterministic local function, but the rationale must be explicit. For example, external-I/O retry may be N/A for a pure arithmetic handler; resource profile is not N/A for a public API capability.
 
@@ -161,7 +162,7 @@ The dashboard should use an append-only evidence-run model. A current capability
 |---|---|---|
 | evidence_run_id | Immutable UUID/ULID | Unique run |
 | canonical_id | Foreign key | Capability |
-| gate_id | G01..G19 | Which requirement was evaluated |
+| gate_id | G01..G20 | Which requirement was evaluated |
 | state | Allowed evidence state | PASS/FAIL/UNKNOWN/etc. |
 | source_commit | Exact Git commit SHA | Source provenance |
 | handler_digest | Exact digest | Handler identity |
@@ -196,6 +197,30 @@ Resource profile references the benchmark protocol in doc 13 and captures:
 - cache bytes before/after;
 - raw sample artifact digest.
 
+### 4.4 Source-rights and operation-permission record
+
+This record is maintained by Shared Knowledge and approved/audited through the Governance Control Plane. It is separate from the factual claim evidence record.
+
+Required fields:
+- rights_case_id and source_id;
+- work title, publisher/rightsholder and edition/language;
+- exact source file SHA-256;
+- asserted and confirmed rightsholder;
+- licence document ID/hash or statutory exception/legal opinion ID;
+- signatory identity and authority evidence;
+- allowed_operations and prohibited_operations;
+- operation scope: access, OCR/extraction, temporary processing, storage, indexing, embeddings, retrieval, prompt/provider transmission, quotation/display, translation/adaptation, audio/accessibility, training/fine-tuning;
+- permitted vendors/subprocessors and processing locations;
+- territory, effective date, expiry and revocation state;
+- retention, backup, deletion and takedown terms;
+- attribution requirements;
+- legal reviewer/counsel approval reference;
+- status: UNKNOWN, REQUESTED, EVIDENCE_RECEIVED, COUNSEL_REVIEW, LICENSED, EXCEPTION_APPROVED, RESTRICTED, EXPIRED, WITHDRAWN.
+
+A licence for one operation does not imply permission for another. “Free to download”, a user upload, or an external dataset's metadata licence is not sufficient evidence. Unknown/expired/withdrawn permission blocks the affected operation. A NOT_APPLICABLE decision requires a written reason and authorized reviewer. Internal risk acceptance cannot waive missing legal permission.
+
+
+
 ---
 
 ## 5. Computed eligibility logic
@@ -208,7 +233,7 @@ Eligibility is a deterministic aggregation, not a human-authored badge.
 - BLOCKED: at least one required gate is BLOCKED and no critical FAIL is recorded.
 - NEEDS_EVIDENCE: one or more required gates are UNKNOWN, NOT_STARTED or IN_PROGRESS.
 - STALE: a required prior PASS is stale and no current matching PASS exists.
-- TECHNICALLY_ELIGIBLE: all applicable critical and required gates G01–G18 are PASS or approved NOT_APPLICABLE, and all evidence is fresh.
+- TECHNICALLY_ELIGIBLE: all applicable critical and required gates G01–G18 and G20 are PASS or approved NOT_APPLICABLE, and all evidence is fresh.
 - RELEASE_APPROVED: TECHNICALLY_ELIGIBLE plus G19 approval for a defined release stage.
 - DISABLED: explicit operational kill switch/disable state; this overrides eligibility for execution.
 
@@ -236,7 +261,7 @@ Critical gates for all public capabilities:
 
 Conditional critical gates:
 - G12 isolation and G13 cancellation are mandatory for native code, parser-heavy, untrusted, provider/network or long-running work.
-- G17 recovery/idempotency is mandatory for queued jobs, external I/O and durable writes.
+- G17 recovery/idempotency is mandatory for queued jobs, external I/O and durable writes.\n- G20 source rights and operation permission is mandatory whenever a capability ingests, stores, indexes, embeds, retrieves, transmits, translates/adapts, displays, narrates or trains on third-party or user-supplied protected material. It may be NOT_APPLICABLE only for independently authored/no-source operations with a written rationale.
 
 No gate may be omitted solely because a handler currently executes quickly on a developer laptop.
 
@@ -414,6 +439,16 @@ This document defines a proposed evidence contract. It does not:
 - authorize shadow/canary/production;
 - alter runtime admission code.
 
-**Next batch:** perform a contradiction and responsibility audit across architecture documents 00–16. Check whether any component, capability count, readiness claim, route, worker, evidence state or implementation sequence conflicts across documents or with current source. Produce a contradiction register with severity, exact source/doc references, resolution decision and affected evidence invalidation. Only after that should the architecture package be considered internally consistent enough for user review.
+**Historical next-batch pointer:** the requested contradiction audit was completed as Batch 14 in doc 17. The Batch 98 follow-up is recorded in doc 101 and adds G20 source-rights/operation permission. The next work is owner review of D01–D14 and external rights evidence; no implementation is authorized by this document.
 
 **Current conclusion:** the proposed dashboard makes unknown evidence visible and prevents registration/smoke tests from being confused with production readiness. It is a draft governance contract and has not been implemented or approved.
+
+
+### Supplemental update — Batch 98: source-rights gate
+
+G20 source_rights_and_operation_permission is added as a proposed evidence gate. It is separate from:
+- G14 authorization (who may access/use a resource within MindLoom);
+- G15 provenance/claim semantics (what evidence supports a factual claim);
+- G20 legal permission (whether the source may be processed or used for this exact operation).
+
+For NCTB source-backed operations, G20 remains UNKNOWN/BLOCKED until the rightsholder, legal basis and operation-specific permission are evidenced. This update is a draft; owner/counsel approval and implementation remain pending.
