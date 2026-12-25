@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.0  
+**Plan version:** 6.1  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 103 — Voice Job Polling Quota Collision
+### Batch 104 — Piper Model Supply-Chain & Cache Integrity
+
+- **Status:** IN_RESEARCH / DRAFT; source-level audit only; no model download or runtime benchmark.
+- **Document:** [107 — Piper Model Supply-Chain & Cache Audit](107-piper-model-supply-chain-and-cache-audit-batch104.md).
+- **Findings:** model/config URLs point to mutable Hugging Face main; no immutable revision/SHA-256; existing files trusted by size only; audio cache key omits actual model/config digest; /tmp cache and keyed locks lack eviction; Piper materializes all PCM/MP3 chunks before final output check.
+- **Recommendation:** pinned model manifest with immutable revision and hashes, paired model/config verification, content-addressed cache, disk quota/TTL, bounded streaming and isolated inference.
+- **Research source:** Hugging Face supports full commit-hash revision pinning; mutable main is not reproducible.
+- **Implementation:** none. No code, model, dependency, tests, database, merge or deployment changed.
+
+## Batch 103 — Voice Job Polling Quota Collision
 
 - **Status:** IN_RESEARCH / DRAFT; source-level defect analysis; no implementation/test change.
 - **Document:** [106 — Voice Job Polling Quota Collision](106-voice-job-polling-quota-collision-batch103.md).
