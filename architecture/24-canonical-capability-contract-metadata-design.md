@@ -15,7 +15,7 @@
 
 ## 0. Executive recommendation
 
-Use the existing CapabilitySpec as the canonical capability declaration and CapabilityCatalog as its serialized, versioned manifest.
+Use the existing CapabilitySpec as the canonical Subject Engine capability declaration and CapabilityCatalog as its serialized, versioned manifest. The full Subject Engine declaration surface is 108 instances: 58 domain-specific capabilities plus 50 inherited retrieval declarations. The three EngineRegistry shared tools remain a separate adapter until a later reviewed migration.
 
 Do not add a second route registry, a separate output allowlist registry, a topic/chapter-specific engine map, a new schema package solely for this slice, or a new database/worker service.
 
@@ -57,7 +57,7 @@ The same capability information is maintained separately in:
 - handler-local validation;
 - test fixture input dictionaries.
 
-This duplication caused the observed 58-capability mismatch:
+This duplication caused the observed 58-domain-capability mismatch:
 - 22 direct capability names in QuestionRouter;
 - 18 direct IDs in EngineOutputValidator;
 - only 16 direct IDs in their intersection;
@@ -376,3 +376,8 @@ This document defines a proposed schema architecture. It did not:
 **Next batch:** perform a compatibility audit of every CapabilitySpec constructor and every manifest consumer, including tests and any serialized manifest fixtures. Then finalize the exact minimal type design and determine whether existing Pydantic models can be reused without introducing a second validation system. No code changes until owner approval.
 
 **Current conclusion:** CapabilitySpec → CapabilityCatalog should become the one canonical contract source. Router, planner, validator and Runtime Admission should consume projections of that contract. This prevents the current 58-capability route/validator drift without creating another registry.
+
+
+### Supplemental declaration-count reconciliation
+
+The contract model applies to 108 Subject Engine CapabilitySpec instances (27 direct + 31 shared helper + 50 inherited retrieval). The three EngineRegistry tools are separate definitions today. The first vertical slice should migrate only physics:linear_kinematics; it must not automatically expose the remaining 107 Subject Engine declarations or refactor EngineRegistry.
