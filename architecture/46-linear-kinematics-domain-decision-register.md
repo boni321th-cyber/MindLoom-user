@@ -395,6 +395,22 @@ Evidence:
 
 **Dependencies:** D23 refines D03 decimal intent and D09 signed zero; it is required before final learner display/rounding policy.
 
+
+
+### D15 refinement — ten-combination matrix under typed acceleration semantics
+
+Doc 90 revalidates all ten constant-a combinations and records singular, degenerate and quadratic cases.
+
+Additional invariants:
+- the ten-combination matrix assumes constant acceleration over the full interval;
+- average acceleration supports definition-only endpoint relations (e.g. u + ā + t → v), but does not determine displacement by itself;
+- instantaneous acceleration at one time does not determine interval motion;
+- only (u,a,s) and (v,a,s) require quadratic time-root branches;
+- if both roots are nonnegative, do not silently select one;
+- no “any three” promise until all ten typed contracts and branches pass independent verification.
+
+Staged recommendation remains C: forward kernel, definition-only average-acceleration capabilities, unique non-quadratic combinations, then singular/quadratic branches.
+
 ### D24 — Constant-acceleration assumption policy
 
 **Why it matters:** the current kinematic equations for displacement and endpoint-average velocity require constant acceleration. A supplied average or instantaneous acceleration value does not determine the full trajectory.
@@ -671,3 +687,11 @@ See docs 85 and 88. D01, D03–D06, D09, D15–D24 remain OPEN.
 - **No arbitrary cutoff:** do not invent a fixed fraction of c; use a versioned approximation/error profile if a numerical threshold is later required.
 
 See doc 89. D01, D03–D06, D09, D15–D25 remain OPEN.
+
+## Addendum — Batch 87 ten-combination solver matrix
+
+- **D15 refinement:** all ten combinations are constant-a contracts; average acceleration may determine endpoint velocity but not displacement without a profile.
+- **Branch rule:** only (u,a,s) and (v,a,s) require quadratic time roots; retain all admissible nonnegative branches unless learner intent selects one.
+- **Release staging:** forward kernel → definition-only average-a capabilities → unique non-quadratic combinations → singular/quadratic branches.
+
+See doc 90. D15 remains OPEN.
