@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–36 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–37 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -60,7 +60,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 38. [37 — Linear Kinematics Domain Decision Register](37-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
 39. [38 — Linear Kinematics Canonical Schema & Release Envelope](38-linear-kinematics-canonical-schema-and-release-envelope.md) — consolidates QuantityEvidence, Pydantic input/output, OracleEvidence, release envelope and stable error taxonomy.
 40. [39 — Linear Kinematics Contract Consistency & Threat Review](39-linear-kinematics-contract-consistency-and-threat-review.md) — reconciles QuantityEvidence names, release enums, router trust boundaries, output amplification, replay/idempotency and stale evidence.
-41. Future documents will be added one at a time; no batch is marked approved without review.
+41. [40 — Linear Kinematics Canonical Contract Baseline](40-linear-kinematics-canonical-contract-baseline.md) — consolidates field names, schema ownership, verification tuple, release enums, error codes and safe interim policy.
+42. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -377,4 +378,13 @@ A document may carry more than one status for different claims, but never collap
 - **Critical finding:** session insert and activity-event insert are separate writes; an event failure can return 5xx after session creation, leaving the client without the session ID and enabling duplicate retries.
 - **Additional finding:** return=representation may echo the full lesson_content row into the API response.
 - **Recommendation:** decouple lesson delivery from save outcome, add client request idempotency, make telemetry best-effort, and return only narrow session metadata.
+- **Implementation:** none.
+
+### Batch 37 — Canonical Linear Kinematics Contract Baseline & Pre-Coding Approval Package
+
+- **Status:** IN_RESEARCH / DRAFT; not approved for implementation.
+- **Document:** [40 — Linear Kinematics Canonical Contract Baseline](40-linear-kinematics-canonical-contract-baseline.md).
+- **Completed scope:** one canonical proposal for QuantityEvidence, input/output schemas, OracleEvidence, release envelope, state enums, request identity, replay protection and requirements-to-evidence mapping.
+- **Resolution:** this baseline supersedes inconsistent draft field names/status labels in earlier research documents while retaining them as historical evidence.
+- **Open blockers:** owner/domain decisions, target-generated schema fixtures, independent oracle implementation and target-runtime measurements.
 - **Implementation:** none.
