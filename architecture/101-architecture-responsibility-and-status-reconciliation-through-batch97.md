@@ -262,3 +262,7 @@ It does not:
 ### Supplemental update — C30: renamed document links
 
 A repository-tree check found that the Batch 31–34 records in the master plan and README pointed to kinematics documents numbered 34–37, while the actual files are numbered 43–46. Both index files have been corrected. This was a real broken-link defect missed by the earlier Batch 14 audit. All local Markdown links in README are rechecked in the final verification.
+
+## Supplemental verification — Batch 98 repository boundary
+
+The GitHub comparison of main against docs/mindloom-architecture-plan returned 111 changed files, all under architecture/ or docs/. No application source, tests, dependency manifests, database migrations or deployment configuration were included in this branch comparison. This confirms the current research branch remains documentation-only; it does not prove that the main branch has no source changes after the original baseline.
