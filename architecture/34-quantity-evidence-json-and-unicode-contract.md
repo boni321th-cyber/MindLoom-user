@@ -4,7 +4,7 @@
 **Batch:** Evidence Schema and Unicode Safety  
 **Document ID:** MINDLOOM-QUANTITY-SCHEMA-034  
 **Version:** 0.1  
-**Status:** IN_RESEARCH / DRAFT — schema proposal only; no parser or dataset created  
+**Status:** SUPERSEDED DRAFT — retained as historical research; canonical field names, offsets and status vocabulary are defined in document 40. Do not implement this draft schema.  
 **Parent documents:** 00–32 architecture documents  
 **Repository:** boni321th-cyber/MindLoom-user  
 **Branch:** docs/mindloom-architecture-plan  
@@ -372,3 +372,8 @@ This document defines JSON shapes and a Unicode safety policy. It did not:
 **Next batch:** conduct a source-level review of the current API request size/character limits and identify where QuantityEvidence should be created, passed, hashed and discarded. Define privacy-safe persistence and the exact API boundary without changing application code. No code changes until owner approval.
 
 **Current conclusion:** source spans must be measured on the original Unicode string. Normalize only captured tokens, use longest-match aliases, and keep raw/canonical values linked. This is essential for trustworthy Bengali/English quantity grounding.
+
+
+### Supersession notice
+
+Document 40 is the canonical contract baseline. This draft's start_char/end_char and other provisional names are historical only. New work must use start_codepoint/end_codepoint, the canonical QuantityEvidence field registry and document 40's display_state/persistence_state enums.
