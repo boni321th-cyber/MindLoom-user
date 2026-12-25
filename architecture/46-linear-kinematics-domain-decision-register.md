@@ -51,6 +51,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D20 | Bilingual Physics semantic lexicon and alias scope | Owner + Physics/Bangla reviewers | Reviewed bilingual lexicon with scalar/vector types, exact unit aliases and direction-aware deceleration semantics | OPEN |
 | D21 | Strict semantic quantity typing and coercion | Owner + architecture | No implicit semantic coercion; only explicit server-owned, evidenced conversions | OPEN |
 | D22 | Independent oracle threshold | Owner + verification architecture | Separate exact implementation, independent algebraic invariants, source/unit validation and offline oracle fixtures | OPEN |
+| D23 | Precision and uncertainty semantics | Owner + Physics/measurement reviewer | Preserve exact nominal value and lexical precision; uncertainty only when explicit or justified | OPEN |
 
 ---
 
@@ -72,11 +73,11 @@ Owner/domain approval required for actual numeric endpoints. Do not invent value
 ### D03 — Decimal-intent preservation
 
 Options:
-- **A. Preserve decimal lexeme:** QuantityEvidence retains exact source token; rational/Decimal normalization happens before one conversion to handler float.
-- **B. Accept parsed binary float only:** simpler, but the exact learner-entered decimal cannot be reconstructed.
-- **C. Use Decimal throughout the production handler:** more exact decimal semantics but changes handler/output types and needs explicit precision/context policy.
+- **A. Preserve exact decimal lexeme and exact rational nominal value:** retain the original token and precision metadata; normalize to exact rational SI Quantity before calculation.
+- **B. Accept parsed binary float only:** rejected; the original decimal intent cannot be reconstructed.
+- **C. Use Decimal as the authoritative production value:** possible for decimal arithmetic, but recurring rational unit factors and algebraic roots still require rational/interval representations.
 
-Recommendation: A. It preserves source intent without forcing Decimal into every physics handler. The exact decimal token and conversion receipt should be auditable; the handler still receives one canonical numeric representation.
+Recommendation: A. The handler receives a typed exact Quantity, not a float. Decimal is an input/display tool where appropriate, not the universal authoritative representation. Keep lexical precision separate from measurement uncertainty.
 
 Owner approval required because this defines what a learner's decimal input means.
 
@@ -123,7 +124,7 @@ Options:
 - **B. Normalize all -0.0 to +0.0 before storage.**
 - **C. Preserve signed zero in display.**
 
-Recommendation: A. It retains computational provenance while avoiding confusing "-0" in ordinary teaching. If the sign affects a later semantic decision, preserve it in the evidence record.
+Recommendation: A, refined by doc 87. Preserve the raw source lexeme and negative-zero sign metadata; canonical exact rational value is zero; do not infer direction from it; display 0 unless a reviewed numerical context requires signed zero.
 
 Owner approval required for learner display; engineering should never silently lose source sign evidence.
 
@@ -369,6 +370,28 @@ Evidence:
 
 **Dependency:** D22 is required before any capability may be labelled ORACLE_VERIFIED_WITHIN_SCOPE.
 
+### D23 — Precision and uncertainty semantics
+
+**Why it matters:** exact nominal value, lexical significant figures, measurement uncertainty and display rounding are different concepts. Decimal digits alone do not define a probability distribution or a standard uncertainty.
+
+Options:
+- **A. Treat every decimal as exact and discard precision metadata:** rejected; loses meaningful source information.
+- **B. Preserve exact nominal value and lexical precision metadata; attach uncertainty only when explicit or justified by a reviewed measurement convention:** recommended.
+- **C. Infer ±half of the last digit for every decimal:** rejected; overclaims source meaning.
+- **D. Let the model infer uncertainty:** rejected.
+
+Recommendation: B. For measured values, use a declared uncertainty type (absolute bound, standard uncertainty, combined uncertainty, expanded uncertainty with k, or coverage interval). Propagate uncertainty using sensitivity coefficients and covariance when applicable. For idealized textbook values, compute exact nominal results without fabricating measurement uncertainty.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- NIST TN 1297 states a measurement result is complete only with a quantitative uncertainty statement and defines propagation through sensitivity coefficients/covariance;
+- GUM §7.2.6 recommends uncertainty reporting to at most two significant digits in usual cases and aligning the estimate's decimal place with the uncertainty;
+- OpenStax distinguishes measured precision from exact/defined numbers and exact conversion factors;
+- doc 87 defines the separate value/precision/uncertainty/display layers and kinematics propagation formulas.
+
+**Dependencies:** D23 refines D03 decimal intent and D09 signed zero; it is required before final learner display/rounding policy.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -566,3 +589,12 @@ See doc 85. D01, D04–D06, D15–D21 remain OPEN.
 - **Lesson invariant:** numerical teaching claims must reference canonical computation/result/evidence IDs; LLM prose cannot certify values.
 
 See doc 86. D01, D04–D06, D15–D22 remain OPEN.
+
+## Addendum — Batch 84 precision and uncertainty semantics
+
+- **D23:** preserve exact nominal values and lexical precision metadata; do not infer measurement uncertainty from decimal digits alone.
+- **D03 refinement:** exact rational Quantity is authoritative; do not convert to float as the canonical value.
+- **D09 refinement:** preserve source negative-zero metadata, canonicalize exact value to zero, and do not infer direction from signed zero.
+- **Measurement mode:** explicit uncertainty uses a typed uncertainty model and documented propagation; idealized textbook mode does not fabricate uncertainty.
+
+See doc 87. D01, D03–D06, D09–D23 remain OPEN.
