@@ -394,3 +394,10 @@ The full third-party `nctb-mcp` manifest and Bangla/English Physics JSON were in
 - The metadata project states that textbook headings/objectives are copied and that its CC BY 4.0 metadata licence does not cover NCTB textbook content.
 
 All candidate terms remain CANDIDATE/PENDING. No NCTB term is verified.
+
+
+## CLDR display-alias separation — Batch 142
+
+CLDR narrow/display forms `mph`, `kph`, `sec`, `মি/সেক`, `সেঃ` and `মিঃ` must not be treated as approved parser aliases. They may be recorded as `DISPLAY_ONLY_CANDIDATE` with the CLDR source and locale, but D04 approval is required before they can map to a unit ID.
+
+Add `kph`, `hr`, `মি/সেক`, `সেঃ` and `মিঃ` to the disabled/pending alias inventory. Canonical unit symbols remain case-sensitive and distinct.
