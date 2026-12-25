@@ -1100,3 +1100,5 @@ A document may carry more than one status for different claims, but never collap
 - [126 — Shadow Schema Telemetry, CI Gates & Target-Runtime Test Matrix (Batch 123)](126-schema-shadow-telemetry-ci-gates-and-target-runtime-test-matrix-batch123.md) — audits existing workflows and tests; defines offline shadow validation, privacy-minimized telemetry, Python 3.12 parity and required CI gates.
 
 - [127 — Deterministic Lesson API Route Tests & Explicit Subject Selection Policy (Batch 124)](127-deterministic-lesson-api-route-tests-and-explicit-subject-selection-policy-batch124.md) — defines FakeAI/TestClient end-to-end tests and a CCM-based policy to preserve valid same-subject capabilities without allowing cross-subject execution.
+
+- [128 — Complete 58-Capability Contract Parity & Schema Migration Baseline (Batch 125)](128-complete-58-capability-contract-parity-and-schema-migration-baseline-batch125.md) — consolidates all 27 direct + 31 shared helper IDs, typed input/output schema gaps, route/validator parity, field conflicts and migration states.
