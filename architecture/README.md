@@ -350,3 +350,13 @@ A document may carry more than one status for different claims, but never collap
 - **Completed scope:** four contracts (QuantityEvidence, input, output, release envelope), OracleEvidence metadata, status enums, 37 stable error codes, version/digest rules and golden-fixture requirements.
 - **Open blockers:** numeric bounds, decimal semantics, conversion aliases, sign convention, oracle frequency, provisional display and guest retention.
 - **Implementation:** none.
+
+### Batch 33 — Lesson API Payload Budgets & Evidence Retention Audit
+
+- **Status:** IN_RESEARCH / DRAFT; no limits or persistence changed.
+- **Document:** [36 — Lesson API Payload & Retention Audit](36-lesson-api-payload-and-retention-audit.md).
+- **Completed scope:** request character/byte limits, model output token and normalizer limits, response serialization, Supabase JSONB cap and evidence retention.
+- **Key findings:** no configured API request body byte cap; 6,000-character field limits apply after body parsing; lesson_content hard cap is 262,144 bytes; no API preflight byte measurement; generated lesson may fail persistence after generation.
+- **Candidate budgets:** 64 KiB lesson request, 16 MiB voice request, 200 KiB persisted lesson envelope with 8 KiB evidence target — provisional pending target measurements.
+- **Open decision:** raw question retention vs digest-only evidence.
+- **Implementation:** none.
