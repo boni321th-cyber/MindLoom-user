@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–50 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–51 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -74,7 +74,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 52. [51 — Bangladesh Physics Curriculum & Kinematics Numeric-Envelope Research](51-bangladesh-physics-curriculum-and-kinematics-numeric-envelope.md) — reconciles 2026 SSC/HSC curriculum differences and extracts observed Class 9–10/HSC motion-example magnitudes; no limits approved.
 53. [52 — Bangladesh 2027 SSC Curriculum Version & Textbook Drift Audit](52-bangladesh-2027-ssc-curriculum-version-and-textbook-drift-audit.md) — confirms the official 2027 full-syllabus assessment and records an unresolved 2026–2027 textbook chapter-count discrepancy.
 54. [53 — Kinematics Capability/Model Boundary & Source-Tagged Corpus Mapping](53-kinematics-capability-model-boundary-and-corpus-mapping.md) — defines the current 1D constant-acceleration boundary and separates free fall, piecewise, projectile, circular, variable-acceleration and graph models.
-55. Future documents will be added one at a time; no batch is marked approved without review.
+55. [54 — Kinematics Interval, Reversal, Piecewise & Average-Speed Semantics](54-kinematics-interval-reversal-piecewise-and-average-speed-semantics.md) — formalizes zero-time, sign reversal, path distance, average speed and piecewise continuity.
+56. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -490,4 +491,15 @@ A document may carry more than one status for different claims, but never collap
 - **Critical semantic guard:** average velocity is signed displacement/time; average speed is total distance/time. Reversal does not invalidate displacement, but it changes path-distance calculation.
 - **Architecture recommendation:** one shared Physics math kernel with capability-specific model contracts/adapters; do not add topic-specific engines or widen the handler silently.
 - **Open evidence:** official 2026–2027 textbook PDF page verification, source-tagged corpus, owner approval for initial scope, and measured numeric/resource limits.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 51 — Kinematics Interval, Reversal, Piecewise & Average-Speed Semantics
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric bounds approved.
+- **Document:** [54 — Kinematics Interval, Reversal, Piecewise & Average-Speed Semantics](54-kinematics-interval-reversal-piecewise-and-average-speed-semantics.md).
+- **Completed scope:** zero/negative elapsed-time semantics; constant-acceleration equations; reversal time and endpoint cases; total path-distance and average-speed formulas; piecewise segment continuity and aggregation; graph signed/absolute area; Python FMA compatibility note; 21 future acceptance scenarios.
+- **Key semantic result:** average velocity = signed displacement / elapsed time; average speed = total path distance / elapsed time. If velocity reverses inside a constant-a interval, displacement remains valid but path distance must sum both legs.
+- **Numerical risk:** near-zero final velocity can misclassify a reversal due cancellation; require reference-based sign classification and independent oracle.
+- **Architecture recommendation:** keep average_speed unsupported until reversal and path-distance gates pass; piecewise motion requires segment composition and explicit continuity.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
