@@ -475,14 +475,14 @@ Keep 58 schema status, oracle status, resource status and route status independe
 
 ## 9. Open decisions
 
-- D68: **RESOLVED** — CapabilitySpec + referenced Pydantic v2 model classes are canonical source; JSON CCM/JSON Schema are generated projections.
-- D69: **RESOLVED FOR FIRST SLICE** — use reviewed static Pydantic model classes; no per-request or manifest-generated create_model path.
-- D70: use pip-tools for exact base/optional locks.
-- D71: whether root requirements.txt becomes generated lock from requirements.in.
-- D72: exact JCS Python/TypeScript implementation libraries (must pass golden vectors).
-- D73: where generated files live and whether they are committed.
-- D74: whether CCM source and generated schemas are reviewed together in one PR.
-- D75: exact optional group lock strategy for worker-only dependencies.
+- CCM-D68: **RESOLVED** — CapabilitySpec + referenced Pydantic v2 model classes are canonical source; JSON CCM/JSON Schema are generated projections.
+- CCM-D69: **RESOLVED FOR FIRST SLICE** — use reviewed static Pydantic model classes; no per-request or manifest-generated create_model path.
+- CCM-D70: use pip-tools for exact base/optional locks.
+- CCM-D71: whether root requirements.txt becomes generated lock from requirements.in.
+- CCM-D72: exact JCS Python/TypeScript implementation libraries (must pass golden vectors).
+- CCM-D73: where generated files live and whether they are committed.
+- CCM-D74: whether CCM source and generated schemas are reviewed together in one PR.
+- CCM-D75: exact optional group lock strategy for worker-only dependencies.
 
 ---
 
