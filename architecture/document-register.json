@@ -256,6 +256,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "After PR-0 approval, implement exact string output for large base conversion values and strict typed pilot schemas with independent fixtures."
+    },
+    {
+      "path": "architecture/167-pilot-oracle-vectors-and-serialization-acceptance-batch164.md",
+      "role": "pilot_exact_oracle_vectors_and_json_serialization_acceptance",
+      "status": "in_research_draft_no_tests_implemented",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "After PR-0 approval, implement Fraction and digit-array test oracles, then verify Python 3.12 JSON serialization and JavaScript exact-string round trips."
     }
   ],
   "exclusions": [
