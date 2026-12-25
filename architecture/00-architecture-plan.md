@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 2.8  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 19; not yet an approved production architecture  
+**Plan version:** 2.9  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 20; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -561,6 +561,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/schema/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 21 — Canonical Capability Contract Metadata Design
+
+- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
+- **Document:** `architecture/24-canonical-capability-contract-metadata-design.md`.
+- **Scope:** canonical CapabilitySpec metadata for typed input/output, route contract, verification policy and resource profile; generated projections for catalogue, router, planner, validator and Runtime Admission.
+- **Recommendation:** use CapabilitySpec/CapabilityCatalog as one source of truth; do not create a second registry or schema allowlist.
+- **Open evidence:** inspect all CapabilitySpec constructors, manifest consumers, exact tests and serialized fixtures before choosing the final type shape.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -584,3 +594,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 2.6 | Traced engine validation warnings through final lesson generation, frontend rendering and persistence; documented the missing enforced learner-visible release state. |
 | 2.7 | Prepared a single-capability linear-kinematics vertical slice with an independent Decimal oracle and end-to-end release evidence; no implementation authorized. |
 | 2.8 | Completed file-level impact, existing-test and rollback review; identified incomplete average-velocity validation and the ready_with_checks disclosure gap. |
+| 2.9 | Designed a single-source CapabilitySpec metadata contract to eliminate router/validator drift without adding another registry. |
