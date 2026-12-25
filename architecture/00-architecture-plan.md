@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 85; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 86; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1299,4 +1299,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Typed model:** acceleration temporal behavior is part of its semantic kind: constant, average, instantaneous, piecewise, time-varying or unknown.
 - **Dispatch:** average-a-only may determine endpoint velocity; displacement is not determined without a profile. Piecewise/time-varying motion is routed separately.
 - **D24:** explicit or reviewed curriculum-profile constant-a assumption; otherwise clarify or label conditional.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 86 — Reference Frames, Coordinate Axes, Dimensionality & Newtonian Validity Gate
+
+- **Status:** IN_RESEARCH / DRAFT; D25 proposed and OPEN.
+- **Document:** [89 — Reference Frames, Coordinate Axes, Dimensionality & Newtonian Validity Gate](89-reference-frames-coordinate-axes-dimensionality-and-newtonian-validity-gate.md).
+- **Core result:** position/velocity are frame-dependent; signed components require a fixed axis; first slice is one-dimensional and classical.
+- **Relative motion:** constant-velocity frame shifts change velocity but not acceleration; accelerating/rotating frames need separate handling.
+- **Scope:** projectile, curved-path, rotational, non-inertial and relativistic problems route to separate capabilities or clarification.
+- **Safety:** no invented c-fraction cutoff; any future regime threshold must derive from an approved approximation/error profile.
+- **D25:** first-slice frame/axis/classical regime. Recommendation A.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
