@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.9  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 31; not yet an approved production architecture  
+**Plan version:** 4.0  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 32; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -678,6 +678,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Scope:** re-audited QuestionRouter/subject override, ExecutionOrchestrator, AIEngine context/prompt/normalization, API response/persistence, Next.js lesson state/rendering and lesson-context tests.
 - **Critical findings:** explicit UI subject can replace a router-selected deterministic capability with domain_query; ready_with_checks does not trigger the needs_review-only independent-verification disclosure; frontend does not render engine release evidence; authenticated persistence stores lesson content without the matching evidence envelope; _model remains in the lesson object.
 - **Application code/tests/dependencies/database:** unchanged; no tests run.
+- **Merge/deployment:** not performed.
+
+### Batch 32 — Linear Kinematics End-to-End Release State Machine & Failure Contract
+
+- **Status:** IN_RESEARCH / DRAFT; proposed contract, not implemented or approved.
+- **Document:** `architecture/35-linear-kinematics-end-to-end-release-state-machine.md`.
+- **Scope:** ten ordered gates, monotonic state transitions, per-gate evidence dimensions, failure matrix, release truth table and API/UI/persistence envelope.
+- **Core rule:** VERIFIED_WITHIN_SCOPE requires independent oracle evidence bound to exact handler/schema/corpus digests; missing/stale oracle allows provisional disclosure only.
+- **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
 ## 15. Change log
