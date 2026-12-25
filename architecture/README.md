@@ -1135,3 +1135,5 @@ A document may carry more than one status for different claims, but never collap
 - [150 — Curriculum Evidence Registry Relational Model & Transition Design (Batch 147)](150-curriculum-evidence-registry-relational-model-and-transition-design-batch147.md) — normalized entities, source/blob identity, rights operations, reviewer grants, atomic transitions, RAG outbox and migration dependency graph.
 
 - [151 — Supabase Migration Security & Reviewer Identity Boundary (Batch 148)](151-supabase-migration-security-and-reviewer-identity-boundary-batch148.md) — audits all nine committed migrations, default-privilege gaps, private-schema pattern, RPC ACLs and human reviewer identity requirements.
+
+- [152 — Curriculum Registry Database Test Architecture (Batch 149)](152-curriculum-registry-database-test-architecture-and-security-acceptance-batch149.md) — pgTAP/schema/RLS/function ACL/reviewer separation/replay/concurrency/rights/outbox/Storage test matrix; no tests written or run.
