@@ -1,8 +1,8 @@
-# 33 — QuantityEvidence JSON Contract, Corpus Record Shape & Unicode Collision Audit
+# 34 — QuantityEvidence JSON Contract, Corpus Record Shape & Unicode Collision Audit
 
 **Architecture:** MindLoom Universal Teaching Intelligence Architecture  
 **Batch:** Evidence Schema and Unicode Safety  
-**Document ID:** MINDLOOM-QUANTITY-SCHEMA-033  
+**Document ID:** MINDLOOM-QUANTITY-SCHEMA-034  
 **Version:** 0.1  
 **Status:** IN_RESEARCH / DRAFT — schema proposal only; no parser or dataset created  
 **Parent documents:** 00–32 architecture documents  
