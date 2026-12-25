@@ -16,11 +16,11 @@
 
 Adopt this direction:
 
-1. **Canonical source:** versioned JSON CCM records plus separately versioned input/output schemas and rule/profile records.
-2. **Static adapter registry:** manifest adapter IDs resolve only through a code-owned allowlist. Never import arbitrary module paths supplied by a manifest.
-3. **Generated runtime contract:** build-time generator produces Pydantic v2 validators/dispatch metadata and JSON Schema 2020-12 projections from the same CCM source.
-4. **Canonical digest:** RFC 8785 JCS over a deterministic root manifest that references content digests of every schema/profile. Exact arbitrary-precision values are strings.
-5. **Runtime execution:** schema validation at router proposal and authoritative GlobalCore/EngineRegistry boundaries; output validation before release.
+1. **Canonical source:** existing `CapabilitySpec` declarations plus Pydantic v2 input/output model classes referenced by each spec. This follows the established decisions in documents 24, 26 and the canonical kinematics baseline 40; do not introduce a second handwritten JSON contract registry.
+2. **Serialized CCM:** `CapabilityCatalog` generates the versioned JSON CCM manifest and JSON Schema 2020-12 projections from those declarations/models. Generated JSON is an artifact, not a second editable source of truth.
+3. **Static adapter registry:** adapter IDs resolve only through a code-owned allowlist. Never import arbitrary module paths supplied by a manifest.
+4. **Canonical digest:** RFC 8785 JCS over the generated root manifest and referenced schema/profile digests. Exact arbitrary-precision values are strings.
+5. **Runtime execution:** Pydantic model validation at router proposal and authoritative GlobalCore/EngineRegistry boundaries; output model validation before release.
 6. **Reproducible Python runtime:** use pip-tools as a build-time tool to compile exact Python 3.12 pins/hashes. Keep optional dependency groups separate; do not install all scientific libraries in the API process.
 
 This is a proposed migration. It is not authorization to create files, modify dependencies or change runtime code.
@@ -32,50 +32,34 @@ This is a proposed migration. It is not authorization to create files, modify de
 Proposed repository layout:
 
 ```text
-contracts/
-  ccm/
-    v1/
-      manifest.json
-      capabilities/
-        astronomy/kepler_orbital_period.json
-        bangla/text_profile.json
-        biology/dna_sequence_analysis.json
-        chemistry/molecule_analysis.json
-        ...
-      shared-tools/
-        safe_arithmetic.json
-        symbolic_math.json
-        graph_engine.json
-      retrieval-routes/
-        subject-domain-query.json
-        subject-knowledge-search.json
-      schemas/
-        physics/linear_kinematics.input.v1.schema.json
-        physics/linear_kinematics.output.v1.schema.json
-        ict/base_conversion.input.v1.schema.json
-        ict/base_conversion.output.v2.schema.json
-      rules/
-        finite-number.json
-        si-quantity-normalization.json
-        base-digit-grammar.json
-      profiles/
-        validation/
-        oracle/
-        dependency/
-        resource/
-        release/
-      fixtures/
-        physics/linear_kinematics/
-        ict/base_conversion/
-      golden/
-        jcs-v1-vectors.json
-
 src/
+  contracts/
+    capabilities/
+      physics.py              # Pydantic input/output models
+      ict.py                  # Pydantic input/output models
+    rules/
+      quantity_rules.py       # code-owned semantic/normalization validators
+      base_conversion_rules.py
+  engines/
+    ...                       # CapabilitySpec references model classes + adapter IDs
+
+contracts/
   generated/
-    ccm_manifest.py
-    capability_contracts.py
-    capability_schema_index.json
-    manifest_digest.txt
+    ccm/
+      v1/manifest.json        # CapabilityCatalog projection; generated, not hand-edited
+    schemas/
+      physics/linear_kinematics.input.v1.schema.json
+      physics/linear_kinematics.output.v1.schema.json
+      ict/base_conversion.input.v1.schema.json
+      ict/base_conversion.output.v2.schema.json
+    profiles/                # generated profile references / evidence index
+    fixtures/                # deterministic test fixtures
+    golden/
+      jcs-v1-vectors.json
+
+src/generated/
+  capability_schema_index.json
+  manifest_digest.txt
 
 architecture/
   ...
@@ -137,26 +121,30 @@ Never execute `importlib.import_module(manifest["module_path"])` or `getattr(mod
 
 ### 2.1 Canonical CCM field descriptors
 
-The CCM is the authority for:
-- input names/types/required/null/default;
-- field and aggregate bounds;
-- enum/discriminator;
-- nested object/list schemas;
-- unit/dimension and normalization profile;
-- cross-field rule IDs;
-- output shape/nullability/byte limits;
-- adapter identity/version;
-- route/validation/oracle/dependency/resource/release profile references.
+The Pydantic input/output models referenced by CapabilitySpec are the typed schema authority. CapabilitySpec is the capability metadata/identity authority. Together they form the source used by CapabilityCatalog to emit the serialized CCM.
 
-The handler remains the computation implementation, not a second schema authority.
+Pydantic models define:
+- input/output names and types;
+- required/optional/null/default behavior;
+- structural field and collection bounds;
+- nested object/list/discriminated union shapes;
+- field/model validators for semantic and cross-field invariants;
+- JSON Schema projections.
+
+CapabilitySpec adds:
+- capability/subject identity and version;
+- adapter ID/version and reviewed implementation reference;
+- route contract;
+- normalization/verification/oracle/resource/dependency/release profile references.
+
+The handler remains the computation implementation, not a second schema authority. Do not create a parallel FieldContract dataclass or a manually maintained JSON schema registry that duplicates Pydantic fields.
 
 ### 2.2 Build-time generation
 
-Generate from CCM:
-1. Pydantic v2 input models / TypeAdapters;
-2. output models / TypeAdapters;
-3. JSON Schema 2020-12 projections;
-4. capability registry metadata;
+Generate from CapabilitySpec + Pydantic model classes:
+1. serialized CCM manifest;
+2. JSON Schema 2020-12 projections via Pydantic model_json_schema();
+3. capability registry metadata;
 5. QuestionRouter allowed capability list/contracts;
 6. TaskPlanner capability membership map;
 7. EngineOutputValidator dispatch/profile map;
@@ -172,15 +160,13 @@ Do not hand-maintain the same required/optional field lists in:
 
 During migration, compare old lists with generated CCM. Once parity is proven, remove duplicate sources.
 
-### 2.3 Dynamic Pydantic generation
+### 2.3 Static Pydantic models are the first-slice default
 
-Pydantic v2 supports dynamic models via `create_model()`. A generator can map simple CCM field descriptors to typed model fields and model config.
+Use explicit Pydantic v2 model classes in a small contracts package and reference those classes from CapabilitySpec. This is the already-reviewed direction in documents 26 and 40. Do not generate Pydantic model classes from JSON CCM for the first implementation; that would reverse the source-of-truth direction and duplicate the existing design.
 
-Complex rules (e.g. exactly two of three fields, test-discriminated unions, quantity dimensions) should use a code-owned rule registry:
-- CCM contains stable rule ID and parameters;
-- runtime resolves rule ID through a static allowlist;
-- generated model calls the rule implementation;
-- no arbitrary Python expression is evaluated from CCM.
+Dynamic `create_model()` remains a possible later optimization for genuinely repetitive, schema-derived models, but it is not required for the first pilots and must not create a second schema authority.
+
+Complex rules (e.g. exactly two of three fields, test-discriminated unions, quantity dimensions) should live in explicit Pydantic validators or code-owned rule functions. Stable rule IDs may be emitted in CCM metadata for provenance, but the implementation remains reviewed code.
 
 References:
 - Pydantic dynamic models: https://docs.pydantic.dev/latest/examples/dynamic_models/
@@ -188,14 +174,14 @@ References:
 
 ### 2.4 Runtime validation choice
 
-Prefer generated Pydantic validators for the Python API runtime:
+Use the Pydantic model classes referenced by CapabilitySpec:
 - no additional general-purpose JSON Schema validator dependency is required just to validate Python handler payloads;
-- strict types and custom rule functions are available;
-- JSON Schema remains the language-neutral projection and external contract.
+- strict types and custom model validators are available;
+- JSON Schema remains the generated language-neutral projection and external contract.
 
-CI must validate that generated Pydantic models and JSON Schema accept/reject the same fixture corpus. Do not assume generated schemas are equivalent without parity tests.
+CI must validate that Pydantic model behavior and its JSON Schema projection agree on the shared structural fixture corpus. Semantic validators that JSON Schema cannot express must have explicit rule IDs and separate tests.
 
-For highly complex schemas, a small static adapter/rule class may be clearer than a giant dynamically generated model. The manifest still remains the source of field/union/rule metadata.
+For highly complex schemas, use a small static model/validator class rather than a giant generic model.
 
 ---
 
@@ -203,16 +189,16 @@ For highly complex schemas, a small static adapter/rule class may be clearer tha
 
 ### 3.1 Build steps
 
-1. Read immutable CCM source records.
-2. Validate root manifest schema.
-3. Resolve all schema/profile references.
-4. Verify every adapter ID exists in the static adapter registry.
-5. Verify each of the 58 domain capability IDs maps to exactly one source declaration and handler.
-6. Generate Pydantic models and JSON Schema projections.
+1. Import immutable CapabilitySpec declarations and referenced Pydantic input/output model classes.
+2. Validate model configuration, field validators and schema metadata.
+3. Verify every adapter ID exists in the static adapter registry.
+4. Verify each of the 58 domain capability IDs maps to exactly one source declaration and handler.
+5. Serialize the CCM manifest from CapabilitySpec + Pydantic model schemas.
+6. Generate JSON Schema 2020-12 projections from Pydantic model_json_schema().
 7. Generate route/validator/subject maps.
-8. Canonicalize root manifest and referenced artifacts using RFC 8785.
+8. Canonicalize the generated root manifest and referenced artifacts using RFC 8785.
 9. Compute digests.
-10. Emit generated Python/index/report files.
+10. Emit generated manifest/index/report files.
 11. Compare generated artifacts with committed generated outputs.
 12. Fail CI if output is non-deterministic or stale.
 
@@ -221,23 +207,24 @@ Generated files are never edited manually. A source CCM change must regenerate a
 ### 3.2 Build-time versus runtime
 
 Build-time:
-- schema generation;
+- CapabilitySpec/model declaration audit;
+- JSON Schema projection;
+- CCM manifest serialization;
 - JSON Schema validation;
-- Pydantic model code generation;
 - digest generation;
 - adapter registry completeness;
 - parity reports.
 
 Runtime:
 - load pre-generated immutable manifest/schema index;
-- validate request payload;
+- use the Pydantic model class referenced by CapabilitySpec to validate request payload;
 - normalize semantic quantities;
 - admit execution;
 - call static adapter;
 - validate output;
 - create receipts.
 
-Avoid generating 58 Pydantic classes from scratch on every request. Cache immutable generated models by manifest digest at process startup.
+Do not create Pydantic classes per request. Import the reviewed static model classes once and cache schema projections/manifest data by immutable digest.
 
 ### 3.3 Deterministic artifact checks
 
@@ -530,3 +517,15 @@ Keep 58 schema status, oracle status, resource status and route status independe
 5. RFC 8785 JCS: https://www.rfc-editor.org/rfc/rfc8785.html
 6. JSON Schema 2020-12: https://json-schema.org/draft/2020-12/json-schema-core
 7. MindLoom main source commit `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`.
+
+
+---
+
+## Supersession and consistency correction
+
+This document originally proposed hand-authored JSON CCM records as the source and generated Pydantic models from those records. That direction conflicts with the already-established canonical decisions in:
+- document 24: CapabilitySpec is the canonical Subject Engine declaration and CapabilityCatalog serializes the manifest;
+- document 26: Pydantic v2 input/output model classes are the typed schema source referenced by CapabilitySpec; do not add a duplicate FieldContract or validation library;
+- document 40: Pydantic models referenced by CapabilitySpec own typed input/output; CapabilityCatalog owns the generated manifest/hash.
+
+**The original JSON-source recommendation is superseded.** Use CapabilitySpec + Pydantic models as source; generated CCM/JSON Schema are artifacts. This correction is deliberate to prevent a second source of truth.
