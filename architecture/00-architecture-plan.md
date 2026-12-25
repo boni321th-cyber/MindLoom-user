@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 79; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 80; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1234,4 +1234,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Core contract:** source-preserving tokenization, narrow script/sign normalization, strict grouping validation, whole-token scientific notation, separate unit exponents, and codepoint/UTF-8/UTF-16 offsets.
 - **Safety:** mixed-script token rejection, invisible-control rejection, no broad NFKC, no blind comma stripping, no Unicode sign loss.
 - **D19:** locale and mixed-script policy; controlled dual-profile acceptance recommended. D19 precedes final D18 and D01 limits.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 80 — Bangla/English Physics Semantic Lexicon, Unit Aliases & Deceleration Sign Semantics
+
+- **Status:** IN_RESEARCH / DRAFT; D20 proposed and OPEN; D05 refined.
+- **Document:** [83 — Bangla/English Physics Semantic Lexicon, Unit Aliases & Deceleration Sign Semantics](83-bangla-english-physics-semantic-lexicon-unit-aliases-and-deceleration-sign.md).
+- **Source audit:** BOU HSC Physics Unit 2, Bangladesh Teachers Portal and Unicode CLDR 49 Bangla unit data.
+- **Semantic result:** দ্রুতি/speed is scalar; বেগ/velocity is vector; দূরত্ব/distance is path length; সরণ/displacement is signed position change.
+- **Sign correction:** deceleration is acceleration opposite to velocity; it is not synonymous with a<0. Deceleration magnitude is nonnegative; signed acceleration depends on velocity direction and axis.
+- **Unit candidates:** localized CLDR display names for m/s, m/s², km/h, mph, seconds, minutes, gram and g-force are candidate aliases, not auto-approved parser inputs.
+- **D20:** reviewed bilingual Physics semantic lexicon and alias scope. D20 precedes final D18 field binding and D04 unit alias approval.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
