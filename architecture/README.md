@@ -464,3 +464,5 @@ A document may carry more than one status for different claims, but never collap
 - **Architecture recommendation:** version curriculum profile and capability/model profile separately; route by physical model, not magnitude alone; keep the current 1D constant-acceleration capability narrow.
 - **Open evidence:** full official textbook PDF page-by-page comparison; 2027 academic-year transition; source-tagged numerical corpus; teacher/domain review; target runtime measurements.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+- [58-Capability Independent Oracle Implementation Tracker](appendix-58-capability-oracle-implementation-tracker.md) — one row per capability, current test evidence, independent oracle strategy, P0/P1/P2 blocker and release gate.
