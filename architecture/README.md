@@ -528,3 +528,4 @@ A document may carry more than one status for different claims, but never collap
 - **Recommendation:** Fraction is the leading independent oracle candidate; scaled float may be a fast path; Decimal preserves decimal semantics but needs explicit context; FMA is optional and runtime-gated.
 - **Open gates:** exact deployed Python version, Render p50/p95/p99 CPU/RSS/concurrency benchmark, raw JSON numeric-token preservation, scaled-product error proof and final float conversion policy.
 - **Implementation:** none. No tests added/run, no dependencies, application code, database, merge or deployment changed.
+- [Non-Capability Import and Call-Site Audit](appendix-non-capability-import-callsite-audit.md) — document/OCR ingestion, rendering, accessibility, audio worker, dependency placement and active call-site gaps.
