@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–74 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–75 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -786,4 +786,14 @@ A document may carry more than one status for different claims, but never collap
 - **Exact candidate:** first segment: 400 s, +1/20 m/s², 4000 m, ending at 20 m/s; braking segment: 28 s, −5/7 m/s², 280 m; total 4280 m, stopping 20 m short of a 4300 m bus stand.
 - **Architecture:** ordered segment composer with derived continuity, no gaps/overlaps, exact cumulative state, per-segment turning/path-distance checks and deduplicated target events.
 - **D17:** piecewise support. Recommended exclude from narrow first slice; add a bounded composer as a later Physics capability.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 75 — Piecewise Rational Denominator Invariants & Segment-Count Resource Bounds
+
+- **Status:** IN_RESEARCH / DRAFT; smooth-denominator invariant proposed; no numeric budgets approved.
+- **Document:** [78 — Piecewise Rational Denominator Invariants & Segment-Count Resource Bounds](78-piecewise-rational-denominator-invariants-and-segment-resource-bounds.md).
+- **Core result:** decimal-only numeric input plus the current exact unit-factor candidates keeps nominal rational denominators 2/3/5-smooth.
+- **Resource implication:** for nominal piecewise time/velocity/displacement, denominator growth can be bounded by maximum input prime exponents rather than multiplying every segment denominator; numerator growth is symbolically O(B+E+log n).
+- **Preconditions:** no arbitrary slash fractions, no unit factor with unsupported denominator primes, exact normalization after every operation, and registry/parser version binding.
+- **Critical exception:** turning-point path distance may introduce acceleration-numerator primes; target-event roots add algebraic interval costs. Keep nominal, path-distance and event-root budgets separate.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
