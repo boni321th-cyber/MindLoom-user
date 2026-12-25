@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.1  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 43; not yet an approved production architecture  
+**Plan version:** 5.2  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 44; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -780,6 +780,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/schema/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 44 — Learner Release, API Payload & Persistence Reliability Integration Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source audit only; no limits/tests/database changes.
+- **Document:** `architecture/47-release-payload-and-persistence-integration-audit.md`.
+- **Scope:** raw request/response limits, AI output bounds, Supabase JSONB size, partial persistence writes, activity telemetry, idempotency and response minimization.
+- **Critical findings:** no application raw body-byte cap identified; activity-event failure can return 5xx after session insert; return=representation may echo full lesson_content; no idempotency key exists.
+- **Contract correction:** canonical release envelope now separates request_id/idempotency_key, six release states, canonical result/claim references, persistence_status and event_status.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -816,3 +826,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 4.9 | Audited API request/response byte budgets, AI output limits, Supabase JSONB cap and evidence retention; budgets remain provisional. |
 | 5.0 | Audited persistence failure sequencing and retry recovery; identified session/event partial-write and duplicate-session risks. |
 | 5.1 | Specified machine-readable QuantityEvidence receipts, JSONL corpus records and Unicode/source-span collision rules. |
+| 5.2 | Integrated learner release, payload budgets and persistence failure/idempotency evidence; corrected the canonical release envelope and retry contract. |
