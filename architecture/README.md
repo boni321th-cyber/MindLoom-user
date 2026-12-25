@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–26 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–27 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -50,7 +50,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 28. [27 — Linear Kinematics Pydantic Contract](27-linear-kinematics-pydantic-contract.md) — specifies strict numeric input/output models, JSON Schema projection, SI units, zero-time semantics and validation tests.
 29. [28 — Linear Kinematics Oracle & Tolerance Policy](28-linear-kinematics-oracle-tolerance-policy.md) — defines exact Fraction/Decimal reference arithmetic, operation-count error bounds, metamorphic tests and underflow/overflow boundaries.
 30. [29 — QuestionRouter Unit & Grounding Audit](29-question-router-unit-grounding-audit.md) — audits numeric presence checks, field/unit association, semantic zero/sign rules and false global-tool prompt claims.
-31. Future documents will be added one at a time; no batch is marked approved without review.
+31. [30 — QuantityEvidence & Unit Normalization](30-quantity-evidence-and-unit-normalization.md) — defines quantity source spans, dimension checks, exact unit conversion, semantic aliases and route-evaluation metrics.
+32. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -247,4 +248,13 @@ A document may carry more than one status for different claims, but never collap
 - **Critical findings:** numeric presence does not prove correct field assignment; units are not parsed or normalized; “from rest” cannot currently ground zero; deceleration sign is not checked; non-SI values can be misinterpreted.
 - **Additional finding:** QuestionRouter prompt claims OCR/document/diagram are callable global tools, while EngineRegistry exposes only three callable tools.
 - **Recommendation:** introduce QuantityEvidence with source spans/units and deterministic normalization; describe only actually registered tools.
+- **Implementation:** none.
+
+### Batch 27 — QuantityEvidence & Deterministic Unit-Normalization Contract
+
+- **Status:** IN_RESEARCH / DRAFT; no parser or route code changed.
+- **Document:** [30 — QuantityEvidence & Unit Normalization](30-quantity-evidence-and-unit-normalization.md).
+- **Completed scope:** source-span quantity mentions, field assignments, dimension checks, exact rational unit conversion, semantic aliases and evaluation metrics.
+- **Recommendation:** model proposes field mapping; deterministic parser/normalizer validates units, signs and source spans before Pydantic input validation.
+- **Open evidence:** labelled English/Bangla corpus, approved conversion set and semantic-rule review.
 - **Implementation:** none.
