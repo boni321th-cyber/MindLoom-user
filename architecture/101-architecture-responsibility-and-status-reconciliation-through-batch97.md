@@ -14,7 +14,7 @@
 
 ## 0. Executive result
 
-The original architecture contradiction audit was already completed as Batch 14 in doc 17. Doc 16's “Next batch” instruction to perform that audit was therefore a historical pointer, not an uncompleted task. This batch does not duplicate Batch 14; it extends the reconciliation to the later documents and findings through Batch 97.
+The original architecture contradiction audit was already completed as Batch 14 in doc 17. Doc 16's “Next batch” instruction to perform that audit was therefore a historical pointer, not an uncompleted task. This batch does not duplicate Batch 14; it extends the reconciliation to the later documents and findings through Batch 97, including a second pass on local Markdown link integrity.
 
 The six primary components and four cross-cutting responsibilities remain coherent. No new top-level architecture layer is needed.
 
@@ -62,6 +62,7 @@ The current canonical structure remains:
 | C27 | Medium | 95–100 vs 01/03/05/16 | Rights research is documented in appendices but was not yet integrated into the canonical source-ingestion and release contracts. | Cross-reference docs 95–100 from X1, X4, claim-release and evidence dashboard; maintain one rights ledger, not a duplicate knowledge registry. | RESOLVED IN DOCUMENTATION DRAFT |
 | C28 | Low | 02 lifecycle vs 04/07 runtime admission | Doc 02 has 13 end-to-end lifecycle stages (0–12); doc 04/07 describes a 15-step Runtime Admission protocol. Similar counts/names could be confused. | Keep both: request/lesson lifecycle and per-capability admission are different scopes. Label them explicitly; do not force counts to match. | RESOLVED AS SCOPE CLARIFICATION |
 | C29 | Medium | 00 baseline commit vs current branch/main heads | The master header's initial source baseline is an older commit. Main and docs branch have since advanced; source claims are tied to file digests in detailed audits. | Preserve the initial baseline as historical; record current main/docs branch heads and state that later main source changes have not been re-audited. Refresh source evidence before implementation. | OPEN SOURCE-DELTA REVIEW |
+| C30 | Medium | 00 Batch 31–34 records; README Batch 31–34 links | Kinematics document links pointed to 34–37 filenames, but actual renamed documents are 43–46 | Corrected both master plan and README; verify local Markdown links against repository tree | RESOLVED IN BATCH 98 |
 
 ## 3. Canonical inventory reconciliation
 
@@ -231,7 +232,7 @@ The old baseline remains useful as a historical reference, but it is not the cur
 4. Add G20 to doc 16 and make it part of eligibility for source-derived operations.
 5. Add D14 to doc 18.
 6. Clarify in docs 01 and 05 that source-rights permission is distinct from user authorization and factual verification.
-7. Extend doc 17 with C20–C29 and mark the old doc16 next-batch pointer as superseded.
+7. Extend doc 17 with C20–C30 and mark the old doc16 next-batch pointer as superseded.
 8. Preserve all existing IDs and status records; do not rewrite historical batches as approved.
 
 ## 10. Batch 98 exit gate
