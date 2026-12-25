@@ -351,40 +351,42 @@ Do not choose concurrency 5 because it “sounds reasonable.” Choose it only i
 
 ---
 
-## 7. Ordered correction plan
+## 7. Ordered implementation dependencies
 
-### Batch 155 — Output allocation and payload contract
+Research batches 151–155 are documents only. The unified implementation sequence is defined in document 154 and is repeated here for the resource-related portion:
+
+### Batch 158 — Bounded audio output and private persistence
 - measure current audio output distribution;
 - move size enforcement into bounded file writing;
 - remove base64 from JSONB result;
-- design private audio object path + signed URL or streaming contract;
-- add object cleanup and owner-policy design.
+- design private audio object path + owner-checked download contract;
+- add object cleanup and owner-policy tests after live Storage inspection.
 
-### Batch 156 — Admission and concurrency
-- per-user active-job cap;
-- global slot lease;
+### Batch 159 — Worker resource and concurrency containment
+- per-user active-job cap and global slot lease;
 - local semaphore as secondary guard;
-- provider-specific concurrency;
-- fair queued-job admission.
-
-### Batch 157 — Voice engine process and cache containment
 - hard provider/model timeout;
 - killable process for non-cooperative Piper if required;
-- bounded cache bytes/entries/TTL;
-- bounded key-lock lifecycle;
+- bounded cache bytes/entries/TTL and key-lock lifecycle;
 - atomic cache write and digest validation.
 
-### Batch 158 — Failure and recovery tests
-- worker crash at every lifecycle point;
-- memory pressure and disk-full tests;
-- duplicate provider result and stale completion;
-- Storage upload succeeds but DB update fails;
-- DB completion succeeds but signed URL generation fails;
-- cleanup partial failure and retry;
-- cold start and concurrent learner load.
+### Batch 160 — Model and normalization integrity
+- immutable model/config revisions and SHA-256;
+- locale-aware normalization;
+- separate spoken text from board source.
 
-These batch numbers are a proposed continuation after Batch 154 research. No implementation is marked complete.
+### Batch 161 — Teaching-event alignment
+- semantic board events;
+- Bangla grapheme-safe reveal;
+- provider alignment quality states and gold corpus.
 
+### Batch 162 — Capability route and release proof
+- full API-to-UI execution path and independent oracle.
+
+### Batch 163 — Learner model evaluation
+- BKT/FSRS calibration, consent and retention.
+
+Do not start a later batch until its prerequisites and exit criteria in document 154 pass. These are proposed implementation batches, not completed work.
 ---
 
 ## 8. Explicit non-decisions
