@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–71 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–72 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -755,4 +755,14 @@ A document may carry more than one status for different claims, but never collap
 - **2026 edition metadata:** third-party NCTB-MCP dataset points to the official 2026 NCTB Physics PDF (366 pages; Chapter 2 pp. 31–60; eight worked examples), but marks the chapter `verified=false`; use as locator only.
 - **Source access:** official government-cloud download endpoint returned a server-side database connection-limit error during this audit; no PDF page image was verified.
 - **Architecture impact:** D15 remains a product decision; staged solver recommendation is based on engineering verifiability, not curriculum compliance.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 72 — Certified Quadratic Roots with Rational Arithmetic & Integer Square Roots
+
+- **Status:** IN_RESEARCH / DRAFT; no root-isolation precision or resource budgets approved.
+- **Document:** [75 — Certified Quadratic Roots with Rational Arithmetic & Integer Square Roots](75-certified-quadratic-roots-rational-arithmetic-and-integer-square-roots.md).
+- **Core result:** Python 3.12 `math.isqrt` plus bounded rational arithmetic can classify quadratic discriminants and produce certified rational intervals without a symbolic-algebra dependency.
+- **Method:** exact discriminant sign; rational-square detection; exact root-sign comparison; bounded dyadic/decimal square-root enclosure; refine until both interval endpoints round identically.
+- **Safety:** never use float sqrt for existence/branch selection; never silently choose between two nonnegative roots; stop refinement at a measured bit/CPU budget.
+- **D15 impact:** quadratic branches are design-feasible in standard library, but any-three support still requires algebraic-root evidence, ambiguity UX and independent tests.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
