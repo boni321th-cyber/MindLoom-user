@@ -422,3 +422,8 @@ No tests were added or run. These are future requirements.
 5. Prepare the owner decision brief for path-distance, reversal and precision behavior.
 
 **Audit statement:** research/documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+
+Correction addendum — Batch 64 (25 December 2026)
+
+The edge-minimum proof is exact for the rectangular box U×A at fixed T. If the true joint feasible set is a correlated subset of that box, the box minimum and maximum still safely enclose the joint path-distance range, but may not be tight. Do not apply the rectangular candidate set as an exact optimizer for a non-rectangular joint feasible set. See document 67.
