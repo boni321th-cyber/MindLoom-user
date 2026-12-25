@@ -212,3 +212,25 @@ It does not:
 5. NCTB 2026 secondary textbook printing tender: https://www.eprocure.gov.bd/resources/common/ViewTender.jsp?TenderCancel=false&id=1128854
 6. NCTB 2018 Act: https://www.dpp.gov.bd/upload_file/gazettes/28310_73675.pdf
 7. MindLoom docs 95–98.
+
+
+---
+
+## Section 16(2) statutory-rights correction — Batch 140 / 2026-12-25
+
+The official NCTB Act 2018 section 16(2) text has now been directly verified in:
+- BDLaws consolidated text, lines 318–328;
+- the official Bangladesh Gazette page image (22 October 2018, printed page 13186, PDF page index 7).
+
+The clause states that copyright (`গ্রন্থস্বত্ব`) in all textbooks and other books published by the Board shall vest in the Board. An earlier chain-of-title draft misread this word as `প্রচ্ছদ` (cover); that interpretation is withdrawn.
+
+**RTI request correction:** do not frame the request around an alleged absence of a 2018 copyright-vesting clause. Instead request existing records that establish:
+1. the exact 2026 edition was published by the Board within section 16(2);
+2. the Board's official rights statement/publication record;
+3. any third-party component rights and contributor/translation agreements;
+4. the Board resolution/delegation identifying the authorised licensing signatory;
+5. any operation-specific digital/AI licence already issued.
+
+Where section 7(d) protects third-party commercial/IP information, request severable/redacted rights clauses or a certified summary. Do not ask the authority to create a new legal opinion. A record identifying NCTB's ownership is not itself a licence to MindLoom.
+
+The statutory ownership basis does not remove the need for a signed licence covering the exact operations MindLoom intends to perform. Rights status remains UNKNOWN/UNLICENSED until the actual licence and authority are verified. No RTI request was sent.
