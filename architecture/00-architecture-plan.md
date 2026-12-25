@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 2.6  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 17; not yet an approved production architecture  
+**Plan version:** 2.7  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 18; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -540,6 +540,17 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Implementation:** no prompt, API, UI, schema, database or test changes.
 - **Production status:** final lesson claim-release gate remains incomplete.
 
+### Batch 19 — First Safe Vertical Slice Plan: Linear Kinematics
+
+- **Status:** IN_RESEARCH / DRAFT; implementation not authorized.
+- **Document:** `architecture/22-linear-kinematics-vertical-slice-plan.md`.
+- **Candidate:** physics:linear_kinematics — already routeable/allowlisted, deterministic, low-dependency and internally recomputed.
+- **Scope:** one capability end-to-end; no new Subject Engine, no new dependency and no bulk activation.
+- **Required evidence:** typed input/output schema, independent Decimal oracle, Runtime Admission, API orchestration test, post-generation release validation, learner-visible status and privacy-reviewed persistence.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+- **Production status:** candidate only; no capability promotion.
+
 ## 15. Change log
 
 | Version | Change |
@@ -561,3 +572,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 2.4 | Traced the actual lesson API execution path and reconciled 58 declared capability IDs against QuestionRouter and EngineOutputValidator reachability; documented the missing Runtime Admission integration. |
 | 2.5 | Created the canonical route/output-validation matrix for all 58 domain capabilities and 50 inherited retrieval declarations. |
 | 2.6 | Traced engine validation warnings through final lesson generation, frontend rendering and persistence; documented the missing enforced learner-visible release state. |
+| 2.7 | Prepared a single-capability linear-kinematics vertical slice with an independent Decimal oracle and end-to-end release evidence; no implementation authorized. |
