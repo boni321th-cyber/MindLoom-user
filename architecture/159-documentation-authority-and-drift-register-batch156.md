@@ -497,3 +497,19 @@ The next task is to design the minimal, non-brittle document register and drift 
 - Documents 134–139 record no owner approvals, PR-0 BLOCKED and implementation approval NOT GRANTED.
 
 **Next:** complete source/handler/test parity for all declarations and resolve the PR-0 owner decision package. Do not create Pydantic models or alter learner routing before explicit approval.
+
+
+### Batch 162 — curriculum evidence and learner-release integration audit
+
+**Status: RESEARCH AUDIT COMPLETED; LIVE DATABASE STATE UNKNOWN**
+
+- Document 162 traces PDF/OCR ingestion, local Markdown ingestion, SQLite RAG, ClaimEvidenceAuditor, EvidenceVerifier and the actual API path.
+- No curriculum registry migrations or registry API routes were found in current main.
+- ClaimEvidenceAuditor and EvidenceVerifier are lexical/source-integrity diagnostics, not truth verifiers, and are not integrated as mandatory lesson release gates.
+- Current evidence utilities use a Wikipedia-only host allowlist; NCTB sources are not accepted by those utilities.
+- RAGKnowledgeBase.review_document() accepts a caller-supplied reviewer string; no trusted reviewer identity is derived by that local method.
+- Front-matter review metadata is not an authenticated approval.
+- Reviewed NCTB architecture evidence does not establish a blanket AI-processing/redistribution licence; rights remain unresolved by source/action.
+- Registry migrations, rights policies and live RLS changes remain blocked until read-only Supabase inspection and owner approval.
+
+**Next:** inspect the curriculum registry data model and security acceptance documents 147–153 against current migrations, then produce a migration/readiness gap matrix without changing SQL.
