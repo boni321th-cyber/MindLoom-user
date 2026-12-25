@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.5  
+**Plan version:** 6.6  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 108 — Accessible Live Regions & Bilingual Voice Audit
+### Batch 109 — Language-Aware Pronunciation Normalization & Source Alignment
+
+- **Status:** IN_RESEARCH / DRAFT; source-level audit; no audio generated.
+- **Document:** [112 — Language-Aware Pronunciation Normalization & Source Alignment Audit](112-language-aware-pronunciation-normalization-and-source-alignment-batch109.md).
+- **Finding:** prepare_text globally replaces math symbols with Bengali words regardless of narration language; English "a + b" can become "a যোগ b". Short Bengali Piper uses raw source while long Bengali Piper/Edge/Gemini use transformed text.
+- **Alignment gap:** provider boundary mapping uses normalized text equality; inserted words such as "সমান" cannot map back to source "=".
+- **Recommendation:** structured SpeechTextPlan with semantic token IDs, language spans, source/speech spans, unit-aware pronunciation and board-fragment links; all providers consume the same plan.
+- **Implementation:** none. No code/tests/audio/dependencies/database/merge/deployment changed.
+
+## Batch 108 — Accessible Live Regions & Bilingual Voice Audit
 
 - **Status:** IN_RESEARCH / DRAFT; no screen-reader or browser accessibility test run.
 - **Document:** [111 — Accessible Live Regions & Bilingual Voice Audit](111-accessible-live-regions-bilingual-voice-audit-batch108.md).
