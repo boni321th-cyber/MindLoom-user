@@ -1740,3 +1740,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Contract conflicts:** Ohm's law two-of-three, price_elasticity key mismatch, python_static_analysis code/source_code mismatch, probability_distribution operation default, physics optional defaults, MIDI concert_a_hz/tuning_hz alias, ChemPy/SymPy parser bounds, request-controlled spaCy model and test-specific hypothesis_test schemas.
 - **P0 resource risks:** categorical_crosstab dense output, hypothesis_test aggregate 10M observations, DNA output amplification, frequency/mode rows, Python AST depth/findings, native Chemistry parsing/solver.
 - **Next:** complete exact schema source reconciliation for the shared helper outlier z_score_standardization and derive output schema candidates from handler returns/fixtures; then design the two-pilot CCM registry records. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 126 — Source-Derived Success Output Shape Inventory for All 58 Capabilities
+
+- **Status:** IN_RESEARCH / DRAFT; source-derived output inventory only.
+- **Document:** [129 — Source-Derived Success Output Shape Inventory for All 58 Capabilities](129-source-derived-success-output-shape-inventory-for-58-capabilities-batch126.md).
+- **Scope:** first-pass extraction of success keys and nested shapes from all 27 direct and 31 shared-helper handlers.
+- **New exact reconciliation:** psychology:z_score_standardization requires only `values`, 2–10,000 finite numeric values, rejects zero population SD and returns mean, population_standard_deviation, z_scores, method and limitations. Document 128 corrected accordingly.
+- **Output variants:** ChemPy/SymPy reaction_balance differ; probability_distribution and hypothesis_test require discriminated unions; Ohm's law output depends on which two values are supplied; English text profile differs by spaCy path.
+- **Nullable outputs:** kinematics average velocity at t=0, statistics sample variance for n=1, training monotony/strain at zero SD, and selected statistical boundary results.
+- **Output risks:** DNA full-length strings, crosstab dense matrix, 100K frequency/mode rows, D'Hondt 10K allocation trace, Python static-analysis findings and raw-input echoes.
+- **Next:** design exact CCM registry records for the two pilot capabilities, with output union/nullable semantics and adapter mapping; then create source-to-schema parity acceptance fixtures. No code, tests, dependencies, database, merge or deployment changed.
