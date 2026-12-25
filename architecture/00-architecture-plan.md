@@ -433,6 +433,17 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Open evidence:** 58-row oracle tracker, benchmark protocol and measurements, complete repository-wide optional-import proof, target deployment probes, and explicit legacy callsite reachability proof.
 - **Production status:** no subsystem or capability is certified by this audit.
 
+### Batch 10 — Canonical 58-Capability Oracle Tracker & Benchmark Protocol
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/13-oracle-tracker-and-benchmark-protocol.md`.
+- **Scope:** all 58 domain capability IDs; independent oracle strategy, existing test-reference state, oracle lifecycle states, benchmark profiles, raw measurement schema and admission gates.
+- **Key findings:** 58 oracle rows are now tracked; 55 IDs have common-matrix test references, all 31 shared IDs have a dedicated test module reference, one_sample_t_test has a separate direct test, and molecule_analysis/chemical_equilibrium lack dedicated capability tests in the targeted audit. None is promoted to an independent oracle pass.
+- **Benchmark design:** cold/warm, representative, max-valid, pathological-valid, invalid-near-boundary, concurrency, cancellation, recovery and output-amplification profiles; capture wall/CPU/RSS/input/output/cache/termination evidence.
+- **Application code/dependencies/tests/benchmarks:** unchanged; no oracle or benchmark executed.
+- **Merge/deployment:** not performed.
+- **Production status:** all 58 remain unverified for independent correctness and unmeasured for target resource profiles.
+
 ## 15. Change log
 
 | Version | Change |
@@ -468,3 +479,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.5 | Added source-grounded contracts for 27 direct capability handlers and recorded parser, model-loading, native-solver, aggregate-complexity and output-amplification gaps. |
 | 1.6 | Added source-grounded contracts for all 31 shared-helper handlers and identified crosstab matrix amplification and aggregate matrix/collection risks. |
 | 1.7 | Added document/OCR, RAG, rendering, accessibility, voice/audio and deployment-path audit; recorded capability-health/registry mismatch and same-process voice cancellation gaps. |
+| 1.8 | Added the canonical 58-row independent-oracle tracker and reproducible benchmark protocol; no oracle or benchmark was run. |
