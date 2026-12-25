@@ -236,6 +236,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Build independent oracle evidence and reconcile router/validator parity through the approved canonical manifest; do not auto-add capabilities."
+    },
+    {
+      "path": "architecture/165-independent-oracle-and-resource-profile-matrix-batch162.md",
+      "role": "independent_oracle_external_reference_and_resource_profile_matrix",
+      "status": "in_research_draft_no_benchmarks_run",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Build independent reference fixtures and measure CPU/RSS/time/output bounds for priority capabilities; do not promote readiness without evidence."
     }
   ],
   "exclusions": [
