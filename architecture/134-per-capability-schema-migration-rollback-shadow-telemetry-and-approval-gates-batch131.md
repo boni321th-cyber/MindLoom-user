@@ -435,14 +435,14 @@ No implementation should begin until the owner explicitly approves the relevant 
 
 ## 9. Open decisions
 
-- D82: shadow telemetry retention duration and operator access.
-- D83: exact false-reject threshold and minimum shadow sample before enforcement.
-- D84: canary cohort definition and rollout duration.
-- D85: whether report-only CCM artifacts are committed or generated as CI artifacts.
-- D86: whether the existing legacy transition window has an expiry date.
-- D87: exact kill-switch behavior for already running in-process calculations.
-- D88: base conversion v2 consumer migration and compatibility window.
-- D89: final owner approval record format.
+- CCM-D82: shadow telemetry retention duration and operator access.
+- CCM-D83: exact false-reject threshold and minimum shadow sample before enforcement.
+- CCM-D84: canary cohort definition and rollout duration.
+- CCM-D85: whether report-only CCM artifacts are committed or generated as CI artifacts.
+- CCM-D86: whether the existing legacy transition window has an expiry date.
+- CCM-D87: exact kill-switch behavior for already running in-process calculations.
+- CCM-D88: base conversion v2 consumer migration and compatibility window.
+- CCM-D89: final owner approval record format.
 
 ---
 
