@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 47; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 48; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -857,4 +857,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Evidence:** NIST DLMF floating-point/error/interval arithmetic; Python official float/math/Decimal documentation; NIST SI formatting and uncertainty guidance; regional XI–XII measurement learning outcomes (not a substitute for Bangladesh NCTB approval).
 - **Recommendation:** versioned capability-specific educational profile; preserve original numeric token where available; controlled conversion; explicit overflow/underflow/subnormal handling; per-field reviewed physical bounds; operation-specific conditioning/error analysis; separate roundoff, measurement uncertainty and significant-figure reporting.
 - **Open gates:** reconcile current Bangladesh NCTB curriculum/grade band; establish sourced realistic value envelope; define lexical/exponent resource budgets; derive operation-specific error bounds; obtain owner/domain approval.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 48 — Bangladesh Physics Curriculum & Kinematics Numeric-Envelope Research
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric bounds approved.
+- **Document:** [51 — Bangladesh Physics Curriculum & Kinematics Numeric-Envelope Research](51-bangladesh-physics-curriculum-and-kinematics-numeric-envelope.md).
+- **Curriculum evidence:** 2026 SSC cohort's rearranged Physics syllabus under National Curriculum 2022; 2025 Class 9–10 science-stream Physics subject structure; 2026 regular HSC full-syllabus notice; Class 9–10 Physics textbook and Bangladesh Open University HSC Unit 2.
+- **Numeric evidence:** observed Class 9–10 examples include 60 km/h, 60 miles/hour, 1.5 km/s, 10 km/s orbital-speed discussion and 11,250,000 m/s² derived deceleration; HSC examples include 40 m/s projectile and 300 m/s horizontal speed at 5 km altitude. These are examples, not distributions or policy endpoints.
+- **Key architecture result:** curriculum profile and capability/model profile must be separate. The current 1D constant-acceleration capability must not silently accept projectile, circular-orbit or variable-gravity problems by widening its numeric range.
+- **Open gates:** compare full official textbook PDF pages; verify 2027 curriculum transition; build source-tagged corpus by model type; obtain Physics teacher review; measure runtime.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
