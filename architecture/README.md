@@ -948,3 +948,14 @@ A document may carry more than one status for different claims, but never collap
 - **Bullet example:** the 1.5 km/s, 10 cm constant-acceleration arithmetic is independently reproducible, but its 2026 curriculum attribution is unverified.
 - **D01/D15/D26:** remain OPEN; no owner decision or gold-corpus promotion.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 90 — NCTB 2026 Physics Chapter 2 Bilingual Page-Pointer Reconciliation & Human Review Queue
+
+- **Status:** IN_RESEARCH / DRAFT; metadata reconciliation complete; official page-image review outstanding.
+- **Document:** [93 — NCTB 2026 Physics Chapter 2 Bilingual Page-Pointer Reconciliation & Human Review Queue](93-nctb-2026-physics-chapter2-bilingual-page-pointer-review-queue.md).
+- **Finding:** Bangla and English editions have different printed-page offsets; both use PDF page = printed page + 5.
+- **Coverage:** all eight worked-example pointers are mapped in both languages; every one remains verified=false and agent_checked=false.
+- **Bilingual gap:** topic 2.6 Acceleration has concept_key_checked=false in both datasets; other chapter 2 topics are marked cross-language checked, but still not human-verified.
+- **Review queue:** exact Bangla/English PDF pages for speed/velocity, acceleration, equations of motion and falling-body examples are listed.
+- **Metadata caution:** manifest version 0.3.0 and per-book JSON version 0.1.0 differ; pin repository commit and book-file SHA-256.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
