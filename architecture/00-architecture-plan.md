@@ -421,6 +421,18 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Open evidence:** document/OCR, visualization/rendering, accessibility/sanitization and audio/voice repository path audit; target image dependency probes; independent oracle corpus; benchmark measurements.
 - **Production status:** all 31 remain uncertified; resource profiles unmeasured.
 
+### Batch 9 — Non-Capability Subsystem Import, Call-Site & Runtime Boundary Audit
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/12-subsystem-import-callsite-runtime-audit.md`.
+- **Repository inspection:** recursive repository tree; API routes and imports; Render blueprint; document/OCR/RAG/local ingestion modules; GlobalCore and EngineRegistry; graph/diagram/HTML renderers; voice engine, job routes and rate limits; base and optional requirements.
+- **Key findings:** GlobalCore health advertises eight shared capability labels while the separate EngineRegistry contains three actual definitions; no document-upload/OCR route was found in the inspected API surface; OCR remains callback-only; RAG uses local SQLite with no persistent disk declared in Render blueprint; VoiceEngine timeout returns without killing its inner daemon thread, per-content locks/cache have no demonstrated eviction, and BackgroundTasks runs in the API process; graph rendering uses SymPy parse_expr after a narrow allowlist; legacy LessonPlayer has an innerHTML sink requiring taint review and a CDN script without SRI.
+- **Dependency status:** Render blueprint installs requirements.txt only; optional groups are not installed by that build command. Optional package declarations are not evidence of import adapters or workers.
+- **Application code/dependencies/database/tests:** unchanged; no tests or benchmarks run.
+- **Merge/deployment:** not performed.
+- **Open evidence:** 58-row oracle tracker, benchmark protocol and measurements, complete repository-wide optional-import proof, target deployment probes, and explicit legacy callsite reachability proof.
+- **Production status:** no subsystem or capability is certified by this audit.
+
 ## 15. Change log
 
 | Version | Change |
@@ -455,3 +467,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.4 | Added the capability correctness, dependency and resource evidence matrix; separated test-reference presence from independent oracle verification and measured resource readiness. |
 | 1.5 | Added source-grounded contracts for 27 direct capability handlers and recorded parser, model-loading, native-solver, aggregate-complexity and output-amplification gaps. |
 | 1.6 | Added source-grounded contracts for all 31 shared-helper handlers and identified crosstab matrix amplification and aggregate matrix/collection risks. |
+| 1.7 | Added document/OCR, RAG, rendering, accessibility, voice/audio and deployment-path audit; recorded capability-health/registry mismatch and same-process voice cancellation gaps. |
