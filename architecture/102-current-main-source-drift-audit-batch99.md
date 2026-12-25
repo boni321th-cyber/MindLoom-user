@@ -33,13 +33,13 @@ However, these changes do **not** establish production readiness or close all pr
 3. Chemistry tests are smoke/reference fixtures, not complete independent oracle suites.
 4. The adapter-binding resolver inspects Python bytecode names/closures heuristically. It is not an explicit immutable handler/adapter declaration and can misidentify a factory/helper as the final callable.
 5. Static AST test-binding extraction is evidence of source patterns, not proof that a test ran, passed, covered meaningful input boundaries or established correctness.
-6. The 25-engine test exercises domain_query and knowledge_search across 25 subject contexts with RAG retrieval mocked to return no approved evidence. It does not prove all declared capabilities or 25 complete teaching engines are production-ready.
+6. The 25-engine test exercises domain_query and knowledge_search across 25 subject contexts with RAG retrieval mocked to return an empty isolated store; it correctly asserts no_approved_evidence. Additional individual direct-engine smoke tests exist for selected capabilities, but the test does not prove all declared capabilities or 25 complete teaching engines are production-ready.
 7. Voice job ownership is materially improved, but jobs still run through in-process FastAPI BackgroundTasks; process restart recovery and hard cancellation are not solved.
 8. The same voice rate-limit bucket is consumed by both synthesis creation and polling. Frequent polling can consume the user's voice-generation quota.
 9. Guest voice is intentionally disabled in the current frontend/API. This is a product/budget decision requiring owner acceptance, not an accidental backend failure.
 10. The voice ownership migration is tested against a synthetic PostgreSQL schema, not the full live Supabase schema/RLS policy set.
 
-No tests or workflows were run by this audit. Source/config inspection only.
+No local tests were run by this audit. GitHub Actions metadata was queried for the exact main head SHA: one push run, “MindLoom core tests”, was returned with completed/success. No engine-dependency-audit run was returned for that head SHA in the queried push/pull_request result set. This does not prove that the workflow never ran on another commit/event; it means its successful execution at this exact head is not established by the available run lookup.
 
 ---
 
@@ -402,3 +402,13 @@ It does not:
 - merge or deploy.
 
 **Final status:** IN_RESEARCH / DRAFT. Current main has materially improved dependency and voice ownership visibility, but adapter binding, Chemistry target parity/correctness, voice polling quota, durable worker execution and production resource evidence remain open.
+
+
+### 8. Exact workflow-run evidence
+
+For head SHA 56bb17cee4f6416a10aa33e1bd8664a921ac86aa, the GitHub commit workflow-run lookup returned:
+- MindLoom core tests — event push — status completed — conclusion success.
+- No run in the returned push result for Engine dependency contract audit.
+- No pull_request run was returned for that SHA.
+
+This is metadata evidence only. It does not replace job logs, and it does not establish the optional Chemistry matrix passed. The workflow file exists and is configured, but its execution at this exact main head remains UNVERIFIED from the available run result.
