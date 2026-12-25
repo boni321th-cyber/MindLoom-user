@@ -1060,3 +1060,5 @@ A document may carry more than one status for different claims, but never collap
 - [106 — Voice Job Polling Quota Collision (Batch 103)](106-voice-job-polling-quota-collision-batch103.md) — finds the fixed 800 ms frontend poll loop consumes the same 30/min + 300/day bucket as synthesis and can fail long jobs prematurely.
 
 - [107 — Piper Model Supply-Chain & Cache Audit (Batch 104)](107-piper-model-supply-chain-and-cache-audit-batch104.md) — mutable Hugging Face main URLs, missing SHA-256, cache-key mismatch, unbounded cache/locks and synthesis memory amplification.
+
+- [108 — TTS Provider Cost, Alignment & Bengali Coverage Audit (Batch 105)](108-tts-provider-cost-alignment-and-bengali-coverage-batch105.md) — audits Piper, Edge-TTS and Gemini 3.8; identifies paid Gemini, opt-in configuration, exact alignment gaps and default free-tier routing.
