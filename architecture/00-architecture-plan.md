@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 70; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 71; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1140,4 +1140,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Oracle consequence:** Fraction-only rational reference does not exactly cover irrational quadratic roots; full any-three support requires algebraic-number or certified-interval evidence.
 - **D01 correction:** the NCTB high-acceleration `(u,v,s)` example demonstrates wider curriculum scope but is not a direct input case for the current `(u,a,t)` handler.
 - **New decision D15:** first-slice equation coverage. Recommendation is staged expansion; owner choice pending. D01 physical input bounds must wait for D15.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 71 — NCTB Source Provenance Audit: Textbook Content vs Platform-Added Solver
+
+- **Status:** IN_RESEARCH / DRAFT; D15 remains OPEN as a MindLoom product decision.
+- **Document:** [74 — NCTB Source Provenance Audit: Textbook Content vs Platform-Added Solver](74-nctb-source-provenance-textbook-content-vs-platform-added-solver.md).
+- **Critical correction:** NCTB Boi's any-three solver text is part of a website-added interactive widget, not proven printed NCTB textbook content or an official curriculum requirement.
+- **Answer provenance:** NCTB Boi states its displayed sample-question answers are the site's own. Question stems remain candidate transcriptions until checked against official page images.
+- **2026 PDF metadata:** third-party NCTB-MCP index records official listing URL, PDF filename/hash/size/page count and Motion page range, but chapter review is `verified=false`; metadata is a locator, not content verification.
+- **Source limitation:** government-cloud download endpoint returned a database connection-limit error during this audit; no printed page image was verified.
+- **D15 correction:** solver coverage is a MindLoom product choice. Staged expansion remains recommended for verifiability, not curriculum compliance.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
