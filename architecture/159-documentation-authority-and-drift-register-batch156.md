@@ -630,3 +630,17 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No tests were added/run and no helper was routed or promoted.
 
 **Next:** design bounded fixes for crosstab/Shannon/vote allocation and independent formula fixtures before any of the 31 helpers enter learner-facing routing.
+
+
+### Batch 171 — helper P0 remediation contract
+
+**Status: DESIGN CONTRACT COMPLETED; POLICY VALUES REQUIRE OWNER APPROVAL**
+
+- Document 171 defines preflight cell/category caps for crosstab before dense matrix allocation, including a sparse alternative without silent truncation.
+- It defines explicit reject-vs-aggregate behavior for Shannon normalized-key collisions and requires count/total numeric bounds.
+- It preserves exact D'Hondt/largest-remainder integer arithmetic while requiring explicit vote digit limits, exact output serialization and visible tie-break policy.
+- It adds independent oracle and adversarial test-vector plans for all three areas.
+- It deliberately does not choose max_dense_cells, category normalization policy, vote digit limits or jurisdiction tie rules without owner/domain approval.
+- No implementation or test was added.
+
+**Next:** review these policy choices, then implement each bounded fix in an isolated PR with oracle and resource tests before exposing helpers through the learner route.
