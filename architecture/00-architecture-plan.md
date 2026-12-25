@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 54; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 55; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -939,4 +939,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **FMA compatibility:** Python math.fma was added in 3.13; it is not available in the declared 3.12 target. The Batch 53 FMA benchmark was run in Python 3.13.5 and is not a target-runtime benchmark.
 - **Render account inspection:** connected workspace inventory contained three unrelated web services and no MindLoom service; actual deployed Python patch version and CPU/RSS/concurrency metrics remain unverified. No unrelated service was opened or changed.
 - **Recommendation:** retain Python 3.12 baseline; evaluate frexp/ldexp, fsum, Fraction and Decimal; runtime upgrade is a separate approval and compatibility task.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, runtime config, Render service, database, merge or deployment changed.
+
+
+## Batch 55 — Scaled Product-Sum Error Analysis & Python 3.12 Options
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no production arithmetic strategy approved.
+- **Document:** [58 — Scaled Product-Sum Error Analysis & Python 3.12 Options](58-scaled-product-sum-error-analysis-and-python312-options.md).
+- **Research result:** a signed mantissa/exponent product-sum is a stronger Python 3.12 fast-path candidate than separately converting each product to float. It can avoid premature product underflow and can combine individually unrepresentable terms before final scaling.
+- **Error proof:** exact operation count, gamma_k bound, exponent-alignment error and cancellation/sign classification still require formal proof.
+- **Reference strategy:** bounded Fraction exact arithmetic for binary-float or original-decimal semantics.
+- **Runtime:** FMA excluded from Python 3.12 baseline. No Python 3.12 interpreter was available; no 3.12 benchmark run.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, runtime config, Render service, database, merge or deployment changed.
