@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–5 IN_RESEARCH / DRAFT; Batch 6 Capability Correctness, Dependency & Resource Evidence IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–7 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -30,7 +30,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 8. [07 — Capability Runtime Architecture](07-capability-runtime-architecture.md) — dependency graph, execution classes, resource budgets, concurrency, admission, process isolation, durable jobs, cache invalidation and recovery.
 9. [08 — Capability Dependency & Readiness Matrix](08-capability-dependency-and-readiness-matrix.md) — 58 domain capability IDs, actual dependency edges, optional package inventory, test evidence and readiness gaps.
 10. [09 — Capability Correctness, Dependency & Resource Evidence Matrix](09-capability-correctness-dependency-resource-evidence.md) — 58 capability test references, independent oracle plan, input-complexity evidence, dependency readiness, resource measurement gaps and Runtime Admission sequence.
-11. Future documents will be added one at a time; no batch is marked approved without review.
+11. [10 — Direct Capability Handler Contracts](10-direct-capability-handler-contracts.md) — source-level input/output contracts for 27 direct capabilities, handler validation gaps, parser/native-library risks, aggregate complexity and oracle requirements.
+12. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -54,3 +55,16 @@ A document may carry more than one status for different claims, but never collap
 - Do not duplicate an existing contract: reconcile it, link it, or record why it must be replaced.
 - Do not change application code as part of a documentation-only batch.
 - No merge to `main`, production deployment, schema migration, or destructive change without explicit approval.
+
+
+### Batch 7 — Direct Capability Handler Contracts
+
+- **Status:** IN_RESEARCH / DRAFT; owner review and formal acceptance pending.
+- **Document:** `architecture/10-direct-capability-handler-contracts.md`.
+- **Repository inspection:** direct engine modules, `CapabilitySpec`, `DemandDrivenSubjectEngine.execute()`, Python static analysis, Chemistry RDKit/ChemPy/Cantera adapters, Statistics SciPy paths, and external Python/RDKit/Cantera/OWASP references.
+- **Scope:** 27 directly declared capability handlers; exact declared required keys, observed validation behavior, successful output fields, source-level complexity and oracle requirements.
+- **Key findings:** required-field validation is presence-only; Python AST node cap is post-parse; English accepts request-selected spaCy model loading; Chemistry adapters have native/iterative solver resource risks; Statistics group workloads need aggregate caps; DNA and list/array handlers can amplify output; Ohm's law has a conditional-field/descriptor mismatch.
+- **Application code/dependencies/database/tests:** unchanged; no tests or benchmarks run.
+- **Merge/deployment:** not performed.
+- **Open evidence:** all 31 shared-helper handlers; non-capability documents/OCR, rendering, accessibility and audio import/call-site map; target-image dependency probes; oracle implementation; resource benchmarks.
+- **Production status:** all 27 remain uncertified; no resource profiles measured.
