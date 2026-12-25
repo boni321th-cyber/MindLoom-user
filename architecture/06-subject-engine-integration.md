@@ -293,7 +293,7 @@ The current code mixes version strings such as `1.0` and `1.0.0`; the target mus
 - Do not create 25 separate processes or microservices.
 - Do not introduce a general plugin marketplace or dynamic Python entry-point discovery unless third-party engine packages become a real requirement.
 - Use bounded worker isolation only for capabilities whose measured execution class requires it, as defined in document 04.
-- Keep optional library groups small and capability-driven; do not install all 16 optional groups into the Render base image.
+- Keep optional library groups small and capability-driven; do not install all 20 optional groups into the Render base image.
 
 ### 8.3 Why not arbitrary plugin discovery now?
 
