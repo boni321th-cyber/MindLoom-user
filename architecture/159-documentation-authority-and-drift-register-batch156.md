@@ -421,3 +421,52 @@ Do not write brittle tests that merely search arbitrary prose or force a hardcod
 | Application code/database/deployment changed | NO |
 
 **Final status: IN_RESEARCH / DRAFT.** This is the complete docs-folder drift register for the inspected scope. The next safe task is Batch 157: correct the five high-risk implementation snapshots before further architecture implementation.
+
+
+---
+
+## 8. Reconciliation progress — 2026-12-25
+
+The following documentation-only corrections have now been applied on the research branch, against the pinned main snapshot:
+
+### Batch 157 — high-risk implementation snapshots
+
+<badge>Completed as documentation work</badge>
+
+- SUBJECT_ENGINE_BATCH_STATUS.md now reports 25 registered factories and separates registration, declarations, direct execution calls, route reachability, oracle verification and live deployment.
+- SUBJECT_FIRST_ENGINE_ARCHITECTURE.md now lists the 31 cross-discipline helper capabilities across the 11 additional engines and no longer labels them source-only.
+- SUBJECT_ENGINE_EXECUTION_MATRIX.md distinguishes 58 declared capability IDs from 55 deterministic calls.
+- VOICE_ENGINE_RELIABILITY.md now describes Edge-TTS, Piper and opt-in Gemini TTS, account-only voice routes, the shared rate-limit bucket and exact synchronization gaps.
+- TEACHING_SEQUENCE_ARCHITECTURE.md now distinguishes unit-start-at-first-word behavior from the unimplemented word-to-grapheme/board-event target.
+- LIVE_LESSON_BENCHMARK.md now pins the 215 expected prompts to the audited source commit and makes the generated report count authoritative.
+
+### Batch 158 — audit and catalogue reconciliation
+
+<badge>Completed as documentation work</badge>
+
+- MINDLOOM_SYSTEM_FAILURE_AUDIT.md preserves the original findings and appends a current source disposition.
+- LEARNING_LIBRARY_CATALOG.md now lists the three current TTS provider paths and the 31 cross-discipline helpers.
+- OPTIONAL_LIBRARY_READINESS.md clarifies core voice packages versus optional audio-analysis worker packages.
+- SHARED_LEARNING_ANALYTICS.md explicitly says no FSRS integration or production learner model was found.
+- ADAPTIVE_CAPABILITY_RUNTIME.md and AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md now append current source deltas without erasing historical baselines.
+- RAG_KNOWLEDGE_BASE.md distinguishes same-process/shared retrieval from persistence across Render restarts.
+- UNIVERSAL_KNOWLEDGE_INGESTION.md distinguishes its local Markdown/UTF-8 indexer from the separate SQLite RAG retrieval path.
+
+### Batch 159 — master plan and index
+
+<badge color="warning">Partially completed</badge>
+
+- architecture/00-architecture-plan.md preserves the historical Batch 1–99 narrative and links documents 154–159.
+- architecture/README.md indexes documents 154–159 and records the latest research document.
+- A compact machine-readable document register with owner, type, audited SHA, status, supersedes links and next evidence is still pending.
+
+### Validation boundary
+
+- These are documentation corrections only.
+- The repository source snapshot used for the statements is main at 56bb17cee4f6416a10aa33e1bd8664a921ac86aa.
+- No source code, SQL, dependencies, tests, CI workflows, Render resources or Supabase resources were changed.
+- No tests were run by these documentation edits.
+- The research branch and PR #40 contain the changes; main remains at its original audited SHA.
+- Batch 160 automated documentation-drift checks have not started.
+
+The next task is to design the minimal, non-brittle document register and drift check. It must derive counts from source manifests/reports rather than hardcode prose metrics.
