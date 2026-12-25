@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.3  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 45; not yet an approved production architecture  
+**Plan version:** 5.4  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 46; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -799,6 +799,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 46 — Final Pre-Implementation Readiness, Evidence Checklist & Branch Hygiene
+
+- **Status:** IN_RESEARCH / DRAFT; implementation not authorized.
+- **Document:** `architecture/49-linear-kinematics-final-readiness-and-branch-hygiene.md`.
+- **Scope:** final evidence matrix, open owner decisions, engineering invariants, implementation exit gates, controlled sequence and branch hygiene.
+- **Branch finding:** docs/mindloom-architecture-plan is diverged from main (230 ahead, 53 behind); the 51-file comparison is architecture-only. Use a fresh branch from current main for future implementation after approval.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -837,3 +846,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 5.1 | Specified machine-readable QuantityEvidence receipts, JSONL corpus records and Unicode/source-span collision rules. |
 | 5.2 | Integrated learner release, payload budgets and persistence failure/idempotency evidence; corrected the canonical release envelope and retry contract. |
 | 5.3 | Verified FastAPI native request-body limit availability begins at 0.164.0; recorded incompatibility risk with the repository's >=0.115.0 lower bound. |
+| 5.4 | Completed the first-slice readiness and branch-hygiene review; implementation remains blocked pending owner decisions and evidence gates. |
