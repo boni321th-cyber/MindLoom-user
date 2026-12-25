@@ -1152,4 +1152,6 @@ A document may carry more than one status for different claims, but never collap
 
 - [159 — Documentation Authority, Source-of-Truth & Drift Register (Batch 156)](159-documentation-authority-and-drift-register-batch156.md) — audits all 20 docs/ files, distinguishes normative contracts from implementation snapshots, identifies stale engine/voice/benchmark/synchronization claims and defines a safe documentation reconciliation order.
 
+- [160 — Deterministic Documentation Drift Check Design (Batch 157)](160-deterministic-documentation-drift-check-design-batch157.md) — specifies an offline standard-library AST checker for engine/capability/test/route/validator parity, benchmark counts, register integrity and Markdown links; implementation is deliberately deferred until the canonical manifest stabilizes.
+
 - [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.
