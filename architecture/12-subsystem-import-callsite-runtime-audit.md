@@ -398,3 +398,10 @@ Important correction to the earlier subsystem summary:
 See architecture/19-api-lesson-execution-and-capability-reachability.md for the exact counts and capability lists.
 
 This is a high-priority integration gap, not evidence that the 58 direct handlers are absent from source. No code or tests were changed.
+
+
+## 10. Supplemental QuestionRouter prompt truthfulness finding
+
+QuestionRouter's prompt describes graph, diagram, arithmetic, OCR and document capabilities as global tools. The current EngineRegistry has only three callable tools: safe_arithmetic, symbolic_math and graph_engine. Diagram generation is a separate module/path; PDF ingestion and OCR modules are not callable EngineRegistry registrations or exposed through the current upload API.
+
+The prompt therefore overstates current tool availability for diagram/OCR/document. Only registered and admitted tools should be described as callable. See architecture/29-question-router-unit-grounding-audit.md.
