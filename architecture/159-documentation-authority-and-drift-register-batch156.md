@@ -676,3 +676,18 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No SciPy version, oracle dependency or numeric cap was changed.
 
 **Next:** define aggregate sample and output bounds from measured RSS/CPU, then add R/high-precision reference fixtures before routing statistics capabilities to learners.
+
+
+### Batch 174 — Supabase migration, RLS and subject taxonomy audit
+
+**Status: REPOSITORY MIGRATION/API AUDIT COMPLETED; LIVE PROJECT NOT INSPECTED**
+
+- Document 174 finds the API persists 25 subject keys while database CHECK constraints in the ten migrations allow only 13 original subjects plus general. The 12 newer subjects fail authenticated learning_sessions persistence and assessment/mastery writes.
+- The core RLS hardening migration creates policies but does not explicitly ENABLE ROW LEVEL SECURITY on core student tables; it grants SELECT on six tables without defining SELECT-own policies in the visible migration set.
+- The repository contains no initial schema baseline, no ALTER DEFAULT PRIVILEGES policy, no Storage bucket/policy migration and no pgTAP migration suite.
+- The rate-limit RPC was moved from public.api_rate_limits to private.api_rate_limits, but the old public table remains and the private table has no retention cleanup.
+- The lesson persistence path inserts learning_sessions then activity_events in separate requests; a second-step failure can return an error after the session has committed.
+- Assessment API ownership checks are present; assessment_questions is service-role-only in the migrations. Live RLS/default ACL/grants still require read-only inspection.
+- No SQL, migration, database, Storage or API code was changed.
+
+**Next:** obtain read-only Supabase access, inspect live RLS/default ACL/grants/function ACL/Storage/migration history, then prepare a separate migration proposal for the 25-subject constraint mismatch.
