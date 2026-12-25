@@ -301,15 +301,6 @@ A document may carry more than one status for different claims, but never collap
 - **Test evidence:** one matrix execution case and narrow validator tests exist; no complete output-contract or independent oracle test coverage was run in this batch.
 - **Implementation:** none.
 
-### Batch 31 — QuantityEvidence JSON, Corpus Record & Unicode Collision Audit
-
-- **Status:** IN_RESEARCH / DRAFT; no parser or dataset created.
-- **Document:** [34 — QuantityEvidence JSON & Unicode Contract](34-quantity-evidence-json-and-unicode-contract.md).
-- **Completed scope:** versioned receipt schema, gold-corpus JSONL record shape, source-span offsets, number/unit normalization, English/Bangla alias collision review and parser constraints.
-- **Key rule:** preserve original Unicode text and offsets; normalize captured tokens only; use longest-match aliases and reject ambiguous abbreviations.
-- **Open evidence:** Arabic-Indic digits, comma decimal syntax, scientific notation and raw-question retention policy.
-- **Implementation:** none.
-
 ### Batch 31 — Linear Kinematics Learner-Visible Release Path & API/UI Reconciliation
 
 - **Status:** IN_RESEARCH / DRAFT; source audit only; no tests run.
