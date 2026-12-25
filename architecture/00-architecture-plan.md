@@ -1353,3 +1353,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Review queue:** exact language-specific PDF page pointers and claim-level human-review requirements recorded.
 - **Metadata caution:** global manifest version and per-book JSON versions differ; pin commit and file hashes.
 - **Implementation:** documentation-only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 91 — NCTB Curriculum Human-Review Pipeline Integrity & Verification-State Audit
+
+- **Status:** IN_RESEARCH / DRAFT; static source audit complete; no external scripts/tests executed.
+- **Document:** [94 — NCTB Curriculum Human-Review Pipeline Integrity & Verification-State Audit](94-nctb-human-review-pipeline-integrity-and-verification-state-audit.md).
+- **Critical:** the generated review CSV omits individual worked-example and exercise rows; the chapter aggregate cannot verify child items.
+- **Critical:** invalid verdicts and incomplete fix requests can reach verified=true; unmatched IDs do not fail closed.
+- **Evidence gap:** reviewer name is not authenticated identity; source/page-image hashes are absent; schema permits verified=true with null reviewer/time.
+- **Test gap:** no review/apply pipeline tests were found in the inspected test tree.
+- **MindLoom policy:** external verified booleans are not sufficient gold evidence.
+- **Implementation:** documentation-only. No external or MindLoom code, tests, dependencies, database, merge or deployment changed.
