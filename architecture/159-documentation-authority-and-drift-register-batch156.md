@@ -431,7 +431,7 @@ The following documentation-only corrections have now been applied on the resear
 
 ### Batch 157 — high-risk implementation snapshots
 
-<badge>Completed as documentation work</badge>
+**Status: COMPLETED — documentation only**
 
 - SUBJECT_ENGINE_BATCH_STATUS.md now reports 25 registered factories and separates registration, declarations, direct execution calls, route reachability, oracle verification and live deployment.
 - SUBJECT_FIRST_ENGINE_ARCHITECTURE.md now lists the 31 cross-discipline helper capabilities across the 11 additional engines and no longer labels them source-only.
@@ -454,7 +454,7 @@ The following documentation-only corrections have now been applied on the resear
 
 ### Batch 159 — master plan and index
 
-<badge color="warning">Partially completed</badge>
+**Status: PARTIALLY COMPLETED**
 
 - architecture/00-architecture-plan.md preserves the historical Batch 1–99 narrative and links documents 154–159.
 - architecture/README.md indexes documents 154–159 and records the latest research document.
