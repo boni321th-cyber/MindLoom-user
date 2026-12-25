@@ -483,3 +483,17 @@ The next task is to design the minimal, non-brittle document register and drift 
 - The checker must wait until the canonical capability declaration format is stable; it must not create another registry.
 
 **Next:** freeze/verify the canonical capability manifest contract, then implement the parser and fixture tests in small independent steps.
+
+### Batch 161 — canonical capability manifest source audit
+
+**Status: RESEARCH AUDIT COMPLETED; IMPLEMENTATION BLOCKED BY PR-0**
+
+- Document 161 compares the proposed CapabilitySpec + Pydantic CCM against the actual main source.
+- Current CapabilitySpec is a frozen dataclass with ID, description, loader, required_fields and version only.
+- capability_catalog.py returns declarations_only with field_types not_declared, output_schema not_declared, resource_profile unmeasured and timeout_policy not_enforced.
+- Current catalogue digest uses Python sorted JSON, not RFC 8785 JCS.
+- Router, planner catalogue, output validator and shared EngineRegistry remain separate contracts; planner/orchestrator manifest binding is a useful existing guard.
+- The 58 domain-specific IDs must be distinguished from inherited domain_query/knowledge_search and the three global EngineRegistry callables.
+- Documents 134–139 record no owner approvals, PR-0 BLOCKED and implementation approval NOT GRANTED.
+
+**Next:** complete source/handler/test parity for all declarations and resolve the PR-0 owner decision package. Do not create Pydantic models or alter learner routing before explicit approval.
