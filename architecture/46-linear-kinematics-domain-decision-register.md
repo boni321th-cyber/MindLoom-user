@@ -276,3 +276,17 @@ No owner decision was made in this document. No implementation, tests, database 
 **Next batch:** prepare the implementation-ready contract package for the first narrow slice, but keep it in review: canonical JSON/Pydantic field definitions, approved conversion-rule schema, release-envelope schema, error-code taxonomy and golden schema fixtures. Separate all still-open owner choices from code-level invariants. Do not start coding until the owner explicitly approves the decisions.
 
 **Conclusion:** the main remaining blockers are no longer vague architecture questions. They are a finite set of explicit domain/product decisions and evidence-gated numeric parameters. Making them visible now prevents hidden assumptions from becoming production behavior.
+
+
+
+## Addendum — Batch 66 zero-state and numeric admission evidence
+
+The following clarifications do not close any owner decision:
+
+- **D01:** include numeric token length, coefficient digits, exponent range, Fraction numerator/denominator bits, intermediate bits, output digits, CPU and memory in the evidence-gated budget. Do not invent endpoints.
+- **D03:** preserve the original decimal lexeme and exact canonical value before the single handler-float conversion. Model-produced numeric values are not trusted input evidence.
+- **D09:** distinguish explicit -0 (mathematical zero with source-sign metadata) from a nonzero input that underflows to -0.0. The latter must not be normalized to zero. Display normalization remains an owner decision.
+- **Engineering invariant:** validate negative time on the exact source value before float conversion; detect nonzero-to-zero underflow and overflow before handler execution.
+- **Engineering invariant:** at t=0, average velocity remains null/undefined; zero-duration semantics do not create a new release state.
+
+D01, D03 and D09 remain OPEN. See document 69 for the canonical contract crosswalk.
