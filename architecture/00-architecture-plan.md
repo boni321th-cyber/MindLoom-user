@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.2  
+**Plan version:** 7.3  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,18 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 115 — Canonical Capability Manifest & Generated Routing Contract
+### Batch 116 — Shared Helper Input Schemas, Bounds & Resource Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source-level inventory only; no benchmark/test run.
+- **Document:** [119 — Shared Helper Input Schemas, Bounds & Resource Audit](119-shared-helper-input-schemas-bounds-and-resource-audit-batch116.md).
+- **Scope:** all 31 shared helper capabilities; required fields, types, bounds, assumptions and algorithmic complexity.
+- **Critical finding:** categorical_crosstab caps input at 10,000 records but builds a dense row-category × column-category matrix without a category-product cap; worst valid shape can request 100 million cells.
+- **Other large valid inputs:** Cronbach alpha up to 2M numeric cells; Gini up to 100k values; D'Hondt up to 1M quotient comparisons and 10k allocation rows.
+- **Schema gaps:** inline validation only; no central typed nested schemas, unit/currency metadata, unknown-field rejection or common output-byte cap.
+- **Next:** direct 27 capability handler input/output schema audit and source-bound reconciliation.
+- **Implementation:** none. No code/tests/dependencies/database/merge/deployment changed.
+
+## Batch 115 — Canonical Capability Manifest & Generated Routing Contract
 
 - **Status:** IN_RESEARCH / DRAFT; design only.
 - **Document:** [118 — Canonical Capability Manifest & Generated Routing Contract](118-canonical-capability-manifest-and-generated-routing-contract-batch115.md).
