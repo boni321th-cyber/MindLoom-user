@@ -1072,3 +1072,5 @@ A document may carry more than one status for different claims, but never collap
 - [112 — Language-Aware Pronunciation Normalization & Source Alignment Audit (Batch 109)](112-language-aware-pronunciation-normalization-and-source-alignment-batch109.md) — identifies global Bengali symbol replacement in English narration, short/long provider inconsistency and missing source-to-speech token mapping.
 
 - [113 — Teaching Sequence Schema-to-Runtime Conformance Audit (Batch 110)](113-teaching-sequence-schema-to-runtime-conformance-batch110.md) — identifies prompt/validator count mismatch, pronounce+explain phase collapse and missing semantic word-to-board mapping.
+
+- [114 — Lesson Claim Verification & Release-Gate Audit (Batch 111)](114-lesson-claim-verification-and-release-gate-audit-batch111.md) — finds ClaimEvidenceAuditor is standalone/not invoked by lesson generation; current source grounding is lexical heuristic and unverified status is not surfaced in UI.
