@@ -605,35 +605,46 @@ The test suite demonstrates several component behaviors, but the gaps above rema
 
 ## 12. Ordered implementation sequence — one bounded batch at a time
 
-No implementation begins merely because this document exists. The sequence is:
+The documents 154–158 are research/design batches 151–155. They do not mean the implementation work has been completed. To prevent research-batch numbers from colliding with implementation-batch numbers, the implementation sequence starts at **Batch 156**:
 
-### Batch 152 — Voice quota and polling correction
-- split create and poll buckets;
+### Batch 156 — Voice quota and polling correction
+- split generation and poll buckets;
 - implement bounded backoff and Retry-After handling;
 - add fixed-window boundary and concurrent-client tests;
 - preserve account ownership checks;
-- no schema migration if existing rate-limit RPC supports the new bucket names.
+- no schema migration if the existing rate-limit RPC supports new bucket names.
 
 **Exit:** VQ-01–03 pass.
 
-### Batch 153 — Voice job lifecycle contract and durable queue proof
+### Batch 157 — Lease-backed voice job recovery
 - verify live Supabase project/version/plan read-only;
-- prototype locally against disposable Postgres/Supabase;
-- compare pgmq logged queue and a minimal lease/outbox;
-- test crash, duplicate delivery, stale worker and fencing;
-- select only after measured evidence and owner approval.
+- prototype the existing job table as an atomic lease-backed queue;
+- add attempt token, expiry, heartbeat and conditional completion;
+- trigger claim/recovery from create and owner status-poll requests;
+- test concurrent claims, crash, stale worker and fencing;
+- do not add PGMQ or a new service unless the prototype fails measured requirements.
 
-**Exit:** JOB-01–05 pass locally; no production migration yet.
+**Exit:** JOB-01–06 pass locally; no production migration yet.
 
-### Batch 154 — Voice worker and resource containment
-- replace in-process background task as the authoritative worker;
-- add bounded concurrency and hard cancellation/termination semantics;
-- bound lock map, temp files, cache bytes and response size;
+### Batch 158 — Bounded audio output and private persistence
+- measure actual output size distribution;
+- enforce size limits while writing, before unbounded read/base64 allocation;
+- remove audio_base64 from JSONB result;
+- validate private Storage vs authenticated download vs API streaming;
+- implement object metadata, digest, owner check and cleanup only after live Storage inspection.
+
+**Exit:** VR-03 and storage security/lifecycle tests pass.
+
+### Batch 159 — Worker resource and concurrency containment
+- per-user active-job cap and global slot admission;
+- local semaphore as secondary guard;
+- hard timeout/cancellation or killable process for non-cooperative synthesis;
+- bound lock map, cache bytes/entries/TTL and temporary files;
 - implement idempotent worker state transitions.
 
-**Exit:** JOB and VR tests pass under restart/load fault injection.
+**Exit:** JOB and VR tests pass under restart, memory, disk and load fault injection.
 
-### Batch 155 — Reproducible model and language normalization
+### Batch 160 — Reproducible model and language normalization
 - pin model/config revisions and SHA-256;
 - define model manifest and license/attribution record;
 - version normalization by locale;
@@ -641,7 +652,7 @@ No implementation begins merely because this document exists. The sequence is:
 
 **Exit:** VR-04 and LN-01/02 pass.
 
-### Batch 156 — Canonical teaching event and alignment
+### Batch 161 — Canonical teaching event and alignment
 - define typed teaching timeline schema;
 - map word boundaries to semantic board events;
 - add Bangla grapheme and mixed-language corpus;
@@ -649,7 +660,7 @@ No implementation begins merely because this document exists. The sequence is:
 
 **Exit:** AL-01–04 pass on the gold corpus and browser tests.
 
-### Batch 157 — Capability route and learner-visible release pilot
+### Batch 162 — Capability route and learner-visible release pilot
 - use existing documents 22–24 contracts;
 - select one deterministic pilot only after capability parity is reconciled;
 - exercise the complete API-to-UI path;
@@ -657,7 +668,7 @@ No implementation begins merely because this document exists. The sequence is:
 
 **Exit:** CAP-01–04 pass; no claim of 25-engine readiness.
 
-### Batch 158 — Learner model evaluation
+### Batch 163 — Learner model evaluation
 - define BKT/FSRS separation and learner event semantics;
 - create offline, consented evaluation corpus;
 - compare calibrated models against baselines;
@@ -665,8 +676,7 @@ No implementation begins merely because this document exists. The sequence is:
 
 **Exit:** LM-01–03 pass before adaptive personalization is enabled.
 
-Batch numbering here is a proposed continuation after architecture Batch 151. It is not a declaration that any batch has been completed or approved.
-
+Each implementation batch is gated by the previous batch's evidence and review. No merge or deployment is implied.
 ---
 
 ## 13. Decisions explicitly not made
