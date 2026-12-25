@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 58; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 59; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1004,4 +1004,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Conversion discrepancy:** textbook states 1 mile=1.6 km=1600 m but reports 60 miles/hour=26.8 m/s. The written approximation yields 26.666… m/s; exact international mile yields 26.8224 m/s. Canonical conversion must use exact international-mile factor; textbook approximation remains source-specific.
 - **OCR conflict:** 2018 PDF text extraction shows 60 s in a question specifying 5 minutes, while 2026 transcription shows 300 s; the result matches 300 s. Page-image review required.
 - **Correction to Batch 49:** NCTB-published 2018 book already lists 14 chapters including “Physics to Save Life”; the chapter is not historically new. 2026–2027 official PDF remains unverified.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 59 — Bangladesh Source-Tagged Kinematics Example Corpus
+
+- **Status:** IN_RESEARCH / DRAFT; not a gold test set; D01/D04 remain OPEN.
+- **Document:** [62 — Bangladesh Source-Tagged Kinematics Example Corpus](62-bangladesh-source-tagged-kinematics-example-corpus.md).
+- **Sources:** NCTB-published 2018 Class 9–10 Physics copy; 2026 Motion transcription; BOU HSC Physics 1st Paper Unit 2; NIST 2026 conversion tables.
+- **Coverage:** 8 NCTB and 7 BOU examples mapped to 1D constant acceleration/deceleration, vertical free fall, variable-gravity boundary, graph interpretation, piecewise braking, projectile, circular motion and scientific notation.
+- **High-value piecewise case:** bus accelerates over 4000 m at 0.05 m/s² for 400 s to 20 m/s, then brakes for 28 s at −5/7 m/s², covering 280 m and stopping 20 m before the stand.
+- **Quality flags:** 60 mph conversion inconsistency; 2018 PDF OCR denominator conflict; π=3.14 approximation; intermediate rounding; distance/displacement semantics.
+- **Recommendation:** corpus is research-only until page-image verification, exact oracle and teacher review; do not promote directly to gold tests.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
