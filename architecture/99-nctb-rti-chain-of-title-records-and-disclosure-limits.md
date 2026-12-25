@@ -234,3 +234,16 @@ The clause states that copyright (`গ্রন্থস্বত্ব`) in all
 Where section 7(d) protects third-party commercial/IP information, request severable/redacted rights clauses or a certified summary. Do not ask the authority to create a new legal opinion. A record identifying NCTB's ownership is not itself a licence to MindLoom.
 
 The statutory ownership basis does not remove the need for a signed licence covering the exact operations MindLoom intends to perform. Rights status remains UNKNOWN/UNLICENSED until the actual licence and authority are verified. No RTI request was sent.
+
+
+## Additional RTI record request — final Copyright Rules status
+
+The official Copyright Office website hosts a document titled `কপিরাইট বিধিমালার প্রাথমিক খসড়া` (Preliminary Draft Copyright Rules 2026). It is a draft comparison of the 2006 rules and proposed 2026 rules; the PDF's first page is explicitly marked preliminary draft. Do not cite its proposed Rule 44 as current law.
+
+Add the following existing-record requests to the RTI packet:
+1. Gazette notification number/date and certified copy of any final Copyright Rules made under the Copyright Act 2023, including effective date.
+2. If no final 2026 rules have been gazetted, identify the rules currently applied by the Copyright Office to section 70.
+3. Any official circular/guidance interpreting educational exceptions for digital reproduction, OCR, storage, online learning platforms, RAG/embeddings, AI processing or model training.
+4. Any existing NCTB licence/permission for digital textbook processing by third-party education platforms, with confidential portions redacted where section 7(d) applies.
+
+The request should ask for records, not require the authority to create a new legal opinion. A draft document is not an enacted rule, and a public-record response is not itself a licence.
