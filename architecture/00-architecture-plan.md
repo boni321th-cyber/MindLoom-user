@@ -1364,3 +1364,13 @@ These appendices extend the numbered batch history without creating new numbered
 - **Test gap:** no review/apply pipeline tests were found in the inspected test tree.
 - **MindLoom policy:** external verified booleans are not sufficient gold evidence.
 - **Implementation:** documentation-only. No external or MindLoom code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 92 — Bangladesh NCTB Content Rights, Educational Exceptions & AI Ingestion Risk Audit
+
+- **Status:** IN_RESEARCH / DRAFT; statutory and secondary-source research complete; no legal opinion or licence obtained.
+- **Document:** [95 — Bangladesh NCTB Content Rights, Educational Exceptions & AI Ingestion Risk Audit](95-bangladesh-nctb-content-rights-educational-exceptions-and-ai-ingestion-risk-audit.md).
+- **Finding:** free PDF distribution is not a reuse licence; NCTB's rights statement reserves publisher rights.
+- **Legal boundary:** Copyright Act 2023 includes electronic reproduction/storage, translation/adaptation and retrievable digital publication; section 70 depends on rules and is not blanket fair use.
+- **AI/TDM:** 2026 legal analysis reports no dedicated TDM exception or express AI-training permission; no Bangladesh court ruling identified.
+- **Policy proposal:** block full OCR/page-image persistence, full-text embeddings/RAG and model training until licence or counsel approval; use original teaching explanations and minimal source locators.
+- **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
