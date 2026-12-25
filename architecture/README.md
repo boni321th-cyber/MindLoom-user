@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–65 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–66 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -680,3 +680,13 @@ A document may carry more than one status for different claims, but never collap
 - **Zero-state taxonomy:** exact zero, explicit signed zero, input underflow-to-zero, arithmetic underflow-to-zero, subnormal, endpoint turn, starts-from-rest, zero duration and return-to-origin.
 - **Semantic rules proposed:** average velocity/speed undefined at T=0; endpoint rest is not a completed reversal; zero displacement does not imply zero path distance; signed zero is metadata, not physical direction.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+### Batch 66 — Educational Numeric Domain Profiles & Pre-Allocation Admission
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric owner limits approved.
+- **Document:** [69 — Educational Numeric Domain Profiles & Pre-Allocation Admission](69-educational-numeric-domain-profiles-and-preallocation-admission.md).
+- **Core result:** numeric admission must separate transport bytes, raw-token complexity, exact-value/domain validation and derived arithmetic/resource budgets.
+- **Curriculum evidence:** NCTB 1D examples include both ordinary road speeds and an idealized 1.5 km/s, 10 cm stopping case yielding 11,250,000 m/s²; a narrow “school values are small” cap would reject a source example.
+- **Python 3.12 risk:** Decimal construction preserves input digits regardless of context precision; Fraction parses exact decimal/scientific tokens; arbitrary precision therefore needs pre-allocation coefficient/exponent/bit-length budgets.
+- **Recommendation:** versioned per-field capability/curriculum profiles, separate lexical/resource limits, no global magnitude cap, no silent clamping; final endpoints remain UNKNOWN pending owner curriculum choice and target-runtime benchmarks.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
