@@ -1112,3 +1112,5 @@ A document may carry more than one status for different claims, but never collap
 - [132 — CCM Artifact Layout, Deterministic Generation, Schema Parity Gates & Python Lock Strategy (Batch 129)](132-ccm-artifact-layout-deterministic-generation-schema-parity-and-python-lock-strategy-batch129.md) — proposes a single JSON CCM source, generated Pydantic/JSON Schema, static adapter registry, JCS digests, source-parity CI and Python 3.12 hash-locked dependencies.
 
 - [133 — Pilot Validation Rule IDs, Canonical Error Taxonomy & Failure Mapping (Batch 130)](133-pilot-validation-rule-ids-canonical-error-taxonomy-and-failure-mapping-batch130.md) — reuses the canonical QuantityEvidence, kinematics rule IDs, ExecutionResult and release states; adds only ICT-specific rules and stable failure codes for the two pilots.
+
+- [134 — Per-Capability Schema Migration, Rollback, Shadow Telemetry & Approval Gates (Batch 131)](134-per-capability-schema-migration-rollback-shadow-telemetry-and-approval-gates-batch131.md) — defines staged rollout, per-capability kill switches, privacy-minimized telemetry, safe rollback and owner approval gates.
