@@ -43,6 +43,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D12 | Guest evidence retention | Owner/privacy | No raw learner content by default; only aggregate privacy-safe telemetry if approved | OPEN |
 | D13 | Persistence failure policy | Owner/product + engineering | Never claim saved/auditable if evidence write fails | OPEN |
 | D14 | Lesson claim linkage | Architecture | Structured field references for computation claims; no free-form numeric upgrades | PROPOSED |
+| D15 | First-slice equation coverage | Owner + architecture | Staged solver: stabilize (u,a,t) forward kernel, then add unique branches, then quadratic/algebraic branches | OPEN |
 
 ---
 
@@ -53,11 +54,11 @@ No decision below is marked approved. Recommendations are proposals only.
 **Why it matters:** finite values can still be physically absurd for the intended learner level, lose precision after float conversion, or overflow in derived expressions.
 
 Options:
-- **A. School-level profile:** explicit curriculum-oriented bounds for initial velocity, acceleration and time, with clear clarification for values outside the profile.
-- **B. Broad scientific profile:** much wider numeric range, but requires stronger precision, overflow/underflow and physical-assumption handling.
+- **A. Fixed forward-kernel profile:** bounds for the exact direct input fields selected by D15, plus separate derived-output and intermediate budgets.
+- **B. Curriculum-wide equation-solver profile:** bounds for all supported u, v, a, t and s input combinations, including discriminant/root and branch budgets.
 - **C. No explicit bounds:** rejected; finite-only validation does not define safe educational scope.
 
-Recommendation: A for the first vertical slice. Keep bounds in a versioned domain policy, not hard-coded independently in handler/router/UI.
+Recommendation: use versioned capability/curriculum profiles with separate lexical, per-field, derived-result and arithmetic-resource budgets. Do not set physical endpoints until D15 fixes the supported input combinations and target-runtime evidence establishes safe resource limits. A narrow generic “school values are small” cap is not supported by the source corpus.
 
 Owner/domain approval required for actual numeric endpoints. Do not invent values in code.
 
@@ -160,6 +161,26 @@ Recommendation: B if learner access is more important than persistence, while en
 Owner/product approval required. Engineering invariant: never report saved=true unless the write succeeded.
 
 ---
+
+### D15 — First-slice equation coverage
+
+**Why it matters:** the current handler accepts only `(u,a,t)` and returns `(v,s)`. The NCTB Boi 2027 page transcription says its equation solver accepts any three of the five standard quantities `u,v,a,t,s`. These are materially different product contracts.
+
+Options:
+- **A. Fixed forward kernel:** support only `(u,a,t) → (v,s)`, matching the current handler source. Clearly disclose unsupported input combinations.
+- **B. Full any-three solver:** support all ten combinations of three known quantities, including quadratic/algebraic roots, multiple branches, singular and inconsistent cases.
+- **C. Staged solver:** stabilize the current forward kernel first; add unique non-quadratic combinations next; add quadratic/algebraic branches only after exact-root or certified-interval verification is ready.
+
+Recommendation: C. Do not advertise “any three quantities” until all ten combinations, degeneracies and branch outcomes have independent evidence. This keeps the first release verifiable while preserving a curriculum-aligned expansion path.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- current `physics_engine.py` accepts `initial_velocity_m_s`, `acceleration_m_s2`, `time_s` and derives v/s;
+- NCTB Boi equations page: https://nctbboi.talukdaracademy.com.bd/book/class-9/physics/en/section-2/motion/lesson/equations-of-motion (secondary transcription; official PDF page-image verification pending);
+- doc 73 enumerates the ten triples and their singular/quadratic branches.
+
+**Dependency:** D01 physical magnitude bounds cannot be finalized until D15 is resolved. Under option A, D01 direct-input bounds apply to u/a/t; v/s are derived-output bounds. Under B/C, all five quantities and algebraic-root/intermediate budgets must be covered.
 
 ## 3. Engineering invariants — no owner override
 
@@ -290,3 +311,13 @@ The following clarifications do not close any owner decision:
 - **Engineering invariant:** at t=0, average velocity remains null/undefined; zero-duration semantics do not create a new release state.
 
 D01, D03 and D09 remain OPEN. See document 69 for the canonical contract crosswalk.
+
+## Addendum — Batch 70 equation coverage and D01 dependency
+
+- **D01:** physical numeric endpoints are downstream of D15; do not finalize bounds before the accepted input triples are fixed.
+- **D15:** first-slice solver coverage is an owner decision. Current source supports only (u,a,t)→(v,s); the NCTB Boi 2027 transcription expresses an any-three expectation, but that source is secondary and needs official PDF verification.
+- **Engineering invariant:** quadratic input combinations may produce zero, one or two admissible roots; the system must not silently select a branch.
+- **Oracle invariant:** a Fraction-only rational oracle does not exactly represent irrational quadratic roots; algebraic or certified-interval evidence is required before claiming full any-three verification.
+- **Scope invariant:** piecewise acceleration must not be collapsed into one constant-acceleration interval.
+
+See doc 73 for the full equation coverage audit. D01 and D15 remain OPEN.
