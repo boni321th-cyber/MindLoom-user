@@ -48,6 +48,7 @@ All decisions are currently NEEDS_OWNER_CONFIRMATION.
 | D10 | How should claim verification integrate? | Reuse existing claim_evidence_auditor; build adapters around it, not a duplicate verifier | Existing primitive still needs coverage/integration |
 | D11 / C17 | How do all intended capabilities become learner-facing? | Generate route and output validation contracts from the canonical capability manifest, but expose only schema/oracle/resource-ready capabilities | More contract work before UI coverage; avoids unverified capability exposure |
 | D12 / C18 | How should verification/release status reach the learner and persisted lesson? | Server-computed evidence state, post-generation disclosure validation, explicit UI status and privacy-minimized evidence record | Requires response/schema/UI/persistence changes; avoids relying on model prose alone |
+| D13 / C19 | How should router grounding and global-tool descriptions stay truthful? | QuantityEvidence with source spans/units, deterministic normalization and prompt descriptions generated from actually registered tools | More extraction metadata and tests; prevents wrong field/unit assignment and false tool claims |
 
 ---
 
@@ -366,3 +367,8 @@ The current 58-row manifest is not the same as the learner-facing route surface.
 ### Supplemental D12 — Final lesson release status
 
 The current model prompt receives needs_review warnings and asks the model to disclose them, but ready_with_checks does not trigger the explicit disclaimer branch even though independent_truth_verification=false. There is no post-generation check that the disclaimer appears, the frontend does not render engine_execution validation metadata, and authenticated persistence stores lesson_content without the corresponding execution evidence. The ClaimEvidenceAuditor is not called by /api/lesson and is only a lexical overlap signal. Recommendation: make release status server-computed, enforce a post-generation disclosure contract, display it in the UI and persist the minimal evidence reference. This remains NEEDS_OWNER_CONFIRMATION.
+
+
+### Supplemental D13 — Quantity grounding and global tool truthfulness
+
+QuestionRouter currently verifies numeric presence but not number-to-field or unit association. It cannot deterministically convert non-SI units and cannot map “from rest” to zero. Its prompt also calls OCR/document/diagram global tools although only three callable EngineRegistry tools exist. Recommendation: use QuantityEvidence with source spans and units, deterministic unit normalization, reviewed semantic aliases, and derive global-tool descriptions from actual registrations. This remains NEEDS_OWNER_CONFIRMATION.
