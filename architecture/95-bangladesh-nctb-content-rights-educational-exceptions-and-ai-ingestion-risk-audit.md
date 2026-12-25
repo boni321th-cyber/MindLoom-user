@@ -365,3 +365,11 @@ It does not:
 ### NCTB dataset rights statements
 11. nctb-mcp DATA_LICENSE.md: https://github.com/Imnasir-X/nctb-mcp/blob/main/DATA_LICENSE.md
 12. nctb-mcp README: https://github.com/Imnasir-X/nctb-mcp
+
+## Supplemental update — 2026-12-25: section 70 and 2006 Rules crosswalk
+
+A follow-up review inspected the full searchable text of the 28-page Copyright Rules 2006 Gazette PDF. The Rules were made under section 103 of the Copyright Act 2000; rule 2(a) defines “the Act” as the 2000 Act. Their main chapters concern registration, translation licensing, record preparation, copyright societies, relinquishment, import, Board and procedure. Text search did not locate an express education/research/TDM exception or a section 70 reference.
+
+This creates a specific unresolved cross-reference issue: section 70(1) of the 2023 Act delegates permitted purposes/conditions to rules, while the publicly available Rules remain old-Act text. WIPO Lex and the Copyright Office continue to list/use the 2006 Rules, and the 2026 Chambers guide says no new rules have been enacted. That does not explain how the old-Act provisions map to section 70(1).
+
+See [96 — Section 70 & Copyright Rules 2006 Implementing-Rule Crosswalk](96-section70-copyright-rules-2006-implementing-rule-crosswalk.md). Until Bangladesh IP counsel or the Copyright Office identifies the exact operative rule, section 70(1) must not be treated as a blanket educational permission.
