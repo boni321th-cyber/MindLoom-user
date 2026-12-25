@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.8  
+**Plan version:** 6.9  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 111 — Lesson Claim Verification & Release-Gate Audit
+### Batch 112 — 25-Subject Engine Topology & Capability Coverage
+
+- **Status:** IN_RESEARCH / DRAFT; current main source audit only.
+- **Document:** [115 — 25-Subject Engine Topology & Capability Coverage Audit](115-25-subject-engine-topology-and-capability-coverage-batch112.md).
+- **Finding:** 25 dedicated lazy subject factories exist; 14 direct engine modules provide 27 domain capability IDs; 11 subject wrappers selectively register 31 shared helper IDs; total 58 domain capability IDs.
+- **Base layer:** each subject inherits domain_query and knowledge_search, but both currently point to the same _search_knowledge handler (50 declarations, 25 distinct subject-bound behaviors).
+- **Assessment:** shared base/helper modules are a sound reuse pattern, not duplicate engines. The 25-engine retrieval test proves safe empty-evidence routing, not 58-capability correctness or pedagogical completeness.
+- **Next:** prove lesson API→GlobalCore routing, source review API wiring, and independent correctness for each domain capability.
+- **Implementation:** none. No code/tests/dependencies/database/merge/deployment changed.
+
+## Batch 111 — Lesson Claim Verification & Release-Gate Audit
 
 - **Status:** IN_RESEARCH / DRAFT; source call-graph audit only.
 - **Document:** [114 — Lesson Claim Verification & Release-Gate Audit](114-lesson-claim-verification-and-release-gate-audit-batch111.md).
