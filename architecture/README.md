@@ -425,3 +425,9 @@ A document may carry more than one status for different claims, but never collap
 - **Finding:** FastAPI's native configurable request-body limit is listed as added in 0.164.0, while MindLoom currently declares fastapi>=0.115.0; the minimum therefore does not guarantee the feature.
 - **Recommendation:** verify exact CI/Render resolved version and enforcement before using native max_body_size; otherwise use a separately tested ASGI/ingress limit.
 - **Implementation:** none.
+
+
+## Supplemental research appendices
+
+- [58-Capability Handler Contract Inventory](appendix-58-capability-handler-contract-inventory.md) — incremental source-grounded inventory of exact handler inputs/outputs, limits, dependencies, tests and correctness/resource gaps. Current progress: 10/58 capability IDs.
+- [Session Schema, RLS & Idempotency Audit](appendix-session-schema-rls-idempotency-audit.md) — repository grant/policy evidence, unknown live-schema facts and read-only Supabase introspection query pack.
