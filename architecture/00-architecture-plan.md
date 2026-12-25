@@ -1446,3 +1446,12 @@ These appendices extend the numbered batch history without creating new numbered
 - **Key rule:** complete-token parsing with fail-closed ambiguity; never split malformed grouped/scientific numbers into smaller tokens.
 - **Open decisions:** D01/D03/D04/D06, token/exponent budgets, mixed-script policy and display rounding.
 - **Implementation:** none.
+
+
+### Supplemental numeric evidence consistency audit
+
+- **Status:** IN_RESEARCH / DRAFT; no owner decision inferred.
+- **Document:** `architecture/62-numeric-evidence-cross-document-consistency-audit.md`.
+- **Scope:** reconcile docs 30/32/34/38/40/42/50/51/59/60/61 for field names, unit scope, locale grammar, precision and semantic rules.
+- **Key result:** document 40 remains canonical; doc 34 is historical; doc 60 extended units remain research candidates; doc 42's smaller D04 table is the owner decision proposal, not an approved allowlist.
+- **Status:** D01/D03/D04/D05/D06/D09/D10/D11/D12/D13 remain OPEN; not ready for coding.
