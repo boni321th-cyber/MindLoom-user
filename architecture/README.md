@@ -970,3 +970,14 @@ A document may carry more than one status for different claims, but never collap
 - **Additional gaps:** unmatched IDs silently no-op; reviewer identity is an unauthenticated string; review packets lack source/page-image hashes; schema permits verified=true with null reviewer/time; no review-script tests were found in the inspected test tree.
 - **MindLoom policy:** do not treat the external verified boolean as a complete curriculum evidence certificate.
 - **Implementation:** documentation only. No external repo or MindLoom code/tests/dependencies/database changed; no merge or deployment.
+
+### Batch 92 — Bangladesh NCTB Content Rights, Educational Exceptions & AI Ingestion Risk Audit
+
+- **Status:** IN_RESEARCH / DRAFT; statutory and secondary-source research complete; no legal opinion or licence obtained.
+- **Document:** [95 — Bangladesh NCTB Content Rights, Educational Exceptions & AI Ingestion Risk Audit](95-bangladesh-nctb-content-rights-educational-exceptions-and-ai-ingestion-risk-audit.md).
+- **Finding:** free NCTB PDF distribution is not, by itself, a reuse licence; the dataset records “All rights reserved by the Publisher”.
+- **Current law:** Copyright Act 2023 covers electronic reproduction/storage, translation/adaptation and retrievable digital publication; section 70 depends on rules and is not a blanket fair-use clause.
+- **AI/TDM:** 2026 DFDL analysis reports no dedicated TDM exception or express AI-training permission; no Bangladesh court ruling on AI training was identified.
+- **Product gate:** proposed block on full OCR/page-image persistence, full-text embeddings/RAG and model training until written permission or counsel-approved legal basis; prefer original explanations and minimal source locators.
+- **Accessibility:** section 70(2) is a narrow accessible-format exception with non-profit, cost and anti-commercialisation conditions; do not generalise it.
+- **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
