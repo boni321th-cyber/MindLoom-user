@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.6  
+**Plan version:** 5.7  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 99 — Current Main Source-Drift Audit: Capability Metadata, Chemistry CI & Voice Ownership
+### Batch 100 — Explicit Capability Adapter Binding Contract
+
+- **Status:** IN_RESEARCH / DRAFT; design only.
+- **Document:** [103 — Explicit Capability Adapter Binding Contract](103-explicit-capability-adapter-binding-contract-batch100.md).
+- **Current source:** main 56bb17cee4f6416a10aa33e1bd8664a921ac86aa.
+- **Finding:** current adapter_binding is inferred from loader bytecode names/globals/closures and first callable; it is not a canonical handler identity for all loader shapes.
+- **Recommendation:** explicit adapter_id + implementation_ref + adapter_version + schema refs, with dependency/fallback policy declared and runtime readiness/oracle/benchmark states kept separate.
+- **CI:** split declaration/source linkage, optional adapter matrix, independent correctness and exact target-image readiness; run target Python 3.12 before forward-compatibility Python 3.13.
+- **Implementation:** none. No code/tests/dependencies/database/merge/deployment changed.
+
+## Batch 99 — Current Main Source-Drift Audit: Capability Metadata, Chemistry CI & Voice Ownership
 
 - **Status:** IN_RESEARCH / DRAFT; source/config review only; CI pass and live deployment not verified.
 - **Document:** [102 — Current Main Source-Drift Audit](102-current-main-source-drift-audit-batch99.md).
