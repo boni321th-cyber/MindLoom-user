@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–29 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–30 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -53,7 +53,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 31. [30 — QuantityEvidence & Unit Normalization](30-quantity-evidence-and-unit-normalization.md) — defines quantity source spans, dimension checks, exact unit conversion, semantic aliases and route-evaluation metrics.
 32. [31 — Quantity Grounding Evaluation Corpus](31-quantity-grounding-evaluation-corpus.md) — specifies a 200-case English/Bangla gold corpus, annotation protocol, hard negatives, metrics and safety gates.
 33. [32 — Kinematics Unit & Semantic Rule Catalogue](32-kinematics-unit-and-semantic-rule-catalogue.md) — proposes exact rational conversions and narrow semantic rules for from-rest, constant velocity and deceleration.
-34. Future documents will be added one at a time; no batch is marked approved without review.
+34. [33 — Linear Kinematics Runtime Validation Gap Audit](33-linear-kinematics-runtime-validation-gap-audit.md) — reconciles the actual handler, validator, orchestrator and tests; identifies same-formula recomputation and output-validation bypass.
+35. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -270,14 +271,6 @@ A document may carry more than one status for different claims, but never collap
 - **Open decision:** SI-only first release vs a minimal rational conversion table.
 - **Implementation:** none.
 
-### Batch 25 — Linear Kinematics Independent Oracle, Numerical Tolerance & Test Vector Plan
-
-- **Status:** IN_RESEARCH / DRAFT; no implementation or tests executed.
-- **Document:** [28 — Linear Kinematics Independent Oracle & Tolerance](28-linear-kinematics-independent-oracle-and-tolerance.md).
-- **Completed scope:** audited handler, validator, orchestrator and existing tests; defined exact rational/decimal oracle strategy, candidate floating-point error model, ten hand-derived vectors, metamorphic properties and full-output validation requirements.
-- **Critical finding:** current validator repeats the handler's formula rather than using an independent oracle, checks only final velocity/displacement, and bypasses generic output-structure checks after its numerical branch succeeds.
-- **Implementation:** none.
-
 ### Batch 29 — Linear Kinematics Unit Conversion & Semantic Rule Catalogue
 
 - **Status:** IN_RESEARCH / DRAFT; owner/domain review pending.
@@ -285,4 +278,12 @@ A document may carry more than one status for different claims, but never collap
 - **Recommendation:** small exact-rational conversion set (m/s, km/h, cm/s; m/s², cm/s²; seconds, minutes, hours), no new unit-library dependency.
 - **Semantic rules:** narrow from-rest zero; constant velocity only with fixed direction; deceleration sign only under an explicit one-dimensional axis convention; no constant-speed shortcut or inverse-kinematics overloading.
 - **Open review:** Bangla alias approval and conversion-scope approval.
+- **Implementation:** none.
+
+### Batch 30 — Linear Kinematics Runtime Validation Gap & Evidence Reconciliation
+
+- **Status:** IN_RESEARCH / DRAFT; source audit only; no tests executed.
+- **Document:** [33 — Linear Kinematics Runtime Validation Gap Audit](33-linear-kinematics-runtime-validation-gap-audit.md).
+- **Critical findings:** the deployed code path currently uses same-formula float recomputation rather than the proposed independent Fraction/Decimal oracle; the kinematics branch returns before generic output-structure validation; average velocity, echoed inputs, equations and assumption are not checked.
+- **Test evidence:** one matrix execution case and narrow validator tests exist; no complete output-contract or independent oracle test coverage was run in this batch.
 - **Implementation:** none.
