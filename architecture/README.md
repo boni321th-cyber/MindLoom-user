@@ -268,3 +268,11 @@ A document may carry more than one status for different claims, but never collap
 - **Safety gates:** zero false accepts for wrong dimensions, unsupported units, invented values, unapproved conversions and wrong-sign adjudicated cases.
 - **Open decision:** SI-only first release vs a minimal rational conversion table.
 - **Implementation:** none.
+
+### Batch 25 — Linear Kinematics Independent Oracle, Numerical Tolerance & Test Vector Plan
+
+- **Status:** IN_RESEARCH / DRAFT; no implementation or tests executed.
+- **Document:** [28 — Linear Kinematics Independent Oracle & Tolerance](28-linear-kinematics-independent-oracle-and-tolerance.md).
+- **Completed scope:** audited handler, validator, orchestrator and existing tests; defined exact rational/decimal oracle strategy, candidate floating-point error model, ten hand-derived vectors, metamorphic properties and full-output validation requirements.
+- **Critical finding:** current validator repeats the handler's formula rather than using an independent oracle, checks only final velocity/displacement, and bypasses generic output-structure checks after its numerical branch succeeds.
+- **Implementation:** none.
