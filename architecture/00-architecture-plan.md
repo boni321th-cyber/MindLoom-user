@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.5  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 98; not yet an approved production architecture  
+**Plan version:** 5.6  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1424,7 +1424,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 98 — Architecture Responsibility & Status Reconciliation Update Through Batch 97
+### Batch 99 — Current Main Source-Drift Audit: Capability Metadata, Chemistry CI & Voice Ownership
+
+- **Status:** IN_RESEARCH / DRAFT; source/config review only; CI pass and live deployment not verified.
+- **Document:** [102 — Current Main Source-Drift Audit](102-current-main-source-drift-audit-batch99.md).
+- **Source delta:** main advanced 53 commits beyond historical baseline; GitHub compare reports 18 changed files.
+- **Positive changes:** lazy SymPy import; capability adapter metadata; static dependency/test-binding audit and CI; Chemistry optional-adapter smoke tests; authenticated voice-job owner binding; guest text-only playback path.
+- **Residual gaps:** Python 3.13 Chemistry CI vs Render Python 3.12; ChemPy fallback not forced; adapter-binding resolution is heuristic; static test bindings are not correctness evidence; voice polling consumes synthesis quota; BackgroundTasks remain non-durable; guest voice is an owner decision.
+- **Migration evidence:** voice ownership migration is tested against synthetic PostgreSQL schema; live Supabase migration/RLS not verified.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+## Batch 98 — Architecture Responsibility & Status Reconciliation Update Through Batch 97
 
 - **Status:** IN_RESEARCH / DRAFT; owner approval pending.
 - **Document:** `architecture/101-architecture-responsibility-and-status-reconciliation-through-batch97.md`.
@@ -1455,3 +1465,8 @@ These appendices extend the numbered batch history without creating new numbered
 - **Scope:** reconcile docs 30/32/34/38/40/42/50/51/59/60/61 for field names, unit scope, locale grammar, precision and semantic rules.
 - **Key result:** document 40 remains canonical; doc 34 is historical; doc 60 extended units remain research candidates; doc 42's smaller D04 table is the owner decision proposal, not an approved allowlist.
 - **Status:** D01/D03/D04/D05/D06/D09/D10/D11/D12/D13 remain OPEN; not ready for coding.
+
+### Supplemental numeric research indexes
+
+- [61 — Numeric Lexer Adversarial Grammar & Exact-Value Policy](61-numeric-lexer-adversarial-and-exact-value-policy.md).
+- [62 — Numeric Evidence Cross-Document Consistency Audit](62-numeric-evidence-cross-document-consistency-audit.md).
