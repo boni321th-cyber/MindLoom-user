@@ -1680,3 +1680,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Pilot schemas:** draft JSON Schema projections for physics:linear_kinematics and ict:base_conversion. Base conversion's current Python arbitrary-precision integer output is not a safe cross-language exact JSON-number contract at the 4,096-character input ceiling; a versioned string output or numeric ceiling is required.
 - **Required enforcement:** early router proposal validation plus authoritative revalidation at GlobalCore/EngineRegistry boundaries and output-schema validation before release.
 - **Next:** audit the exact FastAPI/Starlette raw JSON parser boundary and define manifest digest propagation; then complete pilot compatibility/CI gate design. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 121 — Raw HTTP/JSON Parser Boundary & Manifest Digest Propagation Audit
+
+- **Status:** IN_RESEARCH / DRAFT; read-only source and official documentation audit.
+- **Document:** [124 — Raw HTTP/JSON Parser Boundary & Manifest Digest Propagation Audit](124-raw-http-json-parser-and-manifest-digest-propagation-audit-batch121.md).
+- **Transport finding:** FastAPI app has no body-byte limit or strict JSON decoder. LessonRequest's 6,000-character limit applies after JSON parsing; it does not cap raw request bytes.
+- **Parser finding:** Starlette Request.json calls Python json.loads(body); default Python JSON accepts NaN/Infinity and does not reject duplicate keys. No parse_constant/object_pairs_hook policy is configured.
+- **Version finding:** FastAPI request-body limits are documented from 0.164.0, while requirements.txt only specifies fastapi>=0.115.0; exact FastAPI/Pydantic/Starlette versions are not locked. Do not trust a constructor argument without an ASGI-stack regression test.
+- **Platform finding:** Vercel documents 4.5 MB default request and non-streamed response limits; these are platform ceilings, not MindLoom application policy. Render ingress cap remains unknown.
+- **Digest finding:** TaskPlanner carries manifest_hash and manifest_schema_version; orchestrator checks hash, but not explicit schema version. Neither digest nor schema/payload identity is passed to GlobalCore/EngineRegistry or output validator.
+- **Next:** specify exact strict-parser integration and the end-to-end immutable CCM digest/receipt envelope; then define tests that prove raw byte enforcement before parsing. No code, tests, dependencies, database, merge or deployment changed.
