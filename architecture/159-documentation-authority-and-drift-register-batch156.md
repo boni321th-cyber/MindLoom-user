@@ -644,3 +644,20 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No implementation or test was added.
 
 **Next:** review these policy choices, then implement each bounded fix in an isolated PR with oracle and resource tests before exposing helpers through the learner route.
+
+
+### Batch 172 — 27 direct capability implementation audit
+
+**Status: STATIC SOURCE REVIEW COMPLETED; NO BENCHMARK OR CODE CHANGE**
+
+- Document 172 reviews all 27 direct subject-capability declaration pairs.
+- Mathematics linear_equation is a restricted single-variable polynomial solver through degree four, not a linear-only solver.
+- Statistics grouped tests can admit up to 10 million values across 100 groups; binomial trials and distribution integer parameters lack practical magnitude caps.
+- MIDI pitch can return Infinity for a very large finite tuning value because the derived frequency is not checked.
+- Astronomy's period equation uses central mass only despite a general two-body label.
+- Chemistry equilibrium is limited to three Cantera gas mechanisms; reaction balancing is neutral-formula-only.
+- Biology's two-million-base cap can produce multi-megabyte output; Geography polygon area lacks self-intersection validation.
+- English spaCy model selection is caller-controlled and loaded per request; Python static analysis is a bounded heuristic, not a security or SQL analyzer.
+- No direct engine was changed, benchmarked or promoted to oracle-verified.
+
+**Next:** build bounded statistics tests, clarify scientific model scopes, and add independent oracle fixtures before broad learner-route exposure.
