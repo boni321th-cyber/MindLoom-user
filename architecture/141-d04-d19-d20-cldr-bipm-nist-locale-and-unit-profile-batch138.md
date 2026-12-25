@@ -527,3 +527,15 @@ Do not add Babel, Pint, SymPy or a general expression parser for this narrow pro
 5. NIST SP 811 Appendix B conversion factors and rounding: https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors
 6. NIST SP 811 Appendix B.8/B.9: https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8 and https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9
 7. Unicode UAX #15: https://unicode.org/standard/reports/tr15/
+
+
+## CLDR narrow-display alias correction — Batch 142
+
+CLDR 49 exposes localized/narrow display forms including `mph`, `kph`, `sec`, `মি/সেক`, `সেঃ` and `মিঃ`. These are display-name data, not an endorsement that each form is a canonical SI symbol or an unambiguous input alias.
+
+For the D04 parser:
+- store them, if needed, as `DISPLAY_ONLY_CANDIDATE`;
+- keep them disabled for verified numeric execution until a reviewed alias record specifies exact expansion, locale, case, dimension and collision policy;
+- do not silently normalize `kph`/ `mph`/ `sec` to canonical symbols;
+- retain BIPM canonical symbols `km/h`, `mi/h`, `s` as separate entries.
+
