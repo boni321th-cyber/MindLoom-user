@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–39 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–42 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -55,9 +55,18 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 33. [32 — Kinematics Unit & Semantic Rule Catalogue](32-kinematics-unit-and-semantic-rule-catalogue.md) — proposes exact rational conversions and narrow semantic rules for from-rest, constant velocity and deceleration.
 34. [33 — Linear Kinematics Runtime Validation Gap Audit](33-linear-kinematics-runtime-validation-gap-audit.md) — reconciles the actual handler, validator, orchestrator and tests; identifies same-formula recomputation and output-validation bypass.
 35. [34 — QuantityEvidence JSON & Unicode Contract](34-quantity-evidence-json-and-unicode-contract.md) — defines machine-readable evidence receipts, corpus row shape, source-span semantics, Unicode normalization and alias-collision rules.
-36. [35 — Linear Kinematics End-to-End Release State Machine](35-linear-kinematics-end-to-end-release-state-machine.md) — defines ten ordered gates, monotonic states, failure outcomes and verified/provisional/AI-only release classes.
-37. [36 — Linear Kinematics Release Traceability & Test Impact](36-linear-kinematics-release-traceability-and-test-impact.md) — maps each release gate to source, tests, persistence impact, blast radius and rollback slices.
-38. [37 — Linear Kinematics Domain Decision Register](37-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
+36. [35 — Kinematics Learner-Visible Release Envelope](35-kinematics-learner-release-envelope.md) — defines server-owned release status, canonical result object, numeric claim binding and UI disclosure.
+37. [36 — Lesson API Payload Budgets & Evidence Retention](36-lesson-api-payload-and-retention-audit.md) — audits request/response byte limits, AI output bounds, JSONB storage ceiling and evidence retention.
+38. [37 — Lesson Persistence Failure & Idempotency](37-lesson-persistence-failure-and-idempotency.md) — audits Supabase write sequencing, retry duplicates, activity telemetry failure and response minimization.
+39. [38 — Linear Kinematics Canonical Schema & Release Envelope](38-linear-kinematics-canonical-schema-and-release-envelope.md) — consolidates QuantityEvidence, Pydantic input/output, OracleEvidence, release envelope and stable error taxonomy.
+40. [39 — Linear Kinematics Contract Consistency & Threat Review](39-linear-kinematics-contract-consistency-and-threat-review.md) — reconciles QuantityEvidence names, release enums, router trust boundaries, output amplification, replay/idempotency and stale evidence.
+41. [40 — Linear Kinematics Canonical Contract Baseline](40-linear-kinematics-canonical-contract-baseline.md) — consolidates field names, schema ownership, verification tuple, release enums, error codes and safe interim policy.
+42. [41 — Linear Kinematics Adversarial Acceptance Matrix](41-linear-kinematics-adversarial-acceptance-matrix.md) — defines 44 adversarial scenarios, numerical/metamorphic properties, state-transition challenges and zero-false-accept gates.
+43. [42 — Linear Kinematics Owner Approval Brief](42-linear-kinematics-owner-approval-brief.md) — lists owner decisions, engineering invariants, scoped implementation slices, tests, rollback and separate implementation/merge/deploy approvals.
+44. [43 — Linear Kinematics Learner-Visible Release Audit](43-linear-kinematics-learner-visible-release-audit.md) — re-verifies API, AIEngine, frontend and persistence paths; identifies route override and missing learner-visible evidence.
+45. [44 — Linear Kinematics End-to-End Release State Machine](44-linear-kinematics-end-to-end-release-state-machine.md) — defines ten ordered gates, monotonic states, failure outcomes and verified/provisional/AI-only release classes.
+46. [45 — Linear Kinematics Release Traceability & Test Impact](45-linear-kinematics-release-traceability-and-test-impact.md) — maps each release gate to source, tests, persistence impact, blast radius and rollback slices.
+47. [46 — Linear Kinematics Domain Decision Register](46-linear-kinematics-domain-decision-register.md) — separates owner/domain decisions, engineering invariants and evidence-gated numeric parameters.
 39. [38 — Linear Kinematics Canonical Schema & Release Envelope](38-linear-kinematics-canonical-schema-and-release-envelope.md) — consolidates QuantityEvidence, Pydantic input/output, OracleEvidence, release envelope and stable error taxonomy.
 40. [39 — Linear Kinematics Contract Consistency & Threat Review](39-linear-kinematics-contract-consistency-and-threat-review.md) — reconciles QuantityEvidence names, release enums, router trust boundaries, output amplification, replay/idempotency and stale evidence.
 41. [40 — Linear Kinematics Canonical Contract Baseline](40-linear-kinematics-canonical-contract-baseline.md) — consolidates field names, schema ownership, verification tuple, release enums, error codes and safe interim policy.
@@ -330,15 +339,6 @@ A document may carry more than one status for different claims, but never collap
 - **Key finding:** current tests cover isolated routing/execution/prompt propagation and mocked playback, not the complete release state, independent oracle, learner disclosure or evidence persistence.
 - **Implementation:** none.
 
-### Batch 32 — Linear Kinematics Learner-Visible Release Envelope
-
-- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
-- **Document:** [35 — Kinematics Learner Release Envelope](35-kinematics-learner-release-envelope.md).
-- **Completed scope:** reconciled Batch 30 runtime validation gaps with AI prompt, lesson normalization, API response, chalkboard rendering and authenticated persistence.
-- **Critical finding:** the learner sees generated board steps only; no server-computed release state or canonical result is rendered. Model instructions to preserve values are not post-generation enforcement.
-- **Recommendation:** server-computed LearnerReleaseEnvelope, separate canonical result object, numeric result references, compact inline board notice and privacy-minimized persistence.
-- **Implementation:** none.
-
 ### Batch 34 — Linear Kinematics Domain Decision Register & Approval Boundaries
 
 - **Status:** IN_RESEARCH / DRAFT; no owner decisions recorded.
@@ -355,31 +355,12 @@ A document may carry more than one status for different claims, but never collap
 - **Open blockers:** numeric bounds, decimal semantics, conversion aliases, sign convention, oracle frequency, provisional display and guest retention.
 - **Implementation:** none.
 
-### Batch 33 — Lesson API Payload Budgets & Evidence Retention Audit
-
-- **Status:** IN_RESEARCH / DRAFT; no limits or persistence changed.
-- **Document:** [36 — Lesson API Payload & Retention Audit](36-lesson-api-payload-and-retention-audit.md).
-- **Completed scope:** request character/byte limits, model output token and normalizer limits, response serialization, Supabase JSONB cap and evidence retention.
-- **Key findings:** no configured API request body byte cap; 6,000-character field limits apply after body parsing; lesson_content hard cap is 262,144 bytes; no API preflight byte measurement; generated lesson may fail persistence after generation.
-- **Candidate budgets:** 64 KiB lesson request, 16 MiB voice request, 200 KiB persisted lesson envelope with 8 KiB evidence target — provisional pending target measurements.
-- **Open decision:** raw question retention vs digest-only evidence.
-- **Implementation:** none.
-
 ### Batch 36 — Pre-Implementation Contract Consistency & Threat-Model Review
 
 - **Status:** IN_RESEARCH / DRAFT; review only; no tests run.
 - **Document:** [39 — Linear Kinematics Contract Consistency & Threat Review](39-linear-kinematics-contract-consistency-and-threat-review.md).
 - **Critical findings:** QuantityEvidence field/offset names drift across docs; release-state enums need one canonical vocabulary; current router numeric-presence grounding does not prove field/unit meaning; request_id is not idempotency; successful validator branch permits output-structure bypass and serialization amplification.
 - **Blockers:** 4 critical, 4 high and 4 medium items listed with exit criteria.
-- **Implementation:** none.
-
-### Batch 34 — Lesson Persistence Failure Semantics & Idempotency
-
-- **Status:** IN_RESEARCH / DRAFT; no persistence behavior changed.
-- **Document:** [37 — Lesson Persistence Failure & Idempotency](37-lesson-persistence-failure-and-idempotency.md).
-- **Critical finding:** session insert and activity-event insert are separate writes; an event failure can return 5xx after session creation, leaving the client without the session ID and enabling duplicate retries.
-- **Additional finding:** return=representation may echo the full lesson_content row into the API response.
-- **Recommendation:** decouple lesson delivery from save outcome, add client request idempotency, make telemetry best-effort, and return only narrow session metadata.
 - **Implementation:** none.
 
 ### Batch 37 — Canonical Linear Kinematics Contract Baseline & Pre-Coding Approval Package
@@ -405,4 +386,29 @@ A document may carry more than one status for different claims, but never collap
 - **Document:** [42 — Linear Kinematics Owner Approval Brief](42-linear-kinematics-owner-approval-brief.md).
 - **Completed scope:** finite decision list, non-negotiable engineering invariants, five scoped implementation slices, test/evidence plan, rollback controls and three separate approvals.
 - **Current decision:** ready for owner/domain review, not ready for coding, merge or deployment.
+- **Implementation:** none.
+
+### Batch 40 — Linear Kinematics Learner-Visible Release Envelope & Numeric Claim Binding
+
+- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
+- **Document:** [35 — Kinematics Learner-Visible Release Envelope](35-kinematics-learner-release-envelope.md).
+- **Completed scope:** server-owned LearnerReleaseEnvelope, canonical calculation object, numeric claim references, post-generation checks, API/UI/persistence contract.
+- **Key finding:** model instructions do not bind every displayed numeric claim to a canonical result; a structured result reference is required.
+- **Implementation:** none.
+
+### Batch 41 — Lesson API Payload Budgets, Persistence Size & Evidence Retention Audit
+
+- **Status:** IN_RESEARCH / DRAFT; no limits changed or benchmarks run.
+- **Document:** [36 — Lesson API Payload Budgets & Evidence Retention](36-lesson-api-payload-and-retention-audit.md).
+- **Completed scope:** request/response byte limits, AI output normalization, Supabase JSONB cap, evidence-envelope budget and privacy retention.
+- **Key findings:** no explicit API request body byte cap was found; the 6,000-character question limit applies after body parsing; lesson_content has a 262,144-byte cap and requires preflight sizing.
+- **Candidate budgets:** 64 KiB lesson request, 16 MiB voice request, 200 KiB persisted lesson with 8 KiB evidence target; all provisional and unmeasured.
+- **Implementation:** none.
+
+### Batch 42 — Lesson Persistence Failure Semantics, Idempotency & Response Recovery
+
+- **Status:** IN_RESEARCH / DRAFT; no persistence behavior changed.
+- **Document:** [37 — Lesson Persistence Failure & Idempotency](37-lesson-persistence-failure-and-idempotency.md).
+- **Critical finding:** lesson-session insert and activity-event insert are separate writes; telemetry failure can return 5xx after session creation, leaving the client without a session ID and enabling duplicate retries. The representation response may also echo full lesson_content.
+- **Recommendation:** decouple lesson delivery from secondary telemetry, add request idempotency, return narrow session metadata and preserve the generated lesson if save fails.
 - **Implementation:** none.
