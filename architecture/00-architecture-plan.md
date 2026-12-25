@@ -1940,3 +1940,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Docs corrected:** 97, 98, 99 and 142 contain statutory/rights-gate addenda.
 - **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
 - **Next:** perform a final cross-document consistency and citation audit of the NCTB rights correction; verify that every earlier “cover-only” claim is removed or explicitly superseded, and update the legal decision register/README with the corrected conditional ownership rule. Continue research only.
+
+
+## Batch 141 — NCTB Rights Cross-Document Consistency & Citation Audit
+
+- **Status:** IN_RESEARCH / DRAFT; legal/source consistency review.
+- **Document:** [144 — NCTB Rights Cross-Document Consistency Audit](144-nctb-rights-cross-document-consistency-audit-batch141.md).
+- **Scan:** NCTB/rights documents 91, 93–100, 142–143 reviewed for conflicting ownership and exception claims.
+- **Correction propagation:** the only operative cover-only claim was in document 95's supplemental section and document 97's earlier analysis; both are corrected. Documents 98/99/142/143 reflect the corrected section 16(2) position.
+- **Canonical rule:** NCTB Act 2018 s16(2) vests copyright in Board-published textbooks/books; s16(1) published-or-approved wording is not the same as s16(2) Board-publication condition.
+- **Rules status:** Copyright Rules 2026 PDF is preliminary draft only; proposed Rule 44 is not current law. The 2006 Rules/2023 s70(1) mapping remains unresolved.
+- **2026 edition:** exact Board-publication/imprint status and third-party component rights remain UNKNOWN; MindLoom licence NOT OBTAINED.
+- **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
+- **Next:** perform final evidence provenance and claim-status audit for the 2026 NCTB metadata and term review queue; downgrade any OCR-derived or third-party assertion that is not backed by an official page image or primary record. Continue research only.
