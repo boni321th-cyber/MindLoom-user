@@ -399,3 +399,21 @@ No owner decision is inferred from this research.
 6. Request owner approval for D04 only after the evidence package is complete.
 
 **Audit statement:** research/documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+
+---
+
+## Standards correction — CLDR 49 and repeated-slash unit aliases (Batch 138)
+
+The earlier candidate profile must be read with the following corrections from the independent CLDR/BIPM audit in document 141:
+
+1. CLDR 49 Bangla (`bn`) default numbering system is `latn`; native numbering system is `beng`. The default `latn` decimal pattern is `#,##0.###` (3-3 grouping), while the native `beng` pattern is `#,##,##0.###` (primary 3, secondary 2). Do not describe 3-2 grouping as the sole/default Bangla format.
+2. BIPM states that a solidus must not be used more than once in a unit expression without brackets to remove ambiguity. Therefore `km/h/s` and `mph/s` are not approved canonical unit symbols.
+3. Keep the distinct acceleration expressions:
+   - `km/h²` → 1/12960 m/s²;
+   - `km/(h·s)` → 5/18 m/s².
+   These differ by a factor of 3,600.
+4. Treat `km/h/s` as ambiguous and reject it in the standard-symbol grammar. A natural-language phrase may be mapped to `km/(h·s)` only through a separately approved semantic rule.
+5. The exact conversion factors remain candidates, not owner-approved aliases.
+
+Document 141 is the current standards-reconciled candidate profile. D04 and D19 remain OPEN. No code or tests changed.
