@@ -1899,3 +1899,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Acceptance corpus:** exact lexeme, Bangla/English grouping, sign/exponent, unit/dimension, semantic binding, source offsets, float underflow/overflow and pre-allocation limits specified.
 - **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
 - **Next:** perform an independent numeric-grammar and unit-alias collision audit against CLDR/BIPM/NIST and the candidate MindLoom unit table; then produce a versioned D04/D19/D20 approval-ready unit/locale profile with ambiguity and unsupported-unit rules. Continue research only.
+
+
+## Batch 138 — D04/D19/D20 CLDR/BIPM/NIST Locale & Unit Profile
+
+- **Status:** IN_RESEARCH / DRAFT; standards audit and candidate profile only.
+- **Document:** [141 — D04/D19/D20 CLDR/BIPM/NIST Locale & Unit Profile](141-d04-d19-d20-cldr-bipm-nist-locale-and-unit-profile-batch138.md).
+- **CLDR correction:** Bangla `bn` default is `latn`; native is `beng`. The default/Latin decimal pattern is 3-3; native Bengali-digit pattern is 3-2. D19 must use explicit profiles and must not infer grouping from language alone.
+- **BIPM correction:** repeated slash notation such as `km/h/s` and `mph/s` is not an approved canonical unit expression without brackets. `km/h²` and `km/(h·s)` differ by 3,600 and must never be conflated.
+- **Exact factors:** km/h→m/s = 5/18; international mi/h→m/s = 1397/3125; ft/s→m/s = 381/1250; km/h²→m/s² = 1/12960; km/(h·s)→m/s² = 5/18. All remain candidate factors until D04 approval.
+- **Rounding:** NIST requires conversion rounding consistent with the original quantity's maximum possible rounding error; do not blindly copy the input significant-figure count.
+- **Unicode:** avoid broad NFKC over source text because superscript/unit/fraction compatibility characters may be transformed.
+- **Docs corrected:** documents 60 and 82 now carry CLDR default/native and repeated-slash clarification notes.
+- **Owner decisions:** D04, D19 and D20 remain OPEN; no code, tests, dependencies, database, merge or deployment changed.
+- **Next:** construct a collision-tested canonical unit/alias table with source evidence and reviewer fields, then prepare a separate bilingual term adjudication corpus from official textbook pages. Continue research only.
