@@ -24,7 +24,7 @@ The official NCTB-hosted 2027 SSC/equivalent assessment-instruction PDF confirms
 This confirms that the 2026 SSC regular cohort and 2027 SSC cohort must not share one examination-syllabus profile.
 
 A separate edition discrepancy surfaced:
-- an independent textbook index labels a 2026–2027 Class 9–10 Physics edition as 366 pages and lists 14 chapters, including a new final chapter “Physics to Save Life”;
+- an independent textbook index labels a 2026–2027 Class 9–10 Physics edition as 366 pages and lists 14 chapters, including a final chapter “Physics to Save Life”;
 - the 2026 Class 9–10 guide lists 13 chapters, ending with “Radioactivity and Electronics”;
 - a Government Cloud Drive mirror is linked from the 2026–2027 index, but its full PDF was not successfully retrieved or page-verified in this batch.
 
@@ -187,3 +187,14 @@ This batch does not create new physical bounds. It confirms a new requirement:
 5. Derive a capability-to-curriculum coverage map without introducing topic-specific engines.
 
 **Audit statement:** research/documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Correction addendum — Batch 58 (25 December 2026)
+
+The NCTB-published Class 9–10 Physics textbook prescribed from the 2018 academic year was located in a hosted PDF copy. It states first publication September 2012, revised edition September 2017, and its contents table lists 14 chapters, including Chapter 14 “জীবন বাঁচাতে পদার্থবিজ্ঞান” (Physics to Save Life).
+
+Source: https://www.sohopathi.com/wp-content/uploads/2018/07/Secondary-2018-Class-910-Physics-Class-9-10-BV-PDF-Web-.pdf
+
+Therefore “Physics to Save Life” is not historically new in the 2026–2027 secondary index. The index's 14-chapter listing matches the 2018 book's chapter count, while the 2026 guide's 13-chapter listing conflicts with that historical NCTB-published edition. The exact 2026–2027 official PDF remains unverified, so the discrepancy remains OPEN; do not infer a newly added chapter or update the canonical taxonomy.
+
+See Batch 58, document 61, for the complete source reconciliation and unit-vocabulary findings.
