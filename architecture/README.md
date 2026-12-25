@@ -431,7 +431,7 @@ A document may carry more than one status for different claims, but never collap
 
 ## Supplemental research appendices
 
-- [58-Capability Handler Contract Inventory](appendix-58-capability-handler-contract-inventory.md) — incremental source-grounded inventory of exact handler inputs/outputs, limits, dependencies, tests and correctness/resource gaps. Current progress: 52/58 capability IDs (all 27 direct Subject Engine capabilities plus 25/31 shared helpers; 6 shared helpers remain).
+- [58-Capability Handler Contract Inventory](appendix-58-capability-handler-contract-inventory.md) — incremental source-grounded inventory of exact handler inputs/outputs, limits, dependencies, tests and correctness/resource gaps. Current progress: 58/58 capability IDs received a first-pass handler-level source audit (27 direct Subject Engine + 31 shared helpers). Independent-oracle implementation and resource benchmarks remain incomplete.
 - [Session Schema, RLS & Idempotency Audit](appendix-session-schema-rls-idempotency-audit.md) — repository grant/policy evidence, unknown live-schema facts and read-only Supabase introspection query pack.
 
 ### Batch 46 — Final Pre-Implementation Readiness, Evidence Checklist & Branch Hygiene
