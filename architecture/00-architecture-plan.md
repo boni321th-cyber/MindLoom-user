@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.2  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 44; not yet an approved production architecture  
+**Plan version:** 5.3  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 45; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -790,6 +790,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 45 — FastAPI Request Body Limit Feature & Dependency Compatibility Audit
+
+- **Status:** IN_RESEARCH / DRAFT; official release-note/documentation review only; no dependency/runtime changes.
+- **Document:** `architecture/48-fastapi-request-body-limit-compatibility.md`.
+- **Finding:** FastAPI release notes identify native configurable request-body limits in 0.164.0; MindLoom declares fastapi>=0.115.0, which does not guarantee the feature.
+- **Recommendation:** verify exact CI/Render resolved version and actual enforcement before using max_body_size; otherwise use a tested ASGI/ingress limit.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -827,3 +836,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 5.0 | Audited persistence failure sequencing and retry recovery; identified session/event partial-write and duplicate-session risks. |
 | 5.1 | Specified machine-readable QuantityEvidence receipts, JSONL corpus records and Unicode/source-span collision rules. |
 | 5.2 | Integrated learner release, payload budgets and persistence failure/idempotency evidence; corrected the canonical release envelope and retry contract. |
+| 5.3 | Verified FastAPI native request-body limit availability begins at 0.164.0; recorded incompatibility risk with the repository's >=0.115.0 lower bound. |
