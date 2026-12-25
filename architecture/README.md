@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–23 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–24 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -47,7 +47,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 25. [24 — Canonical Capability Contract Metadata Design](24-canonical-capability-contract-metadata-design.md) — proposes CapabilitySpec as the single source for typed input/output, route, verification and resource metadata.
 26. [25 — CapabilitySpec Compatibility Audit](25-capabilityspec-compatibility-audit.md) — audits all 25 engine ownership patterns, 108 Subject Engine declarations, constructor compatibility and manifest consumers.
 27. [26 — Pydantic Contract Reuse Decision](26-pydantic-contract-reuse-decision.md) — assesses using the existing Pydantic v2 dependency for canonical input/output schemas without another validation package.
-28. Future documents will be added one at a time; no batch is marked approved without review.
+28. [27 — Linear Kinematics Pydantic Contract](27-linear-kinematics-pydantic-contract.md) — specifies strict numeric input/output models, JSON Schema projection, SI units, zero-time semantics and validation tests.
+29. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -217,4 +218,13 @@ A document may carry more than one status for different claims, but never collap
 - **Finding:** requirements.txt already directly declares FastAPI and Pydantic v2; no new schema-validation dependency is needed for the first slice.
 - **Recommendation:** use Pydantic input/output models referenced by CapabilitySpec, serialize model_json_schema() into CapabilityCatalog, and keep oracle/resource/release policy separate.
 - **Open evidence:** exact model design, strict int/float behavior, target-runtime validation overhead and approved educational magnitude scope.
+- **Implementation:** none.
+
+### Batch 24 — Linear Kinematics Pydantic Contract & JSON Schema Projection
+
+- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
+- **Document:** [27 — Linear Kinematics Pydantic Contract](27-linear-kinematics-pydantic-contract.md).
+- **Completed scope:** strict input/output model proposal, SI unit metadata, t=0 average-velocity semantics, cross-field checks and generated schema behavior.
+- **Technical finding:** in exploratory Pydantic 2.13.5, constrained int|float union schema output used a non-standard ge keyword; float + strict=False + before-validator generated standard number/minimum while rejecting bool/string/non-finite values.
+- **Open evidence:** target Pydantic version, approved magnitude bounds, unit conversion scope and Decimal tolerance.
 - **Implementation:** none.
