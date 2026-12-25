@@ -951,3 +951,19 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Reference strategy:** bounded Fraction exact arithmetic for binary-float or original-decimal semantics.
 - **Runtime:** FMA excluded from Python 3.12 baseline. No Python 3.12 interpreter was available; no 3.12 benchmark run.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, runtime config, Render service, database, merge or deployment changed.
+
+
+---
+
+## Supplemental evidence appendices — current research
+
+These appendices extend the numbered batch history without creating new numbered batches. They remain IN_RESEARCH / DRAFT.
+
+- [58-Capability Handler Contract Inventory](appendix-58-capability-handler-contract-inventory.md) — first-pass source audit of all 58 capabilities; handler fields, bounds, outputs, dependencies, tests and risks.
+- [58-Capability Independent Oracle Tracker](appendix-58-capability-oracle-implementation-tracker.md) — 58-row oracle strategy/status tracker; no full independent oracle suite has been implemented.
+- [58-Capability Benchmark Protocol](appendix-58-capability-benchmark-protocol.md) — reproducible resource measurement design; no benchmarks have been run.
+- [Non-Capability Import and Call-Site Audit](appendix-non-capability-import-callsite-audit.md) — document/OCR, visualization, accessibility, audio, deployment and call-site gaps.
+- [Chemistry Adapter Deep Audit](appendix-chemistry-adapter-deep-audit.md) — RDKit, ChemPy/SymPy and Cantera parser/solver semantics, deployment readiness and isolation.
+- [Session Schema, RLS & Idempotency Audit](appendix-session-schema-rls-idempotency-audit.md) — live-schema evidence requirements and read-only Supabase query pack.
+
+**Evidence state:** 58/58 capabilities have a first-pass handler-level source inventory. Independent oracle implementations, target-image readiness and measured CPU/RSS/latency/resource budgets remain incomplete. No capability is production-admitted by these appendices.
