@@ -1,5 +1,12 @@
 # MindLoom shared Knowledge / RAG
 
+**Document type:** Commit-bound implementation/operations note  
+**Audited branch:** main  
+**Audited commit:** 56bb17cee4f6416a10aa33e1bd8664a921ac86aa  
+**Audit date:** 2026-12-25  
+**Status:** SQLite-backed shared retrieval path exists; persistence across Render restarts is not established by the repository blueprint.
+
+
 ## Design
 
 MindLoom has one persistent RAG store shared by all unified subject engines. It does not contain bundled sample facts, demo lessons, chapters, or topics. A new installation starts with an empty database.
@@ -21,6 +28,8 @@ By default the database is created at:
 `data/knowledge/mindloom_rag.sqlite3`
 
 Set `MINDLOOM_RAG_DB` to a durable writable path before starting the API service. For container hosting, mount a persistent volume and point this variable into that mount. An ephemeral container filesystem is not durable across redeployments.
+
+**Current Render caveat (2026-12-25):** the repository render.yaml declares a Free web service and no persistent disk, and it does not set MINDLOOM_RAG_DB to an external durable path. Therefore the default SQLite file is not proven durable in that deployment topology. A local SQLite file is shared by subject engines in the same running application, but “shared across engines”, “durable across restart”, and “multi-tenant isolated” are three different properties. The actual live Render environment and any external volume/path remain unverified.
 
 Example PowerShell:
 

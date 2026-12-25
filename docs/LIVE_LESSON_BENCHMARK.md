@@ -1,12 +1,20 @@
 # Live 25-subject lesson sequence benchmark
 
+**Document type:** Commit-bound benchmark specification  
+**Audited source branch:** main  
+**Audited source commit:** 56bb17cee4f6416a10aa33e1bd8664a921ac86aa  
+**Benchmark implementation:** tests/subject_topic_benchmark.py, benchmark_version 5.0  
+**Current expected prompt count:** 215 at the audited source commit; the generated report's prompt_count and commit SHA are authoritative for each actual run.  
+**Status:** SPECIFICATION ONLY — no live benchmark run is claimed by this document update.
+
+
 ## Purpose
 
 This is a real-provider evaluation of the shared AIEngine.generate_lesson path. It is not a simulation of 25 independent subject engines. The 25 subject names are request contexts; the report explicitly records that the subject-specific engine was not executed by this benchmark.
 
 ## Coverage
 
-- 215 live Groq lesson requests.
+- 215 expected live Groq lesson requests at the audited source commit. The runner calculates expected_total dynamically from TOPIC_CASES, ADDITIONAL_SUBJECT_CASES and one sequence-stress case per covered subject; use the generated report's prompt_count for any later commit.
 - 25 registered subject contexts.
 - 11 prompts each for the original ten contexts and 7 prompts each for the additional fifteen.
 - English and Bengali output are both exercised across every subject.

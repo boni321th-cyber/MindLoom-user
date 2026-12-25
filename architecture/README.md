@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–98 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; research documents 151–173 are IN_RESEARCH / DRAFT; latest authored document is 176 (Batch 173)**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1139,3 +1139,51 @@ A document may carry more than one status for different claims, but never collap
 - [152 — Curriculum Registry Database Test Architecture (Batch 149)](152-curriculum-registry-database-test-architecture-and-security-acceptance-batch149.md) — pgTAP/schema/RLS/function ACL/reviewer separation/replay/concurrency/rights/outbox/Storage test matrix; no tests written or run.
 
 - [153 — Shared RAG Runtime Durability & Ingestion Reachability Audit (Batch 150)](153-shared-rag-runtime-durability-and-ingestion-reachability-audit-batch150.md) — confirms the Render Free blueprint has ephemeral local storage, traces all 25 subject-engine retrieval paths, and distinguishes reachable retrieval code from durable production ingestion.
+
+- [154 — Learner-Facing Capability Execution, Voice Reliability & Release-Boundary Audit (Batch 151)](154-learner-runtime-voice-audit-batch151.md) — traces the voice create/poll quota collision, in-process job lifecycle, timeout/lock/cache/model integrity risks, word-to-board alignment gap, capability release boundary and gated $0 implementation sequence.
+
+- [155 — Voice Polling Quota Isolation & Asynchronous Status Protocol (Batch 152)](155-voice-polling-quota-and-async-status-contract-batch152.md) — specifies generation/poll bucket separation without a schema migration, bounded backoff, 429/503 retry semantics, private status responses, load tests and file-level implementation gates.
+
+- [156 — Voice Job Durability, Queue Topology & Free-Tier Worker Feasibility (Batch 153)](156-voice-job-durability-and-free-tier-worker-topology-batch153.md) — compares PGMQ, Cron/pg_net/Edge Functions, Render Free and a lease-backed poll-triggered job table; records connected Render workspace evidence and proposes the lowest-infrastructure recoverable prototype.
+
+- [157 — Voice Worker Resource Envelope, Audio Persistence & Concurrency Safety (Batch 154)](157-voice-resource-envelope-and-audio-persistence-batch154.md) — identifies post-allocation audio size checks, base64-in-JSONB storage, missing global concurrency admission, Piper memory accumulation, thread timeout and unbounded cache/lock growth; defines resource benchmarks and private Storage alternatives.
+
+- [158 — Private Voice Audio Asset Lifecycle, Delivery & Cleanup Contract (Batch 155)](158-private-voice-audio-asset-lifecycle-batch155.md) — specifies private Storage objects, owner-checked signed URLs versus JWT/RLS downloads, upload/DB failure recovery, orphan cleanup, quota limits and browser playback migration.
+
+- [159 — Documentation Authority, Source-of-Truth & Drift Register (Batch 156)](159-documentation-authority-and-drift-register-batch156.md) — audits all 20 docs/ files, distinguishes normative contracts from implementation snapshots, identifies stale engine/voice/benchmark/synchronization claims and defines a safe documentation reconciliation order.
+
+- [160 — Deterministic Documentation Drift Check Design (Batch 157)](160-deterministic-documentation-drift-check-design-batch157.md) — specifies an offline standard-library AST checker for engine/capability/test/route/validator parity, benchmark counts, register integrity and Markdown links; implementation is deliberately deferred until the canonical manifest stabilizes.
+
+- [161 — Canonical Capability Manifest: Source Reality, Parity Gaps & PR-0 Gate (Batch 158)](161-canonical-capability-manifest-source-reality-batch158.md) — compares the proposed CapabilitySpec+Pydantic CCM with current source, records declaration/catalogue/router/validator differences, and confirms that the two-pilot owner approval gate remains blocked.
+
+- [162 — Curriculum Evidence, Source Rights & Learner-Release Integration Gap (Batch 159)](162-curriculum-evidence-source-rights-and-release-gap-batch159.md) — audits PDF/OCR, local ingestion, SQLite RAG, claim verifiers, reviewer identity, NCTB rights, Supabase migrations and the missing lesson-release gate.
+
+- [163 — Curriculum Registry Schema, Migration & Security Gap Matrix (Batch 160)](163-curriculum-registry-migration-and-security-gap-matrix-batch160.md) — compares registry entities, RLS/grants/default ACL, reviewer roles, SECURITY DEFINER boundaries, pgTAP tests and transactional RAG projection with the ten current migrations.
+
+- [164 — Complete Subject Capability Declaration, Test, Router & Validator Parity (Batch 161)](164-complete-58-capability-test-route-validator-parity-batch161.md) — enumerates all 58 subject-capability declarations (57 unique ID strings), maps 55 matrix calls and three separate tests, and identifies exact router/validator gaps and partial correctness evidence.
+
+- [165 — Independent Oracle, External Reference & Resource Profile Matrix (Batch 162)](165-independent-oracle-and-resource-profile-matrix-batch162.md) — proposes independent correctness oracles, external references, complexity caps and resource measurements for all 58 declaration pairs, and identifies subject-breadth gaps.
+
+- [166 — Pilot Adversarial Review: Physics Linear Kinematics & ICT Base Conversion (Batch 163)](166-pilot-adversarial-review-kinematics-base-conversion-batch163.md) — audits the two proposed pilots' input/output contracts, validator common-mode checks, edge cases, complexity bounds and a reproducible large-integer JSON serialization risk.
+
+- [167 — Pilot Oracle Vector Catalogue and Serialization Acceptance (Batch 164)](167-pilot-oracle-vectors-and-serialization-acceptance-batch164.md) — defines exact Fraction-based kinematics vectors, independent digit-array base-conversion vectors, 4096-hex serialization boundaries and API/JavaScript acceptance tests.
+
+- [168 — Learner-Facing Capability Route, Validation State & Disclosure Audit (Batch 165)](168-learner-capability-route-and-disclosure-audit-batch165.md) — traces frontend subject selection through router/planner/orchestrator/validator/AI/UI and identifies blocked capabilities and prompt-only verification warnings.
+
+- [169 — Word-Level Voice Alignment, Bangla Grapheme Safety & Board Synchronization Audit (Batch 166)](169-word-level-voice-alignment-and-bangla-board-sync-audit-batch166.md) — distinguishes implemented provider word timestamps/captions from missing semantic board-fragment sync, and audits Bangla normalization, grapheme slicing, language-aware pronunciation and fallback behavior.
+
+- [170 — Cross-Discipline Helper Formula, Input-Bound & Adversarial Audit (Batch 167)](170-cross-discipline-helper-formula-and-resource-audit-batch167.md) — reviews all 31 helper handlers and identifies crosstab cardinality explosion, Shannon normalized-key overwrite, unbounded election integers, and domain-semantics gaps.
+
+- [171 — Helper P0 Remediation Contract: Crosstab, Shannon & Vote Allocation (Batch 168)](171-helper-p0-remediation-contract-batch168.md) — defines bounded dense/sparse crosstab options, normalized-category collision policy, exact integer/tie-break contracts and independent oracle tests.
+
+- [172 — Direct Subject Capability Formula, Scope & Resource Audit (Batch 169)](172-direct-subject-capability-formula-and-resource-audit-batch169.md) — audits all 27 direct declarations and identifies aggregate statistics limits, Chemistry/Geography scope, Kepler mass assumptions, MIDI overflow and NLP/static-analysis boundaries.
+
+- [173 — Statistics Engine Correctness, Aggregate Resource & Oracle Audit (Batch 170)](173-statistics-engine-aggregate-resource-and-oracle-audit-batch170.md) — details the 10-million-observation grouped-test path, unbounded binomial/distribution parameters, output cardinality and current oracle/test coverage.
+
+- [174 — Supabase Migration, RLS, Subject Taxonomy & API Persistence Audit (Batch 171)](174-supabase-migration-rls-subject-taxonomy-audit-batch171.md) — finds the 25-API-subject versus 14-database-subject mismatch, core RLS/default-ACL proof gaps, rate-limit retention and persistence partial-failure risks.
+
+- [175 — 25-Subject Database Taxonomy Reconciliation Design (Batch 172)](175-25-subject-database-taxonomy-reconciliation-design-batch172.md) — compares generated CHECK constraints, a subject_catalog table and a shared SQL function, with safe read-only preflight and rollout/rollback tests.
+
+- [176 — Integrated P0 Dependency Graph & Evidence-Gated Execution Sequence (Batch 173)](176-integrated-p0-dependency-graph-and-execution-sequence-batch173.md) — orders the cross-system work into sequential tasks with prerequisites, stop conditions and release acceptance gates.
+
+- [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.

@@ -22,7 +22,7 @@ Validation must reject malformed or contradictory sequences, unsupported board u
 2. Construct narration from sequence pronunciation and explanation fields, retaining exact source spans for each segment.
 3. Request one narration track per step (or a measured bounded chunk strategy); return provider word-boundary events plus source-span mapping.
 4. Render the board from the validated sequence, not from an unrelated whole-step draw field.
-5. Reveal each write unit only at its corresponding spoken boundary; explanation text follows its own actual word boundaries.
+5. Current implementation: start a write unit at the first matched provider word boundary, then reveal its text proportionally across the segment interval. Target contract: map each spoken word/phrase to semantic board events and reveal only the corresponding grapheme/token/operation. Do not claim exact word-level synchronization until this mapping is implemented and measured.
 6. Derive playback, seeking, pause/resume, speed and active-step state from the audio element timeline.
 7. If mapping is incomplete, use an honest step-level fallback and show no false word-sync indicator.
 8. Keep learner follow-up anchored to the exact sequence item/step and preserve the student's question.
@@ -49,7 +49,7 @@ It separates pedagogical intent from rendering and audio mechanics. The model au
 
 ## Current status
 
-Implemented in the current branch: AI lesson prompts now request ordered write/pronounce/explain units; the normalizer rejects missing, malformed, or board-inconsistent sequences; the browser timeline narrates each unit's pronunciation and explanation; board units reveal at the matching provider word boundary; captions follow the active segment. Legacy persisted lessons remain readable through their existing say/draw fields, without synthetic sequence generation. Remaining gates: native-speaker teaching review, actual provider timing error measurement, browser/device testing, and graph/diagram-specific progressive rendering.
+Implemented in the audited main snapshot (56bb17cee4f6416a10aa33e1bd8664a921ac86aa): AI lesson prompts request ordered write/pronounce/explain units; the normalizer rejects missing, malformed or board-inconsistent sequences; the browser timeline narrates each unit's pronunciation and explanation; provider word boundaries are mapped to source-text spans; the board unit begins at the first matched word boundary and then reveals proportionally across the segment; captions follow the active segment. Node tests cover synthetic timeline/unit-start behavior and partial-alignment fallback; Playwright covers a mocked audio/API path. These tests do not prove natural-provider timing accuracy or per-word-to-grapheme/board-operation alignment. Legacy persisted lessons remain readable through their existing say/draw fields, without synthetic sequence generation. Remaining gates: native-speaker teaching review, human-labelled real-provider timing evaluation, Bangla grapheme-safe reveal, exact word-to-board-event mapping, browser/device testing and graph/diagram-specific progressive rendering.
 
 
 ## Teacher pacing and visual density
@@ -57,3 +57,19 @@ Implemented in the current branch: AI lesson prompts now request ordered write/p
 New lesson prompts explicitly prohibit chat-style paragraph dumps. They require short board lines, small ordered write units, pronunciation of the exact unit, and one brief explanation of why that unit is being written before proceeding. The player does not show the complete `say` fallback before playback for sequence-based lessons; it reveals only the active narration segment. The final board display retains the existing KaTeX rendering for complete math expressions. The board uses a smaller Bengali type scale and tighter line spacing. Legacy lessons without a sequence remain readable, but do not claim progressive word-level teaching.
 
 Voice IDs are not guessed: the current Bangladesh Bengali voice IDs are verified against Microsoft's published voice catalogue. A voice-generation failure now returns a safe diagnostic category (dependency missing, timeout, unavailable voice ID, provider unreachable, missing alignment, empty audio, or generic provider error) without exposing raw provider exception text or credentials. The actual runtime cause still needs to be checked against the returned diagnostic and deployment logs.
+
+
+## 8. Voice-to-board synchronization — current implementation boundary
+
+The runtime now supports provider word timestamps and word-timed captions. Edge TTS boundaries and Piper phoneme/sample alignments are mapped to source spans; the API converts Python code-point offsets to browser UTF-16 offsets. Exact boundaries are retained and missing boundaries are estimated with an alignment notice.
+
+The board is not yet synchronized at semantic word/fragment granularity. Each sequence unit combines pronounce and explain into one spoken segment, and the write string is revealed by proportional character progress across that entire segment. It can therefore continue writing while the explanation is spoken.
+
+Bangla safety gaps:
+- the board reveal uses UTF-16 String.slice rather than grapheme clusters;
+- provider word normalization strips combining marks and may collapse distinct Bangla words;
+- math-symbol normalization is not language-aware;
+- mixed Bangla-English narration uses one voice for the whole lesson;
+- voice failure causes all board write units to appear immediately.
+
+Preserve the existing provider word-boundary and caption pipeline. The next design should add a versioned mapping from spoken tokens to board reveal groups, use grapheme-safe segmentation, separate pronunciation from explanation timing, and keep progressive writing available when audio fails. See architecture/169.

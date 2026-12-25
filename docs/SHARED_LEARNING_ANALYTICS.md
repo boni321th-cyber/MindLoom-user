@@ -56,3 +56,16 @@ not comparable without considering sample composition and size.
 Do not feed pyBKT in-sample predictions into this evaluator and label the result
 unbiased. Use a genuinely held-out cohort/time split or cross-fitting, and keep
 the split definition with the evaluation record in the caller's system.
+
+
+## Current integration disposition — 2026-12-25
+
+**Source baseline:** main at 56bb17cee4f6416a10aa33e1bd8664a921ac86aa.
+
+The adapter remains an isolated, opt-in library layer:
+- pyBKT cohort fitting and River ADWIN monitoring are callable from Python with explicit consent flags;
+- the adapter does not read Supabase records, expose a public API route, persist learner events or update recommendations;
+- no FSRS scheduler integration was found in the inspected source;
+- no production learner model, retention scheduler or validated mastery personalization is established.
+
+The normative teaching contract may require BKT plus a separately evaluated spaced-repetition scheduler, but that requirement is not evidence that FSRS is implemented. See architecture/154 and architecture/159 for the learner-model readiness boundary.

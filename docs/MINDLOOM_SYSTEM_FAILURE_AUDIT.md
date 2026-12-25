@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-21  
 **Audited ref:** `architecture/autonomous-teaching-contract-batch`  
 **Audited head:** `eaaa113c7647e4a5158d80742ce7d0b2faeb5280`  
-**Status:** code-inspection audit; not a production security audit, learner study, or proof of 25-domain teaching quality.
+**Status:** historical code-inspection audit with a current disposition appended (2026-12-25); not a production security audit, learner study, or proof of 25-domain teaching quality.
 
 ## Executive decision
 
@@ -186,3 +186,47 @@ The initial Critical finding about the planner/executor mismatch has now receive
 - The planner no longer schedules both the subject's `linear_equation` capability and the shared `symbolic_math` capability for the same equation route.
 
 Regression coverage was added for real safe-arithmetic execution, route/plan mismatch, omitted actions, inconsistent declarations, and the legacy call path. This code change is not yet CI-verified at the latest branch head. It does not yet bind plans to a manifest hash/version or add aggregate budgets, cancellation, timeouts or retry enforcement; those remain open.
+
+
+---
+
+## Current disposition — 2026-12-25
+
+**Current source baseline:** main at 56bb17cee4f6416a10aa33e1bd8664a921ac86aa.  
+**Purpose:** preserve the original 2026-12-21 findings while recording which findings have changed in source. This section does not rewrite the historical audit.
+
+| Original finding | Current source disposition | Remaining gap |
+|---|---|---|
+| Planner output was not passed to the orchestrator | **NARROW SOURCE FIX PRESENT.** api/index.py::_create_lesson now calls execute(route, plan=plan); the orchestrator validates and executes the supplied plan. | Verify CI at the exact source SHA; bind plan to canonical manifest digest/version; add aggregate budgets, cancellation, deadlines and retry semantics. |
+| Capability declarations fragmented across engine, router, shared registry and validator | **OPEN.** Separate declarations/contracts remain in current source. | Complete one canonical source-derived manifest and parity tests. |
+| 25 registrations do not mean 25 expert engines | **STILL TRUE, WITH MORE DETERMINISTIC TOOLS.** Current source registers 25 engines; 11 engines now use cross_discipline_capabilities.py with 31 bounded helper declarations. | Full domain coverage, independent oracles, API route parity, expert review and learner outcomes remain incomplete. |
+| Manifest lacks complete typed input/output and resource metadata | **OPEN.** Current declarations still do not expose a complete canonical typed contract for all capabilities. | Typed schemas, units, bounds, dependency/license readiness, resource budget and verification evidence. |
+| Orchestrator lacks enforceable aggregate budgets/cancellation | **OPEN.** Plan binding does not itself provide aggregate resource/deadline enforcement. | Per-call and aggregate deadline, cancellation, concurrency, resource and safe retry policies. |
+| Independent verification coverage incomplete | **OPEN.** Validator has selected recomputation paths; this is not independent verification for every capability. | External oracle/reference evidence per capability and explicit release-state enforcement. |
+| Source-grounded retrieval is not a complete knowledge-quality system | **OPEN.** Review-gated passages and SQLite-backed shared RAG remain limited evidence mechanisms. | Retrieval evaluation, freshness/conflict handling, durable deployment storage and high-stakes source policy. |
+| Teaching quality mostly prompt-guided | **OPEN.** Structured write/pronounce/explain sequence exists, but no learner-outcome proof is implied. | Human educator review, stuck-point adaptation evaluation, unaided mastery, delayed retention and transfer. |
+| Voice/board synchronization approximate | **UPDATED DETAIL IN docs/VOICE_ENGINE_RELIABILITY.md AND architecture/154–158.** Provider word-to-source mapping and synthetic unit-start tests exist. | Exact word-to-grapheme/semantic board-event alignment, real provider timing corpus, Bangla grapheme safety and perceptual review. |
+| Shared tool registry narrow | **OPEN.** Shared EngineRegistry remains distinct from subject capability declarations. | Canonical discovery and access policy across subject and shared tools. |
+| Manifest inspection constructs engine | **OPEN / NEEDS MEASUREMENT.** GlobalCore manifest inspection constructs an engine instance without retaining it. | Import/construction cost and side-effect audit; immutable manifest caching if measured necessary. |
+| Router/subject selection trust boundary | **OPEN.** Router is still a proposer and explicit UI subject selection currently selects domain_query for registered subjects. | Manifest-derived schema validation and semantic/unit grounding before execution. |
+| CI did not run live topic benchmark | **WORKFLOW-DISPATCH-ONLY BY DESIGN.** The benchmark remains provider-secret/quota dependent and is not part of ordinary PR CI. | Report exact latest workflow run and artifact before making benchmark claims. |
+
+### Current voice and teaching references
+
+The initial audit's voice paragraph described an earlier browser SpeechSynthesis path. The current backend voice implementation and its frontend timeline are documented in:
+- docs/VOICE_ENGINE_RELIABILITY.md;
+- docs/TEACHING_SEQUENCE_ARCHITECTURE.md;
+- architecture/154-learner-runtime-voice-audit-batch151.md;
+- architecture/155–158.
+
+Do not use the 2026-12-21 voice description as the current provider inventory.
+
+### Disposition rule
+
+A finding may be marked **fixed** only when:
+1. the current source contains the correction;
+2. a focused regression test covers the failure mode;
+3. the test result is tied to the same commit SHA;
+4. the correction does not introduce a new security/resource regression.
+
+A source-level change without a verified test is “source fix present; verification pending,” not fully fixed.

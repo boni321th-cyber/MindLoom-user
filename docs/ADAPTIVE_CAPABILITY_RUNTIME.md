@@ -342,3 +342,21 @@ responses need workload-specific SLOs and progress/cancellation behavior.
   fail safely and are covered by tests.
 - Benchmarks report correctness alongside latency and resource usage.
 - No claim of universal few-second execution or universal hardware acceleration is made.
+
+
+---
+
+## Current source delta — 2026-12-25
+
+**Current source baseline:** main at 56bb17cee4f6416a10aa33e1bd8664a921ac86aa.  
+The repository baseline above is historical and remains useful for understanding the original feasibility study. The following facts supersede its old “current” wording:
+
+- The root requirements.txt now includes FastAPI, Pydantic, Groq, dotenv, Uvicorn and the core voice packages edge-tts, piper-tts[alignment], lameenc, miniaudio and google-genai. The optional groups remain separate; the base API is no longer only the original five packages.
+- Twenty optional dependency groups still exist. library_readiness() uses importlib.util.find_spec and reports discoverability, not import success, native readiness, adapter integration, license approval, model availability or correctness.
+- GlobalCore registers 25 lazy subject engines. Subject-specific capabilities are declared in engine modules; the shared EngineRegistry remains a separate, narrower registry and is not the canonical catalogue of all subject capabilities.
+- TaskPlanner now produces a plan with manifest-related metadata, and ExecutionOrchestrator accepts/revalidates the supplied plan. The API passes plan=plan. This is a narrow improvement over the original baseline.
+- Aggregate execution budgets, per-capability hard deadlines, cancellation propagation, safe retry classification and durable checkpoint/resume remain incomplete.
+- Browser WASM/ONNX device-adaptive prototypes are not established by the current source.
+- Voice synthesis has Edge-TTS, Piper and opt-in Gemini paths; the actual worker/resource and word-to-board limitations are documented in architecture/154–158.
+
+Treat this document as the feasibility and benchmark contract. Use docs/LEARNING_LIBRARY_CATALOG.md and the current requirements manifests for package inventories, and architecture/159 for the authority/drift rules.

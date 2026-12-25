@@ -35,12 +35,14 @@ a large dependency list. MindLoom should use them to enable:
 | Statistics | SciPy one-sample t-test with confidence interval, degrees of freedom and effect-size context | Adapter present; exercised in CI via optional science group |
 | Chemistry | RDKit molecule descriptors, ChemPy reaction balancing with SymPy fallback, Cantera equilibrium | Lazy adapters present; optional native packages |
 | Documents | `RAGKnowledgeBase` extracts PDF via pypdf and DOCX via python-docx; TXT/Markdown use standard library | Lazy adapters present; optional packages |
-| Voice | Edge TTS provider in `src/engines/voice_engine.py` | Provider code present; package/model availability must be checked per worker |
-| Other new 12 domains | Shared source-grounded query and knowledge-search contract | Foundation only; domain-specific tools still need implementation |
+| Voice | Edge-TTS, Piper TTS and opt-in Google Gemini TTS paths in `src/engines/voice_engine.py` | Core packages are in `requirements.txt`; provider/model/credential availability and resource fit must be verified at runtime; Gemini is not assumed free and Edge-TTS has no contractual SLA |
+| 11 additional subject engines | `cross_discipline_capabilities.py` registers 31 bounded deterministic helper capabilities across Accounting & Finance, Arts & Design, Business & Management, Engineering, Health & Sports Science, History, Law, Philosophy & Ethics, Political Science, Psychology, and Sociology & Anthropology | Handler declarations exist; see `SUBJECT_FIRST_ENGINE_ARCHITECTURE.md` and `SUBJECT_ENGINE_EXECUTION_MATRIX.md`; not sector-wide expertise or proof of independent correctness |
 | Browser visual tools | Next.js/React teaching workspace | No full interactive scientific visualization suite wired yet |
 | Semantic retrieval | Sentence embeddings/vector database/reranker | Not integrated |
 | OCR | No end-to-end OCR adapter is claimed by this catalogue | Candidate integration |
 | Adaptive learning | Supabase sessions, assessment, mastery and recommendations | Workflow exists; learning-science validation remains necessary |
+
+The root requirements.txt currently includes edge-tts, piper-tts[alignment], lameenc, miniaudio and google-genai. The optional audio-worker.txt group is for additional speech-recognition/audio-analysis packages such as faster-whisper, soundfile and librosa; it is not the source of truth for the current TTS provider list.
 
 Do not describe candidate libraries as integrated capabilities. Every adapter
 must have a named capability, input validation, output schema, error behavior,

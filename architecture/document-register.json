@@ -1,0 +1,366 @@
+{
+  "schema_version": "mindloom.document-register.v1",
+  "updated_at": "2026-12-25",
+  "repository": "boni321th-cyber/MindLoom-user",
+  "source_snapshot": {
+    "branch": "main",
+    "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+    "note": "Implementation statements in the docs/ register were reconciled against this source snapshot. Live Supabase and actual MindLoom Render deployment were not inspected."
+  },
+  "authority_rules": [
+    "Normative contracts define intended behavior but do not prove implementation.",
+    "Implementation snapshots must identify an audited commit and evidence.",
+    "Audit and benchmark documents preserve historical findings; append dispositions instead of deleting history.",
+    "A declared capability, deterministic test call, independent oracle result, learner route and deployed service are separate states."
+  ],
+  "documents": [
+    {
+      "path": "docs/ADAPTIVE_CAPABILITY_RUNTIME.md",
+      "role": "design_contract_and_historical_baseline",
+      "status": "research_draft_with_current_source_delta",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Keep resource budgets, deadlines, cancellation and device runtime as explicit open requirements."
+    },
+    {
+      "path": "docs/ADVANCED_LEARNING_TOOLING.md",
+      "role": "optional_tooling_design",
+      "status": "design_reference",
+      "next_action": "Revisit only when an isolated worker/runtime is selected and benchmarked."
+    },
+    {
+      "path": "docs/AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md",
+      "role": "normative_implementation_contract",
+      "status": "active_draft_with_current_source_disposition",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Keep contract normative; update evidence status only after tests and release proof."
+    },
+    {
+      "path": "docs/AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md",
+      "role": "normative_product_architecture",
+      "status": "active_draft",
+      "next_action": "Preserve as target architecture; do not treat as implementation evidence."
+    },
+    {
+      "path": "docs/BROWSER_ANIMATION_CONTRACTS.md",
+      "role": "browser_visual_design_contract",
+      "status": "design_draft",
+      "next_action": "Link to measured teaching-event and accessibility acceptance tests."
+    },
+    {
+      "path": "docs/CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md",
+      "role": "capability_schema_migration_design",
+      "status": "historical_design_snapshot",
+      "next_action": "Reconcile its baseline and migration sequence against current canonical manifest research before implementation."
+    },
+    {
+      "path": "docs/CROSS_SUBJECT_DIAGNOSTIC_REASONING.md",
+      "role": "learner_diagnostic_design_contract",
+      "status": "design_draft",
+      "next_action": "Keep one-response anti-diagnosis safeguards; evaluate against consented learner data."
+    },
+    {
+      "path": "docs/LEARNING_LIBRARY_CATALOG.md",
+      "role": "dependency_and_adapter_catalogue",
+      "status": "updated_commit_bound_catalogue",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Separate package availability, adapter integration, correctness and deployment readiness."
+    },
+    {
+      "path": "docs/LIVE_LESSON_BENCHMARK.md",
+      "role": "live_model_benchmark_specification",
+      "status": "updated_specification_run_not_verified",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Use generated report prompt_count and exact run SHA; do not infer learner gain."
+    },
+    {
+      "path": "docs/MINDLOOM_SYSTEM_FAILURE_AUDIT.md",
+      "role": "historical_system_audit",
+      "status": "historical_findings_with_current_disposition",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Mark findings fixed only with same-SHA regression evidence."
+    },
+    {
+      "path": "docs/OPTIONAL_LIBRARY_READINESS.md",
+      "role": "runtime_package_discoverability_contract",
+      "status": "updated_current_dependency_boundary",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Do not equate find_spec with import, adapter or production readiness."
+    },
+    {
+      "path": "docs/PDF_OCR_INGESTION.md",
+      "role": "document_ingestion_contract",
+      "status": "implementation_contract_partial",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Keep OCR explicitly unavailable unless a real provider/language-pack integration is tested."
+    },
+    {
+      "path": "docs/RAG_KNOWLEDGE_BASE.md",
+      "role": "rag_runtime_and_operations_note",
+      "status": "updated_persistence_caveat",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Verify durable path, backup/restore, tenant isolation and live deployment."
+    },
+    {
+      "path": "docs/SHARED_LEARNING_ANALYTICS.md",
+      "role": "learning_analytics_adapter_snapshot",
+      "status": "updated_no_fsrs_production_claim",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Keep pyBKT/River isolated; evaluate FSRS separately with consent and replay data."
+    },
+    {
+      "path": "docs/SUBJECT_ENGINE_BATCH_STATUS.md",
+      "role": "subject_registration_and_deployment_snapshot",
+      "status": "updated_25_engine_registration_partial_readiness",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Verify live deployment separately from source registration."
+    },
+    {
+      "path": "docs/SUBJECT_ENGINE_EXECUTION_MATRIX.md",
+      "role": "deterministic_capability_test_inventory",
+      "status": "updated_55_calls_vs_58_ids_distinction",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Generate exact manifest-to-test parity and oracle evidence."
+    },
+    {
+      "path": "docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md",
+      "role": "subject_capability_inventory",
+      "status": "updated_25_engine_58_id_source_inventory",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Regenerate from runtime manifests rather than manual prose edits."
+    },
+    {
+      "path": "docs/TEACHING_SEQUENCE_ARCHITECTURE.md",
+      "role": "teaching_timeline_design_and_snapshot",
+      "status": "updated_unit_start_vs_word_alignment",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Implement semantic word-to-board events and human-labelled Bangla alignment corpus."
+    },
+    {
+      "path": "docs/UNIVERSAL_KNOWLEDGE_INGESTION.md",
+      "role": "local_source_ingestion_snapshot",
+      "status": "clarified_separate_from_shared_rag",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Do not conflate local markdown index with shared SQLite RAG."
+    },
+    {
+      "path": "docs/VOICE_ENGINE_RELIABILITY.md",
+      "role": "voice_provider_and_alignment_snapshot",
+      "status": "updated_multi_provider_and_job_limitations",
+      "audited_commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa",
+      "next_action": "Measure resource limits, job recovery, language normalization and real provider alignment."
+    },
+    {
+      "path": "architecture/00-architecture-plan.md",
+      "role": "master_architecture_roadmap",
+      "status": "historical_batch_1_to_99_with_new_research_links",
+      "next_action": "Preserve historical sequence; keep new audits linked in the index."
+    },
+    {
+      "path": "architecture/README.md",
+      "role": "architecture_navigation_index",
+      "status": "active_index_research_through_batch_156",
+      "next_action": "Keep links and latest status synchronized."
+    },
+    {
+      "path": "architecture/154-learner-runtime-voice-audit-batch151.md",
+      "role": "runtime_voice_release_audit",
+      "status": "in_research_draft"
+    },
+    {
+      "path": "architecture/155-voice-polling-quota-and-async-status-contract-batch152.md",
+      "role": "voice_polling_contract_research",
+      "status": "in_research_draft"
+    },
+    {
+      "path": "architecture/156-voice-job-durability-and-free-tier-worker-topology-batch153.md",
+      "role": "voice_job_topology_research",
+      "status": "in_research_draft"
+    },
+    {
+      "path": "architecture/157-voice-resource-envelope-and-audio-persistence-batch154.md",
+      "role": "voice_resource_research",
+      "status": "in_research_draft"
+    },
+    {
+      "path": "architecture/158-private-voice-audio-asset-lifecycle-batch155.md",
+      "role": "private_audio_storage_research",
+      "status": "in_research_draft"
+    },
+    {
+      "path": "architecture/159-documentation-authority-and-drift-register-batch156.md",
+      "role": "documentation_authority_and_drift_audit",
+      "status": "in_research_draft"
+    },
+    {
+      "path": "architecture/160-deterministic-documentation-drift-check-design-batch157.md",
+      "role": "documentation_drift_check_design",
+      "status": "in_research_draft",
+      "next_action": "Implement only after canonical capability declaration format is stable; add offline AST parser tests before CI integration."
+    },
+    {
+      "path": "architecture/161-canonical-capability-manifest-source-reality-batch158.md",
+      "role": "canonical_capability_contract_source_audit",
+      "status": "in_research_draft_pr0_blocked",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Complete manifest source/handler/test parity, then obtain explicit PR-0 owner and subject-matter decisions before implementing typed pilot models."
+    },
+    {
+      "path": "architecture/162-curriculum-evidence-source-rights-and-release-gap-batch159.md",
+      "role": "curriculum_evidence_source_rights_and_release_audit",
+      "status": "in_research_draft_no_registry_runtime",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Inspect live Supabase read-only when connected; approve rights/reviewer/tenant boundaries before any registry migration."
+    },
+    {
+      "path": "architecture/163-curriculum-registry-migration-and-security-gap-matrix-batch160.md",
+      "role": "curriculum_registry_schema_migration_security_gap_audit",
+      "status": "in_research_draft_no_sql_or_live_schema",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Read-only inspect the connected Supabase project and reconcile live schema/default ACL/RLS/function ACL with the ten repository migrations before drafting any DDL."
+    },
+    {
+      "path": "architecture/164-complete-58-capability-test-route-validator-parity-batch161.md",
+      "role": "subject_capability_declaration_test_route_validator_parity_audit",
+      "status": "in_research_draft_source_derived",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Build independent oracle evidence and reconcile router/validator parity through the approved canonical manifest; do not auto-add capabilities."
+    },
+    {
+      "path": "architecture/165-independent-oracle-and-resource-profile-matrix-batch162.md",
+      "role": "independent_oracle_external_reference_and_resource_profile_matrix",
+      "status": "in_research_draft_no_benchmarks_run",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Build independent reference fixtures and measure CPU/RSS/time/output bounds for priority capabilities; do not promote readiness without evidence."
+    },
+    {
+      "path": "architecture/166-pilot-adversarial-review-kinematics-base-conversion-batch163.md",
+      "role": "two_pilot_adversarial_input_output_oracle_resource_audit",
+      "status": "in_research_draft_one_serialization_risk_reproduced_in_isolated_python",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "After PR-0 approval, implement exact string output for large base conversion values and strict typed pilot schemas with independent fixtures."
+    },
+    {
+      "path": "architecture/167-pilot-oracle-vectors-and-serialization-acceptance-batch164.md",
+      "role": "pilot_exact_oracle_vectors_and_json_serialization_acceptance",
+      "status": "in_research_draft_no_tests_implemented",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "After PR-0 approval, implement Fraction and digit-array test oracles, then verify Python 3.12 JSON serialization and JavaScript exact-string round trips."
+    },
+    {
+      "path": "architecture/168-learner-capability-route-and-disclosure-audit-batch165.md",
+      "role": "learner_facing_capability_route_validation_and_release_disclosure_audit",
+      "status": "in_research_draft_source_path_confirmed",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Resolve canonical capability and release envelope decisions before changing explicit-subject routing or learner UI disclosure."
+    },
+    {
+      "path": "architecture/169-word-level-voice-alignment-and-bangla-board-sync-audit-batch166.md",
+      "role": "voice_word_alignment_bangla_grapheme_and_board_synchronization_audit",
+      "status": "in_research_draft_provider_alignment_exists_board_fragment_sync_partial",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Preserve existing provider timestamps while designing grapheme-safe reveal, mark-preserving normalization, language-aware symbols and explicit board-fragment mappings."
+    },
+    {
+      "path": "architecture/170-cross-discipline-helper-formula-and-resource-audit-batch167.md",
+      "role": "cross_discipline_helper_formula_input_bound_and_adversarial_audit",
+      "status": "in_research_draft_static_source_review_no_benchmark",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Prioritize crosstab cell caps, Shannon normalized-key handling, vote integer limits and independent formula/reference tests before routing helpers to learners."
+    },
+    {
+      "path": "architecture/171-helper-p0-remediation-contract-batch168.md",
+      "role": "helper_crosstab_shannon_vote_allocation_remediation_contract",
+      "status": "in_research_draft_no_owner_policy_or_limits_approved",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Approve category collision and tie-break semantics, benchmark safe cell/output limits, then implement bounded fixes and independent tests."
+    },
+    {
+      "path": "architecture/172-direct-subject-capability-formula-and-resource-audit-batch169.md",
+      "role": "direct_subject_capability_formula_scope_and_resource_audit",
+      "status": "in_research_draft_static_review_no_benchmarks",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Prioritize aggregate statistics bounds, chemistry mechanism scope, Kepler total-mass semantics, MIDI finite output and NLP model admission before broad learner routing."
+    },
+    {
+      "path": "architecture/173-statistics-engine-aggregate-resource-and-oracle-audit-batch170.md",
+      "role": "statistics_six_capability_correctness_aggregate_resource_and_oracle_audit",
+      "status": "in_research_draft_no_benchmarks_or_external_oracles_added",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Add aggregate observation caps, binomial/distribution parameter bounds, output limits and independent reference fixtures before learner-route admission."
+    },
+    {
+      "path": "architecture/174-supabase-migration-rls-subject-taxonomy-audit-batch171.md",
+      "role": "supabase_migration_rls_subject_taxonomy_and_api_persistence_audit",
+      "status": "in_research_draft_live_project_not_inspected",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Resolve the 25-vs-14 subject constraint mismatch and obtain read-only live inspection of core RLS, default ACL, grants, functions, Storage and migration history before any SQL mutation."
+    },
+    {
+      "path": "architecture/175-25-subject-database-taxonomy-reconciliation-design-batch172.md",
+      "role": "25_subject_database_taxonomy_reconciliation_migration_design",
+      "status": "in_research_draft_schema_pattern_and_limits_not_approved",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "After live read-only schema and distinct-value inspection, obtain owner decision on generated CHECK constraints versus subject_catalog before writing any migration."
+    },
+    {
+      "path": "architecture/176-integrated-p0-dependency-graph-and-execution-sequence-batch173.md",
+      "role": "integrated_cross_system_p0_dependency_graph_and_evidence_gated_execution_sequence",
+      "status": "in_research_draft_planning_synthesis_no_implementation_approval",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Review docs-only PR, then perform read-only Supabase inspection; execute one approved task per batch after its prerequisites and acceptance gate pass."
+    }
+  ],
+  "exclusions": [
+    "No live Supabase project identity, Postgres version, Storage bucket, RLS, grants or function ACL has been verified.",
+    "The connected Render workspace did not show a MindLoom-linked service; another workspace/account is not ruled out.",
+    "No production readiness, learner gain, independent verification or deployment claim is made by this register."
+  ]
+}
