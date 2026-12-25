@@ -276,6 +276,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Resolve canonical capability and release envelope decisions before changing explicit-subject routing or learner UI disclosure."
+    },
+    {
+      "path": "architecture/169-word-level-voice-alignment-and-bangla-board-sync-audit-batch166.md",
+      "role": "voice_word_alignment_bangla_grapheme_and_board_synchronization_audit",
+      "status": "in_research_draft_provider_alignment_exists_board_fragment_sync_partial",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Preserve existing provider timestamps while designing grapheme-safe reveal, mark-preserving normalization, language-aware symbols and explicit board-fragment mappings."
     }
   ],
   "exclusions": [
