@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 67; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 68; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1107,4 +1107,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Core result:** use a bounded lexical FSM, saturating exponent comparison, conservative integer-only bit-length estimates, per-operation arithmetic-DAG budgets and separate output/logging caps before exact construction.
 - **Required adversarial case:** `1e1000000000` and `1e-1000000000` must fail before any power-of-ten allocation.
 - **Open gates:** approved token/bit/operation limits, target Python 3.12 CPU/RSS/concurrency benchmarks, parser prototype and independent security review.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 68 — Exact Kinematics Arithmetic DAG & Intermediate Bit-Growth Proof
+
+- **Status:** IN_RESEARCH / DRAFT; symbolic growth bounds proposed; no numeric resource budgets approved.
+- **Document:** [71 — Exact Kinematics Arithmetic DAG & Intermediate Bit-Growth Proof](71-exact-kinematics-arithmetic-dag-and-intermediate-bit-growth-proof.md).
+- **Source audit:** CPython 3.12 Fraction arithmetic uses GCD-based cross-cancellation and internal products; returned-result checks cannot prevent intermediate allocation.
+- **Symbolic result:** for each normalized input numerator/denominator bit length ≤ B, conservative nominal bounds are approximately 3B for final velocity, 5B for displacement, 6B for average velocity through s/T, and 3B for the equivalent u+aT/2 expression.
+- **Core recommendation:** a budget-aware rational arithmetic layer preflights each product/sum before allocation; nominal and interval/path-distance calculations require separate operation budgets.
+- **Risk correction:** a small final displacement may follow large cancelling intermediate terms; resource admission must bound the complete arithmetic DAG.
+- **Open gates:** formal proof review, checked-arithmetic prototype, Python 3.12 target CPU/RSS/concurrency measurements and independent numerical review.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
