@@ -346,6 +346,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "After live read-only schema and distinct-value inspection, obtain owner decision on generated CHECK constraints versus subject_catalog before writing any migration."
+    },
+    {
+      "path": "architecture/176-integrated-p0-dependency-graph-and-execution-sequence-batch173.md",
+      "role": "integrated_cross_system_p0_dependency_graph_and_evidence_gated_execution_sequence",
+      "status": "in_research_draft_planning_synthesis_no_implementation_approval",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Review docs-only PR, then perform read-only Supabase inspection; execute one approved task per batch after its prerequisites and acceptance gate pass."
     }
   ],
   "exclusions": [
