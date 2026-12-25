@@ -1967,3 +1967,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Term status:** all Bangla/English candidate terms remain CANDIDATE/PENDING; none verified.
 - **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
 - **Next:** final audit the NCTB source/rights/term-review claim states and reconcile the unit/locale tables with the unverified textbook evidence; do not promote any NCTB term until official page-image and human review. Continue research only.
+
+
+## Batch 143 — NCTB Source-Tier, Rights-State & Bangla Physics Lexicon Claim Audit
+
+- **Status:** IN_RESEARCH / DRAFT; evidence classification only.
+- **Document:** [146 — NCTB Source-Tier & Bangla Physics Lexicon Claim-State Audit](146-nctb-source-tier-rights-state-and-bangla-physics-lexicon-claim-audit-batch143.md).
+- **Source tiers:** primary legislation/standards, official NCTB page images, other official educational sources, third-party copies/transcriptions, OCR metadata and model hypotheses are now separate evidence classes.
+- **NCTB term state:** no Bangla Physics term is verified against an official 2026 NCTB page image. BOU/Teachers Portal support general educational semantics but cannot prove NCTB wording.
+- **Unit alias correction:** CLDR `mph/kph/sec/মি/সেক/সেঃ/মিঃ` forms are display candidates only, not canonical parser aliases.
+- **Document 61 corrected:** 2018/2026 third-party source discrepancies are provisional until official NCTB page-image review; not confirmed NCTB printing errors.
+- **Rights:** section 16(2) ownership is conditional on Board publication; exact 2026 edition and third-party components remain unverified; MindLoom licence not obtained.
+- **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
+- **Next:** finalize the source-evidence registry schema and the exact status-transition rules so no third-party OCR/LLM result can be promoted to official or verified by mistake. Continue research only.
