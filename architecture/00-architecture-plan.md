@@ -1644,3 +1644,14 @@ These appendices extend the numbered batch history without creating new numbered
 
 - [61 — Numeric Lexer Adversarial Grammar & Exact-Value Policy](61-numeric-lexer-adversarial-and-exact-value-policy.md).
 - [62 — Numeric Evidence Cross-Document Consistency Audit](62-numeric-evidence-cross-document-consistency-audit.md).
+
+
+## Batch 118 — Canonical Typed Capability Schema Contract & Admission Preflight
+
+- **Status:** IN_RESEARCH / DRAFT; source-grounded schema architecture only.
+- **Document:** [121 — Canonical Typed Capability Schema Contract & Admission Preflight Design](121-canonical-typed-capability-schema-contract-and-preflight-design-batch118.md).
+- **Finding:** CapabilitySpec and EngineCapability store only required/input/output field names; DemandDrivenSubjectEngine and EngineRegistry check key presence and accept unknown fields; capability_catalog publishes field_types=not_declared and output type=not_declared.
+- **Mismatches:** price_elasticity research field names differ from handler keys; python_static_analysis uses code, not source_code; Ohm's law declaration says all three required while handler needs exactly two non-null; probability_distribution declares operation required although handler default exists; projectile/work-energy and MIDI optional defaults are omitted from required-only manifest.
+- **Contract:** one CCM should define namespaced identity, typed input/output schemas, null/default/union rules, units, limits, implementation identity, oracle/dependency/resource references and admission state. Generate Pydantic v2 validators and JSON Schema 2020-12 projections; retain handler validation as defense in depth.
+- **Preflight:** raw body byte cap → strict JSON parse (duplicate keys and NaN/Infinity rejected) → identity/manifest → typed schema → semantic normalization → measured resource admission → handler → output schema/oracle → learner release.
+- **Next:** reconcile these mismatches against current main, all route/client call sites and tests; then design a two-capability shadow-schema pilot. No code, tests, dependencies, database, merge or deployment changed.
