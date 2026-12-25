@@ -251,3 +251,24 @@ Do not compress these statuses into one verified boolean flag.
 - No benchmark was executed in this batch.
 
 **Final status: IN_RESEARCH / DRAFT.** This is a research matrix for the next correctness and resource evidence work. It is not an implementation or verification result.
+
+
+---
+
+## 9. Capability breadth gaps not represented by the 58 declarations
+
+The 25 subject-engine names are an organizational taxonomy. They do not imply broad subject coverage.
+
+Examples of major gaps in the current declaration inventory:
+- Mathematics has linear_equation, but no declared linear_algebra, numerical_ode or symbolic_calculus capability.
+- Physics has projectile motion, linear kinematics and work/energy, but no general numerical ODE solver or simulation capability in this inventory.
+- Computer Science has python_static_analysis, but no SQL static-analysis capability.
+- Biology has DNA sequence analysis, not a broad cell biology, genetics, ecology or physiology toolset.
+- Chemistry has molecule analysis, reaction balancing and chemical equilibrium, not a general validated chemistry solver.
+- English and Bangla each expose text_profile; this is not a complete language-teaching, grammar, writing-assessment or speech-prosody system.
+- History capabilities sort/audit dates and intervals; they do not verify historical claims or establish source authority.
+- Law capabilities check citation completeness and IRAC structure; they do not determine legal validity or provide legal advice.
+- Health & Sports Science capabilities calculate training load; they do not diagnose, prescribe treatment or establish medical safety.
+- Economics capabilities cover market equilibrium and price elasticity calculations; they do not validate empirical models or economic forecasts.
+
+Any roadmap claim for these missing capabilities must remain a future target until new declarations, handlers, oracles, resource limits and learner-route tests exist.
