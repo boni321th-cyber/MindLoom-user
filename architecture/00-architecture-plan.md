@@ -1433,4 +1433,6 @@ These appendices extend the numbered batch history without creating new numbered
 - **Roadmap correction:** architecture workstream phases are explicitly separated from sequential research batch IDs; stale/nonexistent filenames removed.
 - **Governance correction:** proposed G20 source-rights/operation-permission gate and D14 owner decision added to the architecture follow-up.
 - **Source freshness:** initial main baseline is historical; current main HEAD has not been comprehensively re-audited.
+- **Link integrity:** four stale kinematics paths were corrected; README local Markdown links resolve against the repository tree.
+- **Branch diff:** all changed paths are under architecture/ or docs/; no application source, tests, dependencies, database migrations, merge or deployment changed.
 - **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
