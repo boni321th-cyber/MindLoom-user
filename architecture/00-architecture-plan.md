@@ -698,6 +698,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 32 — Linear Kinematics Learner-Visible Release Envelope
+
+- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
+- **Document:** `architecture/35-kinematics-learner-release-envelope.md`.
+- **Scope:** server-computed release state, canonical result, numeric claim binding, prompt/post-generation contract, API response, chalkboard notice and evidence persistence.
+- **Critical finding:** current lesson UI renders generated board steps only; engine_execution release metadata is not displayed; model instructions are not post-generation enforcement.
+- **Recommendation:** LearnerReleaseEnvelope plus canonical result and a compact inline status notice; keep raw execution details server-side.
+- **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
