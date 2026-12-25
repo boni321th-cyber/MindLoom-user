@@ -6,12 +6,18 @@
 **Version:** 0.1  
 **Status:** IN_RESEARCH / DRAFT — matrix refined; D15 remains OPEN  
 **Parent documents:** 00, 40, 46, 73, 75, 76, 77, 85, 86, 88, 89  
-**External curriculum evidence:** NCTB Boi Class 9–10 Physics 2027 secondary transcription, with explicit source limitation in doc 73  
+**External curriculum evidence:** NCTB Boi 2027-labelled secondary transcription (edition unresolved); official NCTB 2026 PDF metadata and OCR limitations in doc 91  
 **Change type:** Documentation only. No application code, tests, dependencies, database, merge or deployment changed.
 
 ---
 
 ## 0. Executive result
+
+### Curriculum-source provenance correction
+
+The algebraic ten-combination matrix is a mathematical analysis of the constant-a model and does not depend on NCTB's adoption of “any three quantities”. The secondary page cited in doc 73 is 2027-labelled but not verified against an official 2027 PDF; the available official file metadata inspected in doc 91 identifies the 2026 edition. Do not claim NCTB requires any-three support until an official page image is human-verified.
+
+
 
 Doc 73 correctly identifies the ten three-known-variable combinations of the five constant-acceleration quantities:
 
