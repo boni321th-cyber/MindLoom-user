@@ -748,3 +748,23 @@ This is a sound default-deny behavior for the in-memory passage review API. It d
 6. Keep the current retrieval path in shadow comparison until registry projection and rights revocation behavior are proven.
 
 No production RAG store was inspected, changed or disabled during this audit.
+
+
+### 15.6 Final 25-engine reachability correction
+
+A further parity check across all 25 engine modules confirms each dedicated engine subclasses SourceGroundedSubjectEngine. That base class declares both:
+- domain_query → loader=self._search_knowledge;
+- knowledge_search → loader=self._search_knowledge.
+
+QuestionRouter's contract table declares domain_query for all 25 subject engines. It declares the separate knowledge_search capability for 22 of 25, omitting Mathematics, Physics and Chemistry. However, that omission does **not** prevent RAG retrieval for those three subjects: their domain_query capability uses the exact same _search_knowledge handler.
+
+**Correct final finding:** shared RAG retrieval is reachable through the lesson-generation route for all 25 subject engines whenever the validated route executes domain_query (or knowledge_search where declared). The 22/25 difference is a capability-label/route-contract distinction, not a retrieval coverage restriction.
+
+Consequences:
+- do not claim only 22 subjects can retrieve shared RAG;
+- do not treat the absence of a knowledge_search label as evidence that a subject is isolated from RAG;
+- the registry-backed rights/claim eligibility gate must cover domain_query and knowledge_search uniformly;
+- lesson-context audit must inspect both capability IDs and their shared handler implementation;
+- if RAG retrieval is disabled or gated, preserve the subject's non-RAG calculation capabilities and response generation.
+
+This is source-level reachability only. It does not prove the live RAG database has documents, nor that every route chooses domain_query in every request.
