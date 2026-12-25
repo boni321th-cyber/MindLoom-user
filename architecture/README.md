@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–57 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–58 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -81,7 +81,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 59. [58 — Scaled Product-Sum Error Analysis & Python 3.12 Options](58-scaled-product-sum-error-analysis-and-python312-options.md) — formalizes a scaled signed-product-sum candidate and its error proof requirements without relying on FMA.
 60. [59 — Question Numeric-Token & Unit-Evidence Pipeline Audit](59-question-numeric-token-unit-evidence-pipeline-audit.md) — audits the API→LLM→router→engine numeric path and proposes token-ID mapping with deterministic unit validation.
 61. [60 — Bangla/English Numeric Grammar & Kinematics Unit Registry Research](60-bangla-english-numeric-grammar-and-kinematics-unit-registry.md) — defines CLDR-backed Bangla grouping, Unicode digit/sign rules, scientific notation and candidate exact-rational kinematics unit conversions.
-62. Future documents will be added one at a time; no batch is marked approved without review.
+62. [61 — Bangladesh Textbook Unit Vocabulary & Conversion Discrepancy Audit](61-bangladesh-textbook-unit-vocabulary-and-conversion-discrepancy-audit.md) — reconciles NCTB/BOU unit notation, finds a mile-conversion inconsistency and corrects the 2026–2027 chapter-novelty assumption.
+63. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -581,4 +582,16 @@ A document may carry more than one status for different claims, but never collap
 - **Candidate unit registry:** m/s, km/h, mph, ft/s, cm/s; m/s², cm/s², ft/s², km/h/s, km/h²; s/min/h and m/km/cm. Exact rational conversion factors are documented, but none are approved.
 - **Architecture recommendation:** locale-aware token grammar + case-sensitive unit parser + dimension checks + exact rational conversion provenance; LLM maps token IDs only.
 - **Dependency policy:** Python standard library is sufficient for the first narrow kinematics grammar; no Babel/Pint installation proposed.
+- **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 58 — Bangladesh Textbook Unit Vocabulary & Conversion Discrepancy Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D04 remains OPEN; no unit allowlist approved.
+- **Document:** [61 — Bangladesh Textbook Unit Vocabulary & Conversion Discrepancy Audit](61-bangladesh-textbook-unit-vocabulary-and-conversion-discrepancy-audit.md).
+- **Completed scope:** NCTB-published 2018 Class 9–10 book metadata and contents; current Motion chapter transcription; BOU HSC unit notation; NIST 2026 exact international-mile conversion; unit aliases and ambiguity.
+- **Textbook vocabulary:** km/hour, miles/hour, km/s, m/s, m/s², km h⁻¹, m s⁻¹, rad s⁻¹, rad s⁻², rad/hr, cm/s, cm², and Bengali unit names.
+- **Confirmed conversion inconsistency:** NCTB text states 1 mile=1.6 km=1600 m but reports 60 miles/hour=26.8 m/s. The written factor gives 26.666… m/s; the exact international mile gives 26.8224 m/s. Canonical conversion must use the exact factor; textbook approximation remains source-specific evidence.
+- **OCR conflict:** 2018 PDF text extraction reads 60 s in the 5-minute stopping example; 2026 transcription reads 300 s and the result corresponds to 300 s. Page image review required before gold-fixture use.
+- **Correction to Batch 49:** the NCTB-published 2018 book already has 14 chapters including “Physics to Save Life”; it is not historically new. 2026–2027 PDF remains unverified.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
