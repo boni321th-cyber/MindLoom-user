@@ -25,7 +25,7 @@ The architecture package is substantially consistent on its central design:
 - independent correctness evidence and measured resource profiles required before production;
 - no unapproved merge/deployment or numeric resource budgets.
 
-The review found three documentation/status defects and one evidence-classification ambiguity. They have been corrected in this batch. Several source-level mismatches remain real architecture blockers, but they are now described consistently rather than being hidden as document contradictions.
+The review found documentation/status defects and evidence-classification ambiguity, which were corrected in this batch. A later API call-graph audit identified an additional high-severity production integration gap (C17), recorded below. Several source-level mismatches remain real architecture blockers, but they are now described consistently rather than being hidden as document contradictions.
 
 No application/runtime change is authorized by this register.
 
@@ -51,6 +51,7 @@ No application/runtime change is authorized by this register.
 | C14 | Medium | CI vs Render runtime | CI installs science-core and pypdf; Render base build installs requirements.txt only | Keep CI and target-image readiness separate; add target-image probes before production claims | OPEN CI/DEPLOYMENT GAP |
 | C15 | Medium | Live topic benchmark vs Subject Engine evaluation | Topic benchmark calls AIEngine.generate_lesson, records subject_engine_executed_for_lesson=false and runs at concurrency 1 | Label it lesson-structure generation benchmark only; it is not a Subject Engine capability, oracle, voice or capacity benchmark | RESOLVED EVIDENCE CLARIFICATION |
 | C16 | Medium | Vercel deployment guide vs Render blueprint | Vercel Hobby deployment instructions and Render API service exist, but authoritative frontend/backend ownership is not stated in one topology record | Add one deployment topology decision after owner confirms production traffic, API base URL, secrets and service ownership | OPEN ARCHITECTURE DECISION |
+| C17 | High | /api/lesson route, QuestionRouter, TaskPlanner and EngineOutputValidator; documented in 19 | 58 domain capabilities are declared, but only 16 direct IDs are both routeable and allowlisted; six routeable direct IDs are blocked, five direct IDs and all 31 shared helpers are not routeable; 22 knowledge_search contracts are not allowlisted | Generate one versioned route/input/output contract from the canonical catalogue; integrate full Runtime Admission and test the actual API path before claiming learner-facing capability coverage | OPEN PRODUCTION INTEGRATION GAP |
 
 ---
 
@@ -128,6 +129,7 @@ The next architecture review should resolve, in order:
 4. voice worker and hard-cancellation design under the actual free-tier constraints;
 5. process-isolation policy for AST, SymPy, RDKit, Cantera and other parser/native workloads;
 6. exact schema/evidence versioning and the point at which runtime admission becomes mandatory;
+7. actual API reachability for all 58 capabilities and the route/validator contract intersection;
 7. owner approval for implementation order and repository branch strategy.
 
 Do not choose Redis, Celery, paid workers, additional microservices or new infrastructure before measuring the minimum required isolation and persistence needs.
@@ -150,6 +152,6 @@ These are documentation-structure checks, not application tests.
 
 ## 8. Next batch
 
-**Next:** architecture owner review and decision register. Present only the unresolved high-impact decisions (C06, C09–C12, C14 and C16) with evidence, options, trade-offs and the minimum safe recommendation. After decisions are approved, freeze the architecture baseline and produce an implementation-ready sequence. Do not begin application-code changes or deployment until explicitly authorized.
+**Next:** architecture owner review and decision register. Present only the unresolved high-impact decisions (C06, C09–C12, C14, C16 and C17) with evidence, options, trade-offs and the minimum safe recommendation. After decisions are approved, freeze the architecture baseline and produce an implementation-ready sequence. Do not begin application-code changes or deployment until explicitly authorized.
 
 **Current conclusion:** the architecture documents now agree on core component ownership, subject/capability counts and evidence status. The remaining issues are source/runtime/deployment gaps or explicit owner decisions—not hidden document contradictions. All documents remain IN_RESEARCH / DRAFT; no implementation or production approval is implied.
