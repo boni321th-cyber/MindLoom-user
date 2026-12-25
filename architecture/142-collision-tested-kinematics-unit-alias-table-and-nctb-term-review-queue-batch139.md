@@ -376,3 +376,21 @@ Therefore:
 - official textbook page-image review may be conducted only under a rights-approved internal review basis;
 - the current term-review queue must not store page images or textbook body text in a public corpus;
 - OCR metadata remains a pointer only, not a verified term source.
+
+
+---
+
+## Metadata provenance addendum — Batch 142
+
+The full third-party `nctb-mcp` manifest and Bangla/English Physics JSON were inspected in document 145.
+
+- Both Physics editions contain 190 topic rows and 0 human-verified items.
+- Bangla has 52 `agent_checked` rows, still `verified=false`; review flags include 2 OCR-digit-confusion, 5 number-from-English-pairing and 8 added-by-hand.
+- English has 3 `agent_checked` rows, still `verified=false`; one OCR-uncertain flag.
+- Bangla Chapter 2: printed 32–61 / PDF 37–66; English Chapter 2: printed 31–60 / PDF 36–65.
+- Bangla 2.4/2.5/2.6: 39/44, 40/45, 43/48; English 2.4/2.5/2.6: 38/43, 39/44, 42/47.
+- Bangla 2.6 `title_alt` is null; do not fill it from English without page-image review.
+- The dataset's PDF hashes/file sizes are third-party assertions; MindLoom did not retrieve the PDF bytes or independently recompute the hashes.
+- The metadata project states that textbook headings/objectives are copied and that its CC BY 4.0 metadata licence does not cover NCTB textbook content.
+
+All candidate terms remain CANDIDATE/PENDING. No NCTB term is verified.
