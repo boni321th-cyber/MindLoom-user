@@ -1716,3 +1716,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Pilot harness:** linear_kinematics and base_conversion remain internal shadow-only until the explicit subject-selection override is separately resolved.
 - **Target parity:** exact FastAPI/Pydantic/Starlette lock absent; Python 3.12 is production target while optional adapter CI currently uses 3.13.
 - **Next:** design deterministic API route tests and explicit-subject override compatibility matrix, then finish 58-schema parity baseline. No code, tests, workflows, dependencies, database, merge or deployment changed.
+
+
+## Batch 124 — Deterministic Lesson API Route Tests & Explicit Subject Selection Policy
+
+- **Status:** IN_RESEARCH / DRAFT; route policy and test design only.
+- **Document:** [127 — Deterministic Lesson API Route Tests & Explicit Subject Selection Policy](127-deterministic-lesson-api-route-tests-and-explicit-subject-selection-policy-batch124.md).
+- **Finding:** the public API can be tested without live AI/Supabase by using TestClient + FakeAI + real planner/orchestrator/GlobalCore/output validator in guest mode.
+- **Current defect:** explicit dedicated subject selection unconditionally replaces a valid direct subject capability with domain_query.
+- **Policy:** selected subject is authoritative; preserve a direct capability only when CCM ownership matches selected subject and schema/grounding pass. Reject cross-subject capability proposals. Missing/invalid calculation inputs should trigger clarification, not fabricated calculation output.
+- **Test matrix:** Physics kinematics, ICT base conversion, cross-subject mismatch, missing inputs, unknown capability, Mathematics equation, shared arithmetic, Science/global AI, aliases and no duplicate handler invocation.
+- **Migration:** characterize current behavior first, add policy tests, shadow without changing output, obtain owner approval, then implement behind a rollback path.
+- **Next:** finish 58-capability CCM parity inventory and draft canonical schemas for both pilot capabilities, including exact field/output semantics. No code, tests, workflows, dependencies, database, merge or deployment changed.
