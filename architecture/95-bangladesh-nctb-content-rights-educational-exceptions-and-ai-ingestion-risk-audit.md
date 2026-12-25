@@ -376,6 +376,14 @@ See [96 — Section 70 & Copyright Rules 2006 Implementing-Rule Crosswalk](96-se
 
 ## Supplemental update — 2026-12-25: NCTB chain-of-title finding
 
-A separate statutory comparison found that the 1983 NCTB Ordinance expressly vested copyright in Board-published textbooks, while the 2018 NCTB Act repealed that Ordinance and section 16(2) refers to the **covers** of Board-published books vesting in the Board. Section 22(2)(b) transfers the former Board's existing intellectual property and rights to the new Board, but does not clearly restate automatic ownership for every new post-2018 textbook. The 2023 Copyright Act's government-work and first-owner rules may apply because NCTB is a statutory body under Government control, but the exact rightsholder and effect of author/publisher contracts remain unresolved.
+A separate statutory comparison has now been corrected: section 16(2) of the NCTB Act 2018 expressly states that copyright (গ্রন্থস্বত্ব) in all textbooks and other books published by the Board vests in the Board. The earlier reading as **covers** (প্রচ্ছদ) was wrong. Section 22(2)(b) separately transfers the former Board's existing rights/intellectual property to the new Board. For a specific 2026 edition, verify that it was published by the Board (not merely approved), identify any separately owned third-party components, and confirm the authorised licensing signatory. The Copyright Act 2023 and contributor contracts still require counsel review for the interaction and term.
 
 See [97 — NCTB Textbook Copyright Chain-of-Title: 1983 Ordinance, 2018 Act & 2023 Copyright Act](97-nctb-textbook-copyright-chain-of-title-1983-2018-2023-audit.md). For the 2026 Physics textbook, require a documented chain of title and an operation-specific licence from the actual owner; do not assume the old 1983 vesting clause settles post-2018 ownership.
+
+## Correction — NCTB Act 2018 section 16(2) (Batch 140)
+
+The official Gazette page image and BDLaws consolidated text confirm the word is `গ্রন্থস্বত্ব` (copyright), not `প্রচ্ছদ` (cover). Section 16(2) expressly vests copyright in all textbooks and other books published by the Board. The prior paragraph in this document asserting a cover-only clause is withdrawn.
+
+Section 16(1)'s “published or approved” wording must not be conflated with section 16(2)'s narrower “published by the Board” copyright-vesting condition. The exact 2026 edition's imprint/publication record and any third-party components remain to be verified.
+
+The operation-specific MindLoom rights gate remains unchanged: no full-text OCR, storage, embeddings/RAG, translation, public display, vendor processing or model training without a signed licence or counsel-approved legal basis.
