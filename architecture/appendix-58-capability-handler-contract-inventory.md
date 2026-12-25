@@ -5,7 +5,7 @@
 **Version:** 0.1  
 **Status:** IN_RESEARCH / DRAFT — source-grounded partial inventory  
 **Scope:** exact handler-level input/output contracts, source bounds, dependencies, test evidence and unresolved resource/correctness gaps for the 58 domain/shared capabilities.  
-**Progress:** 52/58 capability IDs audited in this appendix (27 direct Subject Engine + 25/31 shared helpers; 6 shared helpers remain).  
+**Progress:** 58/58 capability IDs audited in this appendix (27 direct Subject Engine + all 31 shared helpers).  
 **Change type:** Documentation only. No application code, test, dependency, database, merge or deployment changed.
 
 ---
@@ -1093,3 +1093,103 @@ Source lines 906–923. Required original_length_m>=0, linear_expansion_per_c>=0
 - No tests were run during this source audit.
 
 **Progress:** 25/31 shared-helper capabilities audited; 6 remain.
+
+
+---
+
+## 13. Shared helpers — Group C: Psychology and Sociology & Anthropology (6/31 shared)
+
+### 13.1 Psychology — likert_scale_score
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L316-L337)
+
+- Required: items list1–200.
+- Optional scale bounds default minimum=1, maximum=5; both must be integers, not bool; minimum<maximum and maximum−minimum<=20.
+- Each item requires label<=160 chars; response may be null (missing) or an integer within scale bounds; reverse defaults false and must be bool.
+- Reverse score = minimum+maximum−response.
+- At least one non-missing response required.
+- Output: scored_items, answered_items, missing_items, total_score, mean_score, scale_minimum, scale_maximum, limitations.
+- Test: reverse scoring and missing values.
+- Oracle: independent score fixtures for default/custom bounds, reverse scoring, all-missing and mixed missing patterns.
+- Risks: absolute scale endpoints have no bound; very large integers can overflow mean conversion; this is mechanical scoring only, not a validated psychological instrument or diagnosis. No reliability/validity/norming evidence.
+
+### 13.2 Sociology & Anthropology — categorical_crosstab
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L339-L353)
+
+- Required: records, row_field, column_field.
+- row_field/column_field non-empty <=80 chars and must differ.
+- records list1–10,000; each record object must contain both category fields; each normalized category <=120 chars.
+- Output: row_field, column_field, total_records, column_categories, rows; each row includes category, count, dense cells map and row_percentages map; limitations.
+- Test: expected counts and row percentages.
+- Oracle: independent contingency-table fixtures with missing/unknown categories and sparse/dense distributions.
+- **Critical resource amplification:** with up to 10,000 distinct row categories and 10,000 distinct column categories, the implementation materializes both cells and row_percentages for every row×column pair. A 10,000-record sparse input can therefore trigger up to 100,000,000 cell entries in each map, despite only 10,000 observations. This is an output/memory amplification vulnerability.
+- Required correction: impose a category-product cap before dense allocation or return sparse nonzero cells plus explicit row/column totals. Benchmark before selecting the cap.
+
+### 13.3 Psychology — cronbach_alpha
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L721-L753)
+
+- Required: responses matrix.
+- Rows/respondents: 2–10,000; each row has 2–200 items; matrix must be rectangular.
+- Each cell is passed through shared _number (int/float only, bool rejected, finite).
+- Maximum source-level matrix size: 2,000,000 response cells.
+- Computes sample variance per item and sample variance of respondent total scores; total-score variance must be >0.
+- Output: cronbach_alpha, respondent_count, item_count, item_variances, total_score_variance, limitations.
+- Test: perfect consistency and degenerate total-score variance.
+- Oracle: independent small matrix fixtures and a second implementation of sample variance/alpha; test negative alpha, zero-variance items, minimum respondents and maximum dimensions.
+- Risks: no response scale bounds or reverse-scoring step; missing data rejected by rectangular matrix; alpha may be negative; 2M-cell matrix can consume substantial memory because the implementation stores columns as well as the original matrix. This is internal-consistency only, not unidimensionality, validity, test-retest reliability or clinical suitability.
+
+### 13.4 Sociology & Anthropology — shannon_diversity
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L754-L780)
+
+- Required: counts object with 1–1,000 categories.
+- Category label non-empty <=120 chars; count must be nonnegative Python int, bool rejected.
+- Total count must be positive.
+- Output: total_observations, category_count (positive-count categories), shannon_entropy_nats, effective_number_of_categories, proportions, limitations.
+- Test: balanced and single-category cases.
+- Oracle: independent entropy vectors for equal/unequal/zero-count categories and high-count boundaries.
+- Correctness risk: labels are normalized through _text; if two distinct input keys normalize to the same label (e.g. surrounding whitespace), assignment into clean[label] can overwrite one count rather than aggregate/reject. Detect normalized-key collisions.
+- Resource risk: up to1,000 categories; no upper count magnitude, though Python integer and float conversion can overflow.
+
+### 13.5 Psychology — z_score_standardization
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L984-L1005)
+
+- Required: values list2–10,000.
+- Each value passed through _number; finite int/float, bool rejected.
+- Uses population variance and population standard deviation.
+- Constant values rejected.
+- Output: mean, population_standard_deviation, z_scores, method, limitations.
+- Test: expected z-scores and constant-input boundary.
+- Oracle: independent Decimal/reference vectors for symmetric, skewed, high-offset and near-constant values.
+- Risk: no magnitude bounds or numeric-conditioning checks; final code checks z-score finiteness but does not separately assert mean and standard deviation finite before returning. High-offset/small-spread and overflow/underflow cases need explicit tests.
+
+### 13.6 Sociology & Anthropology — gini_coefficient
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L1007-L1026)
+
+- Required: values list2–100,000.
+- Values finite and nonnegative; converted to float; sorted.
+- Total must be positive and finite.
+- Computes standard sorted-value finite-population Gini formula and clamps result to [0,1].
+- Output: gini_coefficient, population_count, method, limitations.
+- Test: known reference and zero-total boundary.
+- Oracle: independent exact/rational Gini fixtures for equal, one-dominant, zero-heavy and scale-invariant distributions.
+- Complexity: O(n log n) sort and O(n) memory.
+- Risk: no upper magnitude bound; large values can overflow weighted sum or n×total; finite checks catch some but no pre-admission magnitude policy. Clamping can hide small floating-point excursions; preserve raw pre-clamp value in diagnostics if needed.
+
+---
+
+## 14. Shared-helper Group C — test and resource summary
+
+- All six helpers have dedicated tests in test_cross_discipline_capabilities.py.
+- Tests include reverse/missing Likert items, crosstab counts/percentages, Cronbach alpha perfect/degenerate matrices, Shannon balanced/single-category, z-score expected values/constant boundary and Gini expected values/zero-total boundary.
+- All use Python standard-library math/re/collections; no third-party dependencies.
+- Largest resource risks are categorical_crosstab dense R×C allocation (up to 100M cells), Cronbach alpha up to 2M matrix cells and Gini sorting up to100k values.
+- Likert and Shannon use exact integer inputs but later calculate floating-point means/proportions; define magnitude/precision limits.
+- No measured CPU/RSS/p50/p95/p99/cold/warm/concurrency/cancellation data.
+- No tests were run during this source audit.
+
+**Progress:** 31/31 shared-helper capabilities audited. Together with 27/27 direct Subject Engine capabilities, all 58 capability IDs now have a first-pass handler-level source inventory.
