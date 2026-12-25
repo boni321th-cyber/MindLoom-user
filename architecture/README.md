@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–87 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–88 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -925,4 +925,15 @@ A document may carry more than one status for different claims, but never collap
 - **Critical distinction:** average acceleration can determine endpoint velocity, but does not determine displacement without a velocity-time profile.
 - **Branches:** only (u,a,s) and (v,a,s) require quadratic time roots; all nonnegative roots must be preserved unless learner intent selects one.
 - **Staging:** forward kernel → definition-only average-a capabilities → unique non-quadratic combinations → singular/quadratic branches.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 88 — NCTB Physics Edition Provenance, OCR Status & Curriculum-Claim Confidence Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D26 proposed and OPEN; docs 73/90 corrected.
+- **Document:** [91 — NCTB Physics Edition Provenance, OCR Status & Curriculum-Claim Confidence Audit](91-nctb-physics-edition-provenance-ocr-and-curriculum-claim-confidence-audit.md).
+- **Critical correction:** the secondary page labelled “NCTB 2027” is not verified against an official 2027 PDF; the official file metadata inspected identifies the 2026 Physics edition.
+- **Source evidence:** official NCTB listing URL, 2026 PDF file name, SHA-256, 366 pages, scanned/no text layer; OCR dataset reports zero human-verified items.
+- **Curriculum confidence:** “any three quantities” and the high-deceleration example remain secondary-transcription leads, not verified NCTB requirements.
+- **D15/D01:** algebraic solver research remains valid mathematically, but NCTB curriculum attribution and high-deceleration range evidence remain pending.
+- **D26:** official PDF plus named human page-image verification required for verified curriculum claims.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
