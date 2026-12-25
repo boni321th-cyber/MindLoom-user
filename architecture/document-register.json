@@ -246,6 +246,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Build independent reference fixtures and measure CPU/RSS/time/output bounds for priority capabilities; do not promote readiness without evidence."
+    },
+    {
+      "path": "architecture/166-pilot-adversarial-review-kinematics-base-conversion-batch163.md",
+      "role": "two_pilot_adversarial_input_output_oracle_resource_audit",
+      "status": "in_research_draft_one_serialization_risk_reproduced_in_isolated_python",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "After PR-0 approval, implement exact string output for large base conversion values and strict typed pilot schemas with independent fixtures."
     }
   ],
   "exclusions": [
