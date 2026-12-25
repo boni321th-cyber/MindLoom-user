@@ -15,7 +15,7 @@
 
 ## 0. Final verdict
 
-<badge color="warning">NOT READY FOR IMPLEMENTATION</badge>
+**NOT READY FOR IMPLEMENTATION**
 
 The linear_kinematics first slice is now comprehensively researched and documented. It is ready for owner/domain decision review, but not for coding, merge or deployment.
 
@@ -186,7 +186,7 @@ No merge or deployment was performed.
 ## 7. Exact current project status
 
 - Architecture documents indexed: 49 numbered documents plus the master plan and README.
-- Research batches recorded: 0–45; batches 2–45 remain IN_RESEARCH / DRAFT.
+- Research batches recorded: 0–46; batches 2–46 remain IN_RESEARCH / DRAFT.
 - Canonical proposed contract: architecture/40.
 - Adversarial acceptance plan: architecture/41.
 - Owner approval brief: architecture/42, updated with payload/persistence and FastAPI version gates.
