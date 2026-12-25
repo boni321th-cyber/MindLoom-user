@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–42 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–43 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -411,4 +411,12 @@ A document may carry more than one status for different claims, but never collap
 - **Document:** [37 — Lesson Persistence Failure & Idempotency](37-lesson-persistence-failure-and-idempotency.md).
 - **Critical finding:** lesson-session insert and activity-event insert are separate writes; telemetry failure can return 5xx after session creation, leaving the client without a session ID and enabling duplicate retries. The representation response may also echo full lesson_content.
 - **Recommendation:** decouple lesson delivery from secondary telemetry, add request idempotency, return narrow session metadata and preserve the generated lesson if save fails.
+- **Implementation:** none.
+
+### Batch 43 — QuantityEvidence JSON Contract, Corpus Record Shape & Unicode Collision Audit
+
+- **Status:** IN_RESEARCH / DRAFT; schema/corpus proposal only; no parser or dataset created.
+- **Document:** [34 — QuantityEvidence JSON & Unicode Contract](34-quantity-evidence-json-and-unicode-contract.md).
+- **Completed scope:** machine-readable evidence receipt, JSONL gold-corpus record, original Unicode source spans, Bengali digit normalization, longest-match aliases and collision rejection.
+- **Open decisions:** Arabic-Indic digits, comma decimals, scientific notation, mixed Bangla/English abbreviations and raw-question retention.
 - **Implementation:** none.
