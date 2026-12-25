@@ -177,15 +177,20 @@ JSON Schema's `number` does not itself enforce all Python runtime finite/bool ru
     "final_velocity_m_s": { "type": "number" },
     "displacement_m": { "type": "number" },
     "average_velocity_m_s": { "type": ["number", "null"] },
-    "equations": {
+    "formula_ids": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string",
+        "enum": [
+          "KINEMATICS_FINAL_VELOCITY_CONSTANT_ACCELERATION_V1",
+          "KINEMATICS_DISPLACEMENT_CONSTANT_ACCELERATION_V1"
+        ]
+      },
       "minItems": 2,
       "maxItems": 2
     },
-    "assumption": {
-      "type": "string",
-      "maxLength": 200
+    "assumption_id": {
+      "const": "KINEMATICS_ONE_DIMENSIONAL_CONSTANT_ACCELERATION_V1"
     }
   },
   "required": [
@@ -196,8 +201,8 @@ JSON Schema's `number` does not itself enforce all Python runtime finite/bool ru
     "final_velocity_m_s",
     "displacement_m",
     "average_velocity_m_s",
-    "equations",
-    "assumption"
+    "formula_ids",
+    "assumption_id"
   ],
   "additionalProperties": false
 }
@@ -218,7 +223,7 @@ The tolerance must be fixed by the independent test vector policy, not selected 
 Current handler:
 `_kinematics(payload)`
 
-Current success output:
+Current handler success output:
 - ok;
 - initial_velocity_m_s;
 - acceleration_m_s2;
@@ -226,13 +231,20 @@ Current success output:
 - final_velocity_m_s;
 - displacement_m;
 - average_velocity_m_s;
-- equations;
-- assumption.
+- equations (two fixed strings);
+- assumption (fixed string).
+
+Canonical document 40 output contract instead uses:
+- formula_ids: the two stable formula IDs;
+- assumption_id: KINEMATICS_ONE_DIMENSIONAL_CONSTANT_ACCELERATION_V1.
 
 Candidate adapter:
 - pass only schema-validated normalized fields to handler;
-- validate the returned object against output schema v1;
-- do not mutate handler output values;
+- map the two exact current equation strings to the corresponding formula IDs;
+- map the exact current assumption string to the stable assumption ID;
+- reject any unknown/changed handler equation or assumption string rather than silently inventing an ID;
+- validate the normalized object against output schema v1;
+- do not mutate numeric output values;
 - attach a separate execution receipt/provenance envelope outside the capability result;
 - do not include raw learner question in the result.
 
@@ -657,3 +669,10 @@ A pilot cannot move to production-admitted until independent oracle, target depe
 2. JSON Schema Draft 2020-12: https://json-schema.org/draft/2020-12/json-schema-core
 3. RFC 8785 JSON Canonicalization Scheme: https://www.rfc-editor.org/rfc/rfc8785.html
 4. Python 3.12 integer and JSON behavior: https://docs.python.org/3.12/library/json.html
+
+
+---
+
+## Canonical output-contract consistency correction
+
+The first draft used free-form `equations` and `assumption` strings in the pilot output schema. Document 40 is the canonical linear-kinematics contract and requires stable `formula_ids` and `assumption_id`. The current handler still returns strings, so the adapter mapping above must translate only the exact approved strings to the canonical IDs and fail closed on unknown text. Do not create a second output vocabulary.
