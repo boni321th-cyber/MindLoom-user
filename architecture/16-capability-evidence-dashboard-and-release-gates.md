@@ -96,6 +96,7 @@ WAIVED is not permitted for:
 - resource limits for untrusted/native/long-running execution;
 - hard cancellation where isolation is required;
 - provenance for evidence-backed claims;
+- source-rights/licence permission for any source-processing operation;
 - mandatory domain/legal/safety review.
 
 ---
@@ -261,7 +262,8 @@ Critical gates for all public capabilities:
 
 Conditional critical gates:
 - G12 isolation and G13 cancellation are mandatory for native code, parser-heavy, untrusted, provider/network or long-running work.
-- G17 recovery/idempotency is mandatory for queued jobs, external I/O and durable writes.\n- G20 source rights and operation permission is mandatory whenever a capability ingests, stores, indexes, embeds, retrieves, transmits, translates/adapts, displays, narrates or trains on third-party or user-supplied protected material. It may be NOT_APPLICABLE only for independently authored/no-source operations with a written rationale.
+- G17 recovery/idempotency is mandatory for queued jobs, external I/O and durable writes.
+- G20 source rights and operation permission is mandatory whenever a capability ingests, stores, indexes, embeds, retrieves, transmits, translates/adapts, displays, narrates or trains on third-party or user-supplied protected material. It may be NOT_APPLICABLE only for independently authored/no-source operations with a written rationale.
 
 No gate may be omitted solely because a handler currently executes quickly on a developer laptop.
 
