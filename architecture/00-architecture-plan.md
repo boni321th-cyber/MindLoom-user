@@ -2028,5 +2028,6 @@ The detailed historical batch narrative above is preserved. Subsequent source au
 - [157 — Voice Worker Resource Envelope, Audio Persistence & Concurrency Safety](157-voice-resource-envelope-and-audio-persistence-batch154.md)
 - [158 — Private Voice Audio Asset Lifecycle, Delivery & Cleanup Contract](158-private-voice-audio-asset-lifecycle-batch155.md)
 - [159 — Documentation Authority, Source-of-Truth & Drift Register](159-documentation-authority-and-drift-register-batch156.md)
+- [160 — Deterministic Documentation Drift Check Design](160-deterministic-documentation-drift-check-design-batch157.md)
 
 **Current research disposition:** Documents 154–159 are IN_RESEARCH / DRAFT. They are source-grounded proposals, not approved production architecture. Application code, migrations, live Supabase Storage policies, Render resources, merge and deployment remain unchanged. The next proposed research/maintenance batch is 157: reconcile high-risk implementation snapshots in docs/ against a pinned main commit before further runtime implementation.
