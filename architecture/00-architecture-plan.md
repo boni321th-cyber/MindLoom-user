@@ -1764,3 +1764,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **CCM records:** identity, input/output schema refs, adapter digest, normalization/validation/oracle/dependency/resource profiles, route state and admission state specified for both.
 - **Current route limitation:** both are shadow-only because explicit subject selection still overwrites direct capability with domain_query.
 - **Next:** build source-to-schema acceptance fixture design for both pilots and define deterministic cross-language digest vectors. No CCM/schema/application code or tests were generated or run.
+
+
+## Batch 128 — Two-Pilot Source-to-Schema Acceptance Fixtures & Cross-Language Digest Vectors
+
+- **Status:** IN_RESEARCH / DRAFT; fixture specification only.
+- **Document:** [131 — Two-Pilot Source-to-Schema Acceptance Fixtures & Cross-Language Digest Vectors](131-two-pilot-source-schema-acceptance-fixtures-and-cross-language-digest-vectors-batch128.md).
+- **Physics fixtures:** five exact kinematics cases, including negative displacement and t=0 nullable average; invalid type/unit/source-grounding cases and cross-field output invariants.
+- **Base-conversion fixtures:** all 16 source/target base pairs, invalid digit/base cases, leading zeros, case normalization and max-length behavior.
+- **Exact max output:** 4,096 hex digits can yield 4,933 decimal digits or 16,384 binary digits; these are output-length ceilings, not CPU/RSS budgets.
+- **Parser fixtures:** duplicate keys, NaN/Infinity, UTF-8, oversized body, numeric token and nesting/node limits.
+- **JCS vectors:** seven canonical UTF-8 JSON/SHA-256 vectors include key order, Bengali text, big integer string, null, array order, negative zero and exponent formatting.
+- **Next:** design deterministic source-to-schema parity checks and the generated CCM artifact format, then decide the lock-file and canonicalization implementation. No tests or code were added/run.
