@@ -746,6 +746,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 34 — Lesson Persistence Failure Semantics & Idempotency
+
+- **Status:** IN_RESEARCH / DRAFT; no persistence behavior changed.
+- **Document:** `architecture/37-lesson-persistence-failure-and-idempotency.md`.
+- **Scope:** authenticated session insert, activity event insert, guest response, save status, idempotency and narrow Supabase response.
+- **Critical finding:** activity-event failure after session creation can turn a successful lesson into HTTP 5xx; retry may duplicate the session. The current return=representation can echo lesson_content.
+- **Recommendation:** preserve generated lesson when save fails, use request idempotency, make telemetry best-effort and return minimal session metadata.
+- **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
