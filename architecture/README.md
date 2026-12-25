@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–51 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–52 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -75,7 +75,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 53. [52 — Bangladesh 2027 SSC Curriculum Version & Textbook Drift Audit](52-bangladesh-2027-ssc-curriculum-version-and-textbook-drift-audit.md) — confirms the official 2027 full-syllabus assessment and records an unresolved 2026–2027 textbook chapter-count discrepancy.
 54. [53 — Kinematics Capability/Model Boundary & Source-Tagged Corpus Mapping](53-kinematics-capability-model-boundary-and-corpus-mapping.md) — defines the current 1D constant-acceleration boundary and separates free fall, piecewise, projectile, circular, variable-acceleration and graph models.
 55. [54 — Kinematics Interval, Reversal, Piecewise & Average-Speed Semantics](54-kinematics-interval-reversal-piecewise-and-average-speed-semantics.md) — formalizes zero-time, sign reversal, path distance, average speed and piecewise continuity.
-56. Future documents will be added one at a time; no batch is marked approved without review.
+56. [55 — Linear Kinematics Operation-Specific Error Bounds & Source Audit](55-linear-kinematics-operation-specific-error-bounds-and-source-audit.md) — derives gamma-based error bounds from current source order and documents a confirmed subnormal intermediate-underflow failure mode.
+57. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -503,3 +504,15 @@ A document may carry more than one status for different claims, but never collap
 - **Numerical risk:** near-zero final velocity can misclassify a reversal due cancellation; require reference-based sign classification and independent oracle.
 - **Architecture recommendation:** keep average_speed unsupported until reversal and path-distance gates pass; piecewise motion requires segment composition and explicit continuity.
 - **Implementation:** none. No tests, dependencies, database, merge or deployment changed.
+
+
+### Batch 52 — Linear Kinematics Operation-Specific Error Bounds & Source Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric bounds approved.
+- **Document:** [55 — Linear Kinematics Operation-Specific Error Bounds & Source Audit](55-linear-kinematics-operation-specific-error-bounds-and-source-audit.md).
+- **Source audited:** main branch src/engines/physics_engine.py, blob SHA 532ac1668edc4c65babfef0f270a6125536a85d2.
+- **Completed scope:** exact Python expression order; binary64 unit roundoff and gamma_n; final-velocity gamma2 bound; displacement gamma4 bound; average-velocity propagated error; reversal sign interval; FMA compatibility; error-budget decomposition.
+- **Confirmed source risk:** float("1e-10000") silently becomes 0.0 and passes a finite check. The handler does not preserve the original token.
+- **Confirmed numerical counterexample:** with u=0, a=5e-324 and t=1e200, current expression order rounds 0.5*a to zero and returns zero displacement, while exact arithmetic on the same binary64 inputs gives approximately 2.4703282292062326e76. The average-velocity output also contradicts (u+v)/2.
+- **Important qualification:** adversarial values are not curriculum inputs; they demonstrate the need for explicit input bounds and intermediate-underflow handling.
+- **Implementation:** none. No tests were added/run, and no application code, dependencies, database, merge or deployment changed.
