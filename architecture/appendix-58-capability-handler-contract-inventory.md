@@ -5,7 +5,7 @@
 **Version:** 0.1  
 **Status:** IN_RESEARCH / DRAFT — source-grounded partial inventory  
 **Scope:** exact handler-level input/output contracts, source bounds, dependencies, test evidence and unresolved resource/correctness gaps for the 58 domain/shared capabilities.  
-**Progress:** 40/58 capability IDs audited in this appendix (27 direct Subject Engine + 13 shared helpers; 18 shared helpers remain).  
+**Progress:** 52/58 capability IDs audited in this appendix (27 direct Subject Engine + 25/31 shared helpers; 6 shared helpers remain).  
 **Change type:** Documentation only. No application code, test, dependency, database, merge or deployment changed.
 
 ---
@@ -925,3 +925,171 @@ Source lines 906–923. Required original_length_m>=0, linear_expansion_per_c>=0
 - Limitations are free text, not versioned assumption IDs.
 
 **Progress:** 13/31 shared-helper capabilities audited; 18 shared helpers remain.
+
+
+---
+
+## 11. Shared helpers — Group B: Health, History, Law, Philosophy and Political Science (12/31 shared)
+
+### 11.1 Health & Sports Science — session_training_load
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L173-L191)
+
+- Required: sessions list1–500.
+- Each session object requires duration_minutes finite in (0,1440] and session_rpe finite in [0,10].
+- Output: session_count, total_session_load_arbitrary_units, sessions[] rows (session, duration_minutes, session_rpe, load_arbitrary_units), method, limitations.
+- Formula: duration × session-RPE; total must be finite.
+- Test: known session load and RPE boundary rejection.
+- Oracle: hand-calculated session-RPE fixtures and zero/max duration/RPE boundaries.
+- Risk: descriptive monitoring only, correctly disclaims diagnosis/prescription. No date, sport, age, injury, recovery or individual calibration; no upper aggregate load cap beyond 500 sessions.
+
+### 11.2 History — chronology_audit
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L193-L224)
+
+- Required: events list1–500.
+- Each event: label non-empty <=240 chars; date exact YYYY-MM-DD and valid calendar date; source non-empty <=500 chars.
+- Sorts by date and original input order; returns events, event_count, duplicate_dates, limitations.
+- Duplicate date detection is O(n²), bounded by 500 entries (about 250,000 comparisons).
+- Test: sort order and strict ISO date validation.
+- Oracle: deterministic date sorting, leap dates, duplicate dates, invalid calendar dates and stable tie order.
+- Risk: explicitly does not verify that an event occurred or that a source is reliable. No source URL/type/independence field; the source string is only a label.
+
+### 11.3 Law — legal_citation_completeness
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L226-L252)
+
+- Required text fields: jurisdiction, court, year, case_name; each <=240 chars.
+- Year must match a four-digit plausible year 1500–2199.
+- Optional text fields: reporter, volume, page, neutral_citation, docket_number; each <=240.
+- At least one of reporter, neutral_citation or docket_number is required.
+- Output: citation_record, completeness="minimum_fields_present", limitations.
+- Test: missing citation identifier rejected.
+- Oracle: jurisdiction-specific labelled citation-format corpus.
+- Risk: checks field presence only. It does not resolve or verify citations, identify governing law, assess precedent or legal correctness. The fixed 1500–2199 range may not fit every jurisdiction/historical source.
+
+### 11.4 Philosophy & Ethics — argument_structure
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L254-L270)
+
+- Required: premises list1–50; each premise <=2,000 chars; conclusion <=2,000; inferential_link <=2,000.
+- Output: premises, conclusion, inferential_link, premise_count, structure_complete, limitations.
+- Test explicitly verifies that the handler does not claim argument validity.
+- Oracle: labelled structural examples with missing premise/conclusion/link and max list/text boundaries.
+- Risk: this is a structural completeness checker only. It does not assess truth, validity, soundness, relevance or moral correctness.
+
+### 11.5 Political Science — dhondt_seat_allocation
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L272-L314)
+
+- Required: parties list1–100; seats integer1–10,000.
+- Each party: unique name <=120 chars; votes must be nonnegative Python int and not bool.
+- At least one party must have positive votes.
+- Uses exact rational quotient comparison by integer cross-multiplication; no float quotient comparison.
+- Exact ties go to original input order.
+- Output: method, results (party/votes/seats), allocation_order (one row per seat, up to10,000), tie_break, limitations.
+- Complexity: O(seats × parties), max about 1,000,000 candidate comparisons; allocation_order output is O(seats).
+- Test: known distribution and exact tie behavior.
+- Oracle: independent exact-integer D'Hondt implementation and published allocation fixtures.
+- Risk: tie-break policy is a declared implementation choice, not universally mandated. Actual election law may include thresholds, district rules, alliances, reserved seats or other rules. Output may become large at 10,000 seats.
+
+### 11.6 Philosophy & Ethics — propositional_truth_table
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L589-L680)
+
+- Required expression text <=500 chars.
+- Operators: AND, OR, NOT, XOR, implication ->, biconditional <->; variables are single uppercase A–Z.
+- Requires 1–8 variables.
+- Uses a recursive-descent parser; no Python eval/exec.
+- Precedence encoded by parser: NOT, AND, XOR, OR, implication (right associative), biconditional.
+- Output: variables, rows (2^n, max256), classification tautology/contradiction/contingency, limitations.
+- Test covers truth-table behavior and rejection of code-like expressions.
+- Oracle: independent Boolean evaluator/SAT truth vectors for all operators and precedence combinations.
+- Risk: no explicit parser AST-node/depth cap; expression length500 bounds input, but nested recursion remains a parser resource dimension. No dedicated proof output.
+
+### 11.7 Political Science — largest_remainder_allocation
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L681-L707)
+
+- Required: parties list1–100; seats integer1–10,000.
+- Each party has unique name <=120 chars and nonnegative Python integer votes, bool rejected.
+- Total votes must be positive.
+- Uses integer divmod(votes × seats, total_votes), then assigns remaining seats by descending remainder; input order breaks ties.
+- Output: method, total_votes, results with name/votes/seats/remainder numerator/denominator, limitations.
+- Test: known allocation and integer-vote validation.
+- Oracle: independent Hamilton/largest-remainder implementation and published fixtures, including equal remainders.
+- Risk: tie-breaking is input-order policy; real election rules may differ. Big integers are exact but unbounded in magnitude.
+
+### 11.8 Health & Sports Science — weekly_training_load_summary
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L782-L800)
+
+- Required daily_loads list exactly7; each finite and >=0.
+- Output: daily_loads, weekly_load, mean_daily_load, population_standard_deviation, training_monotony, training_strain, method, limitations.
+- Monotony=mean/population SD; strain=weekly load×monotony. If SD=0, monotony and strain are null.
+- Test: nonconstant monotony/strain and constant-load null boundary.
+- Oracle: independent seven-value statistical fixtures and zero/constant/high-load cases.
+- Risk: assumes exactly one seven-day week and already-normalized load values. Descriptive monitoring only, not diagnosis or prescription. No upper load magnitude.
+
+### 11.9 History — timeline_interval_analysis
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L802-L827)
+
+- Required start_date/end_date, each <=10 chars and exact YYYY-MM-DD valid dates.
+- end_date must not precede start_date.
+- Output: start_date, end_date, elapsed_days, elapsed_weeks, inclusive_calendar_days, limitations.
+- Date range is bounded by Python date range (years 1–9999); no narrower domain bound.
+- Test: leap-day and reversed-date behavior.
+- Oracle: independent calendar arithmetic fixtures for leap years, month/year boundaries and inclusive/exclusive convention.
+- Risk: arithmetic only; does not validate historical event accuracy or significance.
+
+### 11.10 Law — irac_structure_check
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L829-L839)
+
+- Required issue, rule, application, conclusion; each non-empty <=5,000 chars.
+- Output: structure, word_counts per section, total_words, structure_complete, limitations.
+- Test verifies all four sections are required and does not claim legal correctness.
+- Oracle: labelled structural corpus with empty/missing/long sections and word-count references.
+- Risk: word count is whitespace split, not linguistic tokenization; checks presence only, not law, jurisdiction, authority, reasoning or advice.
+
+### 11.11 Philosophy & Ethics — propositional_argument_validity
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L925-L961)
+
+- Required premises list1–10; each premise <=500 chars; conclusion <=500 chars.
+- Each expression is parsed through propositional_truth_table.
+- Combined variable set must be 1–8; enumerates at most256 valuations.
+- Returns valid/classification, variables, counterexamples, limitations.
+- A counterexample is an assignment where all premises are true and conclusion false.
+- Test verifies an invalid argument returns a counterexample.
+- Oracle: independent truth-table enumerator/SAT solver for all small variable combinations.
+- Risk: verifies truth-functional validity only; no natural-language translation, premise truth or soundness. Each subexpression is parsed independently and then combined; total parsing work is bounded by 11 expressions ×500 chars.
+
+### 11.12 Political Science — voter_turnout
+
+**Source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L964-L982)
+
+- Required eligible_voters and ballots_cast; optional invalid_ballots defaults0.
+- All must be nonnegative Python integers; bool rejected.
+- eligible_voters>0; ballots_cast<=eligible_voters; invalid_ballots<=ballots_cast.
+- Output: turnout_percent, valid_ballots, invalid_ballots, valid_ballot_percent_of_cast, limitations.
+- Test: known turnout and inconsistent-count rejection.
+- Oracle: independent exact integer-ratio fixtures and zero-cast/large-count boundaries.
+- Risk: no upper integer bounds; percentages are floats and may overflow for extremely large Python integers; catches OverflowError but has no pre-admission magnitude cap. It does not verify source data or election legitimacy.
+
+---
+
+## 12. Shared-helper Group B — test and resource summary
+
+- All 12 helpers have dedicated tests in test_cross_discipline_capabilities.py.
+- Tests cover hand-calculated training loads, date sorting/leap days, legal citation completeness, IRAC/argument structure, exact D'Hondt/largest-remainder allocations, propositional truth tables/argument counterexamples and turnout arithmetic.
+- All use standard-library date/math/re; no third-party dependencies.
+- O(1) or bounded small loops except chronology duplicate detection O(n²) at max500, election allocation O(10,000×100), truth tables up to256 rows, and argument validity up to11 expressions×256 valuations.
+- Output amplification: D'Hondt allocation_order can produce10,000 rows; truth tables/counterexamples max256; chronology max500 rows; session training max500 rows.
+- Exact integer arithmetic is a strength in apportionment, but no upper vote-count bound exists.
+- Legal/history/argument handlers correctly disclaim that completeness/structure is not truth or legal validity; keep these limitations visible in the release envelope.
+- No measured CPU/RSS/p50/p95/p99/cold/warm/concurrency/cancellation data.
+- No tests were run during this source audit.
+
+**Progress:** 25/31 shared-helper capabilities audited; 6 remain.
