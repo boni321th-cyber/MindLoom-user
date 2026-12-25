@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 50; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 51; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -891,4 +891,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Semantic guard:** average velocity is signed displacement divided by elapsed time; average speed is total distance divided by elapsed time. Direction reversal can leave displacement correct while making distance-based speed a separate calculation.
 - **Architecture recommendation:** shared Physics mathematical kernel plus capability-specific model contracts/adapters; no topic-specific engines and no silent model widening.
 - **Open gates:** official 2026–2027 textbook page verification, source-tagged example corpus, owner-approved initial scope, and measured numerical/resource limits.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 51 — Kinematics Interval, Reversal, Piecewise & Average-Speed Semantics
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric bounds approved.
+- **Document:** [54 — Kinematics Interval, Reversal, Piecewise & Average-Speed Semantics](54-kinematics-interval-reversal-piecewise-and-average-speed-semantics.md).
+- **Evidence:** OpenStax definitions of average velocity vs average speed; constant-acceleration and piecewise-segment assumptions; acceleration sign and reversal; Python math.fma version/semantics.
+- **Formalization:** elapsed time < 0 invalid; elapsed time = 0 yields zero displacement/final velocity u but undefined average velocity/speed; reversal occurs only when the zero-velocity time lies strictly inside the interval; total path distance splits at the turning point.
+- **Piecewise semantics:** segment position/velocity continuity; total displacement and time are summed; whole-event average velocity and average speed use total displacement/path distance divided by total time.
+- **Numerical risk:** near-zero endpoint velocity can make reversal classification unstable; exact/reference sign classification and independent oracle required.
+- **Recommendation:** do not expose average_speed or piecewise support before the specified acceptance matrix passes; FMA is optional and requires runtime compatibility verification.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
