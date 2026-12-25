@@ -991,3 +991,12 @@ A document may carry more than one status for different claims, but never collap
 - **Decision:** section 70(1) must not be treated as blanket educational permission until the exact operative rule is identified by counsel/Copyright Office.
 - **Product gate:** keep full NCTB OCR, embeddings/RAG, translation, public display and model training blocked absent operation-specific permission/legal approval.
 - **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 94 — NCTB Textbook Copyright Chain-of-Title: 1983 Ordinance, 2018 Act & 2023 Copyright Act
+
+- **Status:** IN_RESEARCH / DRAFT; statutory chain mapped; author/publisher contracts not obtained.
+- **Document:** [97 — NCTB Textbook Copyright Chain-of-Title](97-nctb-textbook-copyright-chain-of-title-1983-2018-2023-audit.md).
+- **Finding:** 1983 Ordinance section 15(2) expressly vested copyright of Board-published textbooks in the Board; the 2018 Act repealed it and section 16(2) refers to book covers, while section 22(2)(b) transfers pre-existing IP to the new Board.
+- **Post-2018 ownership:** 2023 Copyright Act first-owner/government-work rules may apply because NCTB is a statutory body under Government control; exact legal owner and contract effects remain unresolved.
+- **Product gate:** require chain-of-title and operation-specific licence from the actual owner; do not infer post-2018 ownership from the repealed 1983 clause.
+- **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
