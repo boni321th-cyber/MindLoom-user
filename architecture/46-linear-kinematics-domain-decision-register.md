@@ -48,6 +48,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D17 | Piecewise constant-acceleration support | Owner + architecture | Exclude from narrow first slice; add bounded segment composer as a later Physics capability | OPEN |
 | D18 | Numeric source binding and extraction trust | Owner + architecture | Server tokenizes first; LLM proposes token IDs/roles; server validates spans, units, dimensions and semantics | OPEN |
 | D19 | Locale and mixed-script numeric policy | Owner + language/architecture | Controlled Bengali/Latin digit support; validate grouping profiles; reject mixed-script tokens and ambiguous parses | OPEN |
+| D20 | Bilingual Physics semantic lexicon and alias scope | Owner + Physics/Bangla reviewers | Reviewed bilingual lexicon with scalar/vector types, exact unit aliases and direction-aware deceleration semantics | OPEN |
 
 ---
 
@@ -99,13 +100,17 @@ Recommendation: A with strict preconditions:
 - direction/axis must be established;
 - explicit signed values override semantic inference;
 - if motion direction is unknown or multidimensional, clarify;
-- lesson states the chosen axis convention.
+- lesson states the chosen axis convention;
+- deceleration magnitude is nonnegative and signed acceleration points opposite to velocity;
+- derive signed acceleration from a deceleration phrase only when velocity direction and axis are known;
+- negative acceleration is not synonymous with deceleration;
+- Bangla মন্দন/সমমন্দন must not map to a<0 without direction context.
 
 Owner/domain approval required because this changes the learner's physical model.
 
 ### D06 — Bangla aliases and semantic phrases
 
-Candidate aliases exist in docs 30/32 but require a Bangla language/domain reviewer. English FROM_REST_ZERO_V1 may be accepted after Physics review. Bangla phrases such as স্থির অবস্থা থেকে and প্রথমে স্থির ছিল remain REVIEW until adjudicated.
+Candidate aliases exist in docs 30/32/83 and require a Bangla language/domain reviewer. The lexicon must preserve distinctions among দ্রুতি/speed, বেগ/velocity, দূরত্ব/distance, সরণ/displacement, আদিবেগ/initial velocity, শেষবেগ/final velocity, ত্বরণ/acceleration and মন্দন/deceleration. English FROM_REST_ZERO_V1 may be accepted after Physics review. Bangla phrases such as স্থির অবস্থা থেকে and প্রথমে স্থির ছিল remain REVIEW until adjudicated.
 
 Owner/domain review required. A parser must not silently treat unreviewed aliases as accepted.
 
@@ -292,6 +297,34 @@ Evidence:
 
 **Dependency:** D19 is required before D18 source tokenization can be finalized and before D01 coefficient/exponent limits are approved for Bangla/English input.
 
+### D20 — Bilingual Physics semantic lexicon and alias scope
+
+**Why it matters:** Bangla and English kinematics terms are not simple word-for-word synonyms. দ্রুতি/speed is scalar, বেগ/velocity is vector, দূরত্ব/distance is path length, সরণ/displacement is signed change in position, and মন্দন/deceleration is direction-relative.
+
+Options:
+- **A. Canonical vocabulary only:** strict technical Bangla/English terms and unambiguous SI symbols.
+- **B. Reviewed bilingual lexicon:** canonical terms plus source-tagged aliases from CLDR, BOU/NCTB materials and teacher-reviewed variants, with explicit ambiguity behavior.
+- **C. Open-ended LLM interpretation:** rejected for verified calculations.
+
+Recommendation: B, with D05's sign/axis rules and D04's exact unit registry. CLDR display names are candidate aliases, not automatically safe parser inputs. Compact textbook notation such as ms⁻¹ requires source-profile review because ms can mean millisecond.
+
+Owner approval required. No choice is recorded.
+
+Engineering invariants:
+- scalar speed and vector velocity are different types;
+- path distance and signed displacement are different types;
+- deceleration magnitude is nonnegative and must be related to velocity direction before producing signed acceleration;
+- aliases are versioned, locale/source tagged and reviewed;
+- ambiguous terms trigger clarification rather than an LLM guess.
+
+Evidence:
+- BOU HSC Physics Unit 2 uses আদিবেগ/প্রাথমিক বেগ, শেষবেগ and সমমন্দন/negative slope in a specified graph context;
+- Bangladesh Teachers Portal distinguishes দ্রুতি as scalar and বেগ as vector;
+- CLDR 49 provides localized Bangla unit display names for m/s, m/s², km/h, mph, second, minute, gram and g-force;
+- doc 83 records the source-backed candidate lexicon.
+
+**Dependency:** D20 is required before D18 semantic field binding and D04 unit alias approval can be finalized.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -465,3 +498,11 @@ See doc 81. D01, D04, D15, D16, D17 and D18 remain OPEN.
 - **Dependency:** D19 precedes final D18 tokenization and D01 numeric token budgets.
 
 See doc 82. D01, D04, D15–D19 remain OPEN.
+
+## Addendum — Batch 80 bilingual Physics semantics
+
+- **D20:** reviewed bilingual Physics lexicon; preserve scalar/vector and distance/displacement distinctions; treat deceleration as direction-relative.
+- **D05 refinement:** deceleration magnitude is nonnegative; signed acceleration is opposite velocity when slowing. Negative acceleration alone does not prove deceleration.
+- **D06 refinement:** Bengali aliases for দ্রুতি, বেগ, দূরত্ব, সরণ, আদিবেগ, শেষবেগ, ত্বরণ and মন্দন require source-tagged Physics/Bangla review.
+
+See doc 83. D01, D04, D05, D06, D15–D20 remain OPEN.
