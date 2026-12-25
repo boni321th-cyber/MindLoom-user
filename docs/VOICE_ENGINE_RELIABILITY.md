@@ -123,3 +123,21 @@ Tests prove the implemented synthetic unit-level behavior, not natural-provider 
 - architecture/154–158
 
 **Final status:** multiple synthesis providers and source-word alignment are implemented. Production voice reliability, free quota, durable job execution, bounded resource use and exact word-to-board synchronization remain unverified or incomplete.
+
+
+## 6. Word alignment and Bangla board-safety audit (2026-12-25)
+
+The current implementation already has Edge TTS word-boundary events, Piper phoneme/sample alignment, source-span mapping, Python-to-browser UTF-16 offset conversion, exact/estimated boundary merging and word-timed captions. This is real word-level audio alignment; it should not be described as absent.
+
+Remaining source-confirmed gaps:
+- VoiceEngine._normalise_word removes characters outside Python \w after NFKC. This strips Bengali combining marks/virama and can collapse distinct words such as কি, কে, কা and কী to the same normalized key.
+- app/lesson-audio.mjs revealedBoardByStep uses JavaScript String.length and String.slice for progressive board reveal. These count UTF-16 code units, not grapheme clusters, and can expose incomplete Bangla conjuncts/marks.
+- buildTeachingTimeline joins each unit's pronounce and explain into one audio segment. The board write string is revealed proportionally across the combined segment, not mapped to individual spoken words or semantic write fragments.
+- VoiceEngine.prepare_text expands symbols into Bengali words without a language parameter. English Edge/Gemini narration can therefore contain Bengali symbol names.
+- Short Bengali Piper synthesis receives original source text while Edge/Gemini paths receive normalized text; symbol pronunciation can vary by provider/length.
+- The UI chooses one voice language for the whole narration based on whether any Bangla character occurs; mixed-language lessons do not switch voice per segment.
+- If voice is unavailable, the current board fallback displays all write units immediately rather than preserving progressive text-only pacing.
+
+Provider word boundaries and source spans remain useful and should be preserved. Do not rewrite the player. The next work is grapheme-safe reveal, mark-preserving normalization, language-aware symbol expansion, and explicit write-fragment-to-spoken-token mapping.
+
+The provider tests use mocked Edge/Piper behavior and the browser E2E uses synthetic timestamps/audio. No live-provider/browser acceptance run was found. See architecture/169 for the detailed source/test audit.
