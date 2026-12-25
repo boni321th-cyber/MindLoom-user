@@ -314,3 +314,8 @@ The payload itself should not contain secrets or arbitrary filesystem paths.
 7. Which worker/runtime can enforce native process termination and memory limits on the free-tier deployment target?
 
 No numerical resource budgets are invented here. No Chemistry capability is production-admitted by this audit.
+
+
+### Target Render verification limitation
+
+The Render workspace connected in this session is not the MindLoom deployment workspace. No service, environment variable, metric or deploy in that separate workspace was inspected or changed. Target-image package readiness therefore remains UNVERIFIED; conclusions here are based on the repository's committed Render configuration and source code only.
