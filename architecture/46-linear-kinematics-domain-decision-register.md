@@ -52,6 +52,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D21 | Strict semantic quantity typing and coercion | Owner + architecture | No implicit semantic coercion; only explicit server-owned, evidenced conversions | OPEN |
 | D22 | Independent oracle threshold | Owner + verification architecture | Separate exact implementation, independent algebraic invariants, source/unit validation and offline oracle fixtures | OPEN |
 | D23 | Precision and uncertainty semantics | Owner + Physics/measurement reviewer | Preserve exact nominal value and lexical precision; uncertainty only when explicit or justified | OPEN |
+| D24 | Constant-acceleration assumption policy | Owner + Physics/pedagogy | Explicit or reviewed curriculum-profile assumption; otherwise ask or label conditional | OPEN |
 
 ---
 
@@ -392,6 +393,28 @@ Evidence:
 
 **Dependencies:** D23 refines D03 decimal intent and D09 signed zero; it is required before final learner display/rounding policy.
 
+### D24 — Constant-acceleration assumption policy
+
+**Why it matters:** the current kinematic equations for displacement and endpoint-average velocity require constant acceleration. A supplied average or instantaneous acceleration value does not determine the full trajectory.
+
+Options:
+- **A. Explicit-only:** require explicit constant/uniform evidence for every calculation.
+- **B. Explicit or reviewed curriculum-profile assumption:** allow a versioned educational profile to establish the assumption; otherwise ask or return a conditional result.
+- **C. Assume every acceleration value is constant:** rejected.
+- **D. Let the LLM infer the most plausible model:** rejected for verified results.
+
+Recommendation: B. Model validity must be evidenced and visible. Average acceleration can determine endpoint velocity from u and elapsed time by definition, but does not determine displacement without a motion profile. Constant-a equations must not be used on average/instantaneous acceleration as if it were constant.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- OpenStax §3.3 defines average acceleration as Δv/Δt and instantaneous acceleration separately;
+- OpenStax §3.4 conditions the constant-a equations on constant acceleration and recommends segmenting substantially changing acceleration;
+- OpenStax §3.6 derives general velocity/position by integration of a(t);
+- doc 88 includes a same-average-acceleration/different-displacement counterexample.
+
+**Dependency:** D24 is required before D15 can enable any input combination whose result depends on constant acceleration.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -598,3 +621,12 @@ See doc 86. D01, D04–D06, D15–D22 remain OPEN.
 - **Measurement mode:** explicit uncertainty uses a typed uncertainty model and documented propagation; idealized textbook mode does not fabricate uncertainty.
 
 See doc 87. D01, D03–D06, D09–D23 remain OPEN.
+
+## Addendum — Batch 85 model validity
+
+- **D24:** constant-acceleration assumption policy. Recommendation: explicit evidence or a reviewed, versioned curriculum profile; otherwise clarify or label conditional.
+- **Typed quantity refinement:** acceleration includes temporal behavior (constant, average, instantaneous, piecewise, time-varying, unknown), not only dimension/sign.
+- **Equation invariant:** average acceleration determines endpoint velocity over the interval, but does not determine displacement without the velocity-time profile.
+- **D15 dependency:** every equation/input combination must declare its model assumption requirements before it is enabled.
+
+See docs 85 and 88. D01, D03–D06, D09, D15–D24 remain OPEN.
