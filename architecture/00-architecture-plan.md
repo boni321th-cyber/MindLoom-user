@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 66; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 67; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1096,4 +1096,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Critical curriculum counterexample:** NCTB's idealized 1.5 km/s stopping-distance example yields 11,250,000 m/s²; a narrow “school values are small” cap is unsound. A 10 km/s constant-g example is a model-limit lesson, not permission to extend the constant-g model.
 - **Recommendation:** versioned capability/curriculum profiles with per-field dimensions and bounds; separate lexical and computational budgets; no global magnitude cap, no silent clamping.
 - **Open gates:** owner-approved curriculum/source scope, page-image verification, coefficient/exponent/bit-length budgets, Python 3.12 target-runtime CPU/RSS/concurrency benchmarks and Physics reviewer sign-off.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 67 — Numeric Lexeme Preflight, Exact-Parse Complexity & Allocation Guards
+
+- **Status:** IN_RESEARCH / DRAFT; no parser or arithmetic budgets approved.
+- **Document:** [70 — Numeric Lexeme Preflight, Exact-Parse Complexity & Allocation Guards](70-numeric-lexeme-preflight-exact-parse-complexity-and-allocation-guards.md).
+- **Source audit:** CPython 3.12 `Fraction(string)` implementation confirms coefficient/exponent integer parsing and exponent-driven `10**abs(exp)` allocation; Decimal constructor preserves input coefficient digits independently of arithmetic context precision.
+- **Security evidence:** CVE-2020-10735 and Python's integer-string conversion limit establish a real CPU availability risk; the global limit does not protect Fraction's exponent expansion or application output formatting.
+- **Core result:** use a bounded lexical FSM, saturating exponent comparison, conservative integer-only bit-length estimates, per-operation arithmetic-DAG budgets and separate output/logging caps before exact construction.
+- **Required adversarial case:** `1e1000000000` and `1e-1000000000` must fail before any power-of-ten allocation.
+- **Open gates:** approved token/bit/operation limits, target Python 3.12 CPU/RSS/concurrency benchmarks, parser prototype and independent security review.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
