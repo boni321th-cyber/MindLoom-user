@@ -316,6 +316,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Prioritize aggregate statistics bounds, chemistry mechanism scope, Kepler total-mass semantics, MIDI finite output and NLP model admission before broad learner routing."
+    },
+    {
+      "path": "architecture/173-statistics-engine-aggregate-resource-and-oracle-audit-batch170.md",
+      "role": "statistics_six_capability_correctness_aggregate_resource_and_oracle_audit",
+      "status": "in_research_draft_no_benchmarks_or_external_oracles_added",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Add aggregate observation caps, binomial/distribution parameter bounds, output limits and independent reference fixtures before learner-route admission."
     }
   ],
   "exclusions": [
