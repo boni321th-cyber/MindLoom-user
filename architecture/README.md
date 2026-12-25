@@ -1046,3 +1046,5 @@ A document may carry more than one status for different claims, but never collap
 - **Implementation:** documentation only. No application code, tests, dependencies, database, merge or deployment changed.
 
 - [Numeric Lexer Adversarial Grammar & Exact-Value Policy](61-numeric-lexer-adversarial-and-exact-value-policy.md) — locale/script threat model, grouping/scientific notation, Unicode signs, exact rational conversion, significant figures and parser resource bounds.
+
+- [Numeric Evidence Cross-Document Consistency Audit](62-numeric-evidence-cross-document-consistency-audit.md) — reconciles canonical QuantityEvidence names, unit allowlist, locale grammar, precision, semantic sign rules and open owner decisions.
