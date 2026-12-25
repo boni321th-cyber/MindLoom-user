@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 2.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 15; not yet an approved production architecture  
+**Plan version:** 2.5  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 16; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -522,6 +522,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Production status:** manifest presence is not learner-facing reachability; no new capability is certified.
 
+### Batch 17 — Canonical Route & Output-Validation Contract Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; owner review pending.
+- **Document:** `architecture/20-route-and-output-validation-matrix.md`.
+- **Scope:** exact 58 capability routeability/validator intersection, input key contracts, validation strength and test references; plus all 50 inherited retrieval declarations.
+- **Key findings:** 16 direct capabilities are routeable and allowlisted; six are routeable but validator-blocked; five direct capabilities and all 31 shared helpers are not routeable; 22 knowledge_search contracts are not allowlisted; explicit subject selection overwrites the route to domain_query.
+- **Implementation:** no route, schema, validator or API code changed.
+- **Production status:** no expanded learner-facing capability claim is justified.
+
 ## 15. Change log
 
 | Version | Change |
@@ -541,3 +550,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 2.2 | Reconciled cross-document contradictions, normalized batch history, corrected the optional dependency group count and recorded unresolved owner/runtime decisions. |
 | 2.3 | Prepared an owner decision brief with options and trade-offs for unresolved runtime, ingestion, voice, storage, parser, CI and deployment decisions; none approved. |
 | 2.4 | Traced the actual lesson API execution path and reconciled 58 declared capability IDs against QuestionRouter and EngineOutputValidator reachability; documented the missing Runtime Admission integration. |
+| 2.5 | Created the canonical route/output-validation matrix for all 58 domain capabilities and 50 inherited retrieval declarations. |
