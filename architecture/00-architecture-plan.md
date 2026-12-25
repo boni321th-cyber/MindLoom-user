@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 74; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 75; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1182,4 +1182,14 @@ These appendices extend the numbered batch history without creating new numbered
 - **Exact candidate:** segment 1: 400 s at +1/20 m/s², displacement 4000 m, end velocity 20 m/s; segment 2: 28 s at −5/7 m/s², displacement 280 m; total path/displacement 4280 m, 20 m short of the bus stand.
 - **Architecture:** ordered segment composer with position/velocity continuity, explicit gaps/overlaps rejection, exact state propagation, per-segment turning/path-distance calculation and target-event deduplication.
 - **D17:** piecewise constant-acceleration scope. Recommendation: exclude from first narrow slice; add a bounded Physics segment composer later.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 75 — Piecewise Rational Denominator Invariants & Segment-Count Resource Bounds
+
+- **Status:** IN_RESEARCH / DRAFT; no numeric budgets approved.
+- **Document:** [78 — Piecewise Rational Denominator Invariants & Segment-Count Resource Bounds](78-piecewise-rational-denominator-invariants-and-segment-resource-bounds.md).
+- **Core result:** with decimal-only numeric lexemes and 2/3/5-smooth exact unit denominators, nominal piecewise time/velocity/displacement denominators remain smooth; LCM addition uses maximum prime exponents rather than multiplying all segment denominators.
+- **Symbolic implication:** nominal denominator exponents are bounded by expression degree and maximum input exponents, independent of segment count; numerator growth is O(B+E+log n) under the stated preconditions.
+- **Critical preconditions:** reject arbitrary slash fractions and unsupported unit denominator primes; enforce exact reduction and version-bind the parser/unit registry.
+- **Exception split:** path-distance turning-time denominators can include acceleration-numerator primes; target-event roots add algebraic interval work. Nominal, path-distance and event-root budgets remain separate.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
