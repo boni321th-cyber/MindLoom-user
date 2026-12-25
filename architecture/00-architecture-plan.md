@@ -1374,3 +1374,12 @@ These appendices extend the numbered batch history without creating new numbered
 - **AI/TDM:** 2026 legal analysis reports no dedicated TDM exception or express AI-training permission; no Bangladesh court ruling identified.
 - **Policy proposal:** block full OCR/page-image persistence, full-text embeddings/RAG and model training until licence or counsel approval; use original teaching explanations and minimal source locators.
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 93 — Copyright Act 2023 Section 70 & Copyright Rules 2006 Implementing-Rule Crosswalk
+
+- **Status:** IN_RESEARCH / DRAFT; rule text inspected; legal compatibility unresolved.
+- **Document:** [96 — Section 70 & Copyright Rules 2006 Implementing-Rule Crosswalk](96-section70-copyright-rules-2006-implementing-rule-crosswalk.md).
+- **Finding:** Rules 2006 were made under the 2000 Act and define “the Act” as the 2000 Act; searchable text contains no explicit education/research/TDM exception or section 70 reference.
+- **Status conflict:** WIPO Lex/Copyright Office list the 2006 Rules as operative with the 2023 Act; Chambers 2026 says no new rules exist. Exact section 70 mapping remains unclear.
+- **Decision:** no blanket educational permission may be inferred from section 70(1); obtain written legal interpretation.
+- **Implementation:** documentation only; no code, tests, dependencies, database, merge or deployment changed.
