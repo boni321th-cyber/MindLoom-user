@@ -704,3 +704,16 @@ The next task is to design the minimal, non-brittle document register and drift 
 - It does not choose a schema pattern or write migration SQL; live data and owner approval are required first.
 
 **Next:** inspect the actual Supabase project read-only, then select the taxonomy source-of-truth pattern and write a separate migration proposal.
+
+
+### Batch 176 — integrated P0 dependency graph and execution sequence
+
+**Status: CROSS-SYSTEM PLAN COMPLETED; NO IMPLEMENTATION APPROVAL**
+
+- Document 176 consolidates Batches 154–175 into a dependency graph and 12 ordered tasks.
+- It makes docs PR review and live read-only Supabase inspection the first gates.
+- It separates subject taxonomy, PR-0 capability schema, independent oracles, resource profiles, learner release contract, voice synchronization, voice job durability, curriculum evidence and load testing.
+- Each task has prerequisites and acceptance criteria; unknown live state and missing owner approval are explicit stop conditions.
+- No implementation, SQL or deployment is authorized by this planning document.
+
+**Next:** review the documentation PR, then obtain read-only Supabase access and complete Task 1 before proposing any database migration.
