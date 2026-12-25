@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 4.5  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 37; not yet an approved production architecture  
+**Plan version:** 4.6  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 38; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -762,6 +762,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Document:** `architecture/40-linear-kinematics-canonical-contract-baseline.md`.
 - **Scope:** canonical QuantityEvidence fields, Pydantic input/output models, OracleEvidence tuple, release envelope/enums, error taxonomy, request identity/idempotency and requirements-to-evidence mapping.
 - **Resolution:** this baseline is the latest proposed naming/state contract; earlier drafts remain historical and are not deleted.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 38 — Linear Kinematics Adversarial Acceptance Matrix & State-Transition Challenge
+
+- **Status:** IN_RESEARCH / DRAFT; test design only; no tests created or run.
+- **Document:** `architecture/41-linear-kinematics-adversarial-acceptance-matrix.md`.
+- **Scope:** 44 adversarial route/quantity/schema/output/lesson/API/privacy scenarios, numerical/metamorphic property groups, release-state challenges and zero-false-accept gates.
+- **Acceptance principle:** unsafe quantity mappings, malformed outputs, false disclosures and stale evidence must have zero false accepts; overall accuracy cannot mask these failures.
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
