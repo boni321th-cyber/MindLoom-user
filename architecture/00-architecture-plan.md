@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 5.8  
+**Plan version:** 5.9  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 101 — Durable Voice Queue & Free-Tier Execution Architecture
+### Batch 102 — Supabase Queue Eligibility & Voice Schema Evidence Pack
+
+- **Status:** IN_RESEARCH / DRAFT; connected project not introspected.
+- **Document:** [105 — Supabase Queue Eligibility & Voice Schema Evidence Pack](105-supabase-queue-eligibility-and-voice-schema-evidence-batch102.md).
+- **Public evidence:** Supabase pgmq is pull-based with visibility timeout/redelivery, set_vt and queue metrics; Queues is currently Public Alpha. Render Background Worker is not available on the free compute tier.
+- **Next evidence:** actual Supabase PostgreSQL version, pgmq extension/version, queue RLS/grants, voice_generation_jobs schema/policies, storage limits and DB headroom.
+- **Safety:** read-only SQL pack only; no extension enablement, queue creation, migration or storage change.
+- **Live project:** no Supabase connector is available in this context; connected database was not queried.
+
+## Batch 101 — Durable Voice Queue & Free-Tier Execution Architecture
 
 - **Status:** IN_RESEARCH / DRAFT; no queue, worker or migration implemented.
 - **Document:** [104 — Durable Voice Queue & Free-Tier Execution Architecture](104-durable-voice-queue-free-tier-architecture-batch101.md).
