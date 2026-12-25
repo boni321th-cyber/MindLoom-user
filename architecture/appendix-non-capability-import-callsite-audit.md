@@ -341,3 +341,8 @@ Missing:
 - Optional dependency readiness: no capability is target-image-ready solely because find_spec reports a package.
 
 No production readiness claim should be made until these gaps are closed or explicitly accepted with a documented lower-risk scope.
+
+
+### Target Render verification limitation
+
+The Render workspace connected in this session is not the MindLoom deployment workspace. No service, environment variable, metric or deploy in that separate workspace was inspected or changed. Target-image package readiness therefore remains UNVERIFIED; conclusions here are based on the repository's committed Render configuration and source code only.
