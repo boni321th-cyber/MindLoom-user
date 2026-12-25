@@ -336,6 +336,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Resolve the 25-vs-14 subject constraint mismatch and obtain read-only live inspection of core RLS, default ACL, grants, functions, Storage and migration history before any SQL mutation."
+    },
+    {
+      "path": "architecture/175-25-subject-database-taxonomy-reconciliation-design-batch172.md",
+      "role": "25_subject_database_taxonomy_reconciliation_migration_design",
+      "status": "in_research_draft_schema_pattern_and_limits_not_approved",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "After live read-only schema and distinct-value inspection, obtain owner decision on generated CHECK constraints versus subject_catalog before writing any migration."
     }
   ],
   "exclusions": [
