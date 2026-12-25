@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 60; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 61; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1029,4 +1029,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **NIST:** exact conversion factors through the calculation; round at the end; half-even for exact ties; precision guided by source uncertainty.
 - **GUM:** sensitivity coefficients and covariance for standard uncertainty; Monte Carlo only for justified nonlinear/distribution cases.
 - **Recommendation:** preserve exact oracle; separate source-reproduction rounding and NCTB interval mode; no universal rounding/display rule.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 61 — Exact Interval Propagation & Reversal Classification
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D09 and interval policy remain OPEN.
+- **Document:** [64 — Exact Interval Propagation & Reversal Classification](64-exact-interval-propagation-and-reversal-classification.md).
+- **Mathematical result:** final-velocity and average-velocity interval extrema occur at corners for independent rectangular intervals with nonnegative time; displacement may have an interior stationary point at t* = −u/a.
+- **Reversal:** exact sign/turning-time interval statuses proposed; total path distance distinguished from signed displacement and average speed from average velocity.
+- **Numerical boundary:** exact Fraction endpoints with outward float conversion; signed-zero source metadata retained separately.
+- **Example:** u=10, a=−2, T∈[0,10] has displacement maximum 25 m at 5 s although both endpoints give zero.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
