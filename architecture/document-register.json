@@ -226,6 +226,16 @@
         "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
       },
       "next_action": "Read-only inspect the connected Supabase project and reconcile live schema/default ACL/RLS/function ACL with the ten repository migrations before drafting any DDL."
+    },
+    {
+      "path": "architecture/164-complete-58-capability-test-route-validator-parity-batch161.md",
+      "role": "subject_capability_declaration_test_route_validator_parity_audit",
+      "status": "in_research_draft_source_derived",
+      "audited_source": {
+        "branch": "main",
+        "commit": "56bb17cee4f6416a10aa33e1bd8664a921ac86aa"
+      },
+      "next_action": "Build independent oracle evidence and reconcile router/validator parity through the approved canonical manifest; do not auto-add capabilities."
     }
   ],
   "exclusions": [
