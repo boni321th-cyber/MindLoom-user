@@ -1151,3 +1151,5 @@ A document may carry more than one status for different claims, but never collap
 - [158 — Private Voice Audio Asset Lifecycle, Delivery & Cleanup Contract (Batch 155)](158-private-voice-audio-asset-lifecycle-batch155.md) — specifies private Storage objects, owner-checked signed URLs versus JWT/RLS downloads, upload/DB failure recovery, orphan cleanup, quota limits and browser playback migration.
 
 - [159 — Documentation Authority, Source-of-Truth & Drift Register (Batch 156)](159-documentation-authority-and-drift-register-batch156.md) — audits all 20 docs/ files, distinguishes normative contracts from implementation snapshots, identifies stale engine/voice/benchmark/synchronization claims and defines a safe documentation reconciliation order.
+
+- [Machine-readable document register](document-register.json) — records document role, status, audited source SHA, authority rules and next evidence requirements.
