@@ -1993,3 +1993,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Unit aliases:** CLDR display-only forms cannot become parser aliases without D04 approval; exact rational factors and collision tests required.
 - **No implementation:** no source code, JSON Schema, DB migration, tests, dependencies, merge or deployment changed.
 - **Next:** threat-model the evidence registry and source-acquisition pipeline for forged sources, stale hashes, SSRF/redirect abuse, OCR prompt injection, Unicode confusables, replay and reviewer-role abuse. Continue research only.
+
+
+## Batch 145 — Curriculum Evidence Registry Threat Model & Source-Acquisition Security
+
+- **Status:** IN_RESEARCH / DRAFT; threat model only.
+- **Document:** [148 — Curriculum Evidence Registry Threat Model](148-curriculum-evidence-registry-threat-model-and-source-acquisition-security-batch145.md).
+- **Threats covered:** SSRF/DNS rebinding/redirects, forged official mirrors, malicious PDF objects/actions/decompression bombs, hidden-text and OCR prompt injection, Unicode confusables/bidi controls, reviewer-role abuse, stale-hash replay, false/expired licences and parser/OCR supply chain.
+- **Controls specified:** exact host/path allowlists, per-hop redirect checks, DNS/IP pinning, isolated fetch/parser/OCR workers, hard resource limits, visible-page/OCR comparison, no LLM write/tool authority, dual human review, append-only events, source/page hash binding, operation-specific licence checks and revocation invalidation.
+- **Security standards:** OWASP SSRF/file upload/LLM prompt-injection, Unicode UTS #39/UAX #15, NIST FIPS 180-4 and SLSA provenance.
+- **No implementation/tests:** no security control has been implemented or tested; resource limits remain UNKNOWN pending isolated benchmarks.
+- **Next:** map this threat model to existing MindLoom runtime/source boundaries and current controls, identify controls already present versus missing, then produce a minimum secure implementation order without duplicating existing policy/runtime code.
