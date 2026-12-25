@@ -9,7 +9,7 @@
 **Repository:** boni321th-cyber/MindLoom-user  
 **Branch:** docs/mindloom-architecture-plan  
 **Source inspected:** main/src/engines/physics_engine.py, blob SHA 532ac1668edc4c65babfef0f270a6125536a85d2  
-**External source:** NCTB Boi Class 9–10 Physics (2027 page transcription), equations of motion and sample questions  
+**External source:** NCTB Boi 2027-labelled secondary transcription (edition unresolved); official NCTB 2026 Physics PDF metadata reconciled in doc 91  
 **Change type:** Documentation only. No application code, tests, dependencies, database, merge or deployment changed.
 
 ---
@@ -36,6 +36,10 @@ A current NCTB Boi 2027 page transcription says the equation solver can be given
 
 **Recommendation:** record a new owner decision D15 for first-slice equation coverage. Keep the current forward kernel scope explicit until the owner chooses whether the first slice remains `(u,a,t)ightarrow(v,s)` or expands toward a curriculum equation solver. Do not finalize D01 physical bounds until D15 is resolved.
 
+### Edition-provenance correction (Batch 88 / doc 91)
+
+The secondary page cited below carries a 2027 label, but this audit did not verify it against an official 2027 NCTB PDF. The available official NCTB source metadata inspected in doc 91 identifies the 2026 Class 9–10 Physics PDF. The secondary 2027 catalogue states that its 2027 page still uses 2026 files pending a new official list. Therefore the “any three quantities” statement and high-deceleration example below remain SECONDARY_TRANSCRIPTION evidence only, not verified 2027 NCTB curriculum requirements. See doc 91 for file SHA, OCR status and source limitations.
+
 ## 1. Source evidence
 
 ### R1 — Current MindLoom PhysicsEngine source
@@ -60,7 +64,7 @@ It does not read:
 
 It does not solve an input-dependent equation branch. This source finding is limited to the handler; other API/planner layers may have their own route contracts, which must be reconciled before implementation.
 
-### R2 — NCTB Boi Class 9–10 Physics (2027 page transcription)
+### R2 — NCTB Boi Class 9–10 Physics (2027-labelled secondary page; edition unresolved)
 
 Page: https://nctbboi.talukdaracademy.com.bd/book/class-9/physics/en/section-2/motion/lesson/equations-of-motion
 
@@ -90,7 +94,7 @@ Doc 62 records:
 - use (v^2=u^2+2as);
 - derived acceleration: (-11{,}250{,}000 mathrm{m/s^2}).
 
-This example uses (u,v,s) as the known triple. It does not provide t as an input.
+This example uses (u,v,s) as the known triple. It does not provide t as an input. Its NCTB attribution remains unverified against the official page image; see doc 91.
 
 ## 2. The ten three-known-variable combinations
 
