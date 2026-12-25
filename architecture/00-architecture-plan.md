@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 2.1  
+**Plan version:** 2.2  
 **Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 13; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -488,6 +488,17 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Merge/deployment:** not performed.
 - **Production status:** no capability marked eligible or approved.
 
+### Batch 14 — Architecture Contradiction Register & Cross-Document Reconciliation
+
+- **Status:** IN_RESEARCH / DRAFT; owner review pending.
+- **Document:** `architecture/17-architecture-contradiction-register.md`.
+- **Scope:** cross-document reconciliation of architecture ownership, counts, dependency groups, test evidence, health/registry semantics, deployment topology and batch status.
+- **Resolved documentation defects:** master plan status/version and duplicated change-log structure normalized; stale README Batch 7 open-evidence summary updated; optional dependency count corrected from 16 to 20; reaction_balance test status clarified.
+- **Remaining high-impact decisions:** registry-derived health, public document/OCR ingestion and OCR worker, voice hard cancellation/dedicated worker, durable RAG storage, parser/native isolation, CI target-image parity and Vercel/Render topology.
+- **Application code/dependencies/tests/database:** unchanged.
+- **Merge/deployment:** not performed.
+- **Production status:** all batches remain IN_RESEARCH / DRAFT; no capability is production-approved.
+
 ## 15. Change log
 
 | Version | Change |
@@ -504,3 +515,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 1.9 | Reconciled exact test references and classified smoke, expected-value, metamorphic, mocked-integration and missing evidence; confirmed no test run in this batch. |
 | 2.0 | Audited CI/test environment and benchmark checkpoint semantics; identified optional-dependency parity and stale cross-version checkpoint reuse gaps. |
 | 2.1 | Defined a draft 19-gate evidence dashboard and release state machine with immutable evidence, freshness invalidation and explicit eligibility semantics. |
+| 2.2 | Reconciled cross-document contradictions, normalized batch history, corrected the optional dependency group count and recorded unresolved owner/runtime decisions. |
