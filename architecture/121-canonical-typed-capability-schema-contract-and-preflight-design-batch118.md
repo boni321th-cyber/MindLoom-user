@@ -515,12 +515,12 @@ Do not implement 58 schemas in one uncontrolled migration. Do not modify the can
 
 ## 13. Open decisions and evidence gaps
 
-- D23: RESOLVED — JSON Schema 2020-12 is the generated language-neutral projection; CapabilitySpec + referenced Pydantic v2 models remain canonical source.
-- D24: strict unknown-field policy and compatibility window for legacy clients.
-- D25: raw JSON duplicate-key/nonstandard-number rejection boundary.
-- D26: schema and manifest digest canonicalization policy (RFC 8785 or equivalent proven cross-language canonical form).
-- D27: whether exact numeric source lexemes are required for every quantitative capability or only selected high-risk domains.
-- D28: whether capability-specific HTTP body limits are configured at application, router or route boundary.
+- CCM-D23: RESOLVED — JSON Schema 2020-12 is the generated language-neutral projection; CapabilitySpec + referenced Pydantic v2 models remain canonical source.
+- CCM-D24: strict unknown-field policy and compatibility window for legacy clients.
+- CCM-D25: raw JSON duplicate-key/nonstandard-number rejection boundary.
+- CCM-D26: schema and manifest digest canonicalization policy (RFC 8785 or equivalent proven cross-language canonical form).
+- CCM-D27: whether exact numeric source lexemes are required for every quantitative capability or only selected high-risk domains.
+- CCM-D28: whether capability-specific HTTP body limits are configured at application, router or route boundary.
 - Exact current main commit and route/client payload parity still require a fresh main-branch audit.
 - No schema validator was generated or run in this batch.
 - No CPU/RSS/latency budget was assigned.
