@@ -2034,5 +2034,6 @@ The detailed historical batch narrative above is preserved. Subsequent source au
 - [163 — Curriculum Registry Schema, Migration & Security Gap Matrix](163-curriculum-registry-migration-and-security-gap-matrix-batch160.md)
 - [164 — Complete Subject Capability Declaration, Test, Router & Validator Parity](164-complete-58-capability-test-route-validator-parity-batch161.md)
 - [165 — Independent Oracle, External Reference & Resource Profile Matrix](165-independent-oracle-and-resource-profile-matrix-batch162.md)
+- [166 — Pilot Adversarial Review: Physics Linear Kinematics & ICT Base Conversion](166-pilot-adversarial-review-kinematics-base-conversion-batch163.md)
 
 **Current research disposition:** Documents 154–159 are IN_RESEARCH / DRAFT. They are source-grounded proposals, not approved production architecture. Application code, migrations, live Supabase Storage policies, Render resources, merge and deployment remain unchanged. The next proposed research/maintenance batch is 157: reconcile high-risk implementation snapshots in docs/ against a pinned main commit before further runtime implementation.
