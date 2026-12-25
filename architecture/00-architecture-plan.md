@@ -1980,3 +1980,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Rights:** section 16(2) ownership is conditional on Board publication; exact 2026 edition and third-party components remain unverified; MindLoom licence not obtained.
 - **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
 - **Next:** finalize the source-evidence registry schema and the exact status-transition rules so no third-party OCR/LLM result can be promoted to official or verified by mistake. Continue research only.
+
+
+## Batch 144 — Curriculum Source Evidence Registry Schema & Claim-State Machine
+
+- **Status:** IN_RESEARCH / DRAFT; schema/state-machine design only.
+- **Document:** [147 — Curriculum Source Evidence Registry & Claim-State Machine](147-curriculum-source-evidence-registry-schema-and-claim-state-machine-batch144.md).
+- **Entities:** immutable SourceAsset, EditionRecord, PageLocator, EvidenceSpan, ClaimEvidence, TermEntry, UnitDefinition/UnitAlias, RightsRecord and append-only ReviewEvent.
+- **Status dimensions:** source acquisition, edition identity, page review, transcription, semantic adjudication, standard verification, rights and claim state remain orthogonal; no generic `verified` boolean.
+- **No-promotion guards:** OCR/agent_checked/LLM/third-party metadata cannot transition to NCTB_VERIFIED; BOU/Teachers Portal corroboration remains non-NCTB; Board-approved-only does not satisfy section16(2) Board-published condition.
+- **Rights:** license operation scope is separate from statutory owner identity; expiry/revocation invalidates dependent use.
+- **Unit aliases:** CLDR display-only forms cannot become parser aliases without D04 approval; exact rational factors and collision tests required.
+- **No implementation:** no source code, JSON Schema, DB migration, tests, dependencies, merge or deployment changed.
+- **Next:** threat-model the evidence registry and source-acquisition pipeline for forged sources, stale hashes, SSRF/redirect abuse, OCR prompt injection, Unicode confusables, replay and reviewer-role abuse. Continue research only.
