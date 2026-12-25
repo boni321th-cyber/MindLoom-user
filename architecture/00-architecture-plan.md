@@ -1383,3 +1383,12 @@ These appendices extend the numbered batch history without creating new numbered
 - **Status conflict:** WIPO Lex/Copyright Office list the 2006 Rules as operative with the 2023 Act; Chambers 2026 says no new rules exist. Exact section 70 mapping remains unclear.
 - **Decision:** no blanket educational permission may be inferred from section 70(1); obtain written legal interpretation.
 - **Implementation:** documentation only; no code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 94 — NCTB Textbook Copyright Chain-of-Title: 1983 Ordinance, 2018 Act & 2023 Copyright Act
+
+- **Status:** IN_RESEARCH / DRAFT; statutory chain mapped; author/publisher contracts not obtained.
+- **Document:** [97 — NCTB Textbook Copyright Chain-of-Title](97-nctb-textbook-copyright-chain-of-title-1983-2018-2023-audit.md).
+- **Finding:** old 1983 section 15(2) expressly vested textbook copyright in the Board; the 2018 Act repealed it, section 16(2) refers to covers, and section 22(2)(b) transfers existing IP.
+- **Post-2018 ownership:** government-work/first-owner rules may apply; exact owner and contracts need legal confirmation.
+- **Product gate:** obtain documented chain-of-title and operation-specific permission before ingesting or exposing full NCTB content.
+- **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
