@@ -1137,3 +1137,5 @@ A document may carry more than one status for different claims, but never collap
 - [151 — Supabase Migration Security & Reviewer Identity Boundary (Batch 148)](151-supabase-migration-security-and-reviewer-identity-boundary-batch148.md) — audits all nine committed migrations, default-privilege gaps, private-schema pattern, RPC ACLs and human reviewer identity requirements.
 
 - [152 — Curriculum Registry Database Test Architecture (Batch 149)](152-curriculum-registry-database-test-architecture-and-security-acceptance-batch149.md) — pgTAP/schema/RLS/function ACL/reviewer separation/replay/concurrency/rights/outbox/Storage test matrix; no tests written or run.
+
+- [153 — Shared RAG Runtime Durability & Ingestion Reachability Audit (Batch 150)](153-shared-rag-runtime-durability-and-ingestion-reachability-audit-batch150.md) — confirms the Render Free blueprint has ephemeral local storage, traces all 25 subject-engine retrieval paths, and distinguishes reachable retrieval code from durable production ingestion.
