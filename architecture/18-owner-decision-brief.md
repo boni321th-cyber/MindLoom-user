@@ -36,7 +36,7 @@ All decisions are currently NEEDS_OWNER_CONFIRMATION.
 
 | Decision ID | Question | Recommended direction | Main trade-off |
 |---|---|---|---|
-| D01 / C06 | How should capability health be derived? | Canonical catalogue + live handler/dependency readiness; no new registry | Requires careful aggregation and cache invalidation |
+| D01 / C06 | How should capability health and route contracts be derived? | Canonical catalogue + live handler/dependency readiness + one generated route/output contract; no new registry | Requires careful aggregation and contract migration |
 | D02 / C09 | What is the canonical learner document-ingestion path? | One optional upload boundary; text/PDF/DOCX adapters; OCR deferred | Limited initial formats, but simpler and safer |
 | D03 / C10 | How should voice jobs execute on a free-tier API? | Supervised bounded subprocess only if measured quota permits; otherwise restrict/disable heavy synthesis | Process overhead and limited concurrency |
 | D04 / C11 | Where should knowledge files/chunks persist? | Existing durable Supabase Storage/Postgres if confirmed; no local SQLite as source of truth | RLS/schema/storage design and quotas |
@@ -46,6 +46,7 @@ All decisions are currently NEEDS_OWNER_CONFIRMATION.
 | D08 / C16 | What is the authoritative production topology? | Candidate: Vercel frontend + Render API; confirm actual traffic and ownership | Two hosting surfaces and environment coordination |
 | D09 | Should OCR be active in the first upload release? | No; defer OCR until a real isolated worker and language-pack readiness exist | Scanned documents unavailable initially |
 | D10 | How should claim verification integrate? | Reuse existing claim_evidence_auditor; build adapters around it, not a duplicate verifier | Existing primitive still needs coverage/integration |
+| D11 / C17 | How do all intended capabilities become learner-facing? | Generate route and output validation contracts from the canonical capability manifest, but expose only schema/oracle/resource-ready capabilities | More contract work before UI coverage; avoids unverified capability exposure |
 
 ---
 
@@ -54,6 +55,9 @@ All decisions are currently NEEDS_OWNER_CONFIRMATION.
 ### Current evidence
 
 - GlobalCore owns the 25 Subject Engine factory map and routes subject capabilities.
+- The actual /api/lesson path uses QuestionRouter → TaskPlanner → ExecutionOrchestrator → GlobalCore/EngineRegistry → EngineOutputValidator.
+- Only 16 of the 58 domain capability IDs are both directly routeable and present in the output-validator allowlist; six routeable IDs are blocked, five direct IDs and all 31 shared-helper IDs are not in QuestionRouter contracts.
+- The 22 knowledge_search route contracts are absent from the output-validator allowlist; the 25 domain_query contracts are allowlisted.
 - CapabilityCatalog aggregates namespaced subject/shared declarations and hashes the catalogue.
 - EngineRegistry has three callable shared tools: safe_arithmetic, symbolic_math and graph_engine.
 - GlobalCore.health currently returns eight static shared-capability labels; those labels are not registry-derived.
@@ -80,7 +84,7 @@ All decisions are currently NEEDS_OWNER_CONFIRMATION.
 - Could simplify future code.
 - High migration risk; duplicates the existing catalogue/registry responsibilities and may break subject routing.
 
-**Recommendation:** B. Keep identity/declarations in CapabilityCatalog; keep handler resolution behind the existing execution plane; treat health as a read model. A larger registry refactor is not justified until call graphs and ownership are approved.
+**Recommendation:** B, extended with one generated contract surface. Keep identity/declarations in CapabilityCatalog; generate the QuestionRouter input contract and EngineOutputValidator output contract from reviewed per-capability schemas; keep handler resolution behind the existing execution plane; treat health as a read model. Do not add every capability to the router until its schema, oracle, dependency and resource gates pass. A larger registry refactor is not justified until call graphs and ownership are approved.
 
 **Acceptance evidence:** health output must distinguish declared, registered, handler-importable, dependency-ready, authorized, worker-available and production-eligible.
 
@@ -351,3 +355,8 @@ This document does not:
 **Next batch:** convert the selected architecture recommendations into a file-level implementation sequence only after the owner confirms the relevant decisions. Until then, continue source research and keep all decisions marked unapproved.
 
 **Current conclusion:** the minimum-complexity path is one canonical capability contract, optional/simple ingestion, bounded supervised execution only where measured, durable storage already available, and clear Vercel/Render ownership. All recommendations remain drafts pending explicit owner approval.
+
+
+### Supplemental D11 — Learner-facing capability reachability
+
+The current 58-row manifest is not the same as the learner-facing route surface. The API call-graph audit finds 16 direct capability IDs that are both routeable and output-allowlisted, six direct IDs that are routeable but validator-blocked, five direct IDs absent from QuestionRouter, and all 31 shared helpers absent from QuestionRouter. The route and output allowlists must be generated from the same reviewed schema, and Runtime Admission must be inserted before handler execution. This remains a decision, not an implementation authorization.
