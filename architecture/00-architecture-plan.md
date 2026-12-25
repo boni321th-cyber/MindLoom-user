@@ -664,7 +664,7 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 ### Batch 31 — Linear Kinematics Learner-Visible Release Path & API/UI Reconciliation
 
 - **Status:** IN_RESEARCH / DRAFT; source audit only; no tests run.
-- **Document:** `architecture/34-linear-kinematics-learner-visible-release-audit.md`.
+- **Document:** `architecture/43-linear-kinematics-learner-visible-release-audit.md`.
 - **Scope:** re-audited QuestionRouter/subject override, ExecutionOrchestrator, AIEngine context/prompt/normalization, API response/persistence, Next.js lesson state/rendering and lesson-context tests.
 - **Critical findings:** explicit UI subject can replace a router-selected deterministic capability with domain_query; ready_with_checks does not trigger the needs_review-only independent-verification disclosure; frontend does not render engine release evidence; authenticated persistence stores lesson content without the matching evidence envelope; _model remains in the lesson object.
 - **Application code/tests/dependencies/database:** unchanged; no tests run.
@@ -673,7 +673,7 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 ### Batch 32 — Linear Kinematics End-to-End Release State Machine & Failure Contract
 
 - **Status:** IN_RESEARCH / DRAFT; proposed contract, not implemented or approved.
-- **Document:** `architecture/35-linear-kinematics-end-to-end-release-state-machine.md`.
+- **Document:** `architecture/44-linear-kinematics-end-to-end-release-state-machine.md`.
 - **Scope:** ten ordered gates, monotonic state transitions, per-gate evidence dimensions, failure matrix, release truth table and API/UI/persistence envelope.
 - **Core rule:** VERIFIED_WITHIN_SCOPE requires independent oracle evidence bound to exact handler/schema/corpus digests; missing/stale oracle allows provisional disclosure only.
 - **Application code/tests/dependencies/database:** unchanged.
@@ -682,7 +682,7 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 ### Batch 33 — Linear Kinematics Release Contract Traceability & Test Impact Matrix
 
 - **Status:** IN_RESEARCH / DRAFT; source/test/migration mapping only; no tests run.
-- **Document:** `architecture/36-linear-kinematics-release-traceability-and-test-impact.md`.
+- **Document:** `architecture/45-linear-kinematics-release-traceability-and-test-impact.md`.
 - **Scope:** map ten release gates to exact source functions, existing test functions, missing test cases, Supabase JSONB/RLS constraints, shared-code blast radius and reversible implementation slices.
 - **Key finding:** current tests prove selected isolated paths and mocked playback, not independent oracle correctness, full output contract, final learner disclosure, UI release state or evidence persistence.
 - **Application code/tests/dependencies/database:** unchanged.
@@ -691,7 +691,7 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 ### Batch 34 — Linear Kinematics Domain Decision Register & Approval Boundaries
 
 - **Status:** IN_RESEARCH / DRAFT; no owner decisions recorded.
-- **Document:** `architecture/37-linear-kinematics-domain-decision-register.md`.
+- **Document:** `architecture/46-linear-kinematics-domain-decision-register.md`.
 - **Scope:** 14 decisions across physical input scope, precision, unit/sign semantics, oracle execution, provisional display, guest privacy and persistence.
 - **Key distinction:** owner/domain decisions, non-negotiable engineering invariants and evidence-gated numeric parameters are separated; no magnitude limits or tolerances are guessed.
 - **Application code/tests/dependencies/database:** unchanged.
