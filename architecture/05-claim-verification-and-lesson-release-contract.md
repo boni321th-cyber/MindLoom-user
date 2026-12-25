@@ -775,3 +775,27 @@ It may be marked APPROVED only after explicit owner review. Approval of this doc
 ---
 
 **Current conclusion:** MindLoom has a useful conservative claim-evidence audit primitive, but it currently proves neither factual truth nor complete lesson coverage, and the inspected lesson route does not integrate it as a release gate. The correct next architecture step is to design the final-artifact adapter, subject-aware verification planner, provenance/evidence model and deterministic release gate around the existing primitive—without duplicating it and without claiming all 25 Subjects are verified before capability-by-capability evidence exists.
+
+
+---
+
+## Supplemental contract — factual evidence is not source-use permission (Batch 98)
+
+The claim/evidence system must not conflate three independent dimensions:
+
+1. **Authorization:** the current principal is allowed to access the resource or perform the action inside MindLoom.
+2. **Factual evidence:** the claim is supported, independently verified, expert-reviewed or explicitly unverified within a declared scope.
+3. **Source-use permission:** the exact source-processing/use operation is covered by a licence or counsel-approved legal basis.
+
+A source may be factually authoritative but not licensed for OCR, persistent storage, embedding, provider transmission, translation, public display or model training. A source may be licensed but contain an error. A user's permission to view an uploaded file does not prove the user owns copyright or can grant global reuse rights.
+
+The claim auditor must continue to report factual support and uncertainty only. It must not set a legal rights state. Source rights are maintained by Shared Knowledge and approved through the Governance Control Plane, with proposed gate G20 in doc 16.
+
+For source-backed lesson release:
+- preserve source identity, edition, file digest and page locator;
+- attach the rights_case_id and the permitted operation used;
+- block source processing when the relevant permission is UNKNOWN/EXPIRED/WITHDRAWN;
+- retain factual verification state independently;
+- never infer that citation/attribution alone is a licence.
+
+See docs 95–100 for the NCTB rights research and proposed operation-specific policy. This is a documentation proposal, not a legal opinion or implementation approval.
