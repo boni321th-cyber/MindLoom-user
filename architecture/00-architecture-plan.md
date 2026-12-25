@@ -1858,3 +1858,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **PR sequence:** separate decision freeze, typed models, output adapters/oracles, generated CCM/route parity, teacher context/UI, and lock/CI/rollout stages. Exact acceptance and rollback conditions are documented.
 - **No implementation:** no application code, tests, dependencies, lockfiles, database, merge or deployment changed.
 - **Next:** finalize a consolidated owner decision package, evidence checklist and PR-0 scope. Continue research only; no runtime changes without explicit approval.
+
+
+## Batch 135 — Consolidated Pilot Owner Decision Brief & PR-0 Contract Freeze
+
+- **Status:** IN_RESEARCH / DRAFT; owner decision package only.
+- **Document:** [138 — Consolidated Pilot Owner Decision Brief & PR-0 Freeze Checklist](138-consolidated-pilot-owner-decision-brief-and-pr0-freeze-checklist-batch135.md).
+- **Numeric boundary reconciliation:** exact raw decimal lexeme, lexical precision and rational SI value remain in QuantityEvidence; Pydantic validates normalized payload structure; a checked float bridge is only a compatibility boundary for the current float-only v1 handler. It is not an exact-rational calculation claim.
+- **Physics decisions:** D01 depends on D15; D03/D09/D23 must be approved together; D04/D18/D19/D20/D21 control units, tokenization and field binding; D22/D10 control oracle evidence.
+- **ICT decisions:** input grammar, strict radix types, decimal_text v2, CPython 3.12 digit limit, maximum input and long-result learner presentation must be resolved together.
+- **Architecture decisions:** CCM-D39, D55/D60, D61–D64, D82–D89 are mapped to the exact implementation/rollout gates.
+- **PR-0:** documentation/decision freeze only; no code until mandatory decisions are approved or explicitly deferred with affected capability disabled/narrowed.
+- **No approvals inferred:** no owner decisions recorded as approved; implementation approval NOT GRANTED; production admission NONE.
+- **No implementation:** no code, tests, dependencies, lockfiles, database, merge or deployment changed.
+- **Next:** prepare a final source-to-decision traceability audit: each owner decision must point to the exact source contract, runtime enforcement point, independent evidence and rollback trigger. Continue research only.
