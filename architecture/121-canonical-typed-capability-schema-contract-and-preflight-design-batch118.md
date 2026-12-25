@@ -107,9 +107,11 @@ Required fields:
 
 Capability identity, schema identity and implementation identity are separate. A handler code change can invalidate oracle/resource evidence even if the public schema did not change.
 
-### 3.2 Field descriptor
+### 3.2 Field metadata projection (not a second schema class)
 
-Each field descriptor must state:
+The following is the conceptual metadata visible in the Pydantic model and its generated JSON Schema. Do not create a separate hand-maintained FieldContract dataclass or parallel JSON field registry; documents 26 and 40 select Pydantic model classes referenced by CapabilitySpec as the canonical typed schema source.
+
+Each field definition must state:
 - field name and JSON type;
 - required / optional;
 - nullable / non-nullable;
@@ -162,11 +164,11 @@ A valid JSON object is not necessarily correct, safe to execute, independently v
 
 ## 4. Schema projection and validation technology
 
-### 4.1 Canonical source: JSON Schema 2020-12
+### 4.1 Canonical source: CapabilitySpec + Pydantic v2 models
 
-Use JSON Schema Draft 2020-12 as the language-neutral published schema format. Pydantic v2 models/TypeAdapters may be generated from or mapped to the same contract for Python runtime validation.
+Follow the already-established decisions in documents 24, 26 and 40: CapabilitySpec owns capability identity/metadata and references reviewed Pydantic v2 input/output model classes. Those Pydantic classes are the canonical typed schema source. CapabilityCatalog serializes the CCM manifest and publishes JSON Schema Draft 2020-12 projections using the models' schema export.
 
-Do not treat generated JSON Schema as the only source if it cannot express every runtime invariant. Every non-structural invariant must have a stable rule ID and an executable validator mapping.
+JSON Schema is the language-neutral projection, not a second editable source of truth. Do not hand-author a parallel JSON Schema registry and then generate Pydantic models from it. Every non-structural invariant must have a stable rule ID and an executable Pydantic/code-owned validator mapping.
 
 References:
 - JSON Schema 2020-12 Core: https://json-schema.org/draft/2020-12/json-schema-core
@@ -333,7 +335,7 @@ This is the source-grounded inventory of required field names from current engin
 | statistics | hypothesis_test | test | discriminated union required; aggregate group limit missing |
 | statistics | one_sample_t_test | values, population_mean | 2–100,000; optional alternative/confidence_level |
 
-The shared 31 capabilities require a second schema family based on the 119 source audit. Do not collapse the two inventories into one generic schema or clone the shared functions into subject-specific implementations.
+The shared 31 capabilities require Pydantic input/output models referenced by their existing wrapper CapabilitySpec entries, based on the 119 source audit. Do not collapse the two inventories into one generic schema or clone the shared functions into subject-specific implementations.
 
 ---
 
@@ -498,12 +500,12 @@ A passing schema CI does not prove independent numerical correctness or producti
 
 ## 12. Safe staged implementation order (not approved)
 
-1. **Report-only:** generate candidate CCM from existing declarations; no routing changes.
+1. **Report-only:** extend current CapabilitySpec declarations and Pydantic model references; CapabilityCatalog serializes candidate CCM, with no routing changes.
 2. **Source reconciliation:** resolve §2 mismatches against main, callers, tests and API clients.
-3. **Schema pilot:** define one low-risk direct capability and one shared helper as separate pilots.
+3. **Schema pilot:** define one low-risk direct capability and one second direct capability as separate Pydantic model pilots.
 4. **Shadow validation:** validate copies of existing requests without changing handler payloads or learner output; log only privacy-minimized error codes.
-5. **Contract migration:** introduce explicit schemas for all direct and shared capabilities.
-6. **Generated routing:** switch router/planner/validator only after parity tests.
+5. **Contract migration:** add Pydantic input/output models for all direct and shared capabilities.
+6. **Generated routing:** switch router/planner/validator to CapabilityCatalog projections only after parity tests.
 7. **Cohort admission:** enable capabilities individually after independent oracle, dependency and resource gates.
 8. **Legacy removal:** remove duplicate handwritten lists only after production parity and rollback window.
 
@@ -556,3 +558,10 @@ Do not implement 58 schemas in one uncontrolled migration. Do not modify the can
 5. Starlette request body limits: https://www.starlette.io/middleware/#requestbodylimitmiddleware
 6. RFC 8785 JSON Canonicalization Scheme: https://www.rfc-editor.org/rfc/rfc8785.html
 7. MindLoom current source files: capability_catalog.py, demand_driven_subject_engine.py, engine_registry.py, physics_engine.py, economics_engine.py, electronics_engine.py, statistics_engine.py, chemistry_engine.py, ict_engine.py, mathematics_engine.py, computer_science_engine.py, python_static_analysis.py, geography_engine.py, music_engine.py, biology_engine.py, english_engine.py, bangla_engine.py, astronomy_engine.py.
+
+
+---
+
+## Canonical-source consistency correction
+
+This document's earlier wording treated JSON Schema 2020-12 as the canonical source and suggested generating Pydantic validators from it. That is superseded by documents 26 and 40. The canonical source is CapabilitySpec + referenced Pydantic v2 model classes; JSON Schema/CCM are generated projections. The field descriptor in §3.2 is explanatory metadata only, not a second class/registry. The linear kinematics output uses document 40's canonical `formula_ids` and `assumption_id`, not free-form `equations`/`assumption` fields.
