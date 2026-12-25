@@ -1092,3 +1092,5 @@ A document may carry more than one status for different claims, but never collap
 - [122 — Main-Branch Route/Client Compatibility & Two-Capability Schema Pilot Audit (Batch 119)](122-main-branch-route-client-compatibility-and-schema-pilot-audit-batch119.md) — audits main commit 56bb17c, confirms the UI sends only question/subject, identifies explicit-subject override of direct calculators, and defines shadow-only pilots for linear kinematics and base conversion.
 
 - [123 — Complete Execution Call-Site, Bypass & Two-Pilot Contract Crosswalk (Batch 120)](123-execution-callsite-bypass-and-two-pilot-schema-crosswalk-batch120.md) — maps subject/shared execution boundaries, direct-call bypasses and draft schemas for linear kinematics/base conversion; flags arbitrary-precision JSON output interoperability.
+
+- [124 — Raw HTTP/JSON Parser Boundary & Manifest Digest Propagation Audit (Batch 121)](124-raw-http-json-parser-and-manifest-digest-propagation-audit-batch121.md) — confirms default JSON parser behavior, missing body-byte/duplicate-key/non-finite rejection, FastAPI version gate and where the manifest digest currently stops.
