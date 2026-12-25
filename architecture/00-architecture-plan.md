@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 4.7  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 39; not yet an approved production architecture  
+**Plan version:** 5.1  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 43; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -661,16 +661,6 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged; no tests run.
 - **Merge/deployment:** not performed.
 
-### Batch 31 — QuantityEvidence JSON, Corpus Record & Unicode Collision Audit
-
-- **Status:** IN_RESEARCH / DRAFT; no parser or dataset created.
-- **Document:** `architecture/34-quantity-evidence-json-and-unicode-contract.md`.
-- **Scope:** versioned QuantityEvidence receipt, corpus JSONL shape, Unicode source-span semantics, English/Bangla alias collision review and parser constraints.
-- **Key rule:** preserve original text and offsets; normalize captured tokens only; use longest-match aliases and reject ambiguous abbreviations.
-- **Open evidence:** Arabic-Indic digits, comma decimals, scientific notation and raw-question retention.
-- **Application code/tests/dependencies/database:** unchanged.
-- **Merge/deployment:** not performed.
-
 ### Batch 31 — Linear Kinematics Learner-Visible Release Path & API/UI Reconciliation
 
 - **Status:** IN_RESEARCH / DRAFT; source audit only; no tests run.
@@ -698,16 +688,6 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
-### Batch 32 — Linear Kinematics Learner-Visible Release Envelope
-
-- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
-- **Document:** `architecture/35-kinematics-learner-release-envelope.md`.
-- **Scope:** server-computed release state, canonical result, numeric claim binding, prompt/post-generation contract, API response, chalkboard notice and evidence persistence.
-- **Critical finding:** current lesson UI renders generated board steps only; engine_execution release metadata is not displayed; model instructions are not post-generation enforcement.
-- **Recommendation:** LearnerReleaseEnvelope plus canonical result and a compact inline status notice; keep raw execution details server-side.
-- **Application code/tests/schema/database:** unchanged.
-- **Merge/deployment:** not performed.
-
 ### Batch 34 — Linear Kinematics Domain Decision Register & Approval Boundaries
 
 - **Status:** IN_RESEARCH / DRAFT; no owner decisions recorded.
@@ -726,17 +706,6 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
-### Batch 33 — Lesson API Payload Budgets & Evidence Retention Audit
-
-- **Status:** IN_RESEARCH / DRAFT; no limits or persistence changed.
-- **Document:** `architecture/36-lesson-api-payload-and-retention-audit.md`.
-- **Scope:** request/response byte limits, lesson output normalization, JSONB size ceiling, release envelope budget and evidence retention.
-- **Key findings:** no configured request body byte cap; 6,000-character field cap occurs after body parsing; lesson_content hard cap is 262,144 bytes; no serialized-byte preflight before persistence.
-- **Candidate budgets:** 64 KiB lesson request, 16 MiB voice request, 200 KiB persisted lesson envelope with 8 KiB evidence target; all provisional pending target measurements.
-- **Open decision:** raw question retention vs digest-only evidence.
-- **Application code/tests/schema/database:** unchanged.
-- **Merge/deployment:** not performed.
-
 ### Batch 36 — Pre-Implementation Contract Consistency & Threat-Model Review
 
 - **Status:** IN_RESEARCH / DRAFT; review only; no tests run.
@@ -744,16 +713,6 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Scope:** reconcile QuantityEvidence field/offset names, release-state enums, numeric grounding trust boundaries, output/serialization amplification, request idempotency, stale evidence and data privacy.
 - **Critical blockers:** canonical field/enum registry, full output validation before oracle checks, independent oracle evidence, and preserving compatible deterministic route selection.
 - **Application code/tests/dependencies/database:** unchanged.
-- **Merge/deployment:** not performed.
-
-### Batch 34 — Lesson Persistence Failure Semantics & Idempotency
-
-- **Status:** IN_RESEARCH / DRAFT; no persistence behavior changed.
-- **Document:** `architecture/37-lesson-persistence-failure-and-idempotency.md`.
-- **Scope:** authenticated session insert, activity event insert, guest response, save status, idempotency and narrow Supabase response.
-- **Critical finding:** activity-event failure after session creation can turn a successful lesson into HTTP 5xx; retry may duplicate the session. The current return=representation can echo lesson_content.
-- **Recommendation:** preserve generated lesson when save fails, use request idempotency, make telemetry best-effort and return minimal session metadata.
-- **Application code/tests/schema/database:** unchanged.
 - **Merge/deployment:** not performed.
 
 ### Batch 37 — Canonical Linear Kinematics Contract Baseline & Pre-Coding Approval Package
@@ -781,6 +740,44 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Scope:** owner/domain decisions, mandatory engineering invariants, five scoped implementation slices, test/evidence requirements, rollback controls and separate implementation/merge/deployment approvals.
 - **Current decision:** architecture is ready for owner review only; no coding, merge or deployment approval is inferred.
 - **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 40 — Linear Kinematics Learner-Visible Release Envelope & Numeric Claim Binding
+
+- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
+- **Document:** `architecture/35-kinematics-learner-release-envelope.md`.
+- **Scope:** server-owned release envelope, canonical calculation object, numeric claim references, post-generation checks, API/UI/persistence contract.
+- **Key finding:** model instructions do not bind every displayed numeric claim to a canonical result; structured result references are required.
+- **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 41 — Lesson API Payload Budgets, Persistence Size & Evidence Retention Audit
+
+- **Status:** IN_RESEARCH / DRAFT; no limits changed or benchmarks run.
+- **Document:** `architecture/36-lesson-api-payload-and-retention-audit.md`.
+- **Scope:** request/response byte limits, AI output normalization, Supabase JSONB cap, evidence-envelope budget and privacy retention.
+- **Key findings:** no explicit API request body byte cap was found; the 6,000-character question limit applies after body parsing; lesson_content has a 262,144-byte cap and requires preflight sizing.
+- **Candidate budgets:** 64 KiB lesson request, 16 MiB voice request, 200 KiB persisted lesson with 8 KiB evidence target; all provisional and unmeasured.
+- **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 42 — Lesson Persistence Failure Semantics, Idempotency & Response Recovery
+
+- **Status:** IN_RESEARCH / DRAFT; no persistence behavior changed.
+- **Document:** `architecture/37-lesson-persistence-failure-and-idempotency.md`.
+- **Critical finding:** lesson-session insert and activity-event insert are separate writes; telemetry failure can return 5xx after session creation, leaving the client without a session ID and enabling duplicate retries. The representation response may echo full lesson_content.
+- **Recommendation:** decouple lesson delivery from secondary telemetry, add request idempotency, return narrow session metadata and preserve the generated lesson if save fails.
+- **Application code/tests/schema/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 43 — QuantityEvidence JSON Contract, Corpus Record Shape & Unicode Collision Audit
+
+- **Status:** IN_RESEARCH / DRAFT; schema/corpus proposal only; no parser or dataset created.
+- **Document:** `architecture/34-quantity-evidence-json-and-unicode-contract.md`.
+- **Scope:** machine-readable evidence receipt, JSONL gold-corpus row shape, code-point offset semantics, Bengali/English digit normalization, longest-match unit aliases and collision rejection.
+- **Key rule:** preserve original Unicode source text and offsets; normalize only captured tokens and retain a reversible mapping.
+- **Open decisions:** Arabic-Indic digit support, comma decimals, scientific notation, mixed Bangla/English aliases and raw-question retention.
+- **Application code/tests/schema/database:** unchanged.
 - **Merge/deployment:** not performed.
 
 ## 15. Change log
