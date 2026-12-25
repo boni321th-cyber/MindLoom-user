@@ -297,3 +297,22 @@ Canonical identity correction: document 40 reserves request_id for server-genera
 The read-only query pack is in [Session Schema, RLS & Idempotency Appendix](appendix-session-schema-rls-idempotency-audit.md), sections 12–13. It captures columns, constraints, indexes, RLS state, policies, table/column grants, effective privileges, triggers and migration history. The PostgREST narrow-projection test must run in staging with a real authenticated test user's JWT.
 
 No SQL migration should be authored against guessed table definitions or policies. The repository migration set does not contain the original learning_sessions/activity_events CREATE TABLE statements, and the live SELECT policy is not fully established by committed migrations.
+
+
+## 10. Supplemental approval requirements — payload and persistence
+
+The additional source audit in architecture/47 adds these requirements to any implementation approval:
+
+- Raw request byte limits must be enforced before expensive JSON/Pydantic parsing; verify the resolved FastAPI/Starlette version and chunked-body behavior first.
+- Candidate limits (64 KiB lesson body, 16 MiB voice body, 200 KiB persisted lesson, 8 KiB evidence summary) are proposals only; measure Bengali/English p50/p95/p99/max before freezing.
+- Prompt and lesson normalizer sequence limits must share one canonical constant/schema.
+- Every lesson output field must have explicit string/list/object/byte bounds.
+- Exact serialized lesson_content bytes must be measured before Supabase insert; respect the 262,144-byte hard JSONB cap with margin.
+- Activity-event telemetry failure must not turn a confirmed session save into a 5xx learner failure.
+- Session persistence status and activity event status must be separate.
+- Retry uses a client idempotency_key; server request_id remains a correlation identifier.
+- Supabase insert response must be narrow and must not echo full lesson_content.
+- Provider/model metadata must be removed from public and persisted lesson payloads.
+- Guest response must explicitly say not_requested_guest and must not create student-linked persistence.
+
+These are implementation acceptance requirements; no corresponding code/database change is authorized by this addendum.
