@@ -864,3 +864,19 @@ The earlier RLS conclusion remains: the inspected migrations do not establish th
 - [ ] Verify the legacy public rate-limit table is unused before any cleanup proposal.
 
 **Updated status:** the source-level service-role audit is materially more complete, and it exposed a concrete assessment check-then-act race plus an explicit UUID bearer-capability voice-job boundary. These findings refine the target architecture; they do not authorize implementation. Batch 2 remains `IN_RESEARCH / DRAFT`.
+
+
+---
+
+## Supplemental boundary — platform authorization is not copyright permission (Batch 98)
+
+The API's authorization decision answers whether a principal may perform an action within MindLoom (for example, read their own uploaded file or access a tenant-scoped source). It does not answer whether MindLoom has legal permission to OCR, store, embed, retrieve, transmit, translate, display or train on that source.
+
+Keep these decisions separate:
+- **G14 authorization:** principal, tenant, scope and application permission;
+- **G15 provenance/claim semantics:** evidence lineage, factual confidence and limitations;
+- **G20 source-rights/operation permission:** licence or counsel-approved legal basis for the exact source operation.
+
+A successful authentication check, RLS policy, user upload, citation or source URL does not satisfy G20. Rights revocation/expiry must disable affected source operations independently of user access permissions. See docs 95–100 and the proposed G20 gate in doc 16.
+
+This is a documentation proposal. No policy engine or source-ingestion code was changed.
