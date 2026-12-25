@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.0  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 21; not yet an approved production architecture  
+**Plan version:** 3.1  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 22; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -581,6 +581,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
+### Batch 23 — Pydantic v2 Contract Reuse Decision
+
+- **Status:** IN_RESEARCH / DRAFT; not implemented or approved.
+- **Document:** `architecture/26-pydantic-contract-reuse-decision.md`.
+- **Scope:** assess existing Pydantic v2 dependency for canonical input/output models, JSON Schema projection, strict validation and shared route/planner/validator consumption.
+- **Recommendation:** reuse Pydantic v2; no new schema package; keep independent oracle, authorization, resource admission and release policy separate.
+- **Open evidence:** exact linear_kinematics model contract, strict number semantics, schema serialization and target validation overhead.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
 ## 15. Change log
 
 | Version | Change |
@@ -606,3 +616,4 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 2.8 | Completed file-level impact, existing-test and rollback review; identified incomplete average-velocity validation and the ready_with_checks disclosure gap. |
 | 2.9 | Designed a single-source CapabilitySpec metadata contract to eliminate router/validator drift without adding another registry. |
 | 3.0 | Audited CapabilitySpec constructor patterns and manifest consumers; reconciled 108 Subject Engine declarations and three separate EngineRegistry tools. |
+| 3.1 | Selected existing Pydantic v2 as the preferred input/output schema mechanism for the first slice; no new dependency added. |
