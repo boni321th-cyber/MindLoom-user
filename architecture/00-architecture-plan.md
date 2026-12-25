@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 48; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 49; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -868,4 +868,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Numeric evidence:** observed Class 9–10 examples include 60 km/h, 60 miles/hour, 1.5 km/s, 10 km/s orbital-speed discussion and 11,250,000 m/s² derived deceleration; HSC examples include 40 m/s projectile and 300 m/s horizontal speed at 5 km altitude. These are examples, not distributions or policy endpoints.
 - **Key architecture result:** curriculum profile and capability/model profile must be separate. The current 1D constant-acceleration capability must not silently accept projectile, circular-orbit or variable-gravity problems by widening its numeric range.
 - **Open gates:** compare full official textbook PDF pages; verify 2027 curriculum transition; build source-tagged corpus by model type; obtain Physics teacher review; measure runtime.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 49 — Bangladesh 2027 SSC Curriculum Version & Textbook Drift Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric bounds approved.
+- **Document:** [52 — Bangladesh 2027 SSC Curriculum Version & Textbook Drift Audit](52-bangladesh-2027-ssc-curriculum-version-and-textbook-drift-audit.md).
+- **Primary evidence:** NCTB-hosted Government Cloud Drive PDF confirms the 2027 SSC/equivalent examination uses the full syllabus and defines Physics as 100 marks (75 theory + 25 practical; theory 40 creative + 10 short answer + 25 MCQ).
+- **Cohort distinction:** 2026 SSC regular cohort used a rearranged syllabus; 2027 SSC cohort is full syllabus.
+- **Unresolved source discrepancy:** independent index reports 2026–2027 Physics textbook as 14 chapters (including “Physics to Save Life”), while the 2026 guide lists 13. The official PDF was not retrieved/page-verified; do not alter canonical taxonomy yet.
+- **Architecture recommendation:** curriculum profile must version academic year, exam year/type, curriculum, stream, textbook edition and assessment syllabus independently from capability/model profiles.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
