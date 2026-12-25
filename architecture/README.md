@@ -1094,3 +1094,5 @@ A document may carry more than one status for different claims, but never collap
 - [123 — Complete Execution Call-Site, Bypass & Two-Pilot Contract Crosswalk (Batch 120)](123-execution-callsite-bypass-and-two-pilot-schema-crosswalk-batch120.md) — maps subject/shared execution boundaries, direct-call bypasses and draft schemas for linear kinematics/base conversion; flags arbitrary-precision JSON output interoperability.
 
 - [124 — Raw HTTP/JSON Parser Boundary & Manifest Digest Propagation Audit (Batch 121)](124-raw-http-json-parser-and-manifest-digest-propagation-audit-batch121.md) — confirms default JSON parser behavior, missing body-byte/duplicate-key/non-finite rejection, FastAPI version gate and where the manifest digest currently stops.
+
+- [125 — Strict JSON Boundary, CCM Digest Envelope & Admission Receipt Architecture (Batch 122)](125-strict-json-boundary-ccm-digest-and-admission-receipt-architecture-batch122.md) — specifies ASGI byte limiting, strict JSON parsing, immutable CCM/payload identity and server-owned validation/admission/execution/release receipts.
