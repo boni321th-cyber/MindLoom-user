@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.1  
+**Plan version:** 6.2  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,18 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 104 — Piper Model Supply-Chain & Cache Integrity
+### Batch 105 — TTS Provider Cost, Alignment & Bengali Coverage
+
+- **Status:** IN_RESEARCH / DRAFT; provider calls and audio benchmarks not run.
+- **Document:** [108 — TTS Provider Cost, Alignment & Bengali Coverage Audit](108-tts-provider-cost-alignment-and-bengali-coverage-batch105.md).
+- **Current default:** Piper for Bengali; Edge-TTS for English/fallback. Gemini is opt-in and requires GOOGLE_CLOUD_PROJECT; Render manifest does not configure it.
+- **Cost:** Google Gemini 3.8 TTS has no free usage allowance on the current pricing page; keep disabled under strict $0 unless budget approved.
+- **Alignment:** Piper phoneme-derived, Edge provider word boundaries, Gemini no boundaries in current adapter; exact/estimated states must be explicit.
+- **Dependency:** google-genai is in base requirements despite optional Gemini route; move to optional provider group after approval.
+- **Owner decisions:** Gemini paid budget, Edge-TTS best-effort status, Piper model/license/quality and exact synchronization policy remain open.
+- **Implementation:** none. No code, provider request, dependency, test, database, merge or deployment changed.
+
+## Batch 104 — Piper Model Supply-Chain & Cache Integrity
 
 - **Status:** IN_RESEARCH / DRAFT; source-level audit only; no model download or runtime benchmark.
 - **Document:** [107 — Piper Model Supply-Chain & Cache Audit](107-piper-model-supply-chain-and-cache-audit-batch104.md).
