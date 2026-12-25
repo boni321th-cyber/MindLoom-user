@@ -1000,3 +1000,13 @@ A document may carry more than one status for different claims, but never collap
 - **Post-2018 ownership:** 2023 Copyright Act first-owner/government-work rules may apply because NCTB is a statutory body under Government control; exact legal owner and contract effects remain unresolved.
 - **Product gate:** require chain-of-title and operation-specific licence from the actual owner; do not infer post-2018 ownership from the repealed 1983 clause.
 - **Implementation:** documentation only. No code, tests, dependencies, database, merge or deployment changed.
+
+### Batch 95 — NCTB Rights-Evidence Acquisition, Registry Verification & Permission Workflow
+
+- **Status:** IN_RESEARCH / DRAFT; public procedures identified; no request sent and no rights evidence obtained.
+- **Document:** [98 — NCTB Rights-Evidence Acquisition, Registry Verification & Permission Workflow](98-nctb-rights-evidence-acquisition-registry-verification-and-permission-workflow.md).
+- **Official routes:** NCTB Member (Textbook) contact; Bangladesh Copyright Office Registrar and register-information service.
+- **Registry caution:** copyright registration is not mandatory; no register entry does not mean no copyright. A register extract is evidence, not a licence.
+- **Request scope:** actual rightsholder, contributor contracts, assignments, publisher/translation/image rights, signatory authority, and separate permission for OCR, storage, embeddings, RAG, provider processing, translation, display, accessibility and training.
+- **Status:** no letter sent, no response received, no licence obtained. Full-text NCTB operations remain blocked.
+- **Implementation:** documentation only; no code, tests, dependencies, database, merge or deployment changed.
