@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 83; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 84; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1277,4 +1277,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Forward-kernel oracle:** exact rational primary result; separate trapezoidal and velocity-displacement invariants; exact integer residual checks; optional offline SymPy/Decimal reference.
 - **Release rule:** same-formula recomputation is INTERNAL_CROSS_CHECK only; ORACLE_VERIFIED_WITHIN_SCOPE requires every mandatory verification dimension and version to pass.
 - **D22:** independent oracle threshold. Recommendation B.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+## Batch 84 — Decimal Precision, Significant Figures, Measurement Uncertainty & Rounding
+
+- **Status:** IN_RESEARCH / DRAFT; D23 proposed and OPEN; D03/D09 refined.
+- **Document:** [87 — Decimal Precision, Significant Figures, Measurement Uncertainty & Rounding](87-decimal-precision-significant-figures-measurement-uncertainty-and-rounding.md).
+- **Core distinction:** exact nominal value, lexical precision, measurement uncertainty and display/numerical error are separate.
+- **Key rule:** preserve source precision metadata (e.g. 1.2 vs 1.20); do not infer ±half the last digit automatically; exact conversion factors do not limit significant figures.
+- **Measurement mode:** explicit uncertainty uses typed uncertainty and NIST sensitivity/covariance propagation; idealized textbook mode does not fabricate uncertainty.
+- **Rounding:** exact internal values, one final display rounding; uncertainty reports align the estimate with uncertainty precision under the chosen standard.
+- **D23:** precision and uncertainty semantics. D03 now recommends exact rational Quantity; D09 preserves negative-zero source metadata but canonicalizes exact zero.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
