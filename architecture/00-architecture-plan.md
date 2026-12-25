@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 55; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 56; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -969,3 +969,15 @@ These appendices extend the numbered batch history without creating new numbered
 **Evidence state:** 58/58 capabilities have a first-pass handler-level source inventory. Independent oracle implementations, target-image readiness and measured CPU/RSS/latency/resource budgets remain incomplete. No capability is production-admitted by these appendices.
 
 - [P0 Resource Amplification Threat Review](appendix-p0-resource-amplification-threat-review.md) — worst-case input→output complexity analysis and P0 admission blockers.
+
+
+## Batch 56 — Question Numeric-Token & Unit-Evidence Pipeline Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D04 remain OPEN; no input schema or unit policy approved.
+- **Document:** [59 — Question Numeric-Token & Unit-Evidence Pipeline Audit](59-question-numeric-token-unit-evidence-pipeline-audit.md).
+- **Source audit:** API, QuestionRouter, TaskPlanner, ExecutionOrchestrator, EngineRegistry, DemandDrivenSubjectEngine, GlobalCore and PhysicsEngine on main; exact blob SHAs recorded in doc 59.
+- **Confirmed parser gaps:** scientific notation, grouping, leading decimal and Unicode minus are mishandled; decimal trailing zeros are normalized away; token spans and units are not retained.
+- **Confirmed grounding gap:** numbers are checked for presence anywhere in the question, not bound to semantic fields or dimensions. Unit-converted values may be rejected while unconverted values with incorrect SI interpretation may be accepted.
+- **Key correction:** user numbers are inside the question string and survive initial API/Pydantic validation. Loss occurs during LLM JSON parsing and later number normalization, not at the user's JSON numeric boundary.
+- **Recommendation:** deterministic source-span-preserving numeric/unit scanner; LLM returns token-ID field mapping only; server builds QuantityEvidence and canonical engine payload after unit/dimension validation.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
