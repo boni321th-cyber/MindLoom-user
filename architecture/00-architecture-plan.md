@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 6.7  
+**Plan version:** 6.8  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -1424,7 +1424,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **Implementation:** documentation-only; no code, tests, dependencies, database, merge or deployment changed.
 
 
-### Batch 110 — Teaching Sequence Schema-to-Runtime Conformance
+### Batch 111 — Lesson Claim Verification & Release-Gate Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source call-graph audit only.
+- **Document:** [114 — Lesson Claim Verification & Release-Gate Audit](114-lesson-claim-verification-and-release-gate-audit-batch111.md).
+- **Finding:** ClaimEvidenceAuditor is standalone and not called by API/AIEngine lesson generation. It checks URL/hash integrity and lexical overlap, explicitly not truth.
+- **Current gate:** AIEngine._verify_grounded checks local quote presence, number presence and rough board-word overlap; it does not verify pronounce/explain claims, semantic entailment or independent calculation correctness.
+- **Learner disclosure:** lesson can be returned with _source_supported=false and _grounded=false; frontend does not read these flags, so unverified status is not visible.
+- **Recommendation:** claim-level evidence envelope, independent oracles, risk-tiered release and concise localized learner disclosure.
+- **Implementation:** none. No code/tests/lesson generation/dependencies/database/merge/deployment changed.
+
+## Batch 110 — Teaching Sequence Schema-to-Runtime Conformance
 
 - **Status:** IN_RESEARCH / DRAFT; source/prompt/test audit only.
 - **Document:** [113 — Teaching Sequence Schema-to-Runtime Conformance Audit](113-teaching-sequence-schema-to-runtime-conformance-batch110.md).
