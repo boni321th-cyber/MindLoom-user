@@ -50,6 +50,7 @@ No decision below is marked approved. Recommendations are proposals only.
 | D19 | Locale and mixed-script numeric policy | Owner + language/architecture | Controlled Bengali/Latin digit support; validate grouping profiles; reject mixed-script tokens and ambiguous parses | OPEN |
 | D20 | Bilingual Physics semantic lexicon and alias scope | Owner + Physics/Bangla reviewers | Reviewed bilingual lexicon with scalar/vector types, exact unit aliases and direction-aware deceleration semantics | OPEN |
 | D21 | Strict semantic quantity typing and coercion | Owner + architecture | No implicit semantic coercion; only explicit server-owned, evidenced conversions | OPEN |
+| D22 | Independent oracle threshold | Owner + verification architecture | Separate exact implementation, independent algebraic invariants, source/unit validation and offline oracle fixtures | OPEN |
 
 ---
 
@@ -347,6 +348,27 @@ Evidence:
 
 **Dependency:** D21 is required before D18 QuantityEvidence can become a fully typed engine payload and before the first scientific CapabilityContract can be marked executable/verified.
 
+### D22 — Independent oracle threshold
+
+**Why it matters:** the current Physics handler and OutputValidator use the same float payload and repeat the same formulas. The validator itself records independent_truth_verification=false.
+
+Options:
+- **A. Same-formula recomputation with tolerance:** internal consistency only; not independent truth verification.
+- **B. Separate exact implementation plus independent algebraic invariants, source/unit validation and offline oracle fixtures:** recommended.
+- **C. External paid API for every request:** rejected as default due cost, availability and governance.
+- **D. LLM self-check or second LLM check:** rejected as proof.
+
+Recommendation: B. Keep the narrow production forward kernel standard-library-only where possible; use optional symbolic/Decimal tools in offline evaluation. Verification must separately pass source binding, unit conversion, semantic schema, model assumptions, arithmetic, output consistency, lesson claim linkage and resource budgets.
+
+Owner approval required. No choice is recorded.
+
+Evidence:
+- current main OutputValidator repeats the handler's float formulas and returns independent_truth_verification=false;
+- docs 81 and 85 define source/typed quantity contracts;
+- doc 86 defines the oracle portfolio and common-mode controls.
+
+**Dependency:** D22 is required before any capability may be labelled ORACLE_VERIFIED_WITHIN_SCOPE.
+
 ## 3. Engineering invariants — no owner override
 
 These should be enforced as correctness rules, not optional preferences:
@@ -536,3 +558,11 @@ See doc 83. D01, D04, D05, D06, D15–D20 remain OPEN.
 - **Architecture:** separate lifecycle registration from versioned scientific CapabilityContract; enforce structural schema and domain semantic validation before handlers.
 
 See doc 85. D01, D04–D06, D15–D21 remain OPEN.
+
+## Addendum — Batch 83 independent oracle threshold
+
+- **D22:** independent verification requires a separate exact implementation, independent algebraic invariants, source/unit validation and offline oracle fixtures. Same-formula recomputation is only an internal cross-check.
+- **Release invariant:** ORACLE_VERIFIED_WITHIN_SCOPE requires every mandatory verification dimension to pass with current schema/parser/unit/oracle versions.
+- **Lesson invariant:** numerical teaching claims must reference canonical computation/result/evidence IDs; LLM prose cannot certify values.
+
+See doc 86. D01, D04–D06, D15–D22 remain OPEN.
