@@ -533,3 +533,30 @@ No owner decision is inferred from the existence of a draft proposal.
 | Production admission | NONE |
 
 **Final status:** IN_RESEARCH / DRAFT. This audit closes the source-parity research pass and produces an exact implementation sequence, but the two pilots remain blocked from implementation by owner decisions, numeric-domain policy, base-conversion decimal conversion safety, exact dependency lock, oracle execution and route/consumer compatibility. No code, tests, dependencies, database, merge or deployment changed.
+
+
+---
+
+## Cross-document correction — exact decimal evidence versus float-only v1 handler
+
+A later cross-document reconciliation against canonical document 40 and the D03 decision in document 46 found that the phrase “convert accepted values to the handler's required float representation” in Section 2.2 is only a **temporary compatibility bridge for the existing float-only handler**, not the final canonical numeric representation.
+
+The canonical layering is:
+
+1. Preserve the original source token and lexical precision in QuantityEvidence (`raw_number_text`, `normalized_number_text`, `canonical_value_text`).
+2. Preserve exact rational nominal value and exact SI conversion provenance before binary-float conversion.
+3. Pydantic validates the normalized capability payload shape and finite JSON-number contract; it does not replace QuantityEvidence or become the numeric oracle.
+4. A versioned v1 adapter may convert the exact canonical value to Python float only after checking approved magnitude, exponent, underflow, overflow and representability conditions.
+5. A nonzero exact value that converts to 0.0, or a value that converts to infinity, is rejected for the current float-only handler.
+6. The exact evidence receipt remains bound to the execution even though the current handler receives a float.
+7. A future exact-rational handler would require a separate capability/contract version and independent resource/oracle evidence.
+
+Therefore the Pydantic model is not allowed to discard or overwrite the exact QuantityEvidence. The current float handler is a compatibility implementation, not the source of truth for the learner's original numeric value.
+
+This correction reconciles document 136 with:
+- document 40 QuantityEvidence and normalized-input contract;
+- document 46 D03/D01/D09;
+- document 69/72 exact rational unit conversion and checked growth;
+- document 87 lexical precision and uncertainty separation.
+
+No code or tests changed. The correction does not approve D01, D03 or D23.
