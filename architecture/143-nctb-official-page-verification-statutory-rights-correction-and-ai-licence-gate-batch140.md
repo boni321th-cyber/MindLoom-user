@@ -414,3 +414,13 @@ No request has been sent in this research batch.
 - Third-party page-reference metadata (not authoritative; all terms unverified): https://github.com/Imnasir-X/nctb-mcp
 
 **Legal note:** This is an evidence and product-compliance research record, not a legal opinion. Obtain Bangladesh IP counsel's review before relying on an exception or signing a commercial licence.
+
+
+## Third-party PDF metadata clarification — Batch 142
+
+The `nctb-mcp` repository records the following 2026 Physics PDF metadata:
+- Bangla: 106,445,726 bytes, 366 pages, no text layer, SHA-256 `a07b3b39443031be268dce826592b69fbea61adffc52cf6d5bea800abcdd004d`.
+- English: 52,876,931 bytes, 366 pages, partial text layer (~20 pages), SHA-256 `914ad6f4c87d8f136ce172b2e410e754b9faf7e2e8c15043254917b3b1b1dedb`.
+- Both are claimed by the metadata maintainer to have been downloaded from NCTB's 2026 listing on 2026-11-07.
+
+These are **third-party assertions only**. MindLoom did not acquire the PDF bytes, inspect the title/imprint page or recompute either hash in this audit. Do not populate an official source record with these values as independently verified. The exact edition's Board-publication status remains UNKNOWN until the official listing and source file are independently checked.
