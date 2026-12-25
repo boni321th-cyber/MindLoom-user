@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 46; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 47; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -847,3 +847,14 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 | 5.2 | Integrated learner release, payload budgets and persistence failure/idempotency evidence; corrected the canonical release envelope and retry contract. |
 | 5.3 | Verified FastAPI native request-body limit availability begins at 0.164.0; recorded incompatibility risk with the repository's >=0.115.0 lower bound. |
 | 5.4 | Completed the first-slice readiness and branch-hygiene review; implementation remains blocked pending owner decisions and evidence gates. |
+
+
+## Batch 47 — Linear Kinematics Numerical Domain, Magnitude & Precision Policy Research
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric endpoints approved.
+- **Document:** [50 — Numerical Domain, Magnitude & Precision Policy Research](50-linear-kinematics-numerical-domain-and-precision-policy-research.md).
+- **Research result:** one global numeric range and finite-only binary64 validation are insufficient. Separate lexical/resource admission, representation checks, physical-domain profiles and numerical result-quality checks.
+- **Evidence:** NIST DLMF floating-point/error/interval arithmetic; Python official float/math/Decimal documentation; NIST SI formatting and uncertainty guidance; regional XI–XII measurement learning outcomes (not a substitute for Bangladesh NCTB approval).
+- **Recommendation:** versioned capability-specific educational profile; preserve original numeric token where available; controlled conversion; explicit overflow/underflow/subnormal handling; per-field reviewed physical bounds; operation-specific conditioning/error analysis; separate roundoff, measurement uncertainty and significant-figure reporting.
+- **Open gates:** reconcile current Bangladesh NCTB curriculum/grade band; establish sourced realistic value envelope; define lexical/exponent resource budgets; derive operation-specific error bounds; obtain owner/domain approval.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
