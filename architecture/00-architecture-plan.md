@@ -1692,3 +1692,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Platform finding:** Vercel documents 4.5 MB default request and non-streamed response limits; these are platform ceilings, not MindLoom application policy. Render ingress cap remains unknown.
 - **Digest finding:** TaskPlanner carries manifest_hash and manifest_schema_version; orchestrator checks hash, but not explicit schema version. Neither digest nor schema/payload identity is passed to GlobalCore/EngineRegistry or output validator.
 - **Next:** specify exact strict-parser integration and the end-to-end immutable CCM digest/receipt envelope; then define tests that prove raw byte enforcement before parsing. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 122 — Strict JSON Boundary, CCM Digest Envelope & Admission Receipt Architecture
+
+- **Status:** IN_RESEARCH / DRAFT; protocol specification only.
+- **Document:** [125 — Strict JSON Boundary, CCM Digest Envelope & Admission Receipt Architecture](125-strict-json-boundary-ccm-digest-and-admission-receipt-architecture-batch122.md).
+- **Transport design:** pure-ASGI byte counting before FastAPI parsing; strict UTF-8/JSON policy; duplicate keys, NaN/Infinity, oversized numeric tokens, nesting and node budgets rejected before capability execution.
+- **Parser design:** compare a version-pinned custom route/request parser with bounded strict pre-parse/replay; avoid undocumented Starlette internals and unmeasured double parsing.
+- **CCM identity:** immutable manifest digest binds capability, input/output schemas, adapter source digest, normalization, oracle, dependency, resource and release policy versions.
+- **Receipts:** server-owned RouteProposal, InputValidation, Admission, Execution, OutputValidation and LessonRelease receipts; no client-supplied validation booleans. Revalidate at GlobalCore/EngineRegistry boundaries before handler invocation.
+- **Cache policy:** schema/adapter/evidence caches keyed by immutable digests; mutable dependency readiness and kill-switch state remain per-run admission checks.
+- **Next:** design the schema-pilot shadow telemetry, test harness and CI gate without application changes; then reconcile the explicit-subject override and API route tests. No code, tests, dependencies, database, merge or deployment changed.
