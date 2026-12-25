@@ -1704,3 +1704,15 @@ These appendices extend the numbered batch history without creating new numbered
 - **Receipts:** server-owned RouteProposal, InputValidation, Admission, Execution, OutputValidation and LessonRelease receipts; no client-supplied validation booleans. Revalidate at GlobalCore/EngineRegistry boundaries before handler invocation.
 - **Cache policy:** schema/adapter/evidence caches keyed by immutable digests; mutable dependency readiness and kill-switch state remain per-run admission checks.
 - **Next:** design the schema-pilot shadow telemetry, test harness and CI gate without application changes; then reconcile the explicit-subject override and API route tests. No code, tests, dependencies, database, merge or deployment changed.
+
+
+## Batch 123 — Shadow Schema Telemetry, CI Gates & Target-Runtime Test Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; workflow/test audit and proposed CI only.
+- **Document:** [126 — Shadow Schema Telemetry, CI Gates & Target-Runtime Test Matrix](126-schema-shadow-telemetry-ci-gates-and-target-runtime-test-matrix-batch123.md).
+- **Existing CI:** core workflow runs Python 3.12 unittest discovery and API route import checks; dependency audit/optional adapter matrix runs Python 3.13; web playback and DB migration tests are separate.
+- **Gaps:** no CCM schema generation, strict JSON/body-limit tests, direct GlobalCore/EngineRegistry schema enforcement tests, digest/payload receipt tests or successful full lesson route E2E test.
+- **Shadow mode:** validates a copy of route payload, records bounded error codes/schema versions only, never changes route/output or invokes handlers twice, and does not store learner question/payload.
+- **Pilot harness:** linear_kinematics and base_conversion remain internal shadow-only until the explicit subject-selection override is separately resolved.
+- **Target parity:** exact FastAPI/Pydantic/Starlette lock absent; Python 3.12 is production target while optional adapter CI currently uses 3.13.
+- **Next:** design deterministic API route tests and explicit-subject override compatibility matrix, then finish 58-schema parity baseline. No code, tests, workflows, dependencies, database, merge or deployment changed.
