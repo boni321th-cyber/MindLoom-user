@@ -717,3 +717,14 @@ The next task is to design the minimal, non-brittle document register and drift 
 - No implementation, SQL or deployment is authorized by this planning document.
 
 **Next:** review the documentation PR, then obtain read-only Supabase access and complete Task 1 before proposing any database migration.
+
+
+### Batch 177 — official Supabase security guidance cross-check
+
+**Status: PRIMARY DOCUMENTATION CROSS-CHECK COMPLETED**
+
+- Cross-checked the RLS and default-ACL findings against current Supabase RLS/Securing your API/Database Functions documentation and PostgreSQL ALTER DEFAULT PRIVILEGES reference.
+- Confirmed that grants and RLS are separate controls, policy creation does not enable RLS or revoke grants, and new public objects may receive default Data API privileges on existing projects.
+- Confirmed SECURITY INVOKER is the preferred default and SECURITY DEFINER functions require a pinned search_path and schema-qualified references.
+- Added the official source links and scope qualification to document 174.
+- No live project state or SQL mutation is claimed.
