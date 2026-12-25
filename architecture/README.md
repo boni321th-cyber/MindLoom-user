@@ -1108,3 +1108,5 @@ A document may carry more than one status for different claims, but never collap
 - [130 — Two-Pilot Canonical Capability Manifest Records & Schema Adapter Design (Batch 127)](130-two-pilot-canonical-capability-manifest-records-and-schema-adapter-design-batch127.md) — drafts complete CCM records for linear kinematics and base conversion, including schema versions, adapter mapping, nullable outputs and exact arbitrary-precision output ceilings.
 
 - [131 — Two-Pilot Source-to-Schema Acceptance Fixtures & Cross-Language Digest Vectors (Batch 128)](131-two-pilot-source-schema-acceptance-fixtures-and-cross-language-digest-vectors-batch128.md) — specifies exact positive/negative/boundary fixtures for both pilots and seven RFC 8785 canonical JSON/SHA-256 golden vectors.
+
+- [132 — CCM Artifact Layout, Deterministic Generation, Schema Parity Gates & Python Lock Strategy (Batch 129)](132-ccm-artifact-layout-deterministic-generation-schema-parity-and-python-lock-strategy-batch129.md) — proposes a single JSON CCM source, generated Pydantic/JSON Schema, static adapter registry, JCS digests, source-parity CI and Python 3.12 hash-locked dependencies.
