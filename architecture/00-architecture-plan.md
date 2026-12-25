@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 59; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 60; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -1016,4 +1016,17 @@ These appendices extend the numbered batch history without creating new numbered
 - **High-value piecewise case:** bus accelerates over 4000 m at 0.05 m/s² for 400 s to 20 m/s, then brakes for 28 s at −5/7 m/s², covering 280 m and stopping 20 m before the stand.
 - **Quality flags:** 60 mph conversion inconsistency; 2018 PDF OCR denominator conflict; π=3.14 approximation; intermediate rounding; distance/displacement semantics.
 - **Recommendation:** corpus is research-only until page-image verification, exact oracle and teacher review; do not promote directly to gold tests.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 60 — Exact Precision, Rounding & Measurement-Uncertainty Contract
+
+- **Status:** IN_RESEARCH / DRAFT; D01/D03/D09 remain OPEN; no global display precision or rounding mode approved.
+- **Document:** [63 — Exact Precision, Rounding & Measurement-Uncertainty Contract](63-exact-precision-rounding-and-measurement-uncertainty-contract.md).
+- **Evidence:** NCTB measurement chapter; NIST Guide to the SI; BIPM/JCGM GUM and Monte Carlo guidance.
+- **Five independent dimensions:** exact mathematical value; numerical computation error; measurement uncertainty; model approximation; display rounding.
+- **NCTB:** retrieved textbook teaches absolute/relative error and worst-case intervals; no universal significant-figure policy identified in retrieved text.
+- **NIST:** exact conversion factors through the calculation; round at the end; half-even for exact ties; precision guided by source uncertainty.
+- **GUM:** sensitivity coefficients and covariance for standard uncertainty; Monte Carlo only for justified nonlinear/distribution cases.
+- **Recommendation:** preserve exact oracle; separate source-reproduction rounding and NCTB interval mode; no universal rounding/display rule.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
