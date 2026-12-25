@@ -1,0 +1,423 @@
+# 159 — Documentation Authority, Source-of-Truth & Drift Register (Batch 156)
+
+**Architecture:** MindLoom Universal Teaching Intelligence Architecture  
+**Batch:** 156 — documentation authority and implementation-status reconciliation research  
+**Document ID:** MINDLOOM-DOC-AUTHORITY-DRIFT-159  
+**Version:** 0.1  
+**Status:** IN_RESEARCH / DRAFT — full docs-folder audit and source comparison  
+**Repository baseline:** main at 56bb17cee4f6416a10aa33e1bd8664a921ac86aa  
+**Architecture baseline:** docs/mindloom-architecture-plan at c96b047aff2b819ef766ec329ba689cc2837645c  
+**Research branch:** research/learner-runtime-voice-audit-batch151  
+**Research date:** 2026-12-25  
+**Scope:** all 20 Markdown files in docs/, architecture/README.md, architecture/00-architecture-plan.md, and the implementation paths those documents describe.  
+**Change type:** Documentation only. No implementation code or runtime behavior changed.
+
+---
+
+## 0. Executive decision
+
+MindLoom's documentation contains strong architecture contracts, useful implementation evidence and honest limitations. However, the documents do not yet have a consistent authority model or synchronized implementation snapshots.
+
+The most dangerous problem is not that documents disagree on design philosophy. It is that some files present old implementation facts as current:
+- one document says only three dedicated subject engines exist;
+- another says 25 are registered and lists newer capabilities;
+- a later execution matrix records 55 deterministic calls;
+- a separate capability contract counts 58 capability IDs and shows route/validator parity gaps;
+- the live lesson benchmark document says 215 cases while the subject architecture document says 145;
+- the voice reliability document describes an Edge-TTS-only, guest/user rate-limited path, while current code has multiple provider paths and account-only voice authorization;
+- the teaching sequence document claims board units reveal at their corresponding spoken word boundaries, while current frontend tests prove only unit-level start at synthetic boundaries, not word-to-grapheme mapping;
+- the master architecture plan header says research through Batch 99 while the architecture README now indexes research documents through Batch 155.
+
+**Decision:** keep the six-layer/autonomous-teaching contracts as normative architecture; treat implementation inventories as commit-bound snapshots; add one evidence-status matrix and one canonical documentation index; never use an old implementation snapshot as the source of truth for current code.
+
+This document is a drift register, not a claim that all 20 docs have already been rewritten.
+
+---
+
+## 1. Audit scope and authority model
+
+### 1.1 Files inspected
+
+All 20 files under docs/ were enumerated and reviewed:
+
+1. ADAPTIVE_CAPABILITY_RUNTIME.md
+2. ADVANCED_LEARNING_TOOLING.md
+3. AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md
+4. AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT.md
+5. BROWSER_ANIMATION_CONTRACTS.md
+6. CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md
+7. CROSS_SUBJECT_DIAGNOSTIC_REASONING.md
+8. LEARNING_LIBRARY_CATALOG.md
+9. LIVE_LESSON_BENCHMARK.md
+10. MINDLOOM_SYSTEM_FAILURE_AUDIT.md
+11. OPTIONAL_LIBRARY_READINESS.md
+12. PDF_OCR_INGESTION.md
+13. RAG_KNOWLEDGE_BASE.md
+14. SHARED_LEARNING_ANALYTICS.md
+15. SUBJECT_ENGINE_BATCH_STATUS.md
+16. SUBJECT_ENGINE_EXECUTION_MATRIX.md
+17. SUBJECT_FIRST_ENGINE_ARCHITECTURE.md
+18. TEACHING_SEQUENCE_ARCHITECTURE.md
+19. UNIVERSAL_KNOWLEDGE_INGESTION.md
+20. VOICE_ENGINE_RELIABILITY.md
+
+The architecture workspace was also reviewed through documents 00 and 147–158, including the master plan and current index.
+
+### 1.2 Authority tiers
+
+| Tier | Document role | Authority | Examples |
+|---|---|---|---|
+| A | Normative architecture contract | Defines intended rules and boundaries; does not prove implementation | AUTONOMOUS_TEACHING_SYSTEM_BLUEPRINT, AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT |
+| B | Component/design contract | Defines schemas, algorithms, policy and acceptance criteria | CANONICAL_CAPABILITY_CONTRACT_MIGRATION, ADAPTIVE_CAPABILITY_RUNTIME, TEACHING_SEQUENCE_ARCHITECTURE, CROSS_SUBJECT_DIAGNOSTIC_REASONING, BROWSER_ANIMATION_CONTRACTS |
+| C | Implementation snapshot | Describes code at a specific commit; must include audited SHA/date | SUBJECT_FIRST_ENGINE_ARCHITECTURE, SUBJECT_ENGINE_BATCH_STATUS, SUBJECT_ENGINE_EXECUTION_MATRIX, VOICE_ENGINE_RELIABILITY, LEARNING_LIBRARY_CATALOG, OPTIONAL_LIBRARY_READINESS, SHARED_LEARNING_ANALYTICS, ADVANCED_LEARNING_TOOLING, RAG_KNOWLEDGE_BASE, PDF_OCR_INGESTION, UNIVERSAL_KNOWLEDGE_INGESTION |
+| D | Audit/evaluation artifact | Records what was inspected or measured and its limits | MINDLOOM_SYSTEM_FAILURE_AUDIT, LIVE_LESSON_BENCHMARK |
+| E | Index/roadmap | Points to authoritative documents and ordered work; should not duplicate every implementation fact | architecture/README.md, architecture/00-architecture-plan.md |
+
+A lower-tier snapshot must never override a higher-tier normative contract. A normative contract must never be presented as evidence that code exists.
+
+### 1.3 Required header for future implementation snapshots
+
+Every implementation-status document should include:
+
+- document type: implementation snapshot;
+- audited branch and full commit SHA;
+- audit date;
+- exact source paths inspected;
+- tests/commands run and exact results;
+- what is confirmed, inferred, unverified and not tested;
+- supersedes/reconciles links;
+- next required evidence.
+
+Avoid phrases such as “current implementation” without a source commit. The main branch changes; the document must say which main SHA it describes.
+
+---
+
+## 2. Confirmed documentation drift
+
+### D-01 — Three dedicated engines vs 25 registered engines
+
+**Conflicting document:** docs/SUBJECT_ENGINE_BATCH_STATUS.md
+
+It states:
+- only Mathematics, Physics and Chemistry have dedicated subject engines;
+- GlobalCore lazily instantiates only those three;
+- every other domain uses the shared Global AI Engine.
+
+**Current source evidence:** src/engines/global_core.py contains 25 entries in _ENGINE_MODULES. The current subject architecture document also states 25 registered engines. The execution matrix has direct GlobalCore.route calls across all 25.
+
+**Classification:** STALE / HIGH RISK.
+
+**Correction:** rewrite this file as an explicitly historical deployment snapshot or replace it with a current engine-registration and production-deployment matrix. Keep these separate:
+- registered engine modules;
+- dedicated domain capability handlers;
+- shared source-grounded retrieval capabilities;
+- production API route reachability;
+- live deployment availability.
+
+Do not say “25 production engines” unless live API routing proves it. Registration in source is not deployment evidence.
+
+### D-02 — Subject capability inventory is behind the execution matrix
+
+**Conflicting document:** docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md
+
+Its table says several subjects have no dedicated domain-specific capabilities, including Engineering, History, Law, Business & Management, Accounting & Finance, Psychology, Health & Sports Science and Arts & Design.
+
+**Current source/test evidence:** docs/SUBJECT_ENGINE_EXECUTION_MATRIX.md describes later deterministic operations for previously source-only engines. It records 55 deterministic calls across 25 engines and includes capabilities such as engineering mechanics/thermal expansion, history timeline analysis, legal/statutory date handling, business/accounting calculations and other domain operations.
+
+**Classification:** STALE INVENTORY / HIGH RISK.
+
+**Correction:** regenerate the table from the actual capability_manifest() declarations and callable handler map. For every row show:
+- capability ID;
+- direct handler or shared helper;
+- declared/executable/tested/oracle-verified status;
+- exact source module;
+- exact test module;
+- current route/validator reachability;
+- production deployment evidence.
+
+Do not manually update the table by copying a prior document. It must be derived from the runtime inventory and checked against the execution matrix.
+
+### D-03 — 145 vs 215 live benchmark prompts
+
+**Conflicting documents:**
+- docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md says 145 ephemeral prompts;
+- docs/LIVE_LESSON_BENCHMARK.md says 215 cases.
+
+**Current source evidence:** tests/subject_topic_benchmark.py builds all_cases dynamically from TOPIC_CASES and ADDITIONAL_SUBJECT_CASES, adds one SEQUENCE_STRESS_CASE per included subject, and calculates expected_total from the data. The benchmark version is 5.0 and the report records prompt_count and sequence_stress_cases.
+
+**Classification:** STALE COUNT / MEDIUM RISK.
+
+**Correction:** do not hardcode a prompt count in multiple documents. Report:
+- benchmark version;
+- commit SHA;
+- dynamic prompt_count from the actual run report;
+- subject_count and subjects_with_prompt_coverage;
+- whether the 25 subject engines were called or only AIEngine.generate_lesson was exercised;
+- human review count;
+- learning_gain_measured false unless a real learner study exists.
+
+The benchmark is a shared lesson-generator evaluation, not 25 independent engine benchmarks.
+
+### D-04 — Voice provider and authorization description is outdated
+
+**Conflicting document:** docs/VOICE_ENGINE_RELIABILITY.md
+
+It describes:
+- Edge-TTS as the only API provider;
+- a separate guest/user voice rate limit;
+- an Edge-TTS-focused cache path.
+
+**Current source evidence:**
+- src/engines/voice_engine.py includes Edge-TTS, Piper and Gemini TTS paths.
+- api/index.py constructs VoiceEngine with /tmp/mindloom-audio by default.
+- _authenticated_voice_user() uses the same authenticated voice bucket for synchronous generation, job creation and job polling.
+- Voice job creation/polling are account-only in the inspected API path; no guest voice route was found.
+- The current code checks a 10 MiB audio limit after read_bytes() and stores audio_base64 in the job JSONB result.
+
+**Classification:** STALE / HIGH RISK.
+
+**Correction:** rewrite the provider table from actual dispatch conditions, including:
+- exact provider selection precedence;
+- required package/model/API credentials;
+- locale and supported languages;
+- timestamp availability;
+- cache key/model revision;
+- timeout/cancellation behavior;
+- resource and license requirements;
+- guest/authenticated eligibility;
+- rate-limit bucket scope;
+- test coverage and human voice evaluation.
+
+Do not say “free” or “always available” for community endpoints or provider tiers.
+
+### D-05 — Teaching sequence document overstates word-level board synchronization
+
+**Conflicting document:** docs/TEACHING_SEQUENCE_ARCHITECTURE.md
+
+It says each write unit is revealed at its corresponding spoken boundary and explanation text follows its own word boundaries.
+
+**Current source evidence:**
+- app/lesson-audio.mjs creates a narration segment that combines unit pronunciation and explanation.
+- app/page.tsx reveals a write unit from the segment's overall first/last timing interval.
+- app/tests/lesson-audio.test.mjs verifies a board unit begins at a synthetic first-word boundary.
+- app/tests/e2e/lesson-playback.spec.ts uses mocked audio and synthetic boundaries.
+- tests/test_voice_alignment.py verifies provider word-to-source mapping, not word-to-semantic-board-token mapping.
+
+**Classification:** OVERSTATED IMPLEMENTATION CLAIM / HIGH RISK.
+
+**Correction:** state precisely:
+- implemented: provider word boundary to source-text span mapping;
+- tested: synthetic unit-level reveal start and partial-alignment fallback;
+- not proven: each spoken word maps to the intended Bangla grapheme, formula token or semantic board operation;
+- pending: real provider timing corpus, grapheme-safe reveal, mixed-language expansion mapping and human-annotated alignment accuracy.
+
+The target design can remain ambitious; the implementation snapshot must remain honest.
+
+### D-06 — Master plan and README batch history diverge
+
+**Conflicting documents:**
+- architecture/00-architecture-plan.md header says research history through Batch 99;
+- architecture/README.md now indexes documents 154–158, research Batches 151–155.
+
+**Classification:** INDEX/ROADMAP DRIFT / MEDIUM RISK.
+
+**Correction:** preserve the master plan's historical Batch 1–99 narrative, but add a clearly marked “Subsequent research documents” section linking documents 154–159. Do not silently rewrite the historical batch narrative. Set the latest status from the index and include the latest source SHA.
+
+### D-07 — Old system failure audit needs a current disposition
+
+**Document:** docs/MINDLOOM_SYSTEM_FAILURE_AUDIT.md
+
+The initial audit calls the planner/executor mismatch Critical: the API created a plan but called the orchestrator without it. A later follow-up section records a narrow fix passing plan=plan.
+
+**Current source evidence:** main api/index.py::_create_lesson now calls _orchestrator().execute(route, plan=plan). The orchestrator validates and executes the supplied plan.
+
+**Classification:** HISTORICAL FINDING WITH FIXED STATUS / MEDIUM RISK.
+
+**Correction:** preserve the original audit and append a disposition table:
+- original finding;
+- fixing commit;
+- current code path;
+- tests added;
+- remaining limitations (manifest hash, budgets, timeout, cancellation, retry, etc.).
+
+Do not delete historical findings; mark them fixed only when source and tests prove the fix.
+
+### D-08 — Library catalogue's voice and domain coverage is stale
+
+**Document:** docs/LEARNING_LIBRARY_CATALOG.md
+
+It says voice is Edge TTS provider code and describes the 12 new domains as shared source-grounded query/knowledge-search foundation only.
+
+**Current source evidence:** voice code includes Edge-TTS, Piper and Gemini TTS. The execution matrix records later deterministic capability handlers across the previously source-only disciplines.
+
+**Classification:** STALE IMPLEMENTATION SUMMARY / MEDIUM RISK.
+
+**Correction:** separate:
+- optional package group exists;
+- package installed in a named environment;
+- adapter exists;
+- handler is callable;
+- tests pass;
+- independent oracle passes;
+- production deployment contains the dependency.
+
+The library catalogue is a dependency and integration boundary, not a source of capability truth.
+
+### D-09 — RAG persistence must be qualified by deployment topology
+
+**Documents:** docs/RAG_KNOWLEDGE_BASE.md and docs/UNIVERSAL_KNOWLEDGE_INGESTION.md
+
+RAG documentation describes one shared SQLite store, while universal ingestion says it indexes local Markdown/UTF-8 files and that lexical retrieval is not wired into the live answer path. RAG itself states the SQLite path must be placed on durable storage and that ephemeral container filesystems are not durable.
+
+**Current source evidence:** SourceGroundedSubjectEngine uses an in-memory review-gated passage store and calls RAGKnowledgeBase for the shared store. The default SQLite path is local. The repository Render blueprint has a free web service and no persistent disk.
+
+**Classification:** CONDITIONALLY TRUE / MEDIUM RISK.
+
+**Correction:** describe “shared across subject engines in one running deployment” separately from “durable across restarts/redeploys” and “multi-tenant secure.” These are three different properties. Do not claim production persistence without a durable backing path and backup/restore test.
+
+### D-10 — BKT/River documentation is appropriately cautious, but architecture contracts must not imply deployment
+
+**Documents:** SHARED_LEARNING_ANALYTICS.md, CROSS_SUBJECT_DIAGNOSTIC_REASONING.md, AUTONOMOUS_TEACHING_INTELLIGENCE_CONTRACT.md.
+
+The adapter documentation correctly says:
+- pyBKT requires explicit consent and sufficient cohort data;
+- River ADWIN is a drift signal, not a diagnosis;
+- no Supabase persistence/API route is implemented in the adapter;
+- one wrong answer is insufficient for a durable misconception.
+
+The normative contract correctly calls for BKT and a separately evaluated FSRS-style scheduler. Current source inspection did not find FSRS production integration.
+
+**Classification:** NO DIRECT CONTRADICTION; KEEP THE CAUTION.
+
+**Correction:** add a one-line status cross-reference from the normative contract to the implementation snapshot. Never upgrade the status based on architecture prose alone.
+
+---
+
+## 3. Additional documentation hygiene findings
+
+### 3.1 Historical baselines must remain historical
+
+ADAPTIVE_CAPABILITY_RUNTIME.md and CANONICAL_CAPABILITY_CONTRACT_MIGRATION.md cite older branch/commit baselines. Their design recommendations remain useful, but their “current findings” are snapshots. Update the header with “historical baseline” and a link to the latest reconciliation document rather than rewriting their original evidence.
+
+### 3.2 Distinguish metric types
+
+These are not interchangeable:
+- 25 registered subject engine modules;
+- 58 declared capability IDs;
+- 55 deterministic execution calls in a test matrix;
+- 215 live shared lesson-generator prompts;
+- number of capabilities independently oracle-verified;
+- number of learner-evaluated capabilities.
+
+Each metric needs its own definition and source.
+
+### 3.3 The README should be the navigational index, not a duplicate implementation table
+
+Architecture/README.md should list:
+- normative architecture contracts;
+- current implementation audits;
+- research batch documents;
+- known stale/historical snapshots;
+- open decisions and next batch.
+
+It should not copy the entire 25-engine capability table or repeat benchmark totals. Those values should be generated from one evidence source or linked to the commit-bound report.
+
+### 3.4 Batch numbering
+
+Research document batch IDs 151–155 and proposed implementation batch IDs 156–163 are separate sequences. Document 154 defines the canonical implementation order. No other document should independently restart or renumber the implementation batches.
+
+---
+
+## 4. Canonical source-of-truth map
+
+| Question | Authoritative evidence |
+|---|---|
+| Which subject engines are registered? | src/engines/global_core.py at a pinned commit |
+| Which capabilities are declared? | capability_manifest() from each real engine at the same commit |
+| Which capabilities have callable handlers? | Engine dispatch/registry and exact implementation paths |
+| Which capabilities are routed? | QuestionRouter + TaskPlanner + API integration tests |
+| Which outputs are accepted/released? | EngineOutputValidator and lesson release path |
+| Which capabilities have independent correctness evidence? | Per-capability oracle/test evidence records |
+| Which optional packages are installed? | Exact deployment image/build manifest, not requirements file alone |
+| Which optional packages are wired? | Adapter/handler source and integration tests |
+| Which lesson benchmark ran? | Machine-readable artifact from exact workflow run/commit |
+| Which voice provider ran? | Runtime job/provider metadata and trace, not catalogue text |
+| Is RAG durable? | Live storage configuration plus restart/restore test |
+| Are Storage/DB policies secure? | Live Supabase catalog/grants/RLS/function ACL inspection |
+| Is Render worker available? | Actual connected Render service inventory and plan, not architecture proposal |
+| Has a learner gained mastery? | Consented learner study with delayed retention/transfer, not lesson generation score |
+
+---
+
+## 5. Prioritized document reconciliation plan
+
+### Batch 157 — Correct high-risk implementation snapshots
+1. Rewrite SUBJECT_ENGINE_BATCH_STATUS.md as a commit-bound registration/routing/deployment matrix.
+2. Regenerate SUBJECT_FIRST_ENGINE_ARCHITECTURE.md capability table from current manifests and test evidence.
+3. Update VOICE_ENGINE_RELIABILITY.md with provider selection, auth, quota, job, audio storage and alignment truth.
+4. Correct TEACHING_SEQUENCE_ARCHITECTURE.md to distinguish unit-start synchronization from word-to-board-token alignment.
+5. Keep benchmark counts dynamic and aligned with the actual report.
+
+**Exit:** no stale high-risk claim remains; every status statement has a source SHA.
+
+### Batch 158 — Reconcile audits and catalogues
+1. Append dispositions to MINDLOOM_SYSTEM_FAILURE_AUDIT.md.
+2. Update LEARNING_LIBRARY_CATALOG.md to separate candidate, installed, adapter, tested and verified.
+3. Add the current implementation cross-reference to SHARED_LEARNING_ANALYTICS.md and the normative contract.
+4. Clarify RAG persistence versus single-process shared scope and Render ephemeral storage.
+5. Mark older branch snapshots as historical.
+
+**Exit:** no design proposal is mistaken for deployed capability.
+
+### Batch 159 — Master plan/index reconciliation
+1. Preserve historical Batch 1–99 text in architecture/00-architecture-plan.md.
+2. Add links to subsequent research documents 154–159 and current open decisions.
+3. Make architecture/README.md the single navigation index.
+4. Add a document register with type, status, audited SHA and supersedes links.
+
+**Exit:** a new contributor can identify normative design, current source truth, historical evidence and open work without guessing.
+
+### Batch 160 — Automated documentation drift check
+Add a small real test/script only if it checks deterministic facts:
+- documented subject count equals GlobalCore registration count;
+- capability table IDs match manifest IDs if the table is machine-readable;
+- benchmark count is not hardcoded in multiple docs;
+- README links resolve;
+- implementation snapshot SHA is explicit;
+- no “production ready/verified” claim appears without an evidence reference.
+
+Do not write brittle tests that merely search arbitrary prose or force a hardcoded count into code. Prefer generated Markdown tables from a versioned JSON evidence report only after the manifest contract is canonical.
+
+---
+
+## 6. Non-decisions and safety
+
+- No docs file in main was changed.
+- No source code, tests, dependencies, SQL or production configuration was changed.
+- No claim that all 25 engines are production-ready.
+- No claim that 55 test calls or 58 declarations are 55/58 independently verified capabilities.
+- No claim that the live lesson benchmark has passed; its latest artifact was not run/reviewed in this batch.
+- No claim that RAG is durable on Render Free.
+- No claim that BKT/FSRS is a production learner model.
+- No claim of exact word-to-handwriting synchronization.
+- No Storage or Supabase live state is claimed.
+- No merge or deployment was performed.
+
+---
+
+## 7. Final status
+
+| Audit area | Result |
+|---|---|
+| docs/ files enumerated | 20 / 20 |
+| Architecture master plan/index reviewed | YES |
+| Current main source compared | YES, selected critical paths |
+| High-risk stale docs identified | YES |
+| Normative vs snapshot authority model | PROPOSED |
+| High-risk docs rewritten | NOT YET |
+| Automated drift check | NOT YET |
+| Main docs folder changed | NO |
+| Architecture research docs updated | Documents 154–158 only in review branch |
+| Application code/database/deployment changed | NO |
+
+**Final status: IN_RESEARCH / DRAFT.** This is the complete docs-folder drift register for the inspected scope. The next safe task is Batch 157: correct the five high-risk implementation snapshots before further architecture implementation.
