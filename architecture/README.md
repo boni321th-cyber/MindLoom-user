@@ -1084,3 +1084,5 @@ A document may carry more than one status for different claims, but never collap
 - [118 — Canonical Capability Manifest & Generated Routing Contract (Batch 115)](118-canonical-capability-manifest-and-generated-routing-contract-batch115.md) — defines one versioned manifest to generate router, planner, validator, dependency and test contracts.
 
 - [119 — Shared Helper Input Schemas, Bounds & Resource Audit (Batch 116)](119-shared-helper-input-schemas-bounds-and-resource-audit-batch116.md) — maps all 31 helper fields/types/bounds and finds a critical 100M-cell worst-case crosstab output risk.
+
+- [120 — Direct 27 Capability Input Schema, Dependency & Resource Audit (Batch 117)](120-direct-capability-input-schema-dependency-resource-audit-batch117.md) — maps all 27 direct handlers and identifies ChemPy bound bypass, 10M-value hypothesis-test path, spaCy request model loading and schema mismatches.
