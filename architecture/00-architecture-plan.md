@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 57; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 58; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -992,4 +992,16 @@ These appendices extend the numbered batch history without creating new numbered
 - **Candidate unit registry:** velocity and acceleration aliases with dimension vectors and exact rational conversion factors; D04 approval pending.
 - **Architecture recommendation:** deterministic locale-aware numeric scanner, case-sensitive unit parser, exact dimension validation, rational conversion provenance; no model-generated numeric literals.
 - **Dependency policy:** standard-library parser candidate for first kinematics slice; no Babel/Pint dependency added.
+- **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 58 — Bangladesh Textbook Unit Vocabulary & Conversion Discrepancy Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D04 remains OPEN; no unit allowlist approved.
+- **Document:** [61 — Bangladesh Textbook Unit Vocabulary & Conversion Discrepancy Audit](61-bangladesh-textbook-unit-vocabulary-and-conversion-discrepancy-audit.md).
+- **Sources:** NCTB-published Class 9–10 textbook prescribed from 2018 (hosted PDF copy); 2026 Motion chapter transcription; Bangladesh Open University HSC Unit 2; NIST 2026 unit tables.
+- **Vocabulary:** km/hour, miles/hour, km/s, m/s, m/s², km h⁻¹, m s⁻¹, rad s⁻¹, rad s⁻², rad/hr, cm/s, cm² and Bengali unit names.
+- **Conversion discrepancy:** textbook states 1 mile=1.6 km=1600 m but reports 60 miles/hour=26.8 m/s. The written approximation yields 26.666… m/s; exact international mile yields 26.8224 m/s. Canonical conversion must use exact international-mile factor; textbook approximation remains source-specific.
+- **OCR conflict:** 2018 PDF text extraction shows 60 s in a question specifying 5 minutes, while 2026 transcription shows 300 s; the result matches 300 s. Page-image review required.
+- **Correction to Batch 49:** NCTB-published 2018 book already lists 14 chapters including “Physics to Save Life”; the chapter is not historically new. 2026–2027 official PDF remains unverified.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
