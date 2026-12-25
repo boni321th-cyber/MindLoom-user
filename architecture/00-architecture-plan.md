@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 3.8  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 30; not yet an approved production architecture  
+**Plan version:** 3.9  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 31; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -659,6 +659,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Critical finding:** current validator performs same-formula float recomputation, not independent Fraction/Decimal verification; successful kinematics numeric checks bypass generic output-structure validation; average velocity, echoed inputs, equations and assumption are not validated.
 - **Evidence status:** handler and basic tests exist; independent oracle and full output schema enforcement do not.
 - **Application code/tests/dependencies/database:** unchanged; no tests run.
+- **Merge/deployment:** not performed.
+
+### Batch 31 — QuantityEvidence JSON, Corpus Record & Unicode Collision Audit
+
+- **Status:** IN_RESEARCH / DRAFT; no parser or dataset created.
+- **Document:** `architecture/34-quantity-evidence-json-and-unicode-contract.md`.
+- **Scope:** versioned QuantityEvidence receipt, corpus JSONL shape, Unicode source-span semantics, English/Bangla alias collision review and parser constraints.
+- **Key rule:** preserve original text and offsets; normalize captured tokens only; use longest-match aliases and reject ambiguous abbreviations.
+- **Open evidence:** Arabic-Indic digits, comma decimals, scientific notation and raw-question retention.
+- **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
 ## 15. Change log
