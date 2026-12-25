@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 5.4  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 51; not yet an approved production architecture  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 52; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -904,3 +904,16 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Numerical risk:** near-zero endpoint velocity can make reversal classification unstable; exact/reference sign classification and independent oracle required.
 - **Recommendation:** do not expose average_speed or piecewise support before the specified acceptance matrix passes; FMA is optional and requires runtime compatibility verification.
 - **Implementation:** none. Documentation-only research; no tests, dependencies, application code, database, merge or deployment changed.
+
+
+## Batch 52 — Linear Kinematics Operation-Specific Error Bounds & Source Audit
+
+- **Status:** IN_RESEARCH / DRAFT; D01 remains OPEN; no numeric bounds approved.
+- **Document:** [55 — Linear Kinematics Operation-Specific Error Bounds & Source Audit](55-linear-kinematics-operation-specific-error-bounds-and-source-audit.md).
+- **Source:** main branch src/engines/physics_engine.py, blob SHA 532ac1668edc4c65babfef0f270a6125536a85d2.
+- **Numerical analysis:** binary64 unit roundoff ε = 2^-53; γ_n = nε/(1−nε); final-velocity normal-range bound γ2(|u|+|aT|); displacement source-order bound γ4(|uT|+|0.5aT²|); average-velocity propagated error; cancellation/conditioning and exact sign classification.
+- **Concrete source risk:** numeric token 1e-10000 can convert to 0.0 and pass finite-only checks. The original token is not preserved by the handler.
+- **Concrete underflow failure mode:** current expression order computes 0.5*a before multiplying by time. For a=5e-324 and t=1e200, this intermediate rounds to zero and the handler returns zero displacement, whereas exact arithmetic on the same binary64 inputs gives about 2.4703282292062326e76. The returned average velocity also fails the independent identity (u+v)/2.
+- **Qualification:** these are adversarial numerical cases, not educational physical inputs. They prove finite-only final checks are insufficient when no explicit domain/resource profile exists.
+- **Recommendation:** preserve tokens, detect underflow, derive operation-specific error bounds, use reference-based sign classification, and keep roundoff/measurement/model uncertainty separate.
+- **Implementation:** none. Documentation-only research; no tests added/run, no dependencies, application code, database, merge or deployment changed.
