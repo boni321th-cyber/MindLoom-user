@@ -513,3 +513,17 @@ The next task is to design the minimal, non-brittle document register and drift 
 - Registry migrations, rights policies and live RLS changes remain blocked until read-only Supabase inspection and owner approval.
 
 **Next:** inspect the curriculum registry data model and security acceptance documents 147–153 against current migrations, then produce a migration/readiness gap matrix without changing SQL.
+
+
+### Batch 163 — curriculum registry migration/security gap matrix
+
+**Status: REPOSITORY AUDIT COMPLETED; LIVE SUPABASE INSPECTION BLOCKED BY CONNECTION**
+
+- Document 163 reconciles registry design documents 147–153 with the current ten Supabase migrations.
+- No curriculum registry tables, rights records, reviewer grants, append-only ReviewEvents, transition functions, projection outbox or registry pgTAP tests were found in current main.
+- The older documents 151–152 count nine migrations; current main has ten after the voice-job ownership migration. The older count is now explicitly treated as historical.
+- No ALTER DEFAULT PRIVILEGES statement was found in the ten migrations; live pg_default_acl remains unknown.
+- The design correctly requires table grants and RLS to be tested separately, and SECURITY DEFINER functions to use fixed/empty search_path, fully qualified names and narrow EXECUTE ACL.
+- No production SQL or remote database test was run.
+
+**Next:** obtain read-only access to the actual Supabase project and reconcile its schema, grants, RLS, default ACL, function ACL/search_path and Storage policies with these ten migrations. Do not write registry DDL until that reconciliation and owner approval are complete.
