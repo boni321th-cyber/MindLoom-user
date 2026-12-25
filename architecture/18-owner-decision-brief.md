@@ -8,7 +8,7 @@
 **Parent documents:** 00–17 architecture documents  
 **Repository:** boni321th-cyber/MindLoom-user  
 **Branch:** docs/mindloom-architecture-plan  
-**Scope:** unresolved high-impact architecture decisions C06, C09–C12, C14 and C16, plus parser/native execution isolation.  
+**Scope:** unresolved high-impact architecture decisions C06, C09–C12, C14, C16–C19, parser/native execution isolation and D14 source-content rights.  
 **Change type:** Documentation only. No application code, dependencies, tests, database, merge or deployment changed.
 
 > This brief narrows the unresolved choices. The recommended options are research recommendations, not owner-approved architecture decisions or implementation authorization.
@@ -49,6 +49,7 @@ All decisions are currently NEEDS_OWNER_CONFIRMATION.
 | D11 / C17 | How do all intended capabilities become learner-facing? | Generate route and output validation contracts from the canonical capability manifest, but expose only schema/oracle/resource-ready capabilities | More contract work before UI coverage; avoids unverified capability exposure |
 | D12 / C18 | How should verification/release status reach the learner and persisted lesson? | Server-computed evidence state, post-generation disclosure validation, explicit UI status and privacy-minimized evidence record | Requires response/schema/UI/persistence changes; avoids relying on model prose alone |
 | D13 / C19 | How should router grounding and global-tool descriptions stay truthful? | QuantityEvidence with source spans/units, deterministic normalization and prompt descriptions generated from actually registered tools | More extraction metadata and tests; prevents wrong field/unit assignment and false tool claims |
+| D14 / C20 | What is the permitted source-content strategy for NCTB and third-party educational material? | Conservative interim block on full OCR/RAG/translation/display/training absent operation-specific permission; pursue chain-of-title and a written licence | Limits source ingestion until legal permission is proven; avoids assuming free download or educational purpose grants reuse rights |
 
 ---
 
