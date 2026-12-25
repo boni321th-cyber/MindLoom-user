@@ -297,3 +297,11 @@ A document may carry more than one status for different claims, but never collap
 - **Key rule:** preserve original Unicode text and offsets; normalize captured tokens only; use longest-match aliases and reject ambiguous abbreviations.
 - **Open evidence:** Arabic-Indic digits, comma decimal syntax, scientific notation and raw-question retention policy.
 - **Implementation:** none.
+
+### Batch 31 — Linear Kinematics Learner-Visible Release Path & API/UI Reconciliation
+
+- **Status:** IN_RESEARCH / DRAFT; source audit only; no tests run.
+- **Document:** [34 — Linear Kinematics Learner-Visible Release Audit](34-linear-kinematics-learner-visible-release-audit.md).
+- **Critical findings:** selected UI subject can overwrite a router-selected deterministic capability with domain_query; the prompt's independent-verification disclosure is conditional on needs_review, while linear_kinematics is ready_with_checks with independent_truth_verification=false; frontend does not render engine_execution/release evidence; persistence does not retain a corresponding evidence envelope; _model remains in lesson content despite API comment.
+- **Recommendation:** status-aware server-generated release envelope, post-generation disclosure/result checks, typed UI rendering and minimal evidence persistence.
+- **Implementation:** none.
