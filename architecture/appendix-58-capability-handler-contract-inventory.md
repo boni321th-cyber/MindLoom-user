@@ -5,7 +5,7 @@
 **Version:** 0.1  
 **Status:** IN_RESEARCH / DRAFT — source-grounded partial inventory  
 **Scope:** exact handler-level input/output contracts, source bounds, dependencies, test evidence and unresolved resource/correctness gaps for the 58 domain/shared capabilities.  
-**Progress:** 27/58 capability IDs audited in this appendix (all 27 direct Subject Engine capabilities; 31 shared-helper capabilities remain).  
+**Progress:** 40/58 capability IDs audited in this appendix (27 direct Subject Engine + 13 shared helpers; 18 shared helpers remain).  
 **Change type:** Documentation only. No application code, test, dependency, database, merge or deployment changed.
 
 ---
@@ -845,3 +845,83 @@ The next appendix pass should inventory all 31 shared helper IDs from cross_disc
 - overlap with direct subject capabilities.
 
 No shared helper should be assumed production-ready merely because it is globally registered.
+
+
+---
+
+## 9. Shared helpers — Group A: Accounting, Arts, Business and Engineering (13/31 shared)
+
+**Registration source:** [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L390-L484). Each shared helper is registered as CapabilitySpec version 1.0.0.
+
+### 9.1 Shared validation primitives
+
+Source: [cross_discipline_capabilities.py](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/src/engines/cross_discipline_capabilities.py#L15-L36)
+
+- _number accepts only Python int/float, rejects bool, converts to float and requires finite.
+- Optional min/max checks exist only where each helper supplies them; no global upper magnitude exists.
+- Large integer conversion may lose precision or overflow.
+- _text requires non-empty text; default maximum 240 chars, overridden by individual helpers.
+- _failure returns ok=false with error text truncated to 120 chars.
+- No global typed output schema or serialized-byte cap.
+
+### 9.2 Accounting & Finance — financial_ratios
+
+Source lines 39–70. Required: current_assets, current_liabilities, total_liabilities, total_equity, revenue, cost_of_goods_sold, operating_income, net_income. First six finite and >=0; current_liabilities, total_equity and revenue >0; COGS<=revenue; operating/net income may be negative. No upper magnitudes. Output: five ratios (current, debt/equity, gross, operating, net margin), definitions, limitations. Test asserts current_ratio=2, gross_margin=0.4, net_margin=-0.08; zero current liabilities rejected; overflow test exists. Oracle: independent statement fixtures and scale/negative-profit boundaries. Risk: no period/currency/accounting-policy alignment inputs.
+
+### 9.3 Accounting & Finance — straight_line_depreciation
+
+Source lines 485–501. Required: asset_cost, salvage_value, useful_life_years. Cost/salvage >=0; life>0; salvage<=cost; no upper bounds. Output: depreciable_amount, annual_depreciation, monthly_depreciation, method, limitations. Test: 10,000/1,000/3 years → 3,000 annual, 250 monthly; salvage>cost rejected. Oracle: exact arithmetic, fractional life, zero depreciable amount and partial-year convention fixtures. Risk: no currency, partial-year or tax convention.
+
+### 9.4 Accounting & Finance — cash_conversion_cycle
+
+Source lines 841–862. Required: net_credit_sales, cost_of_goods_sold, average_receivables, average_inventory, average_payables. Optional period_days defaults365 and must be 1–366. Sales/COGS>0; balances>=0. Output: DSO, DIO, DPO, cash_conversion_cycle_days, limitations. Negative cycle allowed. Test includes reference cycle and invalid denominators. Oracle: independent 360/365-day and zero-balance vectors. Risk: no period/currency alignment fields; no upper magnitude limits.
+
+### 9.5 Arts & Design — color_contrast
+
+Source lines 72–96. Required foreground/background, each exact #RRGGBB. Implements WCAG relative luminance and contrast ratio. Output: contrast_ratio rounded4, AA/AAA booleans for normal/large text, standard, limitations. Test black/white=21 and invalid hex. Oracle: WCAG normative vectors plus independent luminance implementation. Risk: no alpha/transparency, non-text contrast, focus, colour-only semantics or full accessibility assessment.
+
+### 9.6 Arts & Design — hsl_color_harmony
+
+Source lines 523–563. Required color, exact #RRGGBB. Converts RGB→HSL and returns complementary (+180°), analogous (±30°), triadic (+120°/+240°) rotations. Output: input, HSL values, harmonies, limitations. Test red→cyan complement and green/blue triadic. Oracle: independent RGB↔HSL and hue-rotation vectors. Risk: mathematical hue rotation only; not perceptual harmony, accessibility or cultural suitability.
+
+### 9.7 Arts & Design — palette_contrast_audit
+
+Source lines 864–884. Required foregrounds/background; foregrounds list1–50; each foreground is validated by color_contrast; one invalid entry fails the whole request. Output: background, results, passing_aa_normal_text, limitations. Test audits multiple foregrounds. Oracle: WCAG vectors plus mixed-validity and 50-entry boundary. Risk: no text size/weight/use metadata; returns thresholds but cannot decide which applies.
+
+### 9.8 Business Management — break_even_analysis
+
+Source lines 98–117. Required fixed_cost>=0, price_per_unit>0, variable_cost_per_unit>=0; price must exceed variable cost. Output: contribution_per_unit, contribution_margin_ratio, break_even_units_exact, break_even_units_whole (ceil), break_even_revenue_at_whole_units, assumption, limitations. Test: fixed=1,000, price=25, variable=15 → 100 units; zero contribution rejected. Oracle: exact/ceil and zero-fixed-cost fixtures. Risk: single product; no capacity, demand, tax, financing; not a forecast. Some derived fields lack an explicit final finite check.
+
+### 9.9 Business Management — unit_economics
+
+Source lines 119–147. Required acquisition_spend>=0, new_customers>0, monthly_revenue_per_customer>=0, monthly_variable_cost_per_customer>=0, churn in [0,1]; contribution>0. Output: CAC, monthly contribution, simple steady-state LTV, LTV/CAC, ltv_status, payback_months, limitations. Tests CAC=10, LTV=120; zero churn returns null/unbounded. Oracle: independent churn=0/1, zero CAC and fractional-input vectors. Risk: excludes discounting, cohort variation, expansion, refunds and uncertainty; not a valuation.
+
+### 9.10 Business Management — discounted_cash_flow
+
+Source lines 503–521. Required initial_investment>=0, discount_rate in [0,5], cash_flows list1–200; flows finite and may be negative. Assumes end-of-period cash flows. Output: net_present_value, present_value_by_period, decision_rule, limitations. Test: 100 initial, [60,60], 10% → NPV≈4.1322314049; zero-rate case=0. Oracle: independent Decimal/Fraction DCF vectors, negative/zero flows, rate boundaries and long-horizon overflow. Risk: 500% rate allowed; no currency, period frequency, terminal value, tax/inflation or uncertainty model.
+
+### 9.11 Engineering — axial_member_analysis
+
+Source lines 149–171. Required axial_force_n (signed), cross_section_area_mm2>0, length_mm>=0, youngs_modulus_gpa>0, yield_strength_mpa>0. Converts E GPa×1000 to N/mm². Output: axial_stress_mpa, engineering_strain, axial_extension_mm, yield_safety_factor (null at zero stress), loading, assumptions, limitations. Test: 10,000N/100mm²→100MPa, strain0.0005, safety factor2.5; invalid area and non-finite safety factor rejected. Oracle: independent dimensional formula vectors. Risk: linear-elastic prismatic member, small deformation, centric loading only; no buckling/fatigue/stress concentration/plasticity/fracture/code compliance.
+
+### 9.12 Engineering — simply_supported_beam_center_load
+
+Source lines 565–587. Required point_load_n>=0, span_m>0, youngs_modulus_gpa>0, second_moment_mm4>0. Converts span to mm and E to N/mm². Output: support_reaction_each_n, maximum_bending_moment_n_m, maximum_midspan_deflection_mm, model, limitations. Test: 1,000N, 2m, 200GPa, I=1,000,000mm⁴ → reactions500N, moment500N·m, deflection≈0.833333mm. Oracle: independent Euler-Bernoulli vectors. Risk: central point load/simple support/linear elastic small deflection only; no stress, shear deformation, stability, fatigue, connection or code design.
+
+### 9.13 Engineering — thermal_expansion
+
+Source lines 906–923. Required original_length_m>=0, linear_expansion_per_c>=0, temperature_change_c finite signed. Computes ΔL=αL₀ΔT and final length; rejects negative final length. Output: length_change_m, final_length_m, length_change_mm, model, limitations. Test includes expansion and contraction. Oracle: independent dimensional formula vectors. Risk: constant coefficient/uniform temperature/unconstrained 1D assumptions; no phase, anisotropy, restraint or nonlinear behavior.
+
+### 9.14 Group A evidence and resource summary
+
+- 13/13 helpers have dedicated tests in test_cross_discipline_capabilities.py.
+- Tests include hand-authored expected values and invalid boundaries; examples include financial ratios, depreciation, DCF, CAC/LTV, WCAG contrast, HSL, axial member, beam, cash conversion, inventory and thermal expansion.
+- These are fixed reference fixtures, not a separately executed oracle package.
+- All helpers use standard-library math/re/date/collections only; no third-party dependencies.
+- Most are O(1); DCF is O(n<=200), palette audit O(n<=50).
+- No measured CPU/RSS/p50/p95/p99/cold/warm/concurrent/cancellation evidence.
+- Numeric strings are rejected by shared _number, unlike several direct engines; normalize at canonical Pydantic boundary.
+- Most numeric helpers have no upper magnitude bounds. Finite input does not guarantee every derived output is finite; all output fields need explicit schema/finite checks.
+- Limitations are free text, not versioned assumption IDs.
+
+**Progress:** 13/31 shared-helper capabilities audited; 18 shared helpers remain.
