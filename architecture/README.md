@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–32 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–33 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -56,7 +56,8 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 34. [33 — Linear Kinematics Runtime Validation Gap Audit](33-linear-kinematics-runtime-validation-gap-audit.md) — reconciles the actual handler, validator, orchestrator and tests; identifies same-formula recomputation and output-validation bypass.
 35. [34 — QuantityEvidence JSON & Unicode Contract](34-quantity-evidence-json-and-unicode-contract.md) — defines machine-readable evidence receipts, corpus row shape, source-span semantics, Unicode normalization and alias-collision rules.
 36. [35 — Linear Kinematics End-to-End Release State Machine](35-linear-kinematics-end-to-end-release-state-machine.md) — defines ten ordered gates, monotonic states, failure outcomes and verified/provisional/AI-only release classes.
-37. Future documents will be added one at a time; no batch is marked approved without review.
+37. [36 — Linear Kinematics Release Traceability & Test Impact](36-linear-kinematics-release-traceability-and-test-impact.md) — maps each release gate to source, tests, persistence impact, blast radius and rollback slices.
+38. Future documents will be added one at a time; no batch is marked approved without review.
 
 ## Document status vocabulary
 
@@ -313,4 +314,12 @@ A document may carry more than one status for different claims, but never collap
 - **Document:** [35 — Linear Kinematics End-to-End Release State Machine](35-linear-kinematics-end-to-end-release-state-machine.md).
 - **Completed scope:** ten ordered gates from route selection to persistence; monotonic request states; per-gate evidence; full failure matrix; release truth table; API/UI/persistence envelope and implementation sequence.
 - **Core rule:** only independent-oracle evidence bound to exact handler/schema/corpus digests can permit VERIFIED_WITHIN_SCOPE; missing oracle permits provisional disclosure only.
+- **Implementation:** none.
+
+### Batch 33 — Linear Kinematics Release Contract Traceability & Test Impact Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; source/test/migration mapping only; no tests run.
+- **Document:** [36 — Linear Kinematics Release Traceability & Test Impact](36-linear-kinematics-release-traceability-and-test-impact.md).
+- **Completed scope:** ten-gate source mapping, exact existing test references, missing coverage, persistence/RLS constraints, shared-code blast-radius ranking and five reversible implementation slices.
+- **Key finding:** current tests cover isolated routing/execution/prompt propagation and mocked playback, not the complete release state, independent oracle, learner disclosure or evidence persistence.
 - **Implementation:** none.
