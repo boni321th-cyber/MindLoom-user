@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 4.2  
-**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 34; not yet an approved production architecture  
+**Plan version:** 4.3  
+**Status:** IN_RESEARCH / DRAFT — master planning baseline updated through Batch 35; not yet an approved production architecture  
 **Repository baseline inspected:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b`  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -714,6 +714,15 @@ Architecture finalization does not itself mean all 25 engines are implemented. T
 - **Document:** `architecture/37-linear-kinematics-domain-decision-register.md`.
 - **Scope:** 14 decisions across physical input scope, precision, unit/sign semantics, oracle execution, provisional display, guest privacy and persistence.
 - **Key distinction:** owner/domain decisions, non-negotiable engineering invariants and evidence-gated numeric parameters are separated; no magnitude limits or tolerances are guessed.
+- **Application code/tests/dependencies/database:** unchanged.
+- **Merge/deployment:** not performed.
+
+### Batch 35 — Linear Kinematics Canonical Schema, Release Envelope & Error Taxonomy
+
+- **Status:** IN_RESEARCH / DRAFT; target-generated schemas not available and owner decisions remain open.
+- **Document:** `architecture/38-linear-kinematics-canonical-schema-and-release-envelope.md`.
+- **Scope:** QuantityEvidence, strict Pydantic input/output, OracleEvidence, server-owned LessonReleaseEnvelope, stable error taxonomy, version/digest rules and golden fixture requirements.
+- **Open blockers:** magnitude bounds, decimal semantics, conversion/alias approval, sign convention, oracle frequency, provisional display and guest retention.
 - **Application code/tests/dependencies/database:** unchanged.
 - **Merge/deployment:** not performed.
 
