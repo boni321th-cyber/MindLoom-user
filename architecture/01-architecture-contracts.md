@@ -579,6 +579,25 @@ Storing a source does not make it true. Retrieval does not equal verification. U
 
 **Observed:** SourceGroundedSubjectEngine stores passages in an in-memory per-engine dictionary and uses reviewer-authorizer callback with default-deny. Existing docs say the public API does not currently provide authenticated approval workflow. This does not establish durable cross-instance knowledge storage or production review.
 
+### Source-rights contract (Batch 98 proposal)
+
+Source rights are separate from:
+- user/tenant authorization (who may access an item inside MindLoom);
+- factual verification (whether a claim is true or supported);
+- provenance (where a claim came from).
+
+For every third-party or user-supplied source, X1 must retain an operation-specific rights state:
+- source/work/edition identity and exact file hash;
+- asserted and confirmed rightsholder;
+- licence or legal-basis evidence and document digest;
+- permitted/prohibited operations (OCR, extraction, temporary processing, storage, indexing, embeddings, retrieval, prompt/provider transmission, quotation/display, translation/adaptation, audio/accessibility, training/fine-tuning);
+- vendors/subprocessors, territory, term, retention, deletion and attribution constraints;
+- legal reviewer/approval reference and revocation state.
+
+Default rights state is UNKNOWN. UNKNOWN/EXPIRED/WITHDRAWN blocks the affected source operation. A user upload or free PDF download does not establish permission to place the source in a shared corpus or train a model on it. NOT_APPLICABLE requires a written rationale and authorized reviewer.
+
+The Governance Control Plane owns policy and approval; X1 owns source/rights metadata and operation-level enforcement hooks. Do not create a new top-level component or a second knowledge registry. See docs 95–100 and proposed gate G20 in doc 16.
+
 # X2 — Learner Intelligence
 
 ### Mission and ownership
@@ -821,3 +840,8 @@ Approval of this document approves the architecture contract baseline only. It d
 |---|---|
 | 1.0 | Defined component ownership, trust boundaries, contract envelopes, state ownership, failure/recovery, cross-cutting responsibilities, observed repository gaps and Batch 1 acceptance criteria. |
 | 1.1 | Added source-grounded API lifecycle findings: capability execution versus lesson generation, absence of a visible verification gate in that path, and guest/authenticated persistence plus shared rate-limit guarantees to preserve. |
+
+
+### Supplemental update — Batch 98
+
+The X1 source-rights contract is an extension of the existing licensing/provenance responsibility, not a new architecture component. Legal permission must be checked before the relevant source-processing operation, not only before the final lesson is displayed. Factual correctness and legal permission remain independent.
