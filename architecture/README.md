@@ -369,3 +369,12 @@ A document may carry more than one status for different claims, but never collap
 - **Critical findings:** QuantityEvidence field/offset names drift across docs; release-state enums need one canonical vocabulary; current router numeric-presence grounding does not prove field/unit meaning; request_id is not idempotency; successful validator branch permits output-structure bypass and serialization amplification.
 - **Blockers:** 4 critical, 4 high and 4 medium items listed with exit criteria.
 - **Implementation:** none.
+
+### Batch 34 — Lesson Persistence Failure Semantics & Idempotency
+
+- **Status:** IN_RESEARCH / DRAFT; no persistence behavior changed.
+- **Document:** [37 — Lesson Persistence Failure & Idempotency](37-lesson-persistence-failure-and-idempotency.md).
+- **Critical finding:** session insert and activity-event insert are separate writes; an event failure can return 5xx after session creation, leaving the client without the session ID and enabling duplicate retries.
+- **Additional finding:** return=representation may echo the full lesson_content row into the API response.
+- **Recommendation:** decouple lesson delivery from save outcome, add client request idempotency, make telemetry best-effort, and return only narrow session metadata.
+- **Implementation:** none.
