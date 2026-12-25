@@ -174,14 +174,22 @@ All 31 have:
 | 52 | political_science:voter_turnout | eligible_voters, ballots_cast; optional invalid_ballots=0 | Neither | integer magnitude unbounded; arithmetic only |
 | 53 | psychology:likert_scale_score | items (1–200); label, response, reverse; optional min/max | Neither | scoring only; instrument validity/diagnosis not established |
 | 54 | psychology:cronbach_alpha | responses; 2–10,000 respondents × 2–200 items | Neither | up to 2M cells; output/resource profile missing |
-| 55 | psychology:z_score_standardization | values and/or related fields per handler declaration | Neither | central typed schema and output bounds absent |
+| 55 | psychology:z_score_standardization | values; list length 2–10,000; finite numeric values; population SD must be >0 | Neither | fixed population-standardization method; output z_scores length equals input; no output byte cap |
 | 56 | sociology_anthropology:categorical_crosstab | records (1–10,000), row_field, column_field | Neither | up to 100M dense cells; P0 output amplification |
 | 57 | sociology_anthropology:shannon_diversity | counts map (1–1,000 categories) | Neither | category labels/zero-count semantics/output schema |
 | 58 | sociology_anthropology:gini_coefficient | values (2–100,000 finite nonnegative values) | Neither | O(n log n) sorting; output/resource profile missing |
 
-### 2.1 Important note on psychology:z_score_standardization
+### 2.1 Verified psychology:z_score_standardization contract
 
-The summary above is intentionally conservative. Its exact source field list and bounds must be read from the handler and wrapper before a JSON Schema is generated. Do not infer it from the capability name. This entry remains a source-reconciliation TODO in the schema generator backlog.
+Source: `src/engines/cross_discipline_capabilities.py`, `z_score_standardization`.
+- required input: `values` only;
+- type: list of 2–10,000 finite numeric values; bool rejected by `_number`;
+- rejects zero population standard deviation;
+- success output: `ok`, `mean`, `population_standard_deviation`, `z_scores`, `method`, `limitations`;
+- `z_scores` has exactly the same length/order as `values`;
+- method is fixed to population-standard-deviation standardization; no sample `ddof` option.
+
+The source schema is now reconciled; output-byte and magnitude bounds remain open.
 
 ---
 
