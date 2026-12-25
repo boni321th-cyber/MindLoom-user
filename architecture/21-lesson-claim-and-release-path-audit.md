@@ -29,7 +29,8 @@
 10. **The existing ClaimEvidenceAuditor is not called by the /api/lesson generation path.** It is a conservative lexical-overlap/source-integrity primitive, and it explicitly reports independent_truth_verification=false. It cannot certify truth by itself.
 11. **Local reference checking is limited.** _verify_grounded checks exact quoted source presence, numbers and board-word overlap against local notes. It does not semantically verify every natural-language claim or establish that the source itself is true.
 12. **The UI can receive a successful lesson even when no capability result was accepted.** If no_matching_capability occurs, the API switches to handled_by_global_ai_engine and still generates a lesson. The frontend does not display that no engine calculation ran.
-13. **The test suite verifies prompt/context propagation, not final learner-visible disclosure.** test_engine_lesson_context checks that needs_review and warning reach the prompt, but its mocked API test does not verify the generated lesson contains a disclaimer, that the frontend displays it, or that persisted lesson records retain the release evidence.
+13. **The linear-kinematics path has a special disclosure gap.** EngineOutputValidator returns ready_with_checks with independent_truth_verification=false after internal formula recomputation; AIEngine's explicit disclaimer instruction only triggers for needs_review. The generic warning reaches the prompt, but there is no explicit instruction to tell the learner that an external oracle has not run.
+14. **The test suite verifies prompt/context propagation, not final learner-visible disclosure.** test_engine_lesson_context checks that needs_review and warning reach the prompt, but its mocked API test does not verify the generated lesson contains a disclaimer, that the frontend displays it, or that persisted lesson records retain the release evidence.
 
 ---
 
@@ -104,7 +105,7 @@ The inspected page contains no references to:
 
 Thus the response object contains validation metadata, but the learner UI does not render that metadata as a distinct status or warning.
 
-The prompt may generate a spoken/written disclaimer, but the frontend does not enforce or independently display one.
+The prompt may generate a spoken/written disclaimer for needs_review, but the ready_with_checks path does not trigger the explicit disclaimer instruction. The frontend does not enforce or independently display either state.
 
 ### 2.1 No-capability fallback
 
@@ -282,3 +283,8 @@ This pass inspected source and test definitions. It did not:
 **Next batch:** design the smallest safe vertical slice that carries a single capability's evidence status end-to-end: route → execution → validation → lesson prompt → post-generation check → API response → UI display → persistence. Choose a capability already routeable and allowlisted, with an independent oracle and low resource risk. Do not implement until the owner explicitly authorizes it.
 
 **Current conclusion:** engine warnings are preserved into the teacher-model prompt but not enforced in final lesson text or displayed as a separate learner-visible state. The claim auditor is not integrated into /api/lesson and is not a truth verifier. A final lesson release gate and evidence persistence are still required.
+
+
+### Supplemental source correction — ready_with_checks
+
+The current linear_kinematics validator returns ready_with_checks, not needs_review, while explicitly setting independent_truth_verification=false. Its warning says the internal checks do not prove general factual truth. Because the prompt's mandatory learner disclosure is conditional on needs_review, this capability can reach lesson generation without a clear instruction to say that no external independent oracle has run. The first vertical slice must normalize this state to INTERNAL_CROSS_CHECK_PASSED and require the learner-visible “external oracle not yet run” status.
