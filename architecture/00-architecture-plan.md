@@ -1953,3 +1953,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **2026 edition:** exact Board-publication/imprint status and third-party component rights remain UNKNOWN; MindLoom licence NOT OBTAINED.
 - **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
 - **Next:** perform final evidence provenance and claim-status audit for the 2026 NCTB metadata and term review queue; downgrade any OCR-derived or third-party assertion that is not backed by an official page image or primary record. Continue research only.
+
+
+## Batch 142 — NCTB 2026 Metadata Provenance, OCR Claim-State & Bilingual Page-Pointer Audit
+
+- **Status:** IN_RESEARCH / DRAFT; third-party metadata audit only.
+- **Document:** [145 — NCTB 2026 Metadata Provenance & OCR/Page-Pointer Audit](145-nctb-2026-metadata-provenance-ocr-and-bilingual-page-pointer-audit-batch142.md).
+- **Manifest:** nctb-mcp v0.3.0 reports 57 books, 1,299 topics, 955 objectives, 218 worked examples, 1,610 exercise pointers and 0 human-verified items.
+- **Physics:** Bangla and English each have 190 topics and 0 verified; 52 Bangla and 3 English agent-checked rows remain unverified. Bangla review flags include OCR-digit confusion, English-number pairing and added-by-hand items.
+- **Page pointers:** Bangla/English printed and PDF pages differ; 2.4, 2.5 and 2.6 mappings are recorded separately. Bangla 2.6 title_alt is null and must not be copied from English.
+- **PDF provenance:** hashes/file sizes/page counts are third-party assertions; MindLoom did not retrieve bytes or recompute hashes. Official listing/title/imprint still require primary verification.
+- **Rights:** metadata CC BY 4.0 does not automatically license copied NCTB headings/objectives or underlying textbook content.
+- **Term status:** all Bangla/English candidate terms remain CANDIDATE/PENDING; none verified.
+- **No implementation:** no code, tests, dependencies, database, merge or deployment changed.
+- **Next:** final audit the NCTB source/rights/term-review claim states and reconcile the unit/locale tables with the unverified textbook evidence; do not promote any NCTB term until official page-image and human review. Continue research only.
