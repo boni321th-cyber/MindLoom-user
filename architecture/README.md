@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–85 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–86 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -904,4 +904,15 @@ A document may carry more than one status for different claims, but never collap
 - **Typed model:** constant, average, instantaneous, piecewise, time-varying and unknown acceleration are distinct semantic kinds despite sharing L/T² dimension.
 - **Dispatch:** average-a-only may determine endpoint velocity; displacement is blocked without a profile. Piecewise/time-varying motion routes separately.
 - **D24:** explicit or reviewed curriculum-profile constant-a assumption; otherwise ask or label conditional.
+- **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
+
+### Batch 86 — Reference Frames, Coordinate Axes, Dimensionality & Newtonian Validity Gate
+
+- **Status:** IN_RESEARCH / DRAFT; D25 proposed and OPEN.
+- **Document:** [89 — Reference Frames, Coordinate Axes, Dimensionality & Newtonian Validity Gate](89-reference-frames-coordinate-axes-dimensionality-and-newtonian-validity-gate.md).
+- **Core result:** position/velocity depend on reference frame; signed components depend on a fixed axis; the first solver is one-dimensional and non-relativistic.
+- **Relative motion:** constant-velocity frame shifts change velocity but not acceleration; accelerating/rotating frames require separate treatment.
+- **Scope gate:** projectile, curved-path, rotational, non-inertial and relativistic problems cannot silently enter the 1D scalar handler.
+- **Safety:** no arbitrary fraction-of-c cutoff; any future classical/relativistic threshold must derive from an approved approximation/error profile.
+- **D25:** first-slice frame/axis/regime policy; recommendation A.
 - **Implementation:** documentation only. No tests, dependencies, application code, database, merge or deployment changed.
