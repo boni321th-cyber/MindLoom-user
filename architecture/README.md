@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–177 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–178 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1253,3 +1253,11 @@ A document may carry more than one status for different claims, but never collap
 - Identifies a schema gap: API/dataset records do not naturally fit the existing book edition/PDF page locator model. This must be reconciled before any migration.
 - **Status remains IN_RESEARCH / DRAFT.** No adapters or database changes made.
 - **Next:** Batch 178 — source-version schema collision and provider locator compatibility audit.
+
+
+## Latest research update — Batch 178
+
+- [181 — Source-Version Schema Collision & 25-Subject Provider Locator Matrix](181-source-version-schema-collision-and-25-subject-provider-locator-matrix-batch178.md) corrects the source identity model: SourceAsset remains immutable bytes, ProviderResource is the logical provider identity, EditionRecord remains publication-specific and PageLocator is one typed locator.
+- Defines a SourceLocator model for APIs, datasets, legal provisions, standards, astronomy queries, code references, media and all 25 subject engines.
+- **Status remains IN_RESEARCH / DRAFT.** No schema or application changes made.
+- **Next:** Batch 179 — typed SourceLocator/EvidenceSpan schema and migration compatibility proof.
