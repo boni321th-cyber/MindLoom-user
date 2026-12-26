@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.7  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 163; not yet an approved production architecture  
+**Plan version:** 8.8  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 164; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2201,3 +2201,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Release gates:** technical validation, malware risk, provenance, rights, curriculum correctness, reviewer approval, tenant scope and retrieval permission remain separate.
 - **No implementation:** no code, dependency, test, bucket, policy, database, account, merge or deployment changed.
 - **Next:** reconcile with upload-intent state machine and curriculum registry, then inspect full current PDF implementation/call sites and prove whether a $0 runtime can enforce parser isolation before choosing supported formats.
+
+
+## Batch 164 — Render Free Parser Isolation & PDF Ingestion Feasibility Audit
+
+- **Status:** IN_RESEARCH / DRAFT; current main-branch source audit plus official Render documentation.
+- **Document:** [167 — Render Free Parser Isolation & PDF Ingestion Feasibility Audit](167-render-free-parser-isolation-and-pdf-ingestion-feasibility-audit-batch164.md).
+- **Current Render Blueprint:** one Python Free web service, Uvicorn API; no separate worker, queue, persistent disk or parser-specific isolation configuration.
+- **Compute:** Render Free web service documents 0.1 CPU and 512 MB RAM, single instance, no persistent disk, no one-off jobs or SSH; it spins down after 15 minutes idle and takes about one minute to restart.
+- **Worker economics:** Render background workers do not have a Free compute plan; a FastAPI BackgroundTasks callback remains inside the API service, not an isolated worker.
+- **Dependency:** current requirements.txt does not list pypdf or an OCR runtime; PDF module lazily imports pypdf, and the docs say no OCR provider/binary is assumed.
+- **PDF code:** reads the entire 25 MiB file into memory, then constructs PdfReader; checks page count after reader construction; no proven hard CPU/RSS/decoded-stream/object/image/time/network limits.
+- **Decision:** arbitrary learner PDF parsing is not approved on current Render Free API; do not add pypdf or wrap parsing in BackgroundTasks as a substitute for isolation.
+- **$0 candidates:** narrow TXT/Markdown decoding after request/resource measurement; trusted offline PDF processing; or a separately proven isolated compute runtime if one is available and acceptable.
+- **No implementation:** no source, requirements, Render config, service, environment, test, account, merge or deployment changed.
+- **Next:** reconcile learner upload requirements and inspect existing request body limits/endpoints before designing a text-only upload path.
