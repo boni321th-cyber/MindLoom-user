@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.12  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 168; not yet an approved production architecture  
+**Plan version:** 8.13  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 169; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2271,3 +2271,19 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Important caveats:** IUPAC Gold Book entries may be superseded; IFRS standards integration can require licensing; law/accounting/standards require jurisdiction/version/effective date; health/psychology require population validity and professional boundaries; model confidence and lexical overlap are not truth.
 - **No implementation:** no code, dependencies, tests, database, storage, account, merge or deployment changed.
 - **Next:** Batch 169 — Canonical Claim Verification State Machine & Independent Oracle Registry.
+
+
+## Batch 169 — Canonical Claim Verification State Machine & Independent Oracle Registry
+
+- **Status:** IN_RESEARCH / DRAFT; source-derived architecture and standards research. No implementation authorized.
+- **Document:** [172 — Canonical Claim Verification State Machine & Independent Oracle Registry](172-canonical-claim-verification-state-machine-and-independent-oracle-registry-batch169.md).
+- **Core decision:** verify claims in scope, not whole documents or lessons with one boolean. Separate claim lifecycle, evidence coverage, source integrity, applicability/freshness, verification outcome, dispute state and audience-specific release decision.
+- **Provenance:** use explicit entities, activities and responsible agents following the W3C PROV-DM conceptual model; provenance supports trust assessment but does not certify truth.
+- **Oracle registry:** define immutable oracle identity/version, applicable subjects/capabilities/claim types, implementation digest, dependency fingerprint, input/output schema, domain bounds, units/conventions, tolerance, reference version, tests and review freshness.
+- **Independence classes:** A independent implementation, B independent authoritative reference, C independent proof/property, D correlated differential check, E same-path/self-check. D/E cannot satisfy independent verification alone; shared data/dependencies must be recorded.
+- **25-subject scope:** each engine receives a minimum verification profile, including primary-record, expert-review, reference-data, formal-method, property, statistical and reproducibility requirements where appropriate. This is not a claim that these oracles are already integrated.
+- **Risk tiers:** R0 creative/illustrative, R1 low-risk descriptive, R2 consequential academic/technical, R3 high-impact; risk depends on actionability and harm, not subject name alone.
+- **Repository gaps:** current claim auditors mostly perform allowlist/hash/freshness-input/lexical checks; output validator independently recomputes only a limited capability set; no canonical oracle registry exists; lesson citation handoff remains unproven.
+- **Standards research:** W3C PROV-DM, NIST IV&V, GRADE outcome-specific certainty, and NASA/JPL Horizons' explicit time/frame/query conditions inform the contract.
+- **No implementation:** no application code, tests, dependencies, database, migration, storage, account, merge or deployment changed.
+- **Next:** Batch 170 — relational/event schema and transition authorization matrix for claim/evidence/oracle records, reconciled against curriculum evidence registry documents 147–152 before any implementation.
