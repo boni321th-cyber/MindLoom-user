@@ -1494,3 +1494,11 @@ A document may carry more than one status for different claims, but never collap
 - It identifies aggregate in-memory source passage risk, unbounded/extreme statistical distribution parameters, heavy matrix/seat-allocation workloads, and missing timeouts/concurrency admission.
 - No runtime measurements or numeric SLOs were fabricated. **Status remains IN_RESEARCH / DRAFT.**
 - **Next:** Batch 208 — failure taxonomy, retries, circuit breakers and cancellation semantics.
+
+
+## Batch 208 — Resilience & Cancellation Audit
+
+- [211 — Failure Taxonomy, Retry, Circuit Breaker, Concurrency & Cancellation Architecture](211-resilience-retry-circuit-breaker-concurrency-and-cancellation-batch208.md) records provider, capability, rate-limit, voice and worker failure behavior.
+- Key issues: Retry-After not honored, no circuit breaker/global concurrency budget, soft thread timeout is not hard cancellation, voice jobs are process-local BackgroundTasks, and cache/lock cardinality is unbounded.
+- No runtime or failure-injection test was run. **Status remains IN_RESEARCH / DRAFT.**
+- **Next:** Batch 209 — persistence, idempotency, job lifecycle, retention and privacy audit.
