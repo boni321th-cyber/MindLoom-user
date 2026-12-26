@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.4  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 160; not yet an approved production architecture  
+**Plan version:** 8.5  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 161; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2155,3 +2155,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **File limits:** Free global maximum 50 MB, with lower per-bucket limits possible. Application byte cap and parser-specific decompression/page limits remain separate.
 - **No implementation:** no SQL, policy, bucket, object, token, code, dependency, test, merge or deployment changed.
 - **Next:** connect official Supabase app and inspect actual Storage policies/buckets and API service-role usage read-only; any policy mutation or test upload requires separate approval.
+
+
+## Batch 161 — MindLoom Repository Storage Upload & Knowledge Ingestion Boundary Audit
+
+- **Status:** IN_RESEARCH / DRAFT; read-only GitHub source audit of main branch at 56bb17cee4f6416a10aa33e1bd8664a921ac86aa.
+- **Document:** [164 — MindLoom Repository Storage Upload & Knowledge Ingestion Boundary Audit](164-mindloom-repository-storage-upload-and-knowledge-ingestion-boundary-audit-batch161.md).
+- **Browser client:** lib/supabase.ts uses NEXT_PUBLIC Supabase URL/publishable key, PKCE, persisted session and token refresh. No Storage upload call is established by this file.
+- **API:** api/index.py has authenticated JWT and server-only service-role/secret PostgREST/Auth request paths. No Storage endpoint, TUS manager, signed upload URL, R2 binding or upload-intent API was found in the audited file.
+- **RLS:** the inspected 2026-12-16 migration hardens public student-data tables but defines no storage.objects or storage.buckets policy. Public-schema RLS hardening is not Storage security.
+- **PDF ingestion:** local path only, 25 MiB input, 500 pages, 20,000 chars/page; reads complete bytes into memory, so file cap does not prove peak RSS or parser CPU.
+- **Universal ingestion:** local Markdown/text only, 2 MB source cap, 2,400-character chunks; no binary upload or Storage persistence.
+- **Docs:** universal ingestion explicitly excludes PDF/OCR/DOCX/web crawling; PDF OCR is an optional callback and no production OCR provider is assumed.
+- **Implementation status:** Auth/PostgREST and local ingestion utilities exist; a production Supabase Storage upload lifecycle is not established in audited source paths.
+- **No implementation:** no app source, SQL, test, dependency, account, bucket, policy, database, merge or deployment changed.
+- **Next:** audit the full browser/API call graph for ingestion/upload references, then design upload-intent state machine and consistency model before any implementation.
