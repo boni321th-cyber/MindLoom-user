@@ -213,9 +213,9 @@ Assurance levels:
 ## 3. Count and route disposition
 
 Proposed initial classification (pending full handler/schema review):
-- PROMPT_EXPLICIT_ONLY: 24 capabilities;
-- PROMPT_OR_STRUCTURED: 5 capabilities;
-- STRUCTURED_INPUT_ONLY: 27 capabilities;
+- PROMPT_EXPLICIT_ONLY: 25 capabilities;
+- PROMPT_OR_STRUCTURED: 4 capabilities;
+- STRUCTURED_INPUT_ONLY: 29 capabilities;
 - BLOCKED_PENDING_EVIDENCE overlay: chemical_equilibrium and any optional-dependency/resource path until target runtime proof.
 
 The route categories are not mutually exclusive with dependency/resource blocks. A capability may be structurally eligible for a route but still runtime-blocked.
