@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.29  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 185; not yet an approved production architecture  
+**Plan version:** 8.30  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 186; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2513,3 +2513,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Key issues:** mathematics.linear_equation handles polynomials up to degree four; one_sample_t_test overlaps hypothesis_test one_sample_t; Chemistry reaction_balance may fall back to SymPy, absent from chemistry optional manifest.
 - **No implementation:** no code, tests, dependencies, registrations, SQL, database, account, worker, service, merge or deployment changed.
 - **Next:** Batch 186 — reconcile historical capability divergences and missing priorities, then freeze the canonical 58-capability inventory.
+
+
+## Batch 186 — Capability Scope Reconciliation & Canonical Inventory Decision Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; scope proposal only. No code restored or removed.
+- **Document:** [189 — Capability Scope Reconciliation & Canonical Inventory Decision Matrix](189-capability-scope-reconciliation-and-canonical-inventory-decision-matrix-batch186.md).
+- **Inventory states:** current main remains 58 active subject-specific capabilities; 19 historical quality-branch candidates remain separate and owner-decision-required.
+- **P0 target gaps:** Mathematics linear_algebra, numerical_ode, symbolic_calculus; Statistics ordinary_least_squares. All four were explicit priorities and have historical independent-oracle test sources, but are not active on current main.
+- **Other 15 candidates:** Astronomy coordinate transform/TLE; Bangla normalization/pronunciation; Biology DNA translation; Business critical path; Computer Science SQL static analysis; Electronics RC response; English reading-level/pronunciation; Geography ellipsoidal distance/area and planar topology; Music chord analysis; Physics unit conversion.
+- **Historical evidence:** 12 of 19 candidates had independent-oracle test sources, 2 required external references, 5 needed an oracle. Historical PASS labels are not copied into current main.
+- **No blind merge:** old branch requires dependency/wheel/resource revalidation and integration with current rights, provenance and resource admission contracts.
+- **Shared/duplicate decisions:** unit conversion may be a GlobalCore tool; Bangla/English pronunciation should share an interface with separate locale data; spherical vs ellipsoidal geography remain separate models; domain_query/knowledge_search are aliases; one_sample_t_test overlaps hypothesis_test; linear_equation naming mismatch remains open.
+- **Freeze decision:** do not freeze 58 as final target until P0 and other candidate decisions are recorded. Keep 58 active, 19 historical candidates and 3 shared registry tools separately traceable.
+- **No implementation:** no code, tests, dependencies, registrations, branch merge, SQL, database, account, worker, service or deployment changed.
+- **Next:** Batch 187 — canonical capability schema/version and evidence contract.
