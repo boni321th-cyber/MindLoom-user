@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.10  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 166; not yet an approved production architecture  
+**Plan version:** 8.11  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 167; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2246,3 +2246,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Architecture correction:** retain one shared knowledge service; use a storage-neutral injected interface; separate tenant/subject associations from document content identity; separate technical validation, source rights, human review, factual verification and retrieval relevance; generate routing/validator/planner contracts from one canonical manifest.
 - **No implementation:** no application code, dependencies, tests, database, storage, API, account, merge or deployment changed.
 - **Next:** Batch 167 — Canonical Knowledge Interface & Evidence-to-Lesson Provenance Contract; reconcile documents 147–165 and prove the exact lesson-generation citation call graph.
+
+
+## Batch 167 — Canonical Knowledge Interface & Evidence-to-Lesson Provenance Contract
+
+- **Status:** IN_RESEARCH / DRAFT; exact API → router → planner → orchestrator → Global Core → shared RAG → context formatter → lesson-generator call graph inspected at main SHA `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`.
+- **Document:** [170 — Canonical Knowledge Interface & Evidence-to-Lesson Provenance Contract](170-canonical-knowledge-interface-and-evidence-to-lesson-provenance-contract-batch167.md).
+- **Critical finding:** `POST /api/lesson` executes `domain_query`, which reaches shared RAG through all 25 engines. The returned matches/citations are embedded in `engine_context`, but the API does not pass them as the lesson generator's `reference`.
+- **Source mismatch:** `AIEngine.generate_lesson()` loads local `knowledge/<subject>/*.md|*.txt` when reference is omitted. The prompt labels `engine_context` as computation, not source citation. Therefore RAG retrieval is reachable but not wired as the lesson's trusted source-reference channel.
+- **Verification gap:** `ClaimEvidenceAuditor`, `EvidenceVerifier` and RAG conflict heuristics exist, but their invocation between shared RAG retrieval and `/api/lesson` release was not demonstrated. Their lexical/hash checks do not establish truth.
+- **Architecture contract:** split retrieved evidence from computation results; define provider-neutral knowledge interface, immutable document/chunk/evidence IDs, tenant and subject associations, separate object/technical/rights/review/factual-verification/retrieval states, claim-to-evidence provenance and explicit no-evidence/conflict behavior.
+- **25-engine direction:** one shared knowledge interface, subject-specific evidence policy extensions, and one canonical capability manifest generating router/planner/orchestrator/validator/lesson mappings.
+- **No implementation:** no source code, dependencies, tests, database, storage, API, account, merge or deployment changed.
+- **Next:** Batch 168 — 25-Subject Evidence Policy Matrix & Claim Verification Requirements.
