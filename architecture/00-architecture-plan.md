@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.37  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 193; not yet an approved production architecture  
+**Plan version:** 8.38  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 194; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2624,3 +2624,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Observability/load:** no Locust/k6/Artillery suite or dedicated OpenTelemetry/Prometheus/Sentry instrumentation found. Define trace propagation, bounded metrics, privacy-safe logs and isolated 100–10,000 concurrency stages; do not run high concurrency on Render Free or real provider quotas.
 - **No implementation:** no code, tests, benchmark, telemetry, workflow, dependency, database, account, worker, service, merge or deployment changed.
 - **Next:** Batch 194 — architecture completion checklist and evidence-based finalization gate.
+
+
+## Batch 194 — Architecture Completion Checklist & Evidence-Based Finalization Gate
+
+- **Status:** IN_RESEARCH / DRAFT; completion audit only.
+- **Document:** [197 — Architecture Completion Checklist & Finalization Gate](197-architecture-completion-checklist-and-finalization-gate-batch194.md).
+- **Decision:** architecture is not yet complete. Research now covers major subsystems, but 19 critical product/architecture decisions remain open.
+- **Scope blockers:** 58 active + 19 historical candidates; four P0 capability gaps; 25-subject taxonomy; router/validator parity; optional knowledge upload/RAG policy; BKT+FSRS learner model; provider/runtime/cost envelope; voice guest/job durability; claim/release and persistence lifecycle.
+- **Freeze criteria:** stable interfaces, capability inventory, resource budgets, rights/evidence, guest/auth, lesson/board/voice, test/observability/load plan, no cross-document contradictions.
+- **Closeout sequence:** Batch 195 scope decisions; 196 runtime/provider; 197 learning/pedagogy; 198 evidence/rights/multimodal; 199 integrated blueprint; 200 independent consistency audit; 201 sign-off package.
+- **No implementation:** no code, tests, database, API, model, prompt, dependency, worker, service, merge or deployment changed.
+- **Next:** Batch 195 — resolve scope/product decisions and freeze the 25-subject taxonomy boundary plus active/candidate capability inventory.
