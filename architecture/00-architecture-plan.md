@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.6  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 152; not yet an approved production architecture  
+**Plan version:** 7.7  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 153; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2043,3 +2043,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Test status:** existing RAG/PDF/local-knowledge tests exercise local adapters only. Reviewer authorization, tenant isolation, object retention, backup, orphan reconciliation, re-review integrity and production API reachability are not established. No tests were run.
 - **No implementation:** no application code, database, tests, dependency, bucket, account setting, merge or deployment changed.
 - **Next:** obtain explicit authorization for the correct MindLoom Supabase project and perform read-only quota/security/backup inspection; verify whether another service outside the audited FastAPI app handles uploads; then specify one canonical registry/object-store lifecycle before any implementation.
+
+
+## Batch 153 — Read-Only Supabase Project Inventory & Quota Verification Protocol
+
+- **Status:** IN_RESEARCH / DRAFT; read-only inspection protocol only. No live SQL or account query executed.
+- **Document:** [156 — Read-Only Supabase Project Inventory & Quota Verification Protocol](156-read-only-supabase-project-inventory-protocol-batch153.md).
+- **Identity gate:** exact MindLoom Supabase organization/project must be confirmed by the owner before any query; the unrelated Render workspace is explicitly out of scope.
+- **Safe query pack:** defines SELECT-only inspection for database identity/size, installed extensions, relation footprint, RLS state, policies, table grants, default ACLs, function security/ACL metadata and aggregate Storage bucket/object usage.
+- **Dashboard-only evidence:** plan, quotas, physical disk/WAL, compute/RAM, egress, MAU, pause state and backup eligibility cannot be inferred from repository files or `pg_database_size`; record these from the confirmed dashboard/Management API.
+- **Privacy:** no learner rows, document contents, object paths, secrets, passwords or signed URLs are to be queried or printed. Storage schema remains read-only; no SQL mutation is permitted.
+- **Execution status:** Supabase connector is not connected in this session; no live project, Storage bucket, quota, backup or RLS state has been inspected.
+- **No implementation:** no code, SQL, migration, database, bucket, account setting, test, merge or deployment changed.
+- **Next:** connect the correct Supabase project and explicitly authorize read-only inspection; then run the gates in order and produce a live evidence report. If the project is not connected, continue only with repository/public-source research and keep all account-specific values UNKNOWN.
