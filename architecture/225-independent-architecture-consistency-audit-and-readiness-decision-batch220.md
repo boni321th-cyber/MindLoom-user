@@ -122,8 +122,8 @@ Supporting appendices A–M preserve oracle, resource, resilience, persistence, 
 
 At the time of this audit, GitHub compare reports:
 - research branch status: diverged from main;
-- 948 commits ahead and 55 behind;
-- 247 changed files returned;
+- 954 commits ahead and 55 behind;
+- 244 changed files returned;
 - no changed paths outside architecture/, docs/ and root README.md.
 
 The high commit count reflects repeated documentation-only GitHub commits. Do not merge this branch directly. Before opening/merging a PR:
@@ -149,3 +149,15 @@ The research package is coherent enough to continue into detailed remediation sp
 - security, resource and deletion policies are reconciled.
 
 **Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification, including exact contract schema, generated manifests, migration sequence and acceptance tests.
+
+
+## 12. Post-audit source addenda reconciled before Batch 221
+
+Two further source-level clarifications were merged into the canonical Batch 211/213 documents rather than retained as duplicate numbered artifacts:
+
+- Document 224 now records that AIEngine._verify_grounded receives the separate local-note reference from load_reference; RAG evidence embedded in engine_context is not passed through that checker. Therefore the final claim audit must use a server-owned RAG evidence manifest and cannot infer grounding from _source_supported.
+- Document 216 now records the repository migration-chain subject mismatch: lesson/assessment constraints cover 13 subject engines + general while the API accepts 25; 12 subjects are absent. This is conditional on the deployed schema matching committed migrations; no live Supabase schema was queried.
+- Document 216 also records the current CI gap: migration-validation executes only the voice ownership migration against a minimal PostgreSQL fixture, not the full timestamped migration chain. A read-only live-schema inspection and full-chain CI protocol are specified.
+- Temporary duplicate files with document numbers 214–216 were removed after their unique findings were merged into canonical Documents 224 and 216. The numbered research sequence remains Batches 202–220.
+
+These addenda do not change the readiness verdict: NOT READY FOR OWNER APPROVAL.
