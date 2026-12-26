@@ -112,7 +112,7 @@ Assurance levels:
 | Capability | Source-required fields | Proposed typed constraints / units | Route | Assurance and verification | Release caveat |
 |---|---|---|---|---|---|
 | descriptive_statistics | values | numeric array; source helper accepts 1–100,000 values; reject booleans, NaN and infinity | STRUCTURED_INPUT_ONLY | A1; SciPy/NumPy independent oracle, empty/singleton/large and numerical-stability tests | Clarify sample vs population variance and quantile convention |
-| frequency_table | values | bounded array of scalar categorical/numeric values; stable ordering and missing-value policy | STRUCTURED_INPUT_ONLY | A1; Counter/pandas independent comparison | Do not silently coerce text/numeric categories or merge distinct representations |
+| frequency_table | values | current implementation accepts a finite numeric list (1..100,000); frequency values are sorted numerically | STRUCTURED_INPUT_ONLY | A1; Counter/pandas independent comparison | Do not silently coerce text/numeric categories or merge distinct representations |
 | pearson_correlation | paired x/y arrays | equal-length numeric arrays; minimum sample size; finite values; constant-vector handling explicit | STRUCTURED_INPUT_ONLY | A1; SciPy oracle, perfect/zero/near-perfect and constant vector tests | Correlation is not causation; disclose n and p-value only if actually computed |
 | probability_distribution | distribution parameters or sample values (exact handler schema must be confirmed) | explicit distribution enum, parameter schema and support; no implicit prior/distribution selection | STRUCTURED_INPUT_ONLY | A1; SciPy distribution functions and normalization/quantile fixtures | State whether theoretical distribution or empirical data is used |
 | hypothesis_test | required manifest field is only test; handler branches dynamically require different fields for 12 allowlisted tests (one_sample_t, independent_t, paired_t, mann_whitney, wilcoxon, one_way_anova, kruskal_wallis, shapiro_wilk, chi_square_gof, chi_square_independence, fisher_exact, binomial_exact) | structured sample/statistic, null value, alternative, alpha and test assumptions; no automatic test selection | STRUCTURED_INPUT_ONLY | A1; SciPy oracle and reference p-values; type-I/type-II and tail-direction fixtures | No conclusion without assumptions, sample design and alpha; avoid overstated significance |
@@ -122,7 +122,7 @@ Assurance levels:
 
 | Capability | Source-required fields | Proposed typed constraints / units | Route | Assurance and verification | Release caveat |
 |---|---|---|---|---|---|
-| python_static_analysis | code | bounded source string; Python grammar version pinned; AST node/depth/count caps; non-executing parser | STRUCTURED_INPUT_ONLY | A1; corpus with syntax/security/complexity fixtures and independent parser comparisons | Never execute user code; parsing itself needs resource bounds and process isolation for hostile large inputs |
+| python_static_analysis | code | source string; current limits are 100,000 characters, 20,000 AST nodes and 200 reported functions/classes; non-executing AST parser | STRUCTURED_INPUT_ONLY | A1; corpus with syntax/security/complexity fixtures and independent parser comparisons | Never execute user code; parsing itself needs resource bounds and process isolation for hostile large inputs |
 
 ### 2.15 Accounting & Finance (3)
 
