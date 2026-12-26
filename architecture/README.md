@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–175 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–176 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1237,3 +1237,11 @@ A document may carry more than one status for different claims, but never collap
 - Audited current source code: Wikipedia-only retrieval and lexical auditors exist but have no API/AI/GlobalCore call sites. The 25-subject matrix proposes source classes and rights/safety controls without hardcoding facts or enabling ingestion.
 - **Status remains IN_RESEARCH / DRAFT.** No source pack, crawler or production integration enabled.
 - **Next:** Batch 176 — secure multi-provider source acquisition threat model.
+
+
+## Latest research update — Batch 176
+
+- [179 — Multi-Provider Source Acquisition Threat Model & Secure Fetch Contract](179-multi-provider-source-acquisition-threat-model-and-secure-fetch-contract-batch176.md) defines provider-native request interfaces, DNS/redirect/SSRF controls, bounded responses, snapshot identity, rights-aware caching and poisoning defenses.
+- The existing Wikipedia retriever has useful request/response bounds but no explicit redirect-hop or connection-time DNS pinning; it has no API call sites. Arbitrary URL fetching remains prohibited.
+- **Status remains IN_RESEARCH / DRAFT.** No fetcher or worker was implemented.
+- **Next:** Batch 177 — provider adapter contract and source snapshot/revision lifecycle.
