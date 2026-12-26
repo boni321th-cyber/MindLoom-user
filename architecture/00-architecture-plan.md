@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.13  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 169; not yet an approved production architecture  
+**Plan version:** 8.14  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 170; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2287,3 +2287,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Standards research:** W3C PROV-DM, NIST IV&V, GRADE outcome-specific certainty, and NASA/JPL Horizons' explicit time/frame/query conditions inform the contract.
 - **No implementation:** no application code, tests, dependencies, database, migration, storage, account, merge or deployment changed.
 - **Next:** Batch 170 — relational/event schema and transition authorization matrix for claim/evidence/oracle records, reconciled against curriculum evidence registry documents 147–152 before any implementation.
+
+
+## Batch 170 — Claim Verification Relational Schema & Transition Authorization Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; additive relational/authorization design reconciled against curriculum evidence registry documents 147–152. No SQL or implementation authorized.
+- **Document:** [173 — Claim Verification Relational Schema & Transition Authorization Matrix](173-claim-verification-relational-schema-and-transition-authorization-matrix-batch170.md).
+- **Reuse decision:** keep existing source assets, editions, page locators, extraction runs, evidence spans, curated claim_evidence, rights records, reviewer_role_grants, append-only review_events and transactional projection_outbox as canonical.
+- **Additive layer:** separate generated lesson_claim_instances from curated curriculum claims; add typed lesson_claim_evidence_links, immutable oracle versions, oracle validation runs, claim verification runs and audience-specific claim release receipts.
+- **Authorization:** identity must derive from verified JWT or verified service identity; reviewer scope, distinct-person rules, source/oracle hashes, rights, expected version and idempotency are enforced inside one guarded transaction. A caller-supplied reviewer name/UUID is not identity.
+- **Concurrency/replay:** row-level locking plus expected-version checks; unique idempotency scope; same key/different payload rejected; stale events cannot restore newer source/oracle/rights state; existing transactional outbox is reused.
+- **RLS/function safety:** no broad browser writes; SECURITY INVOKER preferred; any SECURITY DEFINER requires fixed empty search_path, schema-qualified references and narrow EXECUTE ACLs. Live Supabase schema/ACL/RLS remain UNKNOWN.
+- **Testing:** extend document 152's schema, security, transition, concurrency and projection test layers with claim/oracle-specific cases. Current repo has no committed pgTAP suite.
+- **External anchors:** PostgreSQL transaction isolation/locking; Supabase auth.uid(), RLS, function security and pgTAP guidance.
+- **No implementation:** no code, SQL migration, tests, dependency, database, account, bucket, policy, merge or deployment changed.
+- **Next:** Batch 171 — source-level compatibility and impact map for claim/oracle schema against lesson JSON, voice/board segmentation, persistence limits and API response shape.
