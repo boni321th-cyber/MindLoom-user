@@ -181,7 +181,7 @@ select
   d.defaclacl as default_acl
 from pg_default_acl d
 left join pg_namespace n on n.oid = d.defaclnamespace
-order by object_owner::text, schema_name, object_type;
+order by d.defaclrole::regrole::text, n.nspname, d.defaclobjtype;
 ```
 
 Record whether future tables/functions inherit privileges. An empty `pg_default_acl` result is not by itself proof of safe effective privileges; also record the database's default grants and role memberships.
