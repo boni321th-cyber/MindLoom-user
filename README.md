@@ -54,9 +54,7 @@ available for expressive narration:
 - The default voice is `Kore`. Adjust it with `MINDLOOM_GEMINI_TTS_VOICE`; narration style
   can be customized with `MINDLOOM_GEMINI_TTS_STYLE`.
 
-Gemini TTS returns WAV audio without word-level timestamps. MindLoom marks this provider's
-word alignment as incomplete and does not fabricate word-boundary events. Piper/Edge remain
-the production fallback when word-level board synchronization is required. A separately
+Gemini TTS returns WAV audio without provider word-level timestamps. The backend marks this alignment incomplete and does not fabricate provider events; the current frontend may use proportional estimated timing for unmatched words as an approximate visual fallback. That fallback is not exact word synchronization. Piper/Edge remain the preferred paths when provider word-boundary alignment is required. A separately
 validated Bengali forced-alignment model is needed before Gemini can replace that synchronized path. Gemini is opt-in and does not make any
 cloud request unless `MINDLOOM_VOICE_PROVIDER=gemini` is explicitly configured. Google
 Cloud usage may incur charges under the project's billing settings.
@@ -117,7 +115,7 @@ SLOs are not claimed as implemented or achieved.
 
 ## Benchmarking
 
-The live lesson benchmark covers 215 real Groq-generated lesson prompts across all 25 registered subject contexts (11 prompts for each of the original ten contexts and 7 for each of the additional fifteen). Each subject also receives one Bengali-output notation/number/unit stress case, while the remaining prompts alternate English and Bengali output. Run it manually from GitHub Actions → **MindLoom core tests** → **Run workflow**; it requires the repository secret `GROQ_API_KEY`. The benchmark now fails unless every generated lesson passes the mechanical `write → pronounce → explain` sequence contract and exact board reconstruction. It records per-step failures and per-subject results. It also records every provider-model attempt (accepted, rejected, truncated, malformed JSON, grounding rejection or provider error), so fallback success does not hide a primary-model contract failure. This tests the shared lesson generator, not subject-engine execution. It cannot judge native pronunciation, semantic teaching quality or factual truth; those still require Bangladeshi educator review and independent subject oracles. Voice-provider failure isolation is covered by a separate API regression test, not by the live generation benchmark. The full benchmark protocol and limitations are in [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md).
+The live lesson benchmark submits 215 prompt attempts across all 25 registered subject contexts (11 prompts for each of the original ten contexts and 7 for each of the additional fifteen). Each subject receives one Bengali-output notation/number/unit stress prompt; the remaining prompts alternate English and Bengali. In recorded run 50836246532, only 54 of 215 prompts generated a lesson; 53 passed the mechanical `write → pronounce → explain` sequence contract and 161 were unavailable/failed. The artifact recorded 447 rate-limit errors, 59 bad requests, 34 truncated outputs and 1 invalid sequence. Subject-specific engines were not executed for any case, and no human review or learning-gain measurement was completed. This is a shared lesson-generator structure/provider-availability benchmark, not a 25-engine correctness benchmark. Run it manually from GitHub Actions → **MindLoom core tests** → **Run workflow**; it requires the repository secret `GROQ_API_KEY`. It records per-step failures, per-subject results and every provider-model attempt. Native pronunciation, semantic teaching quality and factual truth still require educator review and independent subject oracles. Voice-provider failure isolation is covered by a separate API regression test. Full protocol and limitations: [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md).
 
 ## Supabase migration and environment
 
@@ -168,7 +166,7 @@ role or server key fails closed.
 
 Configure Auth email confirmation and production redirect URLs in the Supabase
 Auth dashboard. Never commit secrets or expose service-role keys in browser
-code. The 190-prompt live AI lesson benchmark remains a separate manual workflow.
+code. The 190-prompt 2026-12-16 benchmark is a historical baseline; the current live benchmark uses 215 prompt attempts. The 190-case prompt-coverage test is not a factuality or learning-gain benchmark.
 
 A follow-up migration, `supabase/migrations/20261216043000_mindloom_general_subject_sessions.sql`,
 allows the shared Global AI Engine's general-topic lessons to be stored without
@@ -200,11 +198,15 @@ submission. The API checks question ownership, expiry and one-time submission.
 
 The `record_assessment_result` database function runs as SECURITY INVOKER and
 is executable only by `service_role`. In one transaction it records the
-attempt, updates cumulative skill mastery, increments categorized error
+attempt, updates cumulative raw-accuracy mastery, increments categorized error
 patterns for incorrect answers, and creates a pending practice/next-topic
-recommendation based on mastery thresholds. Students cannot call this function
-or read the answer-key table directly. A generated AI quiz is still subject to
-human subject review; a correct format is not a guarantee of factual accuracy.
+recommendation based on mastery thresholds. This is not BKT/FSRS: one correct
+answer can currently produce 100% raw accuracy and a next-topic recommendation.
+The assessment subject constraints cover only 13 subject IDs plus `general`,
+not all 25 engines. The generated `correct_option` has no independent answer-key
+validation receipt, and no integrated human-review workflow was found. Do not
+treat current mastery or generated answer keys as verified learning evidence.
+Students cannot call this function or read the answer-key table directly.
 
 Migration: `supabase/migrations/20261216050000_mindloom_assessment_mastery_pipeline.sql`.
 
@@ -768,6 +770,8 @@ and `GROQ_API_KEY`; the workflow uploads the JSON report as an artifact.
 
 
 ### How to interpret learning quality (do not overclaim)
+
+The 2026-12-16 190-prompt run is historical and is not the current 215-prompt live benchmark. The current 215-case artifact generated 54 lessons, passed 53 sequence checks and had 161 unavailable/failed cases. The offline 190-case prompt fixture checks structural coverage only; neither result proves factual correctness or learning gain.
 
 The five-point automated score is a structural compliance indicator only. It
 must never be reported as a percentage of teaching quality or learning gain.
