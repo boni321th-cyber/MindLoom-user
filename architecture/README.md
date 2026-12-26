@@ -1552,3 +1552,13 @@ A document may carry more than one status for different claims, but never collap
 - It records the 12-subject database constraint gap and rejects raw accuracy as mastery.
 - **Status remains IN_RESEARCH / DRAFT.** No learner data or implementation changed.
 - **Next:** Batch 215 — concept taxonomy and knowledge-component mapping across all 25 subjects.
+
+
+## Batches 203–204 — Capability inventory and routing disposition
+
+- [206 — Exact 25-Engine Capability Inventory & Parity Matrix](206-exact-25-engine-capability-inventory-and-parity-matrix-batch203.md)
+- [207 — Capability-by-Capability Routing, Schema and Assurance Disposition](207-capability-routing-schema-and-assurance-disposition-batch204.md)
+- Inventory: 25 subject engines, 58 declared capabilities, 55 direct deterministic test cases, 3 missing direct cases. Direct engine execution is not integrated routeability.
+- Router explicit subject capability IDs: 22; validator explicit subject IDs: 18; overlap: 16.
+- Proposed routing disposition for 58: 25 prompt-explicit-only, 4 prompt-or-structured, 29 structured-input-only. Optional dependencies and unmeasured resource profiles can independently block runtime activation.
+- Status remains IN_RESEARCH / DRAFT; no application source or runtime changed.
