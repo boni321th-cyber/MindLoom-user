@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.53  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 209; not yet an approved production architecture  
+**Plan version:** 8.54  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 210; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2820,3 +2820,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - No production data was inspected or changed; no RLS execution test or deletion test was run.
 - No source, test, database, migration, API, storage, worker, merge or deployment changed.
 - **Next:** Batch 210 — end-to-end privacy/authorization matrix and data-flow diagram.
+
+
+## Batch 210 — End-to-End Privacy, Authorization & Data-Flow Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and target policy only.
+- **Document:** [213 — End-to-End Privacy, Authorization & Data-Flow Matrix](213-end-to-end-privacy-authorization-and-data-flow-matrix-batch210.md).
+- Maps public/guest/authenticated/admin endpoints and all 25 subject engines through the same authorization boundary.
+- Confirms learner records have owner RLS and assessment answer keys are service-role only; voice job polling filters owner.
+- Confirms SourceGroundedSubjectEngine memory and shared RAG SQLite retrieval are subject-scoped, not user-scoped. No production upload API/UI exists, but these stores must gain visibility/owner scope before exposure.
+- Maps external Groq/Edge/Gemini data flows and defines rights checks for external model/TTS operations.
+- Adds cross-user negative tests, retention/deletion requirements and service-role threat controls.
+- No production access, RLS or deletion test was run; no runtime/data changes.
+- **Next:** Batch 211 — untrusted source content, prompt injection, evidence laundering and citation trust-boundary audit.
