@@ -1538,3 +1538,11 @@ A document may carry more than one status for different claims, but never collap
 - [211 — Canonical 25-Subject Registry and Database Compatibility Audit](211-canonical-25-subject-registry-and-database-compatibility-audit-batch208.md): six learner tables have only 13 subject IDs plus general in checked-in migrations, missing 12 newer engines. Live database state not inspected.
 - No code, SQL, tests, dependencies or deployment changed. Status remains IN_RESEARCH / DRAFT.
 - Next: Batch 209 — assessment item quality, answer-key verification and uncertainty-aware mastery design.
+
+
+## Batch 209 — Assessment Item Quality & Uncertainty-Aware Mastery
+
+- [212 — Assessment Item Quality and Uncertainty-Aware Mastery Architecture](212-assessment-item-quality-and-uncertainty-aware-mastery-batch209.md) defines item lifecycle, V0–V3 answer-key assurance, BKT requirements, FSRS separation, skill maps for all 25 subjects and staged raw-accuracy migration.
+- LLM answer-key shape validation is not proof of correctness; item validity and answer verification must precede mastery updates.
+- No source/database changes. Status remains IN_RESEARCH / DRAFT.
+- Next: Batch 210 — skill graph governance, prerequisite DAG and cross-subject assessment blueprint.
