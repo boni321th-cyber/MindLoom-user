@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.32  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 188; not yet an approved production architecture  
+**Plan version:** 8.33  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 189; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2557,3 +2557,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Compatibility:** preserve existing GlobalCore.route/execute signatures, manifest keys, plan fields, API lesson request/response and guest/auth behavior; add metadata only.
 - **No implementation:** no code, tests, schemas, API contracts, dependencies, database, account, worker, service, merge or deployment changed.
 - **Next:** Batch 189 — lesson-level evidence/release receipt schema and API integration boundary.
+
+
+## Batch 189 — Lesson-Level Claim, Evidence & Release Receipt Schema
+
+- **Status:** IN_RESEARCH / DRAFT; provenance schema and API boundary design only. No DB/API changes.
+- **Document:** [192 — Lesson-Level Claim, Evidence & Release Receipt Schema](192-lesson-level-claim-evidence-and-release-receipt-schema-batch189.md).
+- **Current gap:** AIEngine.format_engine_context serializes capability results as text; lesson JSON has no server-issued claim IDs/evidence links; LessonPlayer has no claim-to-step map; voice API receives text but no source/release identifiers; saved lesson_content has no normalized provenance sidecar.
+- **Design:** immutable LessonRevision + LessonClaim + EvidenceItem/ClaimEvidenceLink + VerificationReceipt + RightsDecisionReceipt + LessonReleaseReceipt + step/voice claim maps.
+- **Claim types:** calculations, source facts, standards, statistics, legal/health/engineering, structural feedback, examples, analogies, quotations and general explanations each have different release rules.
+- **Channel-specific rights:** board display, external model prompt, TTS, save, export, cache and retention are separate operations.
+- **Persistence:** keep lesson_content compact; store provenance sidecars separately with RLS, immutable receipts and revocation propagation. Guest lessons may return ephemeral receipts.
+- **No implementation:** no code, API response, database table, migration, RLS policy, account, worker, service, merge or deployment changed.
+- **Next:** Batch 190 — claim extraction and final-lesson validation strategy.
