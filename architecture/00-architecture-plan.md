@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.81  
+**Plan version:** 8.82  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2975,3 +2975,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Recommends shared provider/account budget + leases, request attempt budget, retry/backoff/circuit-breaker and separate TTS audio budget. No provider request was run.
 - No source/test/dependency/database/CI changes.
 - **Next:** Batch 237 — reconcile provider budget controls with the $0 Vercel/Render topology and available shared storage/worker constraints.
+
+
+### Batch 237 — Zero-Cost Deployment Topology & Provider Admission Feasibility
+- **Document 242:** repo defines Vercel FastAPI function maxDuration=30 and Render Free web service, but connected-account inspection found no MindLoom-user Vercel project or mindloom-api Render service in accessible workspaces.
+- Render Free sleeps after 15 minutes, has ephemeral filesystem and no free background-worker service; it is prototype/preview, not production SLA.
+- Vercel Hobby Fluid Compute offers higher platform duration/auto-scaling, but current repo's explicit 30-second override remains; usage quotas are not unlimited.
+- Supabase Free can host small shared admission state but has DB quota/shared compute/pause limits; not an unlimited Redis replacement.
+- Recommended one authoritative API host, shared Supabase provider budget, no durable worker claims, and block heavy parser/long TTS until isolation exists.
+- No host/project/service/deployment or code changes.
+- **Next:** Batch 238 — R0–R3 capability resource-admission matrix across all 58 capabilities and 25 engines.
