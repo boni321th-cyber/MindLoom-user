@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.72  
+**Plan version:** 8.73  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2899,3 +2899,11 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - QuestionRouter should be parsed statically in the first report generator because importing it imports AIEngine/provider-facing code.
 - No import-guard test was run; this remains a required acceptance gate.
 - **Next:** Batch 228 — clean-subprocess import guard, report determinism and exact-commit evidence-binding test specification.
+
+
+### Batch 228 — Clean-Subprocess Import Guard & Report Determinism Test Specification
+- **Document 233:** defines a fresh Python 3.12 subprocess, forbidden-import guard, handler/DB/network/filesystem instrumentation, manifest-only invariants, JCS determinism and exact-commit CI evidence binding.
+- Tests must verify all 25 manifest calls leave GlobalCore runtime caches empty and do not execute handlers.
+- Report generation must never mark tests passed from static test names; missing exact-commit CI artifact means unknown.
+- No test harness was created or run; no code/dependency/CI changes.
+- **Next:** Batch 229 — reconcile exact report records and counts against all 25 manifests, three shared tools, router and validator.
