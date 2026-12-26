@@ -1596,3 +1596,11 @@ A document may carry more than one status for different claims, but never collap
 - End-to-end test harness and safe staged rollout/rollback requirements are specified.
 - No application source or runtime changes; status remains IN_RESEARCH / DRAFT.
 - Next: Batch 206 — identity, alias and cross-layer consistency audit.
+
+
+## Batch 218 — Bangla/English Voice Quality
+
+- [221 — Bangla/English Voice Quality, Prosody & Pronunciation Evaluation Architecture](221-bangla-english-voice-quality-prosody-and-pronunciation-evaluation-batch218.md) audits Piper, Edge and optional Gemini TTS and defines native-speaker/educator evaluation.
+- It separates provider word timestamps, write-to-speech alignment and actual voice quality; adds notation normalization and ITU-T listening-study methodology.
+- **Status remains IN_RESEARCH / DRAFT.** No voice/provider changes.
+- **Next:** Batch 219 — end-to-end lesson-generation evaluation and real learner study design.
