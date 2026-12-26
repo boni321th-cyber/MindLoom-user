@@ -1571,3 +1571,10 @@ A document may carry more than one status for different claims, but never collap
 - Defines multilingual labels, concept/KC graph, curriculum overlays, dynamic discovery and external capability mapping without topic lists inside engines.
 - **Status remains IN_RESEARCH / DRAFT.** No taxonomy data or frontend work.
 - **Next:** Batch 216 — taxonomy governance and discovery evaluation.
+
+
+## Batch 216 — Taxonomy Governance & Discovery Evaluation
+
+- [219 — Taxonomy Governance, Provenance, Versioning & Dynamic Discovery Evaluation](219-taxonomy-governance-provenance-versioning-and-discovery-evaluation-batch216.md) defines review roles, source provenance, immutable versions, split/merge migrations and discovery metrics.
+- **Status remains IN_RESEARCH / DRAFT.** No taxonomy data or discovery service created.
+- **Next:** Batch 217 — pedagogy and TeachingBeat contract audit.
