@@ -1502,3 +1502,12 @@ A document may carry more than one status for different claims, but never collap
 - Key issues: Retry-After not honored, no circuit breaker/global concurrency budget, soft thread timeout is not hard cancellation, voice jobs are process-local BackgroundTasks, and cache/lock cardinality is unbounded.
 - No runtime or failure-injection test was run. **Status remains IN_RESEARCH / DRAFT.**
 - **Next:** Batch 209 — persistence, idempotency, job lifecycle, retention and privacy audit.
+
+
+## Batch 209 — Persistence & Privacy Audit
+
+- [212 — Persistence, Idempotency, Retention & Privacy Threat-Model Audit](212-persistence-idempotency-retention-and-privacy-threat-model-batch209.md) maps lesson, voice, assessment, RAG and learner-state data lifecycles.
+- Critical pre-upload issue: RAG SQLite has no per-user owner scope; approved documents are shared by subject. This is not currently exposed through a production upload API/UI.
+- No complete deletion/retention workflow or idempotency contract exists across all creation paths.
+- **Status remains IN_RESEARCH / DRAFT.** No data or runtime changes.
+- **Next:** Batch 210 — end-to-end privacy/authorization matrix and data-flow diagram.
