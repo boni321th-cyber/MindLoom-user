@@ -1611,3 +1611,12 @@ A document may carry more than one status for different claims, but never collap
 - IP hashing is pseudonymization, not anonymization; HMAC and production enforce-mode guard are recommended.
 - No implementation changes.
 - Next: Batch 236 — provider budget, retry/circuit-breaker and concurrency admission audit.
+
+
+## Batch 236 — AI/TTS Provider Budget and Concurrency
+
+- [241 — AI/TTS Provider Budget, Retry, Circuit-Breaker and Concurrency Admission Audit](241-ai-tts-provider-budget-retry-and-concurrency-admission-audit-batch236.md) finds no shared provider-account budget or global in-flight cap; retries/fallbacks can multiply calls.
+- Groq model token caps are per-request output caps, not aggregate account budget. Retry-After is recorded but not enforced.
+- TTS same-text locks do not cap distinct concurrent requests; Gemini SDK retries/fallbacks need bounded configuration.
+- No provider request or code change occurred.
+- Next: Batch 237 — reconcile provider admission with the $0 Vercel/Render topology.
