@@ -1504,3 +1504,11 @@ A document may carry more than one status for different claims, but never collap
 - [Appendix M — Session Schema, RLS & Idempotency Audit](appendix-session-schema-rls-idempotency-audit.md)
 
 **Current readiness:** IN_RESEARCH / DRAFT — not ready for owner approval. The Batch 201 sign-off package is superseded by Batches 208–220 findings.
+
+
+## Batches 203–204 — Capability Inventory and Disposition
+
+- [206 — Exact 25-Engine Capability Inventory & Parity Matrix](206-exact-25-engine-capability-inventory-and-parity-matrix-batch203.md): 25 subject engines, 58 declared capabilities, 55 direct execution cases, 22 router IDs and 18 validator IDs. The direct tests do not establish integrated pipeline reachability.
+- [207 — Capability Routing Dispositions and Schema Assurance](207-capability-routing-dispositions-and-schema-assurance-batch204.md): proposed dispositions for all 58 IDs (18 LLM-selectable with explicit grounding, 39 structured-input-only, one blocked).
+- Both are static research/documentation; no source or runtime changes. Status remains IN_RESEARCH / DRAFT.
+- Next: Batch 205 — end-to-end contract-test and shadow-routing harness design.
