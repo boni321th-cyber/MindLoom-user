@@ -187,3 +187,17 @@ Keep lesson content and progress separate. Guest lessons remain ephemeral unless
 No source code, tests, database, migration, API, frontend, provider, worker, merge or deployment changed.
 
 **Next:** Batch 212 — immutable lesson revision, claim release and revocation state machine (Document 215).
+
+
+## 13. Additional source-trace clarification — RAG evidence vs local reference
+
+The source-level follow-up confirms an important distinction:
+- AIEngine.generate_lesson calls _verify_grounded only when its separate reference argument is truthy.
+- That reference is obtained through load_reference(subject, topic); the RAG result embedded in engine_context is not passed as the reference argument.
+- Consequently, _verify_grounded does not validate that lesson claims derived from RAG engine_context are entailed by those retrieved passages.
+- format_engine_context preserves citation metadata and warnings in the prompt, but the lesson output contract does not require exact citation IDs for RAG-derived claims.
+- AIEngine._normalize preserves optional step kind/source only when the model emits them; it does not make them mandatory for RAG-backed factual claims.
+
+The final claim/evidence audit must consume a server-owned evidence manifest from the RAG result, independently of the local-note reference checker. Do not treat _source_supported=true as evidence that RAG citations were checked or that each lesson claim is supported.
+
+The authenticated persistence path has a separate schema concern: committed migrations cap lesson_content at 262,144 bytes and do not persist execution/claim/verification receipts. See the Batch 213 migration addendum in Document 216 for the 25-subject database constraint mismatch and read-only schema inspection protocol.
