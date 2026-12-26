@@ -338,3 +338,8 @@ The existing 55 direct cases remain the baseline but cannot be relabeled as end-
 No source code, tests, dependencies, API, database, migrations, merge or deployment changed.
 
 **Next:** Batch 205 — extract every handler's exact input/output semantics and numeric bounds, then build the end-to-end test harness specification and rollout/rollback matrix.
+
+
+## Correction — complete effective manifest scope (Batch 206)
+
+The 58 capability rows in this document are the 58 domain-specific declarations. Each subject engine also inherits `domain_query` and `knowledge_search`, so the effective subject-scoped inventory is 108, not 58. The router contains 25 `domain_query`, 22 `knowledge_search` and 22 domain-specific route entries (69 total); the validator's 19 bare-name entries do not represent a subject-qualified policy for all effective declarations. The complete identity and coverage correction is recorded in Document 209.
