@@ -1554,3 +1554,12 @@ A document may carry more than one status for different claims, but never collap
 - The skill graph stays outside Subject Engine implementations; no new graph database is justified without an asset/runtime audit.
 - No source or data changes. Status remains IN_RESEARCH / DRAFT.
 - Next: Batch 211 — repository inventory of existing taxonomy/topic/skill assets and conflict mapping.
+
+
+## Batches 211–212 — Taxonomy Assets and Teaching Guides
+
+- [214 — Existing Taxonomy, Skill and Curriculum Asset Inventory](214-existing-taxonomy-skill-and-curriculum-asset-inventory-batch211.md) confirms that current prompt benchmarks, subject guides and capability declarations are not a governed skill graph.
+- [215 — Subject Teaching-Guide and Documentation Consistency Audit](215-subject-teaching-guide-and-documentation-consistency-audit-batch212.md) audits the 25 prompt-level subject guides and their limits.
+- On the research branch, rewrote docs/SUBJECT_ENGINE_BATCH_STATUS.md and docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md to remove stale three-engine statements and accurately list 58 current declarations.
+- These are documentation-only edits. No source, tests, prompts or runtime behavior changed.
+- Next: Batch 213 — benchmark methodology, expert sampling, factuality and learning-gain evidence audit.
