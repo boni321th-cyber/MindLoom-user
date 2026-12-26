@@ -1486,3 +1486,11 @@ A document may carry more than one status for different claims, but never collap
 - It distinguishes independent libraries, exact derivations, authoritative references, metamorphic properties and qualified review.
 - No dependencies or golden-vector fixtures were added. **Status remains IN_RESEARCH / DRAFT.**
 - **Next:** Batch 207 — resource/admission budgets and algorithmic complexity audit for all 58 capabilities.
+
+
+## Batch 207 — Resource and Complexity Audit
+
+- [210 — Resource, Complexity and Admission-Budget Audit](210-resource-complexity-and-admission-budget-audit-batch207.md) records current per-handler limits and missing central controls across all 58 capabilities.
+- It identifies aggregate in-memory source passage risk, unbounded/extreme statistical distribution parameters, heavy matrix/seat-allocation workloads, and missing timeouts/concurrency admission.
+- No runtime measurements or numeric SLOs were fabricated. **Status remains IN_RESEARCH / DRAFT.**
+- **Next:** Batch 208 — failure taxonomy, retries, circuit breakers and cancellation semantics.
