@@ -28,8 +28,11 @@ The corrections are recorded below and should be treated as canonical over older
 Canonical:
 - 25 subject engines in GlobalCore;
 - general and science are global AI contexts, not extra subject engines;
-- 58 active-main subject-specific capabilities;
-- three shared registry tools are separate from the 58 subject-specific capabilities;
+- 50 inherited subject-scoped capabilities (25 domain_query + 25 knowledge_search);
+- 58 subject-specific capabilities;
+- 108 effective subject-scoped declarations;
+- 3 callable shared registry tools;
+- 111 canonical capability identities total.
 - 19 historical subject-to-capability candidate assignments;
 - 18 unique candidate IDs because word_pronunciation appears for both Bangla and English;
 - four priority target gaps: Mathematics linear_algebra, numerical_ode, symbolic_calculus and Statistics ordinary_least_squares.
@@ -158,7 +161,7 @@ Canonical deployment rule:
 
 Current source facts used:
 - GlobalCore declares 25 subject factories;
-- capability catalogue includes 58 subject-specific declarations and shared registry tools;
+- capability catalogue includes 108 effective subject-scoped declarations (50 inherited + 58 subject-specific) and 3 shared registry tools;
 - QuestionRouter hardcodes a subset;
 - EngineOutputValidator recognizes 18 of 58 subject-specific IDs;
 - AIEngine uses Groq directly and does not implement a provider-neutral adapter;
@@ -197,7 +200,7 @@ One architecture document was briefly created on main because a create-file call
 
 <badge color="warning">CONSISTENCY AUDIT: CORRECTIONS REQUIRED</badge>
 
-The integrated blueprint is directionally consistent, but the documentation corrections in Section 6 and the final decision log remain before sign-off. The architecture itself is still IN_RESEARCH / DRAFT. No unresolved issue may be silently converted into “implemented” or “verified.”
+The integrated blueprint is directionally consistent but later audits (Batches 208–211) identified additional critical routeability, persistence and provenance blockers. The earlier Batch 201 sign-off package is superseded and must not be treated as ready for owner approval. The architecture itself is still IN_RESEARCH / DRAFT. No unresolved issue may be silently converted into “implemented” or “verified.”
 
 No source code, tests, prompts, models, database, migration, dependency, account, worker, service, merge or deployment changed.
 
