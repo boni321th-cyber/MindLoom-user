@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.6  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 162; not yet an approved production architecture  
+**Plan version:** 8.7  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 163; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2185,3 +2185,19 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Crash recovery:** documents intent/session/object/DB/webhook/verifier/promotion/cleanup failure windows and idempotent recovery paths.
 - **No implementation:** no schema, SQL, bucket, policy, object, API, code, dependency, test, account, merge or deployment changed.
 - **Next:** inspect full repository call graph for upload intents, Storage triggers/webhooks and knowledge-upload APIs; connect Supabase for read-only configuration audit; any implementation needs separate approval.
+
+
+## Batch 163 — Untrusted File Validation & Isolated Parser Execution Contract
+
+- **Status:** IN_RESEARCH / DRAFT; repository-source audit plus OWASP/Supabase public-documentation research.
+- **Document:** [166 — Untrusted File Validation & Isolated Parser Execution Contract](166-untrusted-file-validation-and-isolated-parser-execution-contract-batch163.md).
+- **Core boundary:** Supabase Storage stores bytes; it does not sanitize or certify them. Bucket MIME/file-size limits are admission controls, not content-safety validation.
+- **Repository evidence:** UniversalKnowledgeIngestion is a local Markdown/text indexer with a 2,000,000-byte cap. PDFKnowledgeIngestion is a local-path pypdf utility with 25 MiB/500-page/20,000-character-per-page logical limits, whole-file in-memory reading and optional OCR callback. Neither is proof of production upload or parser isolation.
+- **Format policy:** initial narrow allowlist proposal is UTF-8 TXT/Markdown; PDF only after isolated parser evidence; generic archives, HTML/SVG/XML, office packages, executable/script formats and media remain disabled until dedicated validators exist.
+- **Validation:** server-side allowlist, trusted object byte count/hash, magic/signature plus structure validation, parser-specific limits; never trust extension or Content-Type alone.
+- **Parser isolation:** separate process/container, no secrets, no outbound network, bounded filesystem, non-root, CPU/RSS/time/PID/temp-disk limits, terminate process tree and fail closed. Document parsers must not fetch embedded URLs.
+- **PDF:** explicitly inspect active actions, attachments, encryption, object/stream expansion and image dimensions; parser success is not a safety verdict. Proposed numerical budgets are benchmark targets only, not proven production limits.
+- **Extraction:** text is untrusted data; prompt injection, OCR errors, Unicode controls and deceptive citations cannot become model instructions or source approval.
+- **Release gates:** technical validation, malware risk, provenance, rights, curriculum correctness, reviewer approval, tenant scope and retrieval permission remain separate.
+- **No implementation:** no code, dependency, test, bucket, policy, database, account, merge or deployment changed.
+- **Next:** reconcile with upload-intent state machine and curriculum registry, then inspect full current PDF implementation/call sites and prove whether a $0 runtime can enforce parser isolation before choosing supported formats.
