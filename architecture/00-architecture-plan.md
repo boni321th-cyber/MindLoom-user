@@ -2923,3 +2923,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Recommend one versioned subject registry with generated/checked API, engine, frontend and SQL parity; no live migration before rehearsal.
 - Raw accuracy must be separated from calibrated mastery. No code/SQL/database changes.
 - **Next:** Batch 209 — assessment item quality, answer-key verification and uncertainty-aware mastery design.
+
+
+## Batch 209 — Assessment Item Quality & Uncertainty-Aware Mastery
+
+- **Document:** [212 — Assessment Item Quality and Uncertainty-Aware Mastery Architecture](212-assessment-item-quality-and-uncertainty-aware-mastery-batch209.md).
+- LLM-generated MCQ answer keys require independent verification; structural JSON validation is not enough.
+- Classical BKT models a latent skill state using initial knowledge, transition, guess and slip parameters; parameters require empirical fitting and skill-level evidence.
+- FSRS is kept separate as a spaced-repetition scheduler, not a mastery model.
+- All 25 subjects require reviewed skill maps; capability IDs are not learner skill IDs.
+- Proposed V0 structural-only through V3 reviewed/empirically validated item assurance classes.
+- Raw accuracy remains separate from calibrated mastery; one answer cannot justify a 0%/100% mastery claim.
+- No source/database changes.
+- **Next:** Batch 210 — skill graph governance, prerequisite DAG and cross-subject assessment blueprint.
