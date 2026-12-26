@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–219 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–220 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1485,5 +1485,19 @@ A document may carry more than one status for different claims, but never collap
 
 - **Architecture status:** IN_RESEARCH / DRAFT — not ready for owner approval.
 - **Current blocker set:** 111 capability identities and route parity; 25-subject UI/database coverage; evidence-aware fallback; output provenance; safe resource/cancellation; assessment integrity; taxonomy; exact voice/board mapping; learner evaluation.
-- **Next:** Batch 220 — independent cross-document consistency audit and revised owner sign-off readiness decision.
+- **Batch 220 — [225 Independent Architecture Consistency Audit & Readiness Decision](225-independent-architecture-consistency-audit-and-readiness-decision-batch220.md):** reconciles Batches 202–219 and confirms the architecture is NOT READY FOR OWNER APPROVAL.
+- **Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification.
 - No source implementation, merge or deployment is authorized by documentation research.
+
+
+## Additional supporting appendices
+
+- [Appendix G — 58-Capability Benchmark Protocol](appendix-58-capability-benchmark-protocol.md)
+- [Appendix H — 58-Capability Handler Contract Inventory](appendix-58-capability-handler-contract-inventory.md)
+- [Appendix I — 58-Capability Oracle Implementation Tracker](appendix-58-capability-oracle-implementation-tracker.md)
+- [Appendix J — Chemistry Adapter Deep Audit](appendix-chemistry-adapter-deep-audit.md)
+- [Appendix K — Non-Capability Import/Callsite Audit](appendix-non-capability-import-callsite-audit.md)
+- [Appendix L — P0 Resource-Amplification Threat Review](appendix-p0-resource-amplification-threat-review.md)
+- [Appendix M — Session Schema, RLS & Idempotency Audit](appendix-session-schema-rls-idempotency-audit.md)
+
+**Current readiness:** IN_RESEARCH / DRAFT — not ready for owner approval. The Batch 201 sign-off package is superseded by Batches 208–220 findings.
