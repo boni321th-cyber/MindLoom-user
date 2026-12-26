@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.8  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 154; not yet an approved production architecture  
+**Plan version:** 7.9  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 155; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2070,3 +2070,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Quota controls:** reserve declared bytes, hard-stop before free allowance, count staging/retries/orphans and operation classes, and keep the upload service isolated from ordinary lessons/calculations.
 - **No implementation:** no R2 account, bucket, token, URL, upload, test, dependency, code, database, merge or deployment changed.
 - **Next:** inspect actual R2 account availability/usage only if the owner wants it considered; validate signed size-header behavior and conditional finalization in a non-production test bucket after explicit approval. Otherwise prefer the simpler Supabase Storage pilot if its actual quotas and RLS policies are adequate.
+
+
+## Batch 155 — R2 Retention, Versioning, Lifecycle & Recovery Audit
+
+- **Status:** IN_RESEARCH / DRAFT; official public-doc review only; no R2 account/bucket inspection.
+- **Document:** [158 — R2 Retention, Versioning, Lifecycle & Recovery Audit](158-r2-retention-versioning-lifecycle-and-recovery-audit-batch155.md).
+- **S3 compatibility:** R2's S3 API marks bucket versioning and S3 Object Lock operations unsupported. Do not design around S3 version IDs or S3 Object Lock headers.
+- **Cloudflare Bucket Lock:** separate Cloudflare-specific prefix retention can block overwrites/deletes and takes precedence over lifecycle expiration. Global/indefinite locks can conflict with learner deletion, copyright removal and quota cleanup.
+- **Lifecycle hazard:** lifecycle rules typically remove objects within 24 hours after expiry; replacing a lifecycle configuration can remove the default seven-day incomplete-multipart-abort rule if it is omitted.
+- **Storage class:** Infrequent Access has a 30-day minimum and retrieval fees; it is not included in Standard free allowance and is unsuitable for short-lived staging.
+- **Consistency:** direct R2 API is strongly consistent, but custom-domain caching can serve stale/deleted content; private objects should not be served through public cached domains.
+- **Audit evidence:** R2 Data Access Logs are asynchronous, best-effort and omit HTTP 400+ requests; they cannot replace application-level append-only audit events.
+- **Recovery:** use immutable source keys, registry version records and an independent object backup copy. Bucket Lock is not versioning or backup.
+- **No implementation:** no account, bucket, lock, lifecycle, object, API token, database, code, dependency, test, merge or deployment changed.
+- **Next:** if the owner wants R2 considered, inspect existing bucket/lock/lifecycle/usage metadata read-only; decide retention/deletion policy before any test bucket or configuration change.
