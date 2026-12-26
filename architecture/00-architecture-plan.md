@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.64  
+**Plan version:** 8.65  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2818,4 +2818,11 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 9. Implement exact write-to-speech mapping and native-speaker quality evaluation.
 10. Complete real learner evaluation before making effectiveness claims.
 
-**Next:** Batch 220 — independent cross-document consistency audit and revised owner sign-off readiness decision. No source implementation, merge or deployment is authorized by this research.
+**Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification. No source implementation, merge or deployment is authorized by this research.
+
+
+### Batch 220 — Independent Architecture Consistency Audit & Readiness Decision
+- **Document 225:** reconciles Batches 202–219, confirms 111 canonical capability identities, 55 direct cases, router/validator drift, 11 missing picker subjects, 12 database subject gaps, output-provenance and learner-model blockers.
+- **Decision:** NOT READY FOR OWNER APPROVAL. Batch 201 sign-off package is superseded.
+- GitHub compare shows the research branch diverged from main (942 ahead, 55 behind) with 246 changed files and no non-document paths; do not merge without a fresh three-way review.
+- **Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification.
