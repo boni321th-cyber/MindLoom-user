@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.79  
+**Plan version:** 8.80  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2957,3 +2957,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - requirements.txt does not pin the transitive Starlette version, so middleware availability must be verified before choosing maintained RequestBodyLimitMiddleware vs a custom ASGI receive wrapper.
 - No code/dependency/test/CI changes.
 - **Next:** Batch 235 — authentication, proxy-derived client identity and shared rate-limit ordering audit.
+
+
+### Batch 235 — Authentication, Proxy Identity & Shared Rate-Limit Ordering
+- **Document 240:** shared Supabase fixed-window rate limiter is atomic and service-role-only; authenticated user and guest buckets are separate.
+- Invalid Authorization requests call Supabase Auth before any rate limit and return 401 without consuming a bucket. A coarse pre-auth IP admission layer is required before auth/body parsing.
+- Vercel documents that it overwrites X-Forwarded-For with the public client IP; trusted_proxy_hops=1 is plausible for the current direct Vercel path but not live-verified.
+- Guest IP bucket uses unsalted SHA-256 and user bucket includes raw UUID; recommend keyed HMAC pseudonyms and production enforcement of rate_limit_mode=enforce.
+- No source/SQL/dependency/CI/deployment change.
+- **Next:** Batch 236 — provider budget, retry/circuit-breaker and concurrency admission audit.
