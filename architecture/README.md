@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–170 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–171 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1196,3 +1196,11 @@ A document may carry more than one status for different claims, but never collap
 - Reuses the existing append-only review events, reviewer role grants and transactional outbox. Defines JWT-derived identity, least-privilege actor permissions, expected-version concurrency, idempotency, revocation and database-level acceptance tests.
 - **Status remains IN_RESEARCH / DRAFT.** No application code, SQL migration, test, dependency, database, account, bucket, policy, merge or deployment changed.
 - **Next:** Batch 171 — compatibility and impact map for lesson JSON, voice/board segmentation, persistence limits and API response shape.
+
+
+## Latest research update — Batch 171
+
+- [174 — Claim Provenance Lesson/Voice/Board Contract Compatibility Audit](174-claim-provenance-lesson-voice-board-contract-compatibility-audit-batch171.md) maps the exact lesson JSON, API, 256 KiB persistence, board and voice timing contracts.
+- The backward-compatible direction is a server-owned provenance sidecar keyed to immutable lesson revisions and text spans. Existing voice word-boundary offsets synchronize speech and writing; they are not citations or claim verification.
+- **Status remains IN_RESEARCH / DRAFT.** No implementation or deployment changed.
+- **Next:** Batch 172 — claim extraction quality benchmark and span-identity failure analysis with real outputs and independently adjudicated labels.
