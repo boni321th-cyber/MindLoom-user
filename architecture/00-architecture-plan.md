@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.22  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 178; not yet an approved production architecture  
+**Plan version:** 8.23  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 179; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2414,3 +2414,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **25-subject coverage:** complete locator compatibility matrix for Mathematics, Physics, Chemistry, Biology, Statistics, Geography, History, Economics, ICT, English, Bangla, Astronomy, Electronics, Music, Computer Science, Business Management, Accounting & Finance, Psychology, Sociology & Anthropology, Political Science, Philosophy & Ethics, Law, Engineering, Health & Sports Science, Arts & Design.
 - **No implementation:** no code, tests, dependencies, provider adapters, SQL, database, source catalog, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 179 — typed SourceLocator/EvidenceSpan schema and migration compatibility proof.
+
+
+## Batch 179 — Typed SourceLocator/Evidence Model & PageLocator Migration Compatibility Proof
+
+- **Status:** IN_RESEARCH / DRAFT; relational contract and migration proof plan only. No SQL/migration.
+- **Document:** [182 — Typed SourceLocator/Evidence Model & PageLocator Migration Compatibility Proof](182-typed-source-locator-evidence-model-and-page-locator-migration-compatibility-batch179.md).
+- **Model:** ProviderResource is logical provider identity; SourceAsset remains immutable bytes; EditionRecord remains publication-specific; SourceLocator is a typed parent with PageLocator and API/dataset/legal/astronomy/code/media/score/archive subtypes.
+- **Evidence:** preserve EvidenceSpan for exact text spans; add EvidenceValue for structured numeric/API data; use a typed EvidenceItem parent or exact typed link FKs, never an unvalidated polymorphic target ID.
+- **Extraction:** generalize ExtractionRun to SourceLocator + extraction_kind, preserving page/OCR behavior and adding API normalization/dataset parsing without pretending those are PDFs.
+- **Rights:** support stored payload, transient processing/no retention, and metadata-only source cases; no durable span/value if rights do not allow retention/use.
+- **Migration:** additive ProviderResource/SourceLocator parent; exact PageLocator backfill; dual-read; typed locators; EvidenceItem/EvidenceValue; staged consumer migration; legacy deprecation only after zero legacy-only reads.
+- **Tests:** backfill count/hash/offset invariants, typed locator resolution, rights/RLS, cross-tenant, concurrency, outbox ordering and rollback.
+- **No implementation:** no code, SQL, migration, tests, dependencies, provider adapters, database, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 180 — source locator rights and evidence-item release policy matrix.
