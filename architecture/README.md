@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–162 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–163 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1165,3 +1165,5 @@ A document may carry more than one status for different claims, but never collap
 - [164 — MindLoom Repository Storage Upload & Knowledge Ingestion Boundary Audit (Batch 161)](164-mindloom-repository-storage-upload-and-knowledge-ingestion-boundary-audit-batch161.md) — audits main-branch source evidence for Supabase Auth/PostgREST, public-schema RLS, local-only PDF/Markdown ingestion, missing Storage upload lifecycle, owner metadata and parser resource caveats.
 
 - [165 — Upload Intent State Machine & Storage/Database Reconciliation Contract (Batch 162)](165-upload-intent-state-machine-and-storage-database-reconciliation-contract-batch162.md) — defines durable upload states, idempotency, TUS expiry/concurrency handling, cross-system crash recovery, event inbox/outbox and periodic reconciliation.
+
+- [166 — Untrusted File Validation & Isolated Parser Execution Contract (Batch 163)](166-untrusted-file-validation-and-isolated-parser-execution-contract-batch163.md) — defines allowlisted formats, quarantine, MIME/signature/structure checks, PDF active-content policy, parser isolation, SSRF denial, resource budgets and the boundary between technical validation and source approval.
