@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.25  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 181; not yet an approved production architecture  
+**Plan version:** 8.26  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 182; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2456,3 +2456,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Fail-closed:** missing/expired/revoked rights or PDP outage deny new content operations; no LLM/UI flag may grant rights.
 - **No implementation:** no code, tests, policy engine, SQL, database, account, storage, merge or deployment changed.
 - **Next:** Batch 182 — end-to-end rights/provenance failure-injection test architecture.
+
+
+## Batch 182 — End-to-End Rights & Provenance Failure-Injection Test Architecture
+
+- **Status:** IN_RESEARCH / DRAFT; test architecture only. No test suite implemented.
+- **Document:** [185 — End-to-End Rights & Provenance Failure-Injection Test Architecture](185-end-to-end-rights-provenance-failure-injection-test-architecture-batch182.md).
+- **Layered proof:** policy unit/contract, DB RLS/grants/RPC, provider/egress, parser isolation, claim/oracle, API/lesson/board/voice E2E, revocation/deletion/concurrency and monitored canary.
+- **Failure families:** unknown/expired/revoked rights; external prompt vs internal retrieval; TTS/export restrictions; SSRF/DNS/redirect; response/decompression limits; source identity conflicts; poisoned RAG; cross-tenant leakage; oracle correlation; stale citation; source revocation during model/TTS; stale UPSERT after REVOKE.
+- **Test data integrity:** controlled fake providers are allowed only for protocol/security tests; factual claims use real rights-cleared sources and real lesson artifacts. Historical 54-output artifact remains ungrounded pilot data, not truth gold.
+- **Database tests:** local Supabase/Postgres, pgTAP, JWT roles, service-role bypass checks, concurrency/idempotency and transactional rollback. Remote production testing remains separately unauthorized.
+- **Observability:** rights allow/deny, external provider transmissions, evidence/release coverage, stale reads blocked, revocation propagation, cache/audio/export invalidation and zero cross-tenant successes.
+- **No implementation:** no code, tests, dependencies, policy engine, SQL, database, account, storage, merge or deployment changed.
+- **Next:** Batch 183 — runtime enforcement architecture and free-tier feasibility review under the $0 constraint.
