@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.47  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 203; not yet an approved production architecture  
+**Plan version:** 8.49  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 205; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2751,3 +2751,23 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Critical distinction:** the 55 tests call GlobalCore.route directly; they do not establish end-to-end QuestionRouter→TaskPlanner→ExecutionOrchestrator→Validator parity.
 - **No implementation:** no source, tests, dependencies, database, migration, merge or deployment changed.
 - **Next:** Batch 204 — disposition and schema/assurance requirements for each of the 58 declarations.
+
+
+## Batch 204 — 58-Capability Routing Disposition & Assurance Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; proposed dispositions only.
+- **Document:** [207 — 58-Capability Routing Disposition, Typed Input and Assurance Matrix](207-58-capability-routing-disposition-and-assurance-matrix-batch204.md).
+- Every one of the 58 IDs now has a proposed route class, required-field list, assurance target and validation needs.
+- Important schema defects surfaced: Ohm's law null semantics; Statistics hypothesis_test has an underspecified required_fields declaration; mathematics.linear_equation is described as linear but its test input is quadratic; optional fields/defaults are not fully represented in manifests.
+- No capability is approved for learner routing solely because it is declared or already present in QuestionRouter.
+- No implementation changes.
+
+## Batch 205 — Integrated Capability Test Harness & Oracle Evidence Protocol
+
+- **Status:** IN_RESEARCH / DRAFT; test architecture proposal only.
+- **Document:** [208 — Integrated Capability Contract Test Harness & Oracle Evidence Protocol](208-integrated-capability-test-harness-and-oracle-evidence-protocol-batch205.md).
+- Recommends reusing existing Pydantic v2 to generate JSON Schema 2020-12; no second runtime schema dependency without evidence.
+- Defines schema, golden-vector, direct execution, property/metamorphic, independent oracle, router grounding, planner binding, orchestrator, release, resource/security and learner-facing evidence layers.
+- Establishes machine-readable CI artifacts and privacy-safe shadow routing without double execution or extra LLM calls.
+- No source, test, dependency, database, migration, merge or deployment changed.
+- **Next:** Batch 206 — independent oracle selection and golden-vector source inventory for all 58 capabilities.
