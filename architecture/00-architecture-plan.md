@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.27  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 183; not yet an approved production architecture  
+**Plan version:** 8.28  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 184; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2484,3 +2484,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Decision:** strict $0 can support a constrained prototype/demo: lightweight synchronous API, Supabase metadata/auth/shared limits, candidate Postgres FTS, small deterministic oracles. Defer arbitrary file parsing/OCR, durable jobs, local embeddings/Qdrant, bulk acquisition, heavy scientific/audio workloads and 1,000–10,000 concurrency promises.
 - **No implementation:** no code, dependency, service, environment variable, database, storage bucket, queue, migration, merge or deployment changed.
 - **Next:** Batch 184 — $0-compatible capability admission and resource-budget matrix across all 25 Subject Engines.
+
+
+## Batch 184 — $0-Compatible Capability Admission & Resource-Budget Matrix — All 25 Subject Engines
+
+- **Status:** IN_RESEARCH / DRAFT; static source inventory and admission design only. No runtime measurements or implementation.
+- **Document:** [187 — $0-Compatible Capability Admission & Resource-Budget Matrix](187-zero-cost-capability-admission-and-25-engine-resource-budget-matrix-batch184.md).
+- **Verified inventory:** 58 subject-specific capabilities across all 25 engines: 31 registered through cross_discipline_capabilities.py for 11 subjects + 27 directly declared by 14 subjects.
+- **Duplicate finding:** every engine inherits domain_query and knowledge_search; both use the same _search_knowledge handler and query contract. This creates 50 generic manifest entries but only one shared behavior per engine. Preserve compatibility until call-site audit; do not count aliases as separate implementations.
+- **Separate shared tools:** EngineRegistry defines safe_arithmetic, symbolic_math and graph_engine; these are outside the 58 subject-specific capability count.
+- **Runtime gap:** CapabilitySpec has no CPU/RAM/wall-time/concurrency/dependency/oracle budget; DemandDrivenSubjectEngine executes synchronously. Lazy loading does not provide hard timeout or process isolation.
+- **Admission:** B0 small scalar inline candidate; B1 bounded text/list only after measurement; B2 scientific/native/large input deferred; B3 OCR/embedding/large model worker required; B4 high-risk claims require source/oracle/human review.
+- **Optional dependency audit:** SymPy/NumPy/SciPy/Z3, RDKit/ChemPy/Cantera, Biopython, GeoPandas, Astropy, PySpice, spaCy, OCR, sentence-transformers/Qdrant and multimodal stacks are in optional manifests, not the Render base API image (except audio packages).
+- **No implementation:** no code, tests, dependencies, registrations, migrations, database, account, worker, service, merge or deployment changed.
+- **Next:** Batch 185 — independent oracle and capability correctness coverage matrix for all 58 capabilities.
