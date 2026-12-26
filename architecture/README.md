@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–193 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–194 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1384,3 +1384,11 @@ A document may carry more than one status for different claims, but never collap
 - The 215-case live benchmark generated only 54 lessons and executed no subject-specific engine; human review and learning-gain evaluation remain absent.
 - **Status remains IN_RESEARCH / DRAFT.** No tests/telemetry/load infrastructure added.
 - **Next:** Batch 194 — architecture completion checklist and finalization gate.
+
+
+## Latest research update — Batch 194
+
+- [197 — Architecture Completion Checklist & Finalization Gate](197-architecture-completion-checklist-and-finalization-gate-batch194.md) defines the exact criteria for declaring the architecture complete.
+- It prevents endless scope expansion and sets a seven-batch closeout sequence ending in a frozen blueprint and independent consistency audit.
+- **Status remains IN_RESEARCH / DRAFT.** No implementation has started.
+- **Next:** Batch 195 — freeze scope/product decisions and the 25-subject taxonomy boundary.
