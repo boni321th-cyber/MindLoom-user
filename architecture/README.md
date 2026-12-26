@@ -1171,3 +1171,6 @@ A document may carry more than one status for different claims, but never collap
 - [167 — Render Free Parser Isolation & PDF Ingestion Feasibility Audit (Batch 164)](167-render-free-parser-isolation-and-pdf-ingestion-feasibility-audit-batch164.md) — audits current main source, Render Free's 0.1 CPU/512 MB and worker/job limitations; concludes arbitrary learner PDF parsing is not approved on the current API runtime.
 
 - [168 — Shared RAG Binary Ingestion & Local SQLite Boundary Correction Audit (Batch 165)](168-shared-rag-binary-ingestion-and-local-sqlite-boundary-correction-audit-batch165.md) — corrects the earlier incomplete claim: RAGKnowledgeBase accepts PDF/DOCX/TXT/Markdown byte payloads into local SQLite, but has no proven production upload route/UI, durable hosted persistence, authenticated reviewer identity or parser isolation.
+
+
+- [169 — Shared RAG Integration, 25-Engine Call-Site & Evidence-Flow Audit (Batch 166)](169-shared-rag-integration-25-engine-callsite-and-evidence-flow-audit-batch166.md) — confirms all 25 engines inherit the same shared retrieval hook, but identifies the SQLite reviewer-authorization gap, 3-subject router parity gap, missing proof of 25-engine end-to-end tests, local SQLite durability limits and unproven claim-to-lesson citation propagation.
