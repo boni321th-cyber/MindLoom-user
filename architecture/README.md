@@ -1612,3 +1612,13 @@ A document may carry more than one status for different claims, but never collap
 - Reviews current AI tutor/ITS evidence while separating traditional ITS results, pedagogical benchmark results and emerging generative AI RCTs.
 - **Status remains IN_RESEARCH / DRAFT.** No learner study or benchmark data was created.
 - **Next:** Batch 220 — final cross-document consistency and readiness audit.
+
+
+## Batches 206–207 — Identity and alias consistency
+
+- [209 — Cross-Layer Capability Identity, Alias and Policy Consistency Audit](209-cross-layer-capability-identity-alias-and-policy-consistency-audit-batch206.md)
+- [210 — Canonical Capability Identity Contract and Owner Approval Checklist](210-canonical-capability-identity-contract-and-owner-approval-checklist-batch207.md)
+- Effective source inventory corrected to 108 subject-scoped declarations plus 3 callable shared registry capabilities.
+- Found router alias drift, 39 missing router entries, validator policy gaps and loss of qualified IDs at validation boundary.
+- Status remains IN_RESEARCH / DRAFT; no application source/runtime changes.
+- Next: Batch 208 — production API/frontend route-chain audit.
