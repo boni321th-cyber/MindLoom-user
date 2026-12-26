@@ -1521,3 +1521,12 @@ A document may carry more than one status for different claims, but never collap
 - Shadow routing compares decisions only; it must not execute handlers twice. Canary rollout requires measurable indicators and capability-specific rollback.
 - No source changes, test run or dependency addition. Status remains IN_RESEARCH / DRAFT.
 - Next: Batch 206 — API/OpenAPI/Frontend response-boundary and verification-status compatibility audit.
+
+
+## Batch 206 — API/Lesson/Frontend Assurance Boundary
+
+- [209 — API, Lesson Response and Frontend Verification-State Boundary Audit](209-api-lesson-response-and-frontend-assurance-boundary-audit-batch206.md) finds that backend execution metadata is returned and passed to the lesson model, but the frontend does not retain or render structured verification state.
+- needs_review warnings are passed into AI generation; the UI still needs a structured, claim-level assurance signal independent of generated prose.
+- Lesson generation success must not be confused with deterministic execution success; voice alignment is a separate quality axis.
+- No code changes. Status remains IN_RESEARCH / DRAFT.
+- Next: Batch 207 — guest/authenticated persistence, assessment and diagnostic evidence boundary audit.
