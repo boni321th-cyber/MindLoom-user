@@ -2975,3 +2975,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Document 210:** canonical CapabilityRef, alias resolution, contract envelope, state dimensions and owner approval checklist.
 - No source, test, dependency, API, database, migration, merge or deployment changed.
 - **Next:** Batch 208 — trace production API and frontend request path and find any routing/validation bypasses.
+
+
+## Batches 208–209 — Learner API reachability and security boundary
+
+- **Document 211:** production learner path confirmed: QuestionRouter → TaskPlanner → ExecutionOrchestrator → EngineOutputValidator → AIEngine. However knowledge_search is validator-blocked; six router-exposed capabilities are validator-blocked; 36 domain capabilities are not router-selectable; 11 engines are absent from the UI picker; API still generates a lesson after plan/execution failure; no-evidence domain_query can pass as needs_review/display_allowed.
+- **Document 212:** security/trust audit of model payload grounding, indirect prompt injection, evidence fallback, request-body limits, guest/auth, rate limiting, proxy trust, logs and provider/resource budgets.
+- Field grounding currently checks whether values occur somewhere in the question, not whether each value is semantically tied to the correct field. Nested structures need schema and provenance.
+- No explicit FastAPI whole-request body-size cap was found in app construction; endpoint rate limiting occurs after request parsing. Verify deployed proxy and pinned framework limits before implementation.
+- Rate limiting defaults to enforce/fail-closed but environment can set fail_open/off; trusted proxy hop configuration must match deployment topology.
+- OWASP prompt-injection guidance requires treating retrieved content and tool outputs as untrusted data; labels alone do not enforce a trust boundary.
+- No code, test, API, database, migration, merge or deployment changed.
+- **Next:** Batch 210 — consolidated Phase 1 blocker register and severity/acceptance/dependency ordering.
