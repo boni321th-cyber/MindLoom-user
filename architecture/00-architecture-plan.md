@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.70  
+**Plan version:** 8.71  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2880,3 +2880,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Report-only CCM generator is not created; its required source-derived fields, prohibited side effects and acceptance gates are documented.
 - No source, test, dependency, API, database, migration, merge or deployment changed.
 - **Next:** Batch 226 — finalize report-only CCM artifact schema, deterministic inventory fields and cross-language digest golden vectors.
+
+
+### Batch 226 — Report-Only CCM Schema, Static Inventory and JCS Digest Protocol
+- **Document 231:** defines a read-only JSON inventory report, subject/registration/alias/router/validator/evidence records, AST extraction constraints and explicit unresolved states.
+- RFC 8785 JCS + SHA-256 is recommended for cross-language digesting; Python sort_keys alone is not JCS. Digest excludes generated_at and report_digest; includes source commit and generator version.
+- Defines Python/TypeScript golden vectors including Bengali Unicode, UTF-16 property sorting, array order, duplicate keys, non-finite values, unsafe integers and timestamp exclusion.
+- Pydantic v2 remains the proposed canonical capability schema source, pending owner approval; no placeholder schemas or models created.
+- No source, dependency, test, CI, API, database, migration, merge or deployment changed.
+- **Next:** Batch 227 — import-graph audit for all 25 subject modules and shared registry to prove report-only enumeration does not import optional dependencies.
