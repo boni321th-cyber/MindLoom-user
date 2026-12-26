@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.8  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 164; not yet an approved production architecture  
+**Plan version:** 8.9  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 165; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2216,3 +2216,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **$0 candidates:** narrow TXT/Markdown decoding after request/resource measurement; trusted offline PDF processing; or a separately proven isolated compute runtime if one is available and acceptable.
 - **No implementation:** no source, requirements, Render config, service, environment, test, account, merge or deployment changed.
 - **Next:** reconcile learner upload requirements and inspect existing request body limits/endpoints before designing a text-only upload path.
+
+
+## Batch 165 — Shared RAG Binary Ingestion & Local SQLite Boundary Correction Audit
+
+- **Status:** IN_RESEARCH / DRAFT; current main-branch source/test inspection.
+- **Document:** [168 — Shared RAG Binary Ingestion & Local SQLite Boundary Correction Audit](168-shared-rag-binary-ingestion-and-local-sqlite-boundary-correction-audit-batch165.md).
+- **Important correction:** current main contains RAGKnowledgeBase.ingest(filename, payload, subject, title), a programmatic byte-payload ingestion class supporting PDF, DOCX, TXT and Markdown. Earlier Batch 161 language that implied all ingestion was local-path-only was incomplete.
+- **Parser details:** RAGKnowledgeBase uses pypdf strict=False, up to 50 MiB and 1,000 pages; DOCX uses zipfile + python-docx with only aggregate expanded-size check. PDF page count and aggregate extracted-text caps are checked after parser work; no proven object/decompression/CPU/RSS/network sandbox limits.
+- **Persistence:** SQLite defaults to relative data/knowledge/mindloom_rag.sqlite3. It is local, not Supabase Storage; Render Free filesystem is ephemeral.
+- **Review identity:** review_document accepts a caller-supplied reviewer string; the class itself does not authenticate or authorize reviewer identity.
+- **Reachability:** no upload or ingestion route references were found in the inspected api/index.py, and no file-upload UI was found in app/page.tsx. Programmatic ingestion is present; production browser upload lifecycle is not established.
+- **Dependencies:** pypdf and python-docx are absent from inspected requirements.txt; lazy imports do not prove runtime dependency readiness.
+- **Tests:** existing tests cover local temporary SQLite, pending review, retrieval, idempotency and basic input limits; they do not establish hostile parser isolation, API auth, durable Storage or reviewer identity.
+- **No implementation:** no code, dependencies, database, test, account, merge or deployment changed.
+- **Next:** inspect all RAGKnowledgeBase call sites and shared-RAG engine hooks; reconcile both PDF parser implementations and dependency/CI state.
