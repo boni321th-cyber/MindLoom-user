@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.74  
+**Plan version:** 8.75  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2916,3 +2916,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Candidate 86 behavior identities remains pending owner approval; current raw catalogue remains 111 registrations.
 - Static count reconciliation only; report not generated and tests not run.
 - **Next:** Batch 230 — reconcile the count model with capability_catalog's exact source output and record the execution-verification limitation.
+
+
+### Batch 230 — Capability Catalogue Output-Shape and Execution Verification Boundary
+- **Document 235:** reconciles current capability_catalog source behavior with the 111-row raw registration model.
+- Current catalogue is subject-local and declarations_only; it returns untyped input/output placeholders, unmeasured resource profile and unenforced timeout policy.
+- Existing manifest_hash uses Python json.dumps(sort_keys=True), not RFC 8785 JCS; it remains a legacy subject-local hash, separate from proposed report_digest.
+- Source inspection supports import-light manifest enumeration, but catalogue execution and clean-subprocess guard were not run.
+- No report JSON, hash, test pass or production state is claimed.
+- **Next:** Batch 231 — final report-only CCM acceptance checklist and architecture freeze-readiness decision.
