@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.42  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 198; not yet an approved production architecture  
+**Plan version:** 8.43  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 199; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2692,3 +2692,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Guest:** preserve ephemeral text/board and authenticated-only voice until an explicit guest TTS decision.
 - **No implementation:** no upload UI/API, storage bucket, parser, OCR, RAG database, claim auditor, TTS rights gate, RPC, RLS policy, migration, worker, service, merge or deployment changed.
 - **Next:** Batch 199 — integrated final architecture blueprint.
+
+
+## Batch 199 — Integrated MindLoom Final Architecture Blueprint
+
+- **Status:** IN_RESEARCH / DRAFT; integrated reference, not approved for implementation.
+- **Document:** [202 — Integrated MindLoom Final Architecture Blueprint](202-integrated-mindloom-final-architecture-blueprint-batch199.md).
+- **Contents:** six-layer system architecture; 25 subject engines; 58 active + 19 candidate capabilities; canonical contract/routing; external taxonomy; provider abstraction; B0–B3 resource and A0–A3 assurance; optional upload; claim/evidence/release; teacher-style lesson/TeachingBeat; BKT+FSRS; board/voice; persistence/RLS/revocation; observability/load; deployment and failure flows.
+- **Deployment clarification:** repository supports both Vercel FastAPI function (30s maxDuration) and Render Free web service. Canonical API host must be explicit; recommended current profile is Vercel frontend + Render API via NEXT_PUBLIC_API_BASE_URL, with Vercel function as separate fallback/preview.
+- **Current evidence included:** 655 Python tests + 2 browser E2E pass; optional adapter smoke groups pass; live 215-case benchmark generated 54, not 215, and did not execute subject engines.
+- **No implementation:** no code, API, database, migration, provider, model, dependency, worker, service, branch merge or deployment changed.
+- **Next:** Batch 200 — independent consistency audit across architecture documents and source tree.
