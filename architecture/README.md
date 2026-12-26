@@ -1449,7 +1449,7 @@ A document may carry more than one status for different claims, but never collap
 - **Status: READY FOR OWNER APPROVAL — not yet ARCHITECTURE_COMPLETE.** No implementation begins until the owner approves the defaults.
 
 
-## Current numbered research map — Batches 202–219
+## Current numbered research map — Batches 202–221
 
 **Status:** IN_RESEARCH / DRAFT. Batch 201's earlier owner sign-off package is superseded by later source audits. No implementation approval is implied.
 
@@ -1486,7 +1486,8 @@ A document may carry more than one status for different claims, but never collap
 - **Architecture status:** IN_RESEARCH / DRAFT — not ready for owner approval.
 - **Current blocker set:** 111 capability identities and route parity; 25-subject UI/database coverage; evidence-aware fallback; output provenance; safe resource/cancellation; assessment integrity; taxonomy; exact voice/board mapping; learner evaluation.
 - **Batch 220 — [225 Independent Architecture Consistency Audit & Readiness Decision](225-independent-architecture-consistency-audit-and-readiness-decision-batch220.md):** reconciles Batches 202–219 and confirms the architecture is NOT READY FOR OWNER APPROVAL.
-- **Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification.
+- **Batch 221 — [226 Canonical Capability Identity and Routeability Remediation](226-canonical-capability-identity-router-validator-and-25-subject-routeability-remediation-batch221.md):** reconciles CapabilitySpec/Pydantic v2 as canonical source, qualified IDs, generated CCM, retrieval aliasing, strict parser and staged parity migration.
+- **Next:** Batch 222 — owner decisions and report-only CCM inventory / pilot source-impact checklist.
 - No source implementation, merge or deployment is authorized by documentation research.
 
 
