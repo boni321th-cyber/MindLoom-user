@@ -2881,3 +2881,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - FSRS model version must be pinned; current official ts-fsrs v6 defaults to FSRS-7, which differs from FSRS-6 and requires review-history-aware migration.
 - No BKT/FSRS implementation, item bank, migration or learner data analysis.
 - **Next:** Batch 215 — 25-subject concept taxonomy and knowledge-component mapping requirements, without topic lists inside engines.
+
+
+## Batch 203–204 — Exact capability inventory and disposition
+
+- **Batch 203 / Document 206:** 25 engines expose 58 declared subject capabilities; 55 direct deterministic test cases exist; 3 declarations (Chemistry molecule_analysis, Chemistry chemical_equilibrium, Statistics one_sample_t_test) are missing from that direct matrix. The matrix bypasses integrated router/planner/orchestrator/validator flow.
+- Router explicitly exposes 22 subject capability IDs; validator explicitly lists 18 subject IDs; their intersection is 16. The remaining declarations require deliberate disposition, not silent generic routing.
+- **Batch 204 / Document 207:** all 58 capabilities receive proposed input-shape, routing, assurance and domain caveats. Proposed disposition totals: 25 PROMPT_EXPLICIT_ONLY, 4 PROMPT_OR_STRUCTURED, 29 STRUCTURED_INPUT_ONLY; chemical_equilibrium and other unmeasured optional-dependency/resource paths carry an additional runtime block.
+- Source required-field names are distinguished from proposed types/ranges/units. Final immutable schemas require line-by-line handler verification and tests.
+- Standards research: JSON Schema 2020-12, OWASP input validation, Python AST resource warnings, WCAG 2.2 contrast criteria.
+- **No implementation:** no source code, tests, dependency, API, database, migration, merge or deployment changed.
+- **Next:** Batch 205 — extract exact handler input/output semantics, bounds, and integrated test harness / rollout / rollback specification.
