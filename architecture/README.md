@@ -1620,3 +1620,12 @@ A document may carry more than one status for different claims, but never collap
 - TTS same-text locks do not cap distinct concurrent requests; Gemini SDK retries/fallbacks need bounded configuration.
 - No provider request or code change occurred.
 - Next: Batch 237 — reconcile provider admission with the $0 Vercel/Render topology.
+
+
+## Batch 237 — Zero-Cost Deployment and Provider Admission
+
+- [242 — Zero-Cost Deployment Topology and Provider Admission Feasibility Audit](242-zero-cost-deployment-topology-and-provider-admission-feasibility-batch237.md) compares repo configuration, connected Vercel/Render visibility and public free-plan limits.
+- No MindLoom-user Vercel project or mindloom-api Render service was visible in the connected accounts; this does not exclude other accounts.
+- Render Free is not a durable worker/production SLA; current Vercel config explicitly caps API function at 30 seconds; Supabase Free is shared state with finite quota.
+- No deployment or runtime change.
+- Next: Batch 238 — R0–R3 capability resource-admission matrix for all 58 declarations.
