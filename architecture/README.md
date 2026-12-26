@@ -1505,3 +1505,13 @@ A document may carry more than one status for different claims, but never collap
 
 **Current readiness:** IN_RESEARCH / DRAFT — not ready for owner approval. The Batch 201 sign-off package is superseded by Batches 208–220 findings.
 
+
+
+## Batch 224 — Retrieval Canonicalization & Explicit-Subject Routing Compatibility
+
+- [229 — Retrieval Canonicalization and Explicit-Subject Routing Compatibility Audit](229-retrieval-canonicalization-and-explicit-subject-routing-compatibility-audit-batch224.md) confirms all 25 engines inherit domain_query and knowledge_search as duplicate names for the same handler.
+- Recommends knowledge_search as canonical and domain_query as compatibility alias, pending owner approval.
+- Confirms the API currently overwrites a valid direct capability when a learner explicitly selects a subject; proposed policy is subject-constrained routing, not forced retrieval.
+- Raw 111 registration IDs normalize to 86 behavior identities only under the pending alias decision.
+- No runtime changes. Status remains IN_RESEARCH / DRAFT.
+- Next: Batch 225 — owner-decision reconciliation, report-only source inventory and branch diff/compatibility status.
