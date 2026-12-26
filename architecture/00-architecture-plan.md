@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.15  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 171; not yet an approved production architecture  
+**Plan version:** 8.16  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 172; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2316,3 +2316,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Testing gaps:** existing teaching-sequence, voice alignment and browser playback tests do not prove claim-to-source-to-word-to-board mapping, stale-span invalidation, sidecar atomicity or 256 KiB worst-case compatibility.
 - **No implementation:** no code, SQL, dependency, test, database, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 172 — claim extraction quality benchmark and span-identity failure analysis using real lesson outputs and independently adjudicated labels; no fabricated benchmark fixtures.
+
+
+## Batch 172 — Claim Extraction Benchmark Readiness & Real Lesson Corpus Audit
+
+- **Status:** IN_RESEARCH / DRAFT; downloaded and SHA-256-verified historical GitHub Actions artifact; no human labels or implementation.
+- **Document:** [175 — Claim Extraction Benchmark Readiness & Real Lesson Corpus Audit](175-claim-extraction-benchmark-readiness-and-real-lesson-corpus-audit-batch172.md).
+- **Artifact:** workflow run 50836246532, artifact ID 17456651595, source SHA aeb23e5d47b0d0e4a8da010d5027c6ebe960811e; archive digest matched GitHub SHA-256.
+- **Corrected result:** 215 prompts across 25 subject contexts; 54 lessons generated, 53 mechanical sequence passes, 1 mechanical failure, 161 no usable lesson. Only 10 subject contexts generated outputs; 15 had zero.
+- **Engine coverage:** subject_engine_executed_for_lesson=false for all 215 cases. This was a shared lesson-generator benchmark, not a 25-engine capability benchmark.
+- **Evidence/human review:** all 54 generated lessons were source_supported=false and grounded=false; human_review_completed=0; learning_gain_measured=false. Claim extraction accuracy is NOT MEASURED.
+- **Workflow result:** unit-tests and web-build passed; topic-benchmark failed because the 215-case run was incomplete. Provider attempt records contain 447 rate-limit errors, 59 bad requests, 34 truncations and 1 invalid sequence output.
+- **Corpus:** 54 actual outputs, 440 steps and 1,041 sequence units provide a pilot annotation corpus only. The document defines double annotation, adjudication, span/claim metrics, Unicode rules and coverage gates.
+- **Critical correction:** structural teaching-sequence success does not establish factual accuracy; the corpus contains subject claims requiring expert correction.
+- **No implementation:** no code, tests, dependencies, SQL, database, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 173 — claim-annotation handbook and adversarial span benchmark design using real artifact failures, with adjudication and source-grounding instructions.
