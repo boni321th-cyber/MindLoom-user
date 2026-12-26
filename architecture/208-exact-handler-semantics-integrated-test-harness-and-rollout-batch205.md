@@ -364,3 +364,8 @@ Until an execution environment is proven, mark heavy capabilities runtime_blocke
 No source code, tests, dependencies, API, database, migration, merge or deployment changed.
 
 **Next:** Batch 206 — cross-check the exact 58 IDs against all 25 GlobalCore factories, shared EngineRegistry, router and validator; produce a machine-checkable policy consistency specification and identify capability-ID collisions, alias drift and missing route coverage. Then continue to Phase 1 owner-approval checklist.
+
+
+## Correction — inherited declarations and qualified IDs (Batch 206)
+
+The 58 domain-specific declarations documented above are not the complete effective manifests. `SourceGroundedSubjectEngine` adds two declarations to each of 25 subjects, making 108 subject-scoped declarations; EngineRegistry adds three shared callables. The catalogue already emits qualified IDs (`subject:capability` and `shared:name`), but planner/orchestrator/validator currently reduce some paths to bare names. The validator does not receive subject scope. See Document 209 for the identity-loss and alias-drift audit.
