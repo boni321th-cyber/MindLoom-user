@@ -1562,3 +1562,12 @@ A document may carry more than one status for different claims, but never collap
 - Router explicit subject capability IDs: 22; validator explicit subject IDs: 18; overlap: 16.
 - Proposed routing disposition for 58: 25 prompt-explicit-only, 4 prompt-or-structured, 29 structured-input-only. Optional dependencies and unmeasured resource profiles can independently block runtime activation.
 - Status remains IN_RESEARCH / DRAFT; no application source or runtime changed.
+
+
+## Batch 215 — 25-Subject Taxonomy Requirements
+
+- [218 — 25-Subject Taxonomy, Concept Graph & Knowledge-Component Mapping Requirements](218-25-subject-taxonomy-concept-graph-and-kc-mapping-requirements-batch215.md) establishes the external taxonomy model and governance requirements.
+- Confirms no canonical taxonomy exists in current source; ephemeral topic benchmark prompts are not curriculum coverage.
+- Defines multilingual labels, concept/KC graph, curriculum overlays, dynamic discovery and external capability mapping without topic lists inside engines.
+- **Status remains IN_RESEARCH / DRAFT.** No taxonomy data or frontend work.
+- **Next:** Batch 216 — taxonomy governance and discovery evaluation.
