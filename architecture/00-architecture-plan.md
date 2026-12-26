@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.3  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 159; not yet an approved production architecture  
+**Plan version:** 8.4  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 160; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2141,3 +2141,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Recovery:** database export, object versioning and independent object-byte backup are three separate layers.
 - **No implementation:** no project, bucket, policy, object, token, SQL, code, dependency, test, merge or deployment changed.
 - **Next:** connect Supabase official app to ChatGPT and identify the exact MindLoom project; run read-only plan/usage/bucket/RLS/backup inspection only. Any mutations or test upload require separate approval.
+
+
+## Batch 160 — Supabase Storage Operation Permission Matrix & Owner Integrity Audit
+
+- **Status:** IN_RESEARCH / DRAFT; official documentation only; no live project inspection.
+- **Document:** [163 — Supabase Storage Operation Permission Matrix & Owner Integrity Audit](163-supabase-storage-operation-permission-matrix-and-owner-integrity-audit-batch160.md).
+- **Exact permission mapping:** documents new upload INSERT; upsert SELECT+INSERT+UPDATE; download SELECT; list SELECT with distinct operation names; signed URL creation SELECT; signed upload URL creation INSERT (upsert adds SELECT+UPDATE); copy source SELECT + destination INSERT; move SELECT+UPDATE; remove SELECT+DELETE.
+- **Signed URL authority:** signed URLs skip later RLS checks until expiry; individual URL cannot be revoked. Signing-key rotation is broad emergency revocation and affects all URLs signed by that key.
+- **Owner integrity:** authenticated JWT determines owner_id; API-key-only/service-role/Dashboard-created objects may have owner_id NULL. Registry must preserve application-level user/tenant ownership independently.
+- **Versioned move edge case:** when move is performed without a user JWT and either bucket has versioning ENABLED or SUSPENDED, the new object receives owner_id NULL. Verify ownership after server-side promotion.
+- **Least privilege:** learner clients default to immutable-path INSERT only; no upsert, update, copy, move, delete, generic signed URL or bucket-admin permission. TUS recommended for files >6 MB or unstable networks.
+- **File limits:** Free global maximum 50 MB, with lower per-bucket limits possible. Application byte cap and parser-specific decompression/page limits remain separate.
+- **No implementation:** no SQL, policy, bucket, object, token, code, dependency, test, merge or deployment changed.
+- **Next:** connect official Supabase app and inspect actual Storage policies/buckets and API service-role usage read-only; any policy mutation or test upload requires separate approval.
