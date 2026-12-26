@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.36  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 192; not yet an approved production architecture  
+**Plan version:** 8.37  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 193; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2610,3 +2610,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Semantics:** Save Lesson persists immutable revision/provenance; Save Progress updates session only; guest-to-account save requires explicit action.
 - **No implementation:** no code, database table, RPC, migration, RLS policy, storage bucket, API, account, worker, service, merge or deployment changed.
 - **Next:** Batch 193 — end-to-end test and observability matrix across 25 engines, claims, evidence, board/voice and lifecycle failures.
+
+
+## Batch 193 — System E2E Test, Observability & Load Validation Matrix — 25 Engines
+
+- **Status:** IN_RESEARCH / DRAFT; audit/design only. No tests or telemetry implemented.
+- **Document:** [196 — System E2E Test, Observability & Load Validation Matrix](196-system-e2e-observability-and-load-validation-matrix-batch193.md).
+- **Latest core CI:** run 51943820199 succeeded — 655 Python tests, migration validation, browser voice mapping, 2 Chromium E2E tests and Next.js build. Manual live topic benchmark was skipped.
+- **Optional adapters:** run 51396157445 succeeded for contract audit, science-core, Chemistry and language-NLP smoke groups. Artifact still marks all 108 declarations declaration_only and input/output schemas not declared.
+- **215 live Groq benchmark:** run 50836246532 generated 54/215; 53 sequence-contract passes; 161 unavailable/failed; 447 rate-limit errors, 59 bad requests, 34 truncations, 1 invalid lesson; 0 human review; 0 learning-gain measurement; subject-specific engine execution was false for all 215.
+- **190 prompt structure set:** covers all 25 subject contexts but is mechanical lesson structure, not factual accuracy.
+- **Claim auditor:** current prototype is lexical overlap over Wikipedia allowlisted sources, SHA256 integrity and number-presence checks; explicitly not independent truth verification; no integration in current API/AIEngine path found.
+- **Observability/load:** no Locust/k6/Artillery suite or dedicated OpenTelemetry/Prometheus/Sentry instrumentation found. Define trace propagation, bounded metrics, privacy-safe logs and isolated 100–10,000 concurrency stages; do not run high concurrency on Render Free or real provider quotas.
+- **No implementation:** no code, tests, benchmark, telemetry, workflow, dependency, database, account, worker, service, merge or deployment changed.
+- **Next:** Batch 194 — architecture completion checklist and evidence-based finalization gate.
