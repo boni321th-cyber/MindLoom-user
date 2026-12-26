@@ -1549,3 +1549,12 @@ A document may carry more than one status for different claims, but never collap
 - Exact-commit CI evidence is required for pass labels; otherwise report evidence remains unknown.
 - No test harness or runtime code was created.
 - Next: Batch 229 — exact report record/count reconciliation.
+
+
+## Batch 229 — Exact Manifest and Cross-Layer Count Reconciliation
+
+- [234 — Exact 25-Manifest and Cross-Layer Report Count Reconciliation](234-exact-25-manifest-and-cross-layer-report-count-reconciliation-batch229.md) reconciles 111 raw registrations (108 subject-scoped + 3 shared), 19 aliases, 69 router entries, 28 allowed subject values and 19 validator allowlist entries.
+- The 55 direct test pairs are unique; three declarations lack a direct case.
+- 86 normalized behavior identities remains a pending proposal, not current catalogue output.
+- No report or test run occurred.
+- Next: Batch 230 — reconcile exact capability_catalog output shape and execution-verification limits.
