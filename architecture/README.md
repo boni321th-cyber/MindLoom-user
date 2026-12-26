@@ -1658,3 +1658,12 @@ A document may carry more than one status for different claims, but never collap
 - Found committed subject constraints lag the 25-engine API allowlist by 12 subjects across learning and assessment tables; live schema must be checked read-only before repair.
 - No database or API changes.
 - Next: Batch 213 — migration governance and live schema verification checklist.
+
+
+## Batch 213 — Supabase migration governance
+
+- [216 — Supabase Migration Governance and Read-Only Live Schema Verification Protocol](216-supabase-migration-governance-and-read-only-schema-verification-batch213.md)
+- CI currently validates the voice ownership migration only, not the full migration chain.
+- A read-only schema inspection protocol is defined; no live database was queried.
+- No migration or database change.
+- Next: Batch 214 — final architecture completeness audit.
