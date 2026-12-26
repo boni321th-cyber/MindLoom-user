@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.59  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 215; not yet an approved production architecture  
+**Plan version:** 8.60  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 216; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2904,3 +2904,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - UNESCO ISCED-F is a crosswalk, not a replacement for MindLoom's custom 25 roots.
 - No taxonomy data, schema, database or frontend created.
 - **Next:** Batch 216 — taxonomy governance, source provenance, versioning, review workflow and discovery evaluation.
+
+
+## Batch 216 — Taxonomy Governance, Provenance, Versioning & Discovery Evaluation
+
+- **Status:** IN_RESEARCH / DRAFT; governance/evaluation design only.
+- **Document:** [219 — Taxonomy Governance, Provenance, Versioning & Dynamic Discovery Evaluation](219-taxonomy-governance-provenance-versioning-and-discovery-evaluation-batch216.md).
+- Defines curator/subject/language/curriculum/release roles, immutable taxonomy releases, provenance records, source authority tiers, split/merge migration and learner-state compatibility.
+- Discovery benchmark covers exact/alias/Bangla transliteration/code-switch/typo/ambiguous/unknown/cross-disciplinary topics; uses precision@1, recall@k, MRR, abstention, false-match and per-language metrics.
+- W3C SKOS, PROV-O, DCAT 3 and UNESCO ISCED-F are used as design/crosswalk references, not mandatory runtime dependencies.
+- No taxonomy data, source records, database or discovery benchmark created.
+- **Next:** Batch 217 — pedagogy and TeachingBeat contract audit against current prompt, lesson schema, board reveal and voice synchronization.
