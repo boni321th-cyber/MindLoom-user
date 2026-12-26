@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.16  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 172; not yet an approved production architecture  
+**Plan version:** 8.17  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 173; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2331,3 +2331,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Critical correction:** structural teaching-sequence success does not establish factual accuracy; the corpus contains subject claims requiring expert correction.
 - **No implementation:** no code, tests, dependencies, SQL, database, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 173 — claim-annotation handbook and adversarial span benchmark design using real artifact failures, with adjudication and source-grounding instructions.
+
+
+## Batch 173 — Claim Annotation Handbook & Real-Output Adversarial Span Benchmark Design
+
+- **Status:** IN_RESEARCH / DRAFT; annotation and adversarial benchmark design based on the real SHA-verified 54-output corpus. No gold labels or extractor implementation.
+- **Document:** [176 — Claim Annotation Handbook & Real-Output Adversarial Span Benchmark Design](176-claim-annotation-handbook-and-real-output-adversarial-span-benchmark-design-batch173.md).
+- **Annotation model:** atomic independently assessable propositions with necessary conditions/qualifiers; separate factual, normative, mathematical, interpretive, analogy, hypothetical, opinion, learner-supplied and pedagogical-meta content.
+- **Independence:** two independent subject/language annotators, third adjudicator, separate source reviewer and oracle reviewer; model suggestions cannot become gold labels.
+- **Real artifact seeds:** identical-string minimal-pair example; water molecular geometry claim; mixed Bangla/English math board; Latin transliteration; board/sequence duplication; absolute quantifiers; pedagogical meta-text; ungrounded outputs.
+- **Span rules:** revision-scoped IDs; exact field hashes; stable step/field paths; explicit code-point vs UTF-16 coordinate conversion; separate conceptual claim identity and multiple display-span anchors.
+- **Scoring:** exact and overlap span F1, segmentation, false split/merge/omission, classification, scope/negation preservation, evidence relation and per-subject/language coverage; no single global score.
+- **Anti-shortcuts:** structural pass is not truth; hash/lexical overlap is not entailment; repeated board/voice rendering is not independent evidence; no model-generated verified status.
+- **No implementation:** no code, tests, dependencies, SQL, database, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 174 — pilot annotation sampling, annotator agreement protocol and gold-set freeze criteria.
