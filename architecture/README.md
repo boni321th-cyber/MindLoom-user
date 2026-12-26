@@ -1447,3 +1447,12 @@ A document may carry more than one status for different claims, but never collap
 
 - [204 — Final Architecture Sign-Off Package & Implementation Roadmap](204-final-architecture-signoff-package-and-implementation-roadmap-batch201.md) consolidates the recommended defaults, owner approval decisions, implementation phases, acceptance gates and risk register.
 - **Status: READY FOR OWNER APPROVAL — not yet ARCHITECTURE_COMPLETE.** No implementation begins until the owner approves the defaults.
+
+
+## Batch 202 — Capability Contract, Router and Validator Deep Audit
+
+- [205 — Capability Contract, Router and Validator Deep Audit](205-capability-contract-router-validator-deep-audit-batch202.md) records the verified gaps between 25 lazy subject manifests, 55 direct deterministic execution tests, the hardcoded QuestionRouter contracts and the validator allowlist.
+- The current catalogue is declaration-only: typed input/output schemas, measured resource profiles and enforced timeouts are not yet present.
+- The 55 direct execution cases do not establish integrated routeability or independent correctness.
+- **Status remains IN_RESEARCH / DRAFT.** No source or runtime changes.
+- **Next:** Batch 203 — exact 25-engine manifest inventory and end-to-end parity matrix.
