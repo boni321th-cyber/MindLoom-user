@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.68  
+**Plan version:** 8.69  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2862,3 +2862,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - GitHub compare shows the research branch diverged from main (954 ahead, 55 behind) with 244 changed files and no non-document paths; do not merge without a fresh three-way review.
 - **Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification.
 
+
+
+### Batch 224 — Retrieval Canonicalization & Explicit-Subject Routing Compatibility
+- **Document 229:** all 25 engines inherit both domain_query and knowledge_search, but both names invoke the same _search_knowledge handler.
+- Raw registration count is 111 (50 retrieval names + 58 domain-specific + 3 shared); under the pending alias decision this normalizes to 86 behavior identities (25 retrieval + 58 domain-specific + 3 shared) with 25 legacy aliases.
+- Router prompts select domain_query; knowledge_search is present in 22 router contract maps but absent from the validator allowlist. The three first subjects (Mathematics, Physics, Chemistry) lack the knowledge_search router entry.
+- API explicit-subject selection forcibly replaces a valid same-subject direct capability with domain_query. Proposed policy: explicit subject constrains ownership; preserve a grounded same-subject capability; otherwise use canonical subject-scoped retrieval or clarification.
+- Owner decisions remain pending. No source/tests/API/database/migration/merge/deployment changed.
+- **Next:** Batch 225 — reconcile owner decisions, report-only source inventory and current branch diff/compatibility status.
