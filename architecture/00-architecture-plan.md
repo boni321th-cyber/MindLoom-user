@@ -3018,3 +3018,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - If committed migrations reflect deployed schema, authenticated lesson persistence for these 12 may fail. Actual live Supabase schema has not been inspected; read-only verification is required before any repair migration.
 - No database/API/source change.
 - **Next:** Batch 213 — migration governance and read-only schema verification checklist.
+
+
+## Batch 213 — Supabase Migration Governance
+
+- **Document 216:** records that CI migration validation runs only the voice-job ownership migration against disposable PostgreSQL; the complete committed migration chain is not applied in CI.
+- Defines a strict read-only live-schema inspection protocol for migration history, subject constraints, columns, RLS, grants and aggregate data compatibility.
+- The 12-subject constraint gap remains conditional on actual deployed schema; no live Supabase query was performed.
+- Defines staged migration governance, full-chain CI requirements, rollback and owner approval sequence.
+- No database or source changes.
+- **Next:** Batch 214 — final architecture completeness audit and readiness verdict.
