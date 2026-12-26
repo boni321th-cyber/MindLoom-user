@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.0  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 156; not yet an approved production architecture  
+**Plan version:** 8.1  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 157; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2098,3 +2098,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Activation gate:** Cloudflare's R2 authentication docs state that R2 must be purchased/enabled before an API token can be generated. The user's actual activation and billing setup are UNKNOWN; free usage quota does not prove no-cost activation.
 - **No implementation:** no token, credential, bucket, Worker, code, dependency, test, account setting, database, merge or deployment changed.
 - **Next:** if R2 is considered, inspect account activation/usage read-only and only then run an owner-approved non-production test of exact-key PutObject-only credentials, conditional writes, CORS and strict body-size enforcement.
+
+
+## Batch 157 — Cloudflare Worker Streaming Ingress & R2 Binding Feasibility
+
+- **Status:** IN_RESEARCH / DRAFT; official public-doc research only; no Worker, domain or R2 account inspection.
+- **Document:** [160 — Cloudflare Worker Streaming Ingress & R2 Binding Feasibility](160-cloudflare-worker-streaming-ingress-and-r2-binding-feasibility-batch157.md).
+- **Candidate architecture:** Browser → authenticated Cloudflare Worker → R2 bucket binding. The Worker streams `request.body` directly to R2, so the browser receives no R2 API key, temporary credential or reusable presigned URL.
+- **Known-length contract:** R2 binding `put()` accepts ReadableStream only when length is known; request bodies without Content-Length/chunked streams are rejected. Worker can enforce a MindLoom cap below the domain's 100 MB Free request limit and verify returned object size.
+- **Free Worker constraints:** 10 ms CPU/request, 128 MB memory/isolate, 100,000 requests/day/account, 50 subrequests/invocation; network wait does not count toward CPU.
+- **Security:** upload route must fail closed when the Worker daily quota is exhausted; fail-open would bypass authentication/size enforcement. No parser/OCR runs inside this Worker.
+- **Conditional writes:** R2 binding supports conditional `put()` and checksum metadata; exact create-only condition and browser request behavior must be tested.
+- **Trade-off:** avoids client R2 credentials and presigned URL replay but introduces a Worker runtime and tight CPU/request quotas. Worker auth + quota + streaming path must be benchmarked.
+- **No implementation:** no Worker, route, binding, bucket, code, dependency, test, account setting, database, merge or deployment changed.
+- **Next:** if the owner approves R2 and the correct Cloudflare domain/account is connected, inspect account/domain eligibility read-only; then design a non-production Worker test for body limits, streaming, auth, conditional write and fail-closed behavior.
