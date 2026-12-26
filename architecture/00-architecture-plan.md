@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.1  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 157; not yet an approved production architecture  
+**Plan version:** 8.2  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 158; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2112,3 +2112,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Trade-off:** avoids client R2 credentials and presigned URL replay but introduces a Worker runtime and tight CPU/request quotas. Worker auth + quota + streaming path must be benchmarked.
 - **No implementation:** no Worker, route, binding, bucket, code, dependency, test, account setting, database, merge or deployment changed.
 - **Next:** if the owner approves R2 and the correct Cloudflare domain/account is connected, inspect account/domain eligibility read-only; then design a non-production Worker test for body limits, streaming, auth, conditional write and fail-closed behavior.
+
+
+## Batch 158 — Supabase Storage vs Worker+R2 Upload Architecture Decision Review
+
+- **Status:** IN_RESEARCH / DRAFT; official public-doc comparison only; no live account inspection.
+- **Document:** [161 — Supabase Storage vs Worker+R2 Upload Architecture Decision Review](161-supabase-storage-vs-worker-r2-upload-architecture-decision-review-batch158.md).
+- **Supabase authorization semantics:** Standard uploads with a user JWT check Storage RLS at start and completion; resumable/TUS uploads check policy on each POST/PATCH/DELETE and at completion; signed upload URLs check policy at creation, remain valid for two hours, and cannot be individually revoked.
+- **Preferred initial pilot candidate:** Supabase Storage with private bucket, user JWT/RLS, no upsert, server-generated immutable paths and resumable upload for larger files, if actual Free quota headroom (1 GB Storage, 50 MB per file) is sufficient.
+- **R2 alternative:** Worker+R2 binding provides more storage/egress headroom and avoids client R2 credentials, but adds Worker auth, domain and 10 ms CPU / 100k daily request constraints.
+- **Durability:** both paths require separate database and object-byte backup/recovery; Supabase DB backups exclude Storage objects, and R2's durability is not an independent backup.
+- **Selection gate:** actual Supabase plan, Storage usage, RLS, backup and upload requirements must be inspected before final provider selection.
+- **No implementation:** no bucket, Worker, token, API, policy, code, dependency, test, database, merge or deployment changed.
+- **Next:** connect the correct MindLoom Supabase project and authorize read-only inspection; if quota is sufficient, finalize the simpler Supabase Storage pilot; otherwise inspect R2/Worker eligibility.
