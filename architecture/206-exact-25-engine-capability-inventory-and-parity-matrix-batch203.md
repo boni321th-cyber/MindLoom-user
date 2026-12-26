@@ -222,3 +222,8 @@ This is a static source inventory plus existing test-source inspection. The matr
 **Status remains IN_RESEARCH / DRAFT.** No source code, test, dependency, database, migration, merge or deployment changed.
 
 **Next:** Batch 204 — capability-by-capability routing disposition and schema/assurance requirements for all 58 declarations.
+
+
+## Correction — complete effective manifest scope (Batch 206)
+
+This document's 58 count is the **58 domain-specific declarations only**. Every one of the 25 engines inherits `domain_query` and `knowledge_search` from `SourceGroundedSubjectEngine`, adding 50 subject-scoped declarations. The complete effective subject manifest therefore contains 108 declarations (50 inherited + 58 domain-specific). The 55 direct test cases still cover only 55 of the 58 domain-specific capabilities; they do not cover the 50 inherited generic capabilities. The catalogue qualifies subject IDs as `subject:capability`, and shared IDs as `shared:name`. See Document 209 for the full correction and cross-layer counts.
