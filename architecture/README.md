@@ -1478,3 +1478,11 @@ A document may carry more than one status for different claims, but never collap
 - Reuses existing Pydantic v2 for JSON Schema generation; no dependency was added.
 - **Status remains IN_RESEARCH / DRAFT.** No source/runtime changes.
 - **Next:** Batch 206 — independent oracle selection and golden-vector source inventory.
+
+
+## Batch 206 — Independent Oracle Inventory
+
+- [209 — Independent Oracle & Golden-Vector Source Inventory](209-independent-oracle-and-golden-vector-source-inventory-batch206.md) maps oracle choices and proof limitations for all 58 capability IDs.
+- It distinguishes independent libraries, exact derivations, authoritative references, metamorphic properties and qualified review.
+- No dependencies or golden-vector fixtures were added. **Status remains IN_RESEARCH / DRAFT.**
+- **Next:** Batch 207 — resource/admission budgets and algorithmic complexity audit for all 58 capabilities.
