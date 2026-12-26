@@ -1541,3 +1541,11 @@ A document may carry more than one status for different claims, but never collap
 - QuestionRouter policy should be parsed statically in the first report generator to avoid importing AIEngine/provider code.
 - No test was run and no code/dependency/CI change occurred.
 - Next: Batch 228 — clean-subprocess import guard and deterministic report acceptance tests.
+
+
+## Batch 228 — Clean-Subprocess Import Guard and Report Determinism
+
+- [233 — Clean-Subprocess Import Guard, Report Determinism and CI Evidence-Binding Test Specification](233-clean-subprocess-import-guard-and-report-determinism-test-spec-batch228.md) defines import isolation, no-handler/no-storage/no-network invariants and Python/TypeScript JCS conformance.
+- Exact-commit CI evidence is required for pass labels; otherwise report evidence remains unknown.
+- No test harness or runtime code was created.
+- Next: Batch 229 — exact report record/count reconciliation.
