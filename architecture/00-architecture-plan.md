@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.75  
+**Plan version:** 8.76  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2925,3 +2925,11 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Source inspection supports import-light manifest enumeration, but catalogue execution and clean-subprocess guard were not run.
 - No report JSON, hash, test pass or production state is claimed.
 - **Next:** Batch 231 — final report-only CCM acceptance checklist and architecture freeze-readiness decision.
+
+
+### Batch 231 — Architecture Research Closure & Freeze-Readiness Decision
+- **Document 236:** consolidates the architecture boundaries, 14 owner decisions, report-only CCM acceptance, critical blockers and dependency-ordered implementation sequence.
+- Research is consolidated enough to request owner approval, but architecture is **NOT FROZEN / NOT APPROVED**.
+- Critical blockers remain: canonical contract/route parity, 12-subject database migration mismatch (live state unknown), frontend assurance metadata, assessment answer-key verification, calibrated mastery, 25-subject skill graph, oracle/resource evidence.
+- Research branch is a documentation archive and not merge-ready; refresh diff before integration.
+- **Next:** Batch 232 — final contradiction/link/duplicate-ID audit across master plan, README and Documents 202–236.
