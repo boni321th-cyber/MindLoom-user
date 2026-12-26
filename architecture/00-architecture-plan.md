@@ -2729,9 +2729,9 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **No implementation:** no code, test, database, API, provider, model, dependency, worker, service, merge or deployment changed.
 
 
-## Current architecture research status — through Batch 219
+## Current architecture research status — through Batch 220
 
-**Plan version:** 8.64  
+**Plan version:** 8.65  
 **Status:** IN_RESEARCH / DRAFT — not ready for owner approval. The earlier Batch 201 sign-off package is superseded by later routeability, persistence and provenance audits.  
 **Code baseline:** main HEAD 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443. Research branch remains documentation-only and is behind/diverged from main; do not merge without a fresh three-way review.
 
@@ -2771,14 +2771,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Phase 1 remains gated.
 
 ### Batch 211 — End-to-End Lesson Output Provenance and Assurance
-- **Document 224:** traces execution/source metadata through AIEngine, API response, frontend, saved lesson, voice and assessment; no final claim audit, immutable revision or user-visible assurance chain exists.
+- **Document 224:** traces execution/source metadata through AIEngine, API response, frontend, saved lesson, voice and assessment; no final claim audit, immutable revision or user-visible assurance chain exists. Addendum: RAG engine_context is not passed to the local-reference grounding checker; final claim audit must bind to server-owned RAG evidence manifests.
 - Appendix F adds prompt-injection/evidence-laundering threat detail.
 
 ### Batch 212 — Immutable Lesson Revision, Claim Release and Revocation
 - **Document 215:** immutable lesson revisions, claim/evidence/rights/release receipts, voice/assessment binding, immediate read-time revocation and asynchronous cache cleanup.
 
 ### Batch 213 — Revision API, Migration Sequence and Rollback
-- **Document 216:** additive schema, legacy backfill, dual-read/dual-write, revision-bound voice/assessment APIs, idempotent RPCs and rollback gates.
+- **Document 216:** additive schema, legacy backfill, dual-read/dual-write, revision-bound voice/assessment APIs, idempotent RPCs and rollback gates. Addendum: committed migration constraints cover 13 subjects + general while API accepts 25; 12 are missing. Live schema is unverified; read-only inspection required. CI currently validates only the voice ownership migration, not the full chain.
 
 ### Batch 214 — Assessment Integrity, BKT and FSRS
 - **Document 217:** generated answer keys need independent validation; raw accuracy is not mastery; 12 subjects are absent from assessment constraints; BKT tracks KC mastery and FSRS tracks atomic memory separately.
@@ -2812,6 +2812,10 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Appendix K:** Non-capability import/callsite audit.
 - **Appendix L:** P0 resource-amplification threat review.
 - **Appendix M:** Session schema, RLS and idempotency audit.
+
+## Batch 220 — Independent Architecture Consistency Audit & Readiness Decision
+- **Document 225:** cross-document reconciliation confirms the architecture is NOT READY FOR OWNER APPROVAL. The duplicate research artifacts were reconciled into canonical Documents 224 and 216; temporary duplicate files 214–216 were removed.
+- Latest branch comparison: 954 commits ahead, 55 behind, 244 changed files, no changed paths outside architecture/, docs/ and root README.md. Do not merge without a fresh three-way review.
 
 ## Current blockers before any new sign-off
 1. Preserve all 111 canonical capability identities end-to-end; eliminate bare-name identity loss.
