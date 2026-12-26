@@ -1646,3 +1646,11 @@ A document may carry more than one status for different claims, but never collap
 - No new architecture layer was added. The sequence begins with owner decisions and report-only CCM; runtime changes remain gated.
 - Architecture freeze/implementation/merge/deployment are not approved.
 - Next: Batch 240 — executive freeze summary and first work package.
+
+
+## Batch 240 — Executive Architecture Freeze Summary
+
+- [245 — Executive Architecture Freeze Summary and PR0 Approval Gate](245-executive-architecture-freeze-summary-and-pr0-approval-gate-batch240.md) consolidates the 14 pending decisions, P0 blockers, $0 topology and first work package.
+- Architecture research is consolidated through Batch 240 but is not owner-approved or frozen.
+- Approval of the 14 defaults would authorize only PR0 report-only CCM and safety tests; implementation, merge and deployment remain separate approvals.
+- No source/runtime changes.
