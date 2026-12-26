@@ -2861,3 +2861,22 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Decision:** NOT READY FOR OWNER APPROVAL. Batch 201 sign-off package is superseded.
 - GitHub compare shows the research branch diverged from main (954 ahead, 55 behind) with 244 changed files and no non-document paths; do not merge without a fresh three-way review.
 - **Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification.
+
+
+## Batch 203 — Exact 25-Engine Capability Inventory & Parity Matrix
+
+- **Document:** [206 — Exact 25-Engine Capability Inventory & Parity Matrix](206-exact-25-engine-capability-inventory-and-parity-matrix-batch203.md).
+- Static source inventory confirms 25 subject engines and 58 subject-specific declarations: 27 in 14 dedicated engine modules and 31 registered by the shared discipline capability module.
+- Existing direct deterministic matrix has 55 cases; Chemistry molecule_analysis, Chemistry chemical_equilibrium and Statistics one_sample_t_test have no case in that matrix.
+- QuestionRouter exposes 22 subject-specific capability IDs; validator allowlist has 18; the explicit intersection is 16. These are policy inventory counts, not test pass rates.
+- The 55 cases call GlobalCore.route directly and do not prove integrated routeability.
+- No source/test/runtime change. The matrix was not executed during this static research batch.
+
+## Batch 204 — Capability Routing Disposition & Schema Assurance
+
+- **Document:** [207 — Capability Routing Dispositions and Schema Assurance](207-capability-routing-dispositions-and-schema-assurance-batch204.md).
+- Proposed disposition for all 58 IDs: 18 LLM_SELECTABLE (only explicitly grounded fields), 39 STRUCTURED_INPUT_ONLY, 1 BLOCKED (chemical_equilibrium), 0 INTERNAL_ONLY.
+- Every capability remains schema-incomplete until typed input/output schemas, semantic policy, resource measurements and assurance evidence exist.
+- JSON Schema 2020-12 is recommended for structural contracts, but it does not prove domain correctness or resource safety. OWASP SAST findings also require scope and review.
+- No source implementation, tests, dependencies, database, migration, merge or deployment changed.
+- **Next:** Batch 205 — end-to-end contract-test and shadow-routing harness design.
