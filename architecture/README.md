@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–195 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–196 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1400,3 +1400,11 @@ A document may carry more than one status for different claims, but never collap
 - It preserves all 25 topic-independent engines, keeps 58 current capabilities separate from 19 historical candidates, and makes the four priority gaps explicit.
 - **Status remains IN_RESEARCH / DRAFT.** No taxonomy data/UI implementation.
 - **Next:** Batch 196 — runtime/provider architecture and $0 operating limits.
+
+
+## Latest research update — Batch 196
+
+- [199 — Core Runtime, AI Provider Abstraction & $0 Operating Envelope](199-core-runtime-provider-abstraction-and-zero-cost-operating-envelope-batch196.md) audits the current Groq-only text provider path and defines a provider-neutral design.
+- It separates compute tiers from assurance/review tiers and preserves the current free-tier rate-limit primitive while adding explicit limits.
+- **Status remains IN_RESEARCH / DRAFT.** No provider or runtime code changed.
+- **Next:** Batch 197 — learning/pedagogy and BKT+FSRS architecture.
