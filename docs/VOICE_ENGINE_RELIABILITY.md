@@ -6,15 +6,19 @@
 - Audio and raw boundary metadata are cached together under a content-addressed SHA-256 key. Cache writes use temporary files and atomic renames.
 - Provider offsets are expressed in 100-nanosecond ticks and converted to seconds only at the API boundary.
 - Word events are mapped to exact source-text spans. The API converts Python Unicode code-point offsets to browser UTF-16 code-unit offsets before returning them. Unmatched events receive no fabricated source span; alignment_complete is false if any source token cannot be mapped.
-- The learner UI preloads one lesson narration track before playback, so the first play action is initiated by a direct user click. Writing progress is derived from the audio element's current playback time and actual word timestamps.
+- The learner UI preloads one lesson narration track before playback, so the first play action is initiated by a direct user click. Writing progress follows the audio element's current playback time. Provider timestamps are used for mapped spans; unmatched words currently receive proportional estimated boundaries in the client. Those estimates are approximate, not provider timestamps or exact synchronization.
 - Bengali defaults to Microsoft's Bangladesh-locale bn-BD-NabanitaNeural; English defaults to en-US-AriaNeural. The existing generate_voice interface remains available for older callers.
-- The voice route has a separate guest/user rate limit and stores its cache under /tmp by default for serverless filesystem compatibility.
+- The API defines separate guest/user rate-limit buckets and stores its cache under /tmp by default. However, the current frontend voice request requires an authenticated session; guest voice is not enabled.
 
 ## Reliability and provider limits
 
 Edge-TTS is a community client for a consumer speech endpoint, not a contractual Azure Speech API integration. It depends on network access, endpoint availability, provider voice behavior, and service-side protocol compatibility. No SLA, guaranteed free quota, or permanent availability is claimed. The voice route returns a normal service error when synthesis is unavailable; lesson text remains available.
 
-Browser SpeechSynthesisUtterance boundary events are not a reliable cross-browser foundation because MDN marks the boundary event as limited availability. MindLoom does not use a guessed timer as a substitute for missing word timestamps.
+Browser SpeechSynthesisUtterance boundary events are not a reliable cross-browser foundation because MDN marks the boundary event as limited availability. The backend does not invent provider source spans, but the current frontend uses estimateTeachingBoundaries/mergeTeachingBoundaries to distribute unmatched words proportionally across audio duration. This is an approximate visual fallback only. The earlier blanket statement that no guessed timer is used is superseded. Until explicit write-span-to-speech-span maps are implemented, unmatched timing and symbol-to-word synchronization must be labelled coarse/approximate, never exact.
+
+## Board-writing alignment limitation
+
+The current board reveal maps overall spoken-segment progress onto the write string. It does not yet provide an exact per-written-token to per-spoken-token mapping for symbols/formulas. This is a phrase/segment-level relationship, not proof of exact word-to-writing synchronization.
 
 ## Bengali voice choice
 
