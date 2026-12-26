@@ -3008,3 +3008,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Recommended versioned assurance object separates content status, verification status, release status, evidence status, warnings, citations and verification receipts.
 - No implementation or database changes.
 - **Next:** Batch 212 — reconcile generation/normalization with backward-compatible assurance response and safe persistence migration.
+
+
+## Batch 212 — Assurance response and provenance persistence migration audit
+
+- **Document 215:** proposes an additive response_schema_version 2.0.0 with server-generated assurance while preserving legacy API fields.
+- Recommends compact lesson_provenance JSONB, RLS/column-grant-safe writes, source/capability/oracle receipts, unknown legacy backfill and assessment assurance gates.
+- **Critical migration-chain finding:** learning_sessions and assessment-related subject constraints in committed migrations still contain only 13 engine subjects + general. The API accepts and persists all 25. Twelve engines are missing from the committed DB constraint lists: computer_science, business_management, accounting_finance, psychology, sociology_anthropology, political_science, philosophy_ethics, law, engineering, health_sports_science, arts_design, history.
+- If committed migrations reflect deployed schema, authenticated lesson persistence for these 12 may fail. Actual live Supabase schema has not been inspected; read-only verification is required before any repair migration.
+- No database/API/source change.
+- **Next:** Batch 213 — migration governance and read-only schema verification checklist.
