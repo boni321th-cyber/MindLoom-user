@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.21  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 177; not yet an approved production architecture  
+**Plan version:** 8.22  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 178; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2401,3 +2401,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Outage behavior:** 401/403 never triggers scraping bypass; 404 is not automatic withdrawal; 410/verified withdrawal revokes; 429 obeys bounded Retry-After; malformed provider schema quarantines.
 - **No implementation:** no code, tests, adapters, dependencies, source catalog, SQL, database, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 178 — source-version schema collision audit and provider locator compatibility matrix using representative real APIs/datasets.
+
+
+## Batch 178 — Source-Version Schema Collision & 25-Subject Provider Locator Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; schema collision analysis and provider locator matrix only. No migration.
+- **Document:** [181 — Source-Version Schema Collision & 25-Subject Provider Locator Matrix](181-source-version-schema-collision-and-25-subject-provider-locator-matrix-batch178.md).
+- **Correction to Batch 177:** SourceAsset is already an immutable acquired-byte identity; changed bytes create a new source_id/revision. It is not the stable logical provider resource. EditionRecord is book/publication-specific; PageLocator is PDF-specific.
+- **Recommended model:** add stable ProviderResource; preserve SourceAsset as immutable payload snapshot; keep EditionRecord publication-specific; add typed SourceLocator supertype with PageLocator plus API record, dataset row/cell, web section, legal provision, media time, astronomy query, code reference and other typed locators.
+- **Reuse:** AcquisitionEvent, BlobObject, ExtractionRun, EvidenceSpan, RightsRecord/RightsOperations, ReviewEvent and ProjectionOutbox; generalize ExtractionRun/EvidenceSpan targets through SourceLocator.
+- **Provider evidence:** PubChem CID/SID/AID; NCBI database + accession/UID; World Bank source + country + indicator + period + vintage; JPL Horizons target + epoch + observer + frame + quantities; RFC/W3C versioned sections.
+- **25-subject coverage:** complete locator compatibility matrix for Mathematics, Physics, Chemistry, Biology, Statistics, Geography, History, Economics, ICT, English, Bangla, Astronomy, Electronics, Music, Computer Science, Business Management, Accounting & Finance, Psychology, Sociology & Anthropology, Political Science, Philosophy & Ethics, Law, Engineering, Health & Sports Science, Arts & Design.
+- **No implementation:** no code, tests, dependencies, provider adapters, SQL, database, source catalog, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 179 — typed SourceLocator/EvidenceSpan schema and migration compatibility proof.
