@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.17  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 173; not yet an approved production architecture  
+**Plan version:** 8.18  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 174; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2345,3 +2345,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Anti-shortcuts:** structural pass is not truth; hash/lexical overlap is not entailment; repeated board/voice rendering is not independent evidence; no model-generated verified status.
 - **No implementation:** no code, tests, dependencies, SQL, database, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 174 — pilot annotation sampling, annotator agreement protocol and gold-set freeze criteria.
+
+
+## Batch 174 — Pilot Annotation Sampling, Agreement Protocol & Gold-Set Freeze Criteria
+
+- **Status:** IN_RESEARCH / DRAFT; reproducible sampling/annotation plan only. No annotators assigned, labels created or gold set frozen.
+- **Document:** [177 — Pilot Annotation Sampling, Agreement Protocol & Gold-Set Freeze Criteria](177-pilot-annotation-sampling-agreement-and-gold-set-freeze-criteria-batch174.md).
+- **Sampling:** two actual calibration outputs plus 18 main outputs, stratified over the 10 represented subject contexts and both output languages where available; preserve one sequence-invalid real output as a separate stress case.
+- **Coverage limitation:** no generated outputs exist for 15 subjects; the English subject context has only Bengali output. These are NOT EVALUATED, not zero-quality.
+- **Gold separation:** Span Gold (claim boundaries/types/representations) is distinct from Truth/Evidence Gold (source support, correctness and oracle review). The historical corpus is ungrounded and cannot supply Truth Gold by itself.
+- **Agreement:** exact/overlap span measures, categorical agreement, raw agreement/prevalence, third-party adjudication and explicit unresolved labels. No arbitrary thresholds set before the pilot.
+- **Freeze:** immutable artifact/case hashes, manual/normalization versions, double labels, adjudication history, Unicode span validation; Truth Gold additionally requires rights-cleared source snapshots and independent review.
+- **No implementation:** no code, tests, dependencies, SQL, database, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 175 — rights-cleared source evidence acquisition and reference-pack requirements across represented and not-yet-generated subjects.
