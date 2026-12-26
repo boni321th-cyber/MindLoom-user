@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.23  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 179; not yet an approved production architecture  
+**Plan version:** 8.24  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 180; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2428,3 +2428,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Tests:** backfill count/hash/offset invariants, typed locator resolution, rights/RLS, cross-tenant, concurrency, outbox ordering and rollback.
 - **No implementation:** no code, SQL, migration, tests, dependencies, provider adapters, database, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 180 — source locator rights and evidence-item release policy matrix.
+
+
+## Batch 180 — Rights Operation Matrix & Evidence-Item Release Policy
+
+- **Status:** IN_RESEARCH / DRAFT; operation-specific rights policy design only. No legal approval or enforcement code.
+- **Document:** [183 — Rights Operation Matrix & Evidence-Item Release Policy](183-rights-operation-matrix-and-evidence-item-release-policy-batch180.md).
+- **Operation granularity:** separate ACQUIRE, STORE_SOURCE_BYTES, STORE_METADATA, EXTRACT_TEXT, OCR, INTERNAL_RETRIEVAL, CHUNK_AND_INDEX, EMBEDDING, EXTERNAL_MODEL_PROMPT, PARAPHRASE, QUOTE, PUBLIC_DISPLAY, TRANSLATION, AUDIO_TTS, EXPORT, CACHE, BACKUP, EVALUATION and MODEL_TRAINING.
+- **Default:** unknown/expired/revoked/ambiguous rights deny the operation. Access or citation permission does not imply storage, embedding, external model prompt, TTS or redistribution permission.
+- **Content-specific controls:** text/data, standards/books, API data, music/audio/score/artwork, images/figures and personal/sensitive datasets require separate treatment.
+- **Privacy separation:** copyright/license rights do not establish privacy/legal basis; psychology, health, survey, ethnographic and learner data need separate minimization, consent/processor/retention review.
+- **Enforcement:** canonical RightsRecord/RightsOperations gate each operation; revocation invalidates release receipts and RAG projections through existing ProjectionOutbox.
+- **External policy anchors:** OSM ODbL, World Bank dataset-specific licensing, NCBI third-party content, WIPO Open Access policy.
+- **No implementation:** no code, tests, dependencies, source catalog, SQL, database, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 181 — end-to-end rights enforcement decision-point map across acquisition, parser, RAG, lesson, board, voice, export and deletion.
