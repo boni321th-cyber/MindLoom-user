@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.18  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 174; not yet an approved production architecture  
+**Plan version:** 8.19  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 175; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2358,3 +2358,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Freeze:** immutable artifact/case hashes, manual/normalization versions, double labels, adjudication history, Unicode span validation; Truth Gold additionally requires rights-cleared source snapshots and independent review.
 - **No implementation:** no code, tests, dependencies, SQL, database, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 175 — rights-cleared source evidence acquisition and reference-pack requirements across represented and not-yet-generated subjects.
+
+
+## Batch 175 — Rights-Cleared Evidence Acquisition & 25-Subject Reference Pack Architecture
+
+- **Status:** IN_RESEARCH / DRAFT; source code audit and reference-pack/rights model. No provider pack approved or ingestion enabled.
+- **Document:** [178 — Rights-Cleared Evidence Acquisition & 25-Subject Reference Pack Architecture](178-rights-cleared-evidence-acquisition-and-25-subject-reference-pack-architecture-batch175.md).
+- **Current code finding:** TrustedSourceRetriever is Wikipedia-only (English/Bengali); ClaimEvidenceAuditor and EvidenceVerifier share that allowlist and perform integrity/lexical checks only. A scan of API, AIEngine, GlobalCore, retriever, registry, planner and orchestrator found no call sites for those three components.
+- **Integration gap:** SourceGroundedSubjectEngine and local SQLite RAG accept pending passages but do not carry a complete operation-specific rights model; they are not the canonical source/rights registry.
+- **Decision:** reuse existing source_assets, edition_records, rights_records, rights_operations, review_events and projection_outbox from documents 147–152. Do not create a second source catalog or expand a Wikipedia allowlist into a giant hard-coded list.
+- **25-subject matrix:** defines primary/reference/research/academic/teaching source classes for all 25 subjects and subject-specific controls for jurisdiction, version, units, language, population, data lineage and safety.
+- **Rights model:** separate permission for fetch, retain, extract, chunk, embed, retrieve, summarize, quote, display, TTS, export, cache, commercial use and redistribution. Unknown means deny; public access does not imply every operation is allowed.
+- **External licensing evidence:** OSM ODbL attribution/share-alike, World Bank dataset-specific license variation, NCBI third-party-content exceptions and WIPO CC policy scope demonstrate source-specific obligations.
+- **No implementation:** no code, tests, source catalog, dependency, SQL, database, account, bucket, policy, merge or deployment changed.
+- **Next:** Batch 176 — secure multi-provider source acquisition threat model (redirect/DNS/SSRF, rate limits, snapshot identity and rights-aware cache).
