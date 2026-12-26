@@ -1432,3 +1432,12 @@ A document may carry more than one status for different claims, but never collap
 - It unifies engines, capabilities, providers, taxonomy, pedagogy, learner modeling, evidence, voice, persistence, security, deployment and testing.
 - **Status remains IN_RESEARCH / DRAFT.** The next step is an independent contradiction/staleness audit, not implementation.
 - **Next:** Batch 200 — independent architecture consistency audit.
+
+
+## Batch 200 — Independent Consistency Audit
+
+- [203 — Independent Architecture Consistency Audit & Correction Ledger](203-independent-architecture-consistency-audit-and-correction-ledger-batch200.md) records canonical corrections across the research history.
+- Clarifies 19 historical candidate assignments vs 18 unique IDs; B0–B3 compute classes vs A0–A3 assurance; prototype-only ClaimEvidenceAuditor; approximate frontend voice timing; benchmark prompts vs generated lessons; source_supported vs verified; raw-accuracy mastery; and dual Vercel/Render API configuration.
+- Root README and voice/benchmark docs are being corrected to match verified source/artifact behavior.
+- **Status remains IN_RESEARCH / DRAFT.** No code or runtime behavior changed.
+- **Next:** Batch 201 — final architecture sign-off package.
