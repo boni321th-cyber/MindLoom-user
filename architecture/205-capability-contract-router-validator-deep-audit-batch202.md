@@ -9,7 +9,7 @@
 
 ## 1. Executive finding
 
-The repository has made meaningful progress: 25 dedicated subject-engine factories, lazy per-subject execution, capability versions, a manifest hash, a read-only capability catalogue and a plan-bound execution orchestrator already exist.
+The repository has made meaningful progress: 25 dedicated subject-engine factories, 50 inherited subject-scoped declarations, 58 subject-specific declarations (108 effective subject-scoped declarations), 3 shared callable registry handlers (111 canonical identities total), lazy per-subject execution, capability versions, a manifest hash, a read-only capability catalogue and a plan-bound execution orchestrator already exist.
 
 However, the capability contract is not yet canonical end-to-end. The current catalogue is a declaration projection, not a complete typed executable contract. The router and validator still maintain separate hardcoded policy lists. The direct subject execution matrix covers 55 deterministic cases across the 25 subjects, but direct engine execution is not equivalent to QuestionRouter → TaskPlanner → ExecutionOrchestrator → Validator reachability.
 
