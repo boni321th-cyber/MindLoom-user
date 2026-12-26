@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.2  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 158; not yet an approved production architecture  
+**Plan version:** 8.3  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 159; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2125,3 +2125,19 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Selection gate:** actual Supabase plan, Storage usage, RLS, backup and upload requirements must be inspected before final provider selection.
 - **No implementation:** no bucket, Worker, token, API, policy, code, dependency, test, database, merge or deployment changed.
 - **Next:** connect the correct MindLoom Supabase project and authorize read-only inspection; if quota is sufficient, finalize the simpler Supabase Storage pilot; otherwise inspect R2/Worker eligibility.
+
+
+## Batch 159 — Supabase Storage Authorization, Quota, Versioning & Recovery Deep Audit
+
+- **Status:** IN_RESEARCH / DRAFT; official public-documentation research only; live project not inspected.
+- **Document:** [162 — Supabase Storage Authorization, Quota, Versioning & Recovery Deep Audit](162-supabase-storage-authorization-quota-versioning-and-recovery-deep-audit-batch159.md).
+- **RLS detail:** Storage operations require `storage.objects` policies; secret/service-role keys bypass RLS. A SELECT policy can cover both listing and downloading, so operation-aware helpers must separate those capabilities where needed.
+- **Ownership:** JWT determines `owner_id`, but ownership itself grants no access. Path-prefix ownership and owner_id checks are separate controls; tenant authorization must use trusted membership state.
+- **TUS:** user-JWT policies are checked on each POST/PATCH/DELETE and at completion; upload URLs last up to 24 hours; same-URL concurrency returns 409; different URLs targeting the same path use first-completion-wins unless upsert is enabled.
+- **Quota correction:** dedicated bandwidth guide describes 10 GB total (5 GB cached + 5 GB uncached) across DB, Storage and Functions; billing table separately lists 5 GB Egress. Do not call this 10 GB Storage egress; use conservative 5 GB planning until live metering confirms labels.
+- **Database distinction:** 500 MB database-size quota differs from 2 GB physical disk; read-only safeguard is tied to physical disk reaching 95%.
+- **New feature:** Supabase Storage Object Versioning is Public Alpha (December 2026); prior versions can be retained/restored after overwrite/delete, but versions count toward Storage quota, S3 versioning semantics are not supported, and this is not independent backup.
+- **Deletion:** delete objects through Storage API, not direct SQL against `storage.objects`, which can orphan bytes. Bucket emptying is destructive and includes versions.
+- **Recovery:** database export, object versioning and independent object-byte backup are three separate layers.
+- **No implementation:** no project, bucket, policy, object, token, SQL, code, dependency, test, merge or deployment changed.
+- **Next:** connect Supabase official app to ChatGPT and identify the exact MindLoom project; run read-only plan/usage/bucket/RLS/backup inspection only. Any mutations or test upload require separate approval.
