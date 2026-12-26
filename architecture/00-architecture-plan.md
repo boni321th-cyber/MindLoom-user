@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.61  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 217; not yet an approved production architecture  
+**Plan version:** 8.62  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 218; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2939,3 +2939,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Documented 10 test suites, independent oracle rules, no-dummy-test policy, additive shadow → router shadow → canary → parity → deprecation rollout, kill switches and rollback triggers.
 - **No implementation:** no source code, tests, dependencies, API, database, migrations, merge or deployment changed.
 - **Next:** Batch 206 — verify subject-qualified capability IDs, aliases, GlobalCore/registry/router/validator consistency and machine-checkable policy requirements.
+
+
+## Batch 218 — Bangla/English Voice Quality, Prosody & Pronunciation Evaluation
+
+- **Status:** IN_RESEARCH / DRAFT; provider audit and evaluation design only.
+- **Document:** [221 — Bangla/English Voice Quality, Prosody & Pronunciation Evaluation Architecture](221-bangla-english-voice-quality-prosody-and-pronunciation-evaluation-batch218.md).
+- Current providers: Piper bn_BD-google-medium (phoneme alignment), Edge bn-BD-NabanitaNeural/en-US-AriaNeural (word boundaries), optional Gemini TTS (no word boundaries).
+- Deterministic notation normalization covers only a small symbol set; no native-speaker/educator quality study found.
+- Defines Bangla/English/code-switch/technical notation test sets, blind native-speaker ratings, ITU-T P.800/P.808 methodology, alignment metrics and provider selection/fallback rules.
+- Voice quality is distinct from word-boundary metadata; provider timestamps alone do not prove teacher quality or write-to-speech alignment.
+- No voice model, provider, UI or prompt changed.
+- **Next:** Batch 219 — end-to-end lesson-generation evaluation and real learner study design across 25 subjects.
