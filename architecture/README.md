@@ -1567,3 +1567,12 @@ A document may carry more than one status for different claims, but never collap
 - The catalogue was not executed and no report JSON/hash or import-guard pass is claimed.
 - No source or runtime change.
 - Next: Batch 231 — final report-only CCM acceptance checklist and architecture freeze-readiness decision.
+
+
+## Batch 231 — Architecture Research Closure & Freeze Readiness
+
+- [236 — Architecture Research Closure and Freeze-Readiness Decision](236-architecture-research-closure-and-freeze-readiness-decision-batch231.md) consolidates all architecture boundaries, 14 pending owner decisions, critical blockers and staged implementation order.
+- Research is ready for owner decision, but architecture is not frozen or approved.
+- Live database state, report-only CCM execution, router/validator parity, answer-key verification, calibrated mastery, skill graph, oracle/resource and learner evidence remain incomplete.
+- No implementation, merge or deployment authorization.
+- Next: Batch 232 — final contradiction, link and duplicate-ID audit.
