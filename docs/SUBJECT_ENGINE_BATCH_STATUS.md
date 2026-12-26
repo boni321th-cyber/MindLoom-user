@@ -1,48 +1,44 @@
-# Engine and deployment status
+# MindLoom Subject Engine and Deployment Status
 
-## Production engine policy
+## Current source architecture (repository snapshot)
 
-- Dedicated subject engines: Mathematics, Physics, Chemistry only.
-- Every other domain uses one shared Global AI Engine.
-- Subject selectors change context and reusable library selection; they do not
-  create additional engines.
-- Shared deterministic capabilities remain reusable and subject-neutral.
+- GlobalCore registers **25 dedicated, lazily loaded subject engines**.
+- The shared Global AI contexts are general and science; they are not additional subject engines.
+- Subject engines expose reusable capability declarations. Registration does not imply broad subject expertise or complete learner-facing routing.
+- Shared capabilities such as safe arithmetic, symbolic math, graph rendering, voice, document ingestion, retrieval and validation are tools, not extra subject engines.
+- Subject selection changes the domain context. It does not automatically select a specific deterministic capability.
+- No topic/chapter/curriculum hierarchy is hardcoded inside Subject Engine implementations.
 
-## Current implementation
+## Capability and execution status
 
-- Next.js 15 / React 19 frontend in `app/`.
-- FastAPI serverless entry point in `api/index.py`.
-- Vercel routes `/api/*` to FastAPI.
-- Global Core lazily instantiates only Mathematics, Physics and Chemistry.
-- Global AI lesson generation serves all subjects.
-- Supabase project contains student profiles, learning sessions, assessment
-  attempts, skill mastery, error patterns, recommendations, activity events,
-  platform settings and admin audit tables. RLS is enabled on these tables.
+- Static source inventory: **58 subject-specific capability declarations** across 25 engines.
+- Direct deterministic execution matrix: **55 test cases** through GlobalCore.route.
+- Three declarations are absent from that matrix: Chemistry molecule_analysis, Chemistry chemical_equilibrium and Statistics one_sample_t_test.
+- Direct execution does not establish QuestionRouter/TaskPlanner/ExecutionOrchestrator/Validator end-to-end routeability.
+- QuestionRouter has a separate hardcoded policy list; EngineOutputValidator has a separate hardcoded allowlist. These are not yet generated from one canonical typed contract.
+- Capability catalogue currently reports declarations_only; input/output schemas and resource profiles are not complete.
+- See architecture/206 and architecture/207 for the exact inventory and proposed dispositions.
 
-## Automated validation
+## Production application structure
 
-The GitHub Actions workflow runs:
-- Python standard-library unit tests.
-- Next.js production build.
+- Next.js frontend in app/.
+- FastAPI serverless entry point in api/index.py.
+- Vercel routes /api/* to FastAPI.
+- GlobalCore lazily creates subject engines.
+- Supabase stores authenticated learner sessions, assessments and progress; guest lesson generation is not persisted as a student session through the normal lesson path.
 
-The live topic benchmark is manual and requires `GROQ_API_KEY`; it must not be
-reported as passed until the workflow completes and its artifact is reviewed.
+## Persistence compatibility warning
 
-## Remaining integration work
+The checked-in Supabase migrations constrain learning_sessions, assessment_questions, assessment_attempts, skill_mastery, error_patterns and learning_recommendations to 13 subject IDs plus general. Twelve newer subject IDs are absent from those migration definitions. Live Supabase constraints were not queried in this audit; do not claim production state from repository migration files alone.
 
-- Connect Supabase Auth to the frontend and pass user-scoped access tokens.
-- Add authenticated student write policies and wire session/assessment
-  persistence through the API.
-- Complete the student dashboard, roadmap, mastery and weakness workflows.
-- Complete the admin panel with server-verified admin roles and immutable audit
-  events; never grant admin access based on user-editable metadata.
-- Add Cloudflare edge protections only after confirming the account's zone,
-  domain and active project bindings.
-- Verify the production Vercel deployment and runtime environment variables.
+## Automated validation and evidence limits
 
+- GitHub Actions runs Python standard-library tests and a Next.js production build.
+- tests/test_subject_engine_capability_matrix.py contains 55 direct execution cases.
+- tests/subject_topic_benchmark.py contains 145 ephemeral prompts across 25 subject contexts and exercises the shared AIEngine.generate_lesson, not direct subject-engine lesson execution.
+- The benchmark's automated score is structural only; human expert review and learner outcome studies are separate.
+- Test-source inspection is not a fresh test run. Report test status only from an actual completed CI run and reviewed artifacts.
 
-## Architecture policy correction
+## Research and release gate
 
-GlobalCore currently registers 25 dedicated subject-engine modules alongside the shared AI and cross-domain tools. Registration is not equivalent to complete subject expertise: inspect `docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md` for the implemented capability inventory and the limits of each engine.
-
-The live lesson benchmark now covers 25 subject contexts with 145 ephemeral prompts. It exercises `AIEngine.generate_lesson` (the shared lesson generator), not direct execution of each subject engine. It checks lesson structure and provides a 10-dimension human expert rubric; it does not certify factual correctness or actual learning gain. A live run requires the configured Groq secret. The benchmark report must be reviewed before making quality claims.
+Architecture work remains IN_RESEARCH / DRAFT on docs/mindloom-architecture-plan. No source implementation, database migration, merge or deployment is authorized by this documentation branch. Do not merge or deploy until architecture approval, source parity and migration rehearsal are complete.
