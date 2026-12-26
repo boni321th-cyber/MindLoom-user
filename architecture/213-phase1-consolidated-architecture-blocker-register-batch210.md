@@ -121,3 +121,14 @@ This blocker register is a source-backed planning artifact. It does not authoriz
 No code, tests, dependencies, API, database, migration, merge or deployment changed.
 
 **Next:** Batch 211 — trace lesson output provenance and assurance from engine handler to API JSON, frontend state, board/voice presentation and persistence; identify any loss or misleading trust label.
+
+
+## Correction — 25-subject persistence parity blocker
+
+**B-21 | S0 | API subject allowlist and database subject constraints disagree.**
+
+The API accepts all 25 canonical subject IDs, but the inspected learning_sessions and assessment/mastery SQL constraints permit only 13 subject IDs plus general. The 12 missing IDs are accounting_finance, arts_design, business_management, computer_science, engineering, health_sports_science, history, law, philosophy_ethics, political_science, psychology and sociology_anthropology.
+
+An authenticated lesson can be generated and then fail during learning_sessions persistence because of the database CHECK constraint. Guest lessons remain ephemeral and do not exercise this path. Assessment/mastery persistence is similarly incomplete.
+
+**Exit criteria:** one canonical SubjectRegistry generates API and SQL constraints; all 25 subjects pass authenticated lesson save, progress read, assessment generation and submission integration tests; no subject maps silently to general.
