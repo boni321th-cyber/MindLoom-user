@@ -1524,3 +1524,11 @@ A document may carry more than one status for different claims, but never collap
 - The first CCM artifact remains report-only and has not been generated.
 - No implementation or deployment authorized.
 - Next: Batch 226 — report-only CCM artifact schema and deterministic digest protocol.
+
+
+## Batch 226 — Report-Only CCM Schema and JCS Digest Protocol
+
+- [231 — Report-Only CCM Artifact Schema, Static Inventory and Cross-Language Digest Protocol](231-report-only-ccm-schema-static-inventory-and-jcs-digest-protocol-batch226.md) defines the report schema, safe AST extraction, evidence-state separation and JCS hashing.
+- RFC 8785 is required for cross-language digest consistency; Python sorted JSON is not equivalent. Pydantic v2 schemas remain canonical only after owner approval.
+- No generator, schema model, dependency or runtime change was created.
+- Next: Batch 227 — import-graph audit for all 25 subject modules and shared registry.
