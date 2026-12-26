@@ -1593,3 +1593,12 @@ A document may carry more than one status for different claims, but never collap
 - All 14 decisions remain pending. Architecture approval, implementation, merge and deployment are separate permissions.
 - No source/runtime changes.
 - Next: Batch 234 — API raw JSON and request-boundary risk audit.
+
+
+## Batch 234 — API Raw JSON and Request-Body Admission
+
+- [239 — API Raw JSON Boundary, Request-Body Admission and Pre-Parse Rate-Limit Audit](239-api-raw-json-body-limit-and-preparse-admission-audit-batch234.md) finds no application-level raw body limit or strict duplicate-key parser.
+- Endpoint rate limits run after FastAPI has parsed the Pydantic request body. Vercel's 4.5 MB default is not a suitable application-level limit.
+- Proposed 192 KiB cap needs Unicode boundary tests and runtime Starlette compatibility verification.
+- No implementation or dependency changes.
+- Next: Batch 235 — auth, proxy identity and shared rate-limit ordering audit.
