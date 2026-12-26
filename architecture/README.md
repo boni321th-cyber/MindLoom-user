@@ -1449,7 +1449,7 @@ A document may carry more than one status for different claims, but never collap
 - **Status: READY FOR OWNER APPROVAL — not yet ARCHITECTURE_COMPLETE.** No implementation begins until the owner approves the defaults.
 
 
-## Current numbered research map — Batches 202–221
+## Current numbered research map — Batches 202–222
 
 **Status:** IN_RESEARCH / DRAFT. Batch 201's earlier owner sign-off package is superseded by later source audits. No implementation approval is implied.
 
@@ -1487,7 +1487,8 @@ A document may carry more than one status for different claims, but never collap
 - **Current blocker set:** 111 capability identities and route parity; 25-subject UI/database coverage; evidence-aware fallback; output provenance; safe resource/cancellation; assessment integrity; taxonomy; exact voice/board mapping; learner evaluation.
 - **Batch 220 — [225 Independent Architecture Consistency Audit & Readiness Decision](225-independent-architecture-consistency-audit-and-readiness-decision-batch220.md):** reconciles Batches 202–219 and confirms the architecture is NOT READY FOR OWNER APPROVAL.
 - **Batch 221 — [226 Canonical Capability Identity and Routeability Remediation](226-canonical-capability-identity-router-validator-and-25-subject-routeability-remediation-batch221.md):** reconciles CapabilitySpec/Pydantic v2 as canonical source, qualified IDs, generated CCM, retrieval aliasing, strict parser and staged parity migration.
-- **Next:** Batch 222 — owner decisions and report-only CCM inventory / pilot source-impact checklist.
+- **Batch 222 — [227 Report-Only CCM Inventory and Two-Pilot Compatibility](227-report-only-ccm-inventory-and-two-pilot-source-impact-compatibility-batch222.md):** defines source-file impact, report artifact, exact pilot compatibility and acceptance checklist.
+- **Next:** Batch 223 — owner decision record and report-only CCM generation acceptance protocol.
 - No source implementation, merge or deployment is authorized by documentation research.
 
 
