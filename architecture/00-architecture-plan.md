@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.4  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 99; not yet an approved production architecture  
+**Plan version:** 7.5  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 151; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2014,3 +2014,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - [152 — Curriculum Registry Database Test Architecture (Batch 149)](152-curriculum-registry-database-test-architecture-and-security-acceptance-batch149.md) — pgTAP/schema/RLS/function ACL/reviewer separation/replay/concurrency/rights/outbox/Storage test matrix; no tests written or run.
 
 - [153 — Shared RAG Runtime Durability & Ingestion Reachability Audit (Batch 150)](153-shared-rag-runtime-durability-and-ingestion-reachability-audit-batch150.md) — confirms the Render Free blueprint has ephemeral local storage, traces all 25 subject-engine retrieval paths, and distinguishes reachable retrieval code from durable production ingestion.
+
+
+## Batch 151 — Supabase Free-Tier & R2 Durable Storage Feasibility Assessment
+
+- **Status:** IN_RESEARCH / DRAFT; public official-plan research and repository architecture assessment only.
+- **Document:** [154 — Supabase Free-Tier & R2 Durable Storage Feasibility Assessment](154-supabase-free-tier-and-r2-durable-storage-assessment-batch151.md).
+- **Supabase Free constraints:** 500 MB database quota, 1 GB Storage quota, 50 MB global upload limit, shared 500 MB RAM class, possible pause after seven days of low activity, and no automatic daily database backups.
+- **Disk distinction:** Free's 2 GB physical disk is separate from the 500 MB database-size quota; WAL can exhaust physical disk independently and 95% disk usage can trigger read-only mode.
+- **Backup gap:** Supabase database backups do not include Storage object bytes; complete recovery needs a database export plus independently verified object inventory and binary copies.
+- **R2 option:** Cloudflare R2 Standard publishes 10 GB-month, 1 million Class A, 10 million Class B and free Internet egress per month. It is a candidate object store, not a replacement for Postgres metadata, RLS, registry or review policy.
+- **Architecture direction:** Postgres owns source metadata/rights/review; a private object store owns original bytes; search/RAG is a rebuildable projection. No embeddings are approved for the initial registry because vectors can consume the Free database quota rapidly.
+- **Unknowns:** actual Supabase organization/project plan and usage, backup/export status, Storage policies, Cloudflare R2 account/usage, live Render configuration and real source-data growth remain UNKNOWN.
+- **No implementation:** no code, SQL, migration, bucket, account setting, tests, dependency, merge or deployment changed.
+- **Next:** obtain explicit authorization for the correct Supabase project and conduct a read-only quota/security/backup inspection; inspect R2 only if the owner wants it considered. Then produce an actual $0 capacity forecast and recovery drill design before choosing the provider.
