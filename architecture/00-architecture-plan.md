@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.20  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 176; not yet an approved production architecture  
+**Plan version:** 8.21  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 177; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2387,3 +2387,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **External anchors:** OWASP SSRF Prevention, OWASP RAG Security and OWASP LLM Prompt Injection guidance.
 - **No implementation:** no code, tests, dependencies, source catalog, SQL, database, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 177 — provider adapter contract and source snapshot/revision lifecycle state machine.
+
+
+## Batch 177 — Provider Adapter Contract & Source Version Lifecycle State Machine
+
+- **Status:** IN_RESEARCH / DRAFT; adapter/lifecycle design only. No provider adapter or schema migration implemented.
+- **Document:** [180 — Provider Adapter Contract & Source Version Lifecycle State Machine](180-provider-adapter-contract-and-source-version-lifecycle-state-machine-batch177.md).
+- **Provider interface:** versioned provider profile; provider-native IDs/queries; deterministic request construction; secure fetch boundary; schema validation; source identity/version normalization; typed locators; bounded failure classification and attribution.
+- **Registry reuse:** SourceAsset, EditionRecord, AcquisitionEvent, BlobObject, ExtractionRun, EvidenceSpan, RightsRecord/RightsOperations, ReviewEvent and ProjectionOutbox remain canonical.
+- **Open schema gap:** API records/datasets and live web revisions do not always fit book-style EditionRecord or PDF PageLocator. A generalized source-version and typed-locator mapping must be decided before migration; do not force record IDs into page fields.
+- **Lifecycle:** separate acquisition attempt, source-version lifecycle, identity, rights, integrity, applicability, extraction, review, evidence eligibility and projection dimensions.
+- **Duplicate handling:** same source/revision/digest reuses exact version; same revision with changed digest is quarantined; same blob digest from different providers may share bytes only while preserving separate source/rights identity.
+- **Outage behavior:** 401/403 never triggers scraping bypass; 404 is not automatic withdrawal; 410/verified withdrawal revokes; 429 obeys bounded Retry-After; malformed provider schema quarantines.
+- **No implementation:** no code, tests, adapters, dependencies, source catalog, SQL, database, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 178 — source-version schema collision audit and provider locator compatibility matrix using representative real APIs/datasets.
