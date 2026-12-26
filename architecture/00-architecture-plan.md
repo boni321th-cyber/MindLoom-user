@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.78  
+**Plan version:** 8.79  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2948,3 +2948,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - All decisions remain PENDING; no owner approval is inferred.
 - Architecture approval would authorize only the approved report-only PR0 preparation and offline/CI validation, not runtime changes, migrations, merge or deployment.
 - **Next:** Batch 234 — continue non-mutating research on remaining API raw JSON/request-boundary risks while owner approval is pending.
+
+
+### Batch 234 — API Raw JSON Boundary, Request-Body Admission & Pre-Parse Rate Limit
+- **Document 239:** current FastAPI app installs CORSMiddleware only; no application-level raw body cap or strict duplicate-key/non-finite JSON parser was found.
+- Pydantic field bounds exist (lesson question 6,000 chars; voice text 12,000), but body parsing/model validation occurs before endpoint-level rate-limit calls.
+- Vercel's default 4.5 MB body cap is a platform ceiling, not an application admission policy; proposed 192 KiB raw JSON cap requires worst-case Unicode tests before adoption.
+- requirements.txt does not pin the transitive Starlette version, so middleware availability must be verified before choosing maintained RequestBodyLimitMiddleware vs a custom ASGI receive wrapper.
+- No code/dependency/test/CI changes.
+- **Next:** Batch 235 — authentication, proxy-derived client identity and shared rate-limit ordering audit.
