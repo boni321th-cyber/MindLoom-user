@@ -1528,3 +1528,12 @@ A document may carry more than one status for different claims, but never collap
 - Defines prompt-data separation, server-assigned claim/evidence IDs, rights checks and adversarial source tests.
 - **Status remains IN_RESEARCH / DRAFT.** No adversarial tests or implementation were run.
 - **Next:** Batch 212 — lesson revision, claim release and revocation state machine.
+
+
+## Batch 212 — Lesson Revision & Revocation State Machine
+
+- [215 — Immutable Lesson Revision, Claim Release & Revocation State Machine](215-immutable-lesson-revision-claim-release-and-revocation-state-machine-batch212.md) defines revision, claim, evidence, rights, release, voice and assessment lifecycles.
+- It separates immutable lesson content from learner progress and binds every channel to the same revision digest.
+- Revocation must deny reads immediately and clean dependent caches/audio asynchronously.
+- **Status remains IN_RESEARCH / DRAFT.** No migration or source changes.
+- **Next:** Batch 213 — API contract and migration sequencing with rollback.
