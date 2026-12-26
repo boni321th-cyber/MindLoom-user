@@ -248,3 +248,63 @@ This was a static source/test review. No tests were executed. Test references ar
 8. Do not create buckets, SQL migrations, API routes, workers or tests until the storage provider and registry design are approved.
 
 **Final status:** IN_RESEARCH / DRAFT. The inspected repository has local ingestion utilities and a local SQLite RAG adapter, but no production document-upload/approval route or Supabase Storage/R2 integration in the audited API path. Several dormant adapter gaps block safe reuse. No code, database, tests, dependencies, storage bucket, account, merge or deployment changed.
+
+
+## 9. Frontend and product-documentation reconciliation
+
+A recursive Git tree inspection of the exact documentation branch found 389 tracked tree entries and seven TypeScript/JavaScript files:
+- `app/page.tsx`;
+- `app/admin/page.tsx`;
+- `app/layout.tsx`;
+- `app/lesson-audio.mjs`;
+- `app/lesson-audio.d.mts`;
+- `lib/supabase.ts`;
+- `next.config.ts`;
+- `playwright.config.ts`;
+- `app/tests/e2e/lesson-playback.spec.ts`.
+
+The list contains eight files, not seven; all eight frontend/config/test files were included in the path inventory. The inspected UI sources establish:
+
+- `app/page.tsx` contains email/password sign-in, lesson chat, subject selection, lesson board, voice controls and quiz controls. It has no `input type="file"`, `FormData` upload, document upload action or source-review form.
+- `app/admin/page.tsx` loads an admin overview (students, sessions and activity); it has no document queue or source review controls.
+- `lib/supabase.ts` only initializes the Supabase browser client from public URL/publishable-key environment variables; it does not implement Storage upload/download or review operations.
+- The only API route surface remains the 11 routes inventoried in Section 2.
+
+### 9.1 Documentation contradiction
+
+`docs/RAG_KNOWLEDGE_BASE.md` (blob SHA `a63f85c68431bc1805c993311a8530947b1cbe18`) describes a **ডকুমেন্ট আপলোড** control and a seven-step upload/review workflow. It also states that upload/review controls remain available when the database is empty.
+
+Those statements do not match the inspected frontend or API source. No such upload/review controls or endpoints were found in the exact branch. This is a user-facing documentation mismatch and must not be treated as a hidden or implemented feature.
+
+The same document correctly warns that the SQLite knowledge space is shared and not multi-tenant, and says not to upload confidential student records until isolation is implemented. Preserve that warning.
+
+`docs/PDF_OCR_INGESTION.md` correctly states that OCR is callback-driven and that extraction is not verification; it also says a later review workflow is required. No production review workflow is currently reachable through the audited UI/API.
+
+### 9.2 Required documentation correction (not applied)
+
+When documentation changes are approved, update `docs/RAG_KNOWLEDGE_BASE.md` to:
+- label upload/review as a proposed/manual local-development capability only if that accurately matches the actual CLI/development workflow;
+- remove claims that a user-facing upload control is currently available;
+- distinguish local SQLite testing from deployed durable storage;
+- explicitly state that Render Free cannot mount the persistent disk required by the generic container example;
+- retain the multi-tenant/confidential-data warning;
+- link to the future canonical registry/object-store design only after it is implemented.
+
+No README product claim or UI code was changed in this audit.
+
+## 10. Batch amendment and status
+
+The frontend and documentation check strengthens the Batch 152 conclusion:
+
+- No user-facing document upload or review workflow was found in the inspected frontend.
+- The RAG design document describes controls that are not present in the audited branch.
+- The local RAG store remains an internal adapter/test utility, not a reachable production learner-upload product feature.
+- Do not tell learners or administrators that document upload/review is available until the UI, API, authorization, durable storage and reviewer workflow are implemented and tested.
+
+The exact frontend and documentation files inspected:
+- `app/page.tsx`: `983c3dc4b1a59227925fd49d77f3f2311cf7d7ba`
+- `app/admin/page.tsx`: `72a731d31fe84626234aec804e6edec644ecff35`
+- `lib/supabase.ts`: `5a5827b3fdd2d6b99dd7a8536661d03d854058c5`
+- `docs/RAG_KNOWLEDGE_BASE.md`: `a63f85c68431bc1805c993311a8530947b1cbe18`
+
+**Amended final status:** IN_RESEARCH / DRAFT. The upload/review product documentation is inconsistent with the current frontend/API source. No application code, tests, dependencies, database, storage bucket, account, merge or deployment changed.
