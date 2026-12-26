@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.80  
+**Plan version:** 8.81  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2966,3 +2966,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Guest IP bucket uses unsalted SHA-256 and user bucket includes raw UUID; recommend keyed HMAC pseudonyms and production enforcement of rate_limit_mode=enforce.
 - No source/SQL/dependency/CI/deployment change.
 - **Next:** Batch 236 — provider budget, retry/circuit-breaker and concurrency admission audit.
+
+
+### Batch 236 — AI/TTS Provider Budget, Retry, Circuit-Breaker & Concurrency
+- **Document 241:** current Groq lesson generation may issue up to 3 models × 2 calls/model; generic response can issue 3 × 4,000-token calls; assessment can issue 3 × 3,000-token calls.
+- Per-model completion caps are not a global account budget. Retry-After is captured but not used; no shared circuit breaker, global provider token reservation or in-flight concurrency cap was found.
+- Voice fallback may traverse Gemini → Piper → Edge; same-text locks are not global concurrency control. Gemini SDK retry behavior must be explicitly bounded.
+- Recommends shared provider/account budget + leases, request attempt budget, retry/backoff/circuit-breaker and separate TTS audio budget. No provider request was run.
+- No source/test/dependency/database/CI changes.
+- **Next:** Batch 237 — reconcile provider budget controls with the $0 Vercel/Render topology and available shared storage/worker constraints.
