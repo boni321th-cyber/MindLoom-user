@@ -1544,3 +1544,11 @@ A document may carry more than one status for different claims, but never collap
 - [216 — Lesson Revision API Contract, Migration Sequence & Rollback Plan](216-lesson-revision-api-contract-migration-and-rollback-batch213.md) lays out additive schema, backfill, dual-write, API compatibility, idempotency and rollback gates.
 - No destructive migration or production change is proposed. **Status remains IN_RESEARCH / DRAFT.**
 - **Next:** Batch 214 — assessment integrity and BKT/FSRS migration design.
+
+
+## Batch 214 — Assessment Integrity & Learner Model
+
+- [217 — Assessment Integrity, BKT + FSRS Learner Model & Migration Design](217-assessment-integrity-bkt-fsrs-and-learner-model-migration-batch214.md) defines answer-key validation, validated evidence events, separate BKT/FSRS state and migration.
+- It records the 12-subject database constraint gap and rejects raw accuracy as mastery.
+- **Status remains IN_RESEARCH / DRAFT.** No learner data or implementation changed.
+- **Next:** Batch 215 — concept taxonomy and knowledge-component mapping across all 25 subjects.
