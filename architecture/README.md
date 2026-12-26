@@ -1604,3 +1604,11 @@ A document may carry more than one status for different claims, but never collap
 - It separates provider word timestamps, write-to-speech alignment and actual voice quality; adds notation normalization and ITU-T listening-study methodology.
 - **Status remains IN_RESEARCH / DRAFT.** No voice/provider changes.
 - **Next:** Batch 219 — end-to-end lesson-generation evaluation and real learner study design.
+
+
+## Batch 219 — Lesson Evaluation & Learner Study
+
+- [222 — End-to-End Lesson Evaluation & Real Learner Study Design](222-end-to-end-lesson-evaluation-and-real-learner-study-design-batch219.md) defines a layered proof model and controlled learner study with delayed retention/transfer.
+- Reviews current AI tutor/ITS evidence while separating traditional ITS results, pedagogical benchmark results and emerging generative AI RCTs.
+- **Status remains IN_RESEARCH / DRAFT.** No learner study or benchmark data was created.
+- **Next:** Batch 220 — final cross-document consistency and readiness audit.
