@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.46  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 202; not yet an approved production architecture  
+**Plan version:** 8.47  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 203; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2739,3 +2739,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Standards:** standalone contracts should pin JSON Schema 2020-12; HTTP API description can use OpenAPI 3.1 with explicit dialect. Production DB changes must use version-controlled migrations and controlled environments.
 - **No implementation:** no source, test, database, dependency, migration, merge or deployment changed.
 - **Next:** Batch 203 — exact 25-engine manifest inventory and end-to-end routeability/validator parity matrix.
+
+
+## Batch 203 — Exact 25-Engine Capability Inventory & Parity Matrix
+
+- **Status:** IN_RESEARCH / DRAFT; static source inventory and test-source audit only.
+- **Document:** [206 — Exact 25-Engine Capability Inventory & Parity Matrix](206-exact-25-engine-capability-inventory-and-parity-matrix-batch203.md).
+- **Verified counts:** 25 subject engines; 58 subject-specific declarations (27 across 14 modules + 31 across 11 shared-registration modules); 55 direct deterministic test cases; 3 declared IDs absent from that matrix.
+- **Parity:** 22 explicit router capability IDs; 18 subject-specific validator allowlist IDs; 16 IDs in both. 36 declarations are not explicit router choices; 40 lack explicit subject validator allowlist entries.
+- **Direct-test gaps:** Chemistry molecule_analysis, Chemistry chemical_equilibrium, Statistics one_sample_t_test.
+- **Critical distinction:** the 55 tests call GlobalCore.route directly; they do not establish end-to-end QuestionRouter→TaskPlanner→ExecutionOrchestrator→Validator parity.
+- **No implementation:** no source, tests, dependencies, database, migration, merge or deployment changed.
+- **Next:** Batch 204 — disposition and schema/assurance requirements for each of the 58 declarations.
