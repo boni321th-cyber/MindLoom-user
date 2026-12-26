@@ -1546,3 +1546,11 @@ A document may carry more than one status for different claims, but never collap
 - LLM answer-key shape validation is not proof of correctness; item validity and answer verification must precede mastery updates.
 - No source/database changes. Status remains IN_RESEARCH / DRAFT.
 - Next: Batch 210 — skill graph governance, prerequisite DAG and cross-subject assessment blueprint.
+
+
+## Batch 210 — 25-Subject Skill Graph Governance
+
+- [213 — 25-Subject Skill Graph Governance and Assessment Blueprint](213-25-subject-skill-graph-governance-and-assessment-blueprint-batch210.md) defines stable skill/concept identities, versioning, prerequisite DAG integrity, CASE/SKOS alignment, multilingual equivalence, governance and longitudinal validation.
+- The skill graph stays outside Subject Engine implementations; no new graph database is justified without an asset/runtime audit.
+- No source or data changes. Status remains IN_RESEARCH / DRAFT.
+- Next: Batch 211 — repository inventory of existing taxonomy/topic/skill assets and conflict mapping.
