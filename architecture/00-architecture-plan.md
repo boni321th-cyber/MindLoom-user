@@ -2892,3 +2892,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Hypothesis and Schemathesis are evaluated as optional tools, not approved dependencies.
 - No tests were run and no code/dependency/runtime changes were made.
 - **Next:** Batch 206 — API/OpenAPI/Frontend response-boundary and verification-status compatibility audit.
+
+
+## Batch 206 — API/Lesson/Frontend Assurance Boundary
+
+- **Document:** [209 — API, Lesson Response and Frontend Verification-State Boundary Audit](209-api-lesson-response-and-frontend-assurance-boundary-audit-batch206.md).
+- The backend returns route, plan and engine_execution with per-execution validation/release metadata; format_engine_context includes only successful display-allowed results and carries needs_review warning into lesson generation.
+- Frontend Lesson type and state do not retain/render engine_execution verification metadata; learner-visible trust currently depends on generated prose.
+- API can generate a lesson after execution_failed/partially_executed; this requires an explicit distinction between lesson generation success and tool execution success.
+- Voice alignment_complete is separate from content correctness assurance; approximate timing must not imply correctness.
+- Recommended additive response envelope and claim-level UI trust state; no code changes.
+- **Next:** Batch 207 — guest/authenticated persistence, assessment and diagnostic evidence boundary audit.
