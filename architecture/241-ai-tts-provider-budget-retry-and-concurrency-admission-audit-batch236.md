@@ -55,9 +55,9 @@ generate_lesson loops over the three models. For each model it can:
 - if the model still fails validation, continue to the next model.
 
 Worst-case provider call count is six for one lesson request. With configured defaults, theoretical output reservation across all attempts can reach approximately:
-- beginner: 2 × (2,800 + 3,500) + 2 × (600 + 750) = 14,? tokens;
-- intermediate: 2 × (2,400 + 3,000) + 2 × (560 + 700);
-- advanced: 2 × (2,000 + 2,500) + 2 × (520 + 650).
+- beginner: 2 × (2,800 + 3,500) + 2 × (600 + 750) = 15,300 tokens;
+- intermediate: 2 × (2,400 + 3,000) + 2 × (560 + 700) = 13,320 tokens;
+- advanced: 2 × (2,000 + 2,500) + 2 × (520 + 650) = 11,340 tokens.
 
 These are upper-bound completion-token caps if every model consumes both attempts; actual usage may be lower. Environment overrides can raise per-model caps to 8,192 and therefore substantially increase the request ceiling.
 
