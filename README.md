@@ -1188,5 +1188,6 @@ The integrated architecture blueprint and final sign-off package are available o
 - [Production learner API route-chain audit](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/architecture/211-production-learner-api-route-chain-and-capability-reachability-audit-batch208.md)
 - [Phase 1 blocker register](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/architecture/213-phase1-consolidated-architecture-blocker-register-batch210.md)
 - [End-to-end lesson output provenance audit](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/architecture/224-end-to-end-lesson-output-provenance-and-assurance-audit-batch211.md)
+- [Independent architecture consistency audit and readiness decision](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/architecture/225-independent-architecture-consistency-audit-and-readiness-decision-batch220.md)
 
 **Status: IN_RESEARCH / DRAFT — not ready for owner approval.** The Batch 201 sign-off package has been superseded by later audits that found capability identity, routeability, subject persistence and output-provenance blockers. Review the current master plan and Batch 208–211 audits before requesting approval. No source implementation, merge or deployment is authorized.
