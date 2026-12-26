@@ -114,7 +114,7 @@ EngineOutputValidator's _SUBJECT_ENGINE_CAPABILITIES contains 19 entries:
 - domain_query;
 - 18 subject-specific capability IDs.
 
-The 18 subject-specific IDs overlap the explicit QuestionRouter capability set in 16 IDs. The allowlist omits two router-exposed IDs:
+The 18 subject-specific IDs overlap the explicit QuestionRouter capability set in 16 IDs. The validator allowlist omits six router-exposed IDs:
 - Electronics ohms_law;
 - Astronomy kepler_orbital_period;
 - English text_profile;
@@ -122,7 +122,7 @@ The 18 subject-specific IDs overlap the explicit QuestionRouter capability set i
 - Music midi_pitch_frequency;
 - Statistics one_sample_t_test.
 
-Correction: the list above contains six omissions, not two. The exact 16-ID intersection is:
+The exact 16-ID intersection is:
 - linear_equation;
 - projectile_motion;
 - linear_kinematics;
