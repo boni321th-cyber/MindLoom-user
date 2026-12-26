@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.60  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 216; not yet an approved production architecture  
+**Plan version:** 8.61  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 217; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2915,3 +2915,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - W3C SKOS, PROV-O, DCAT 3 and UNESCO ISCED-F are used as design/crosswalk references, not mandatory runtime dependencies.
 - No taxonomy data, source records, database or discovery benchmark created.
 - **Next:** Batch 217 — pedagogy and TeachingBeat contract audit against current prompt, lesson schema, board reveal and voice synchronization.
+
+
+## Batch 217 — TeachingBeat, Pedagogy, Board Reveal & Voice Synchronization Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and target contract only.
+- **Document:** [220 — TeachingBeat, Pedagogy, Board Reveal & Voice Synchronization Audit](220-teachingbeat-pedagogy-board-and-voice-sync-audit-batch217.md).
+- Current prompt has strong teacher-style pedagogy requirements and normalizer validates board reconstruction, but no stable beat IDs, objective/KC/claim mapping or explicit why/example/misconception contract.
+- Prompt says 1–8 sequence units while normalizer accepts 1–12; pedagogical arc and say/explain length are not enforced.
+- Critical sync gap: frontend combines pronounce+explain into one audio segment and proportionally reveals write text across that whole segment. Exact TTS word timestamps do not establish exact write-to-pronunciation mapping.
+- Bengali reveal uses JS string length/slice rather than grapheme-cluster boundaries; UAX #29 should guide safe reveal.
+- Defines TeachingBeat, explicit write→pronounce→explain events, dual speech/write alignment and missing test layers.
+- No source, prompt, CSS, voice model or deployment changes.
+- **Next:** Batch 218 — Bangla/English voice quality evaluation architecture.
