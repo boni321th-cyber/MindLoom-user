@@ -116,14 +116,14 @@ Canonical numbered documents:
 
 The duplicate files that reused Document IDs 207–214 have been removed or moved into supporting appendices. The earlier Batch 201 sign-off document (Document 204) is explicitly marked superseded.
 
-Supporting appendices A–F preserve oracle, resource, resilience, persistence, privacy and prompt-injection research. Existing capability benchmark, handler inventory, chemistry, import-callsite, resource-amplification and session/RLS appendices remain indexed separately.
+Supporting appendices A–M preserve oracle, resource, resilience, persistence, privacy, prompt-injection, capability benchmark/handler/oracle inventory, chemistry, import-callsite, resource-amplification and session/RLS research.
 
 ## 10. Branch and change hygiene
 
 At the time of this audit, GitHub compare reports:
 - research branch status: diverged from main;
-- 942 commits ahead and 55 behind;
-- 246 changed files returned;
+- 948 commits ahead and 55 behind;
+- 247 changed files returned;
 - no changed paths outside architecture/, docs/ and root README.md.
 
 The high commit count reflects repeated documentation-only GitHub commits. Do not merge this branch directly. Before opening/merging a PR:
