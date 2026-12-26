@@ -2880,3 +2880,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - JSON Schema 2020-12 is recommended for structural contracts, but it does not prove domain correctness or resource safety. OWASP SAST findings also require scope and review.
 - No source implementation, tests, dependencies, database, migration, merge or deployment changed.
 - **Next:** Batch 205 — end-to-end contract-test and shadow-routing harness design.
+
+
+## Batch 205 — End-to-End Contract Test & Shadow-Routing Harness
+
+- **Document:** [208 — End-to-End Contract Test and Shadow-Routing Harness](208-end-to-end-contract-test-and-shadow-routing-harness-batch205.md).
+- Six evidence layers are defined: manifest integrity, schema/admission, router grounding/planner parity, full orchestration, independent correctness, and resource/security/operations.
+- Static inspection found focused tests for catalogue, router, planner and validator; no dedicated full orchestrator test module was found in the tests tree.
+- Shadow mode must compare plans only and never dual-execute handlers. The legacy path remains authoritative until mismatches are explained.
+- Canary evaluation must track route mismatch, correctness/validation, latency, resource and learner-visible error indicators; rollback must be capability-specific.
+- Hypothesis and Schemathesis are evaluated as optional tools, not approved dependencies.
+- No tests were run and no code/dependency/runtime changes were made.
+- **Next:** Batch 206 — API/OpenAPI/Frontend response-boundary and verification-status compatibility audit.
