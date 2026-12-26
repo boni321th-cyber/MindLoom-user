@@ -1449,7 +1449,7 @@ A document may carry more than one status for different claims, but never collap
 - **Status: READY FOR OWNER APPROVAL — not yet ARCHITECTURE_COMPLETE.** No implementation begins until the owner approves the defaults.
 
 
-## Current numbered research map — Batches 202–222
+## Current numbered research map — Batches 202–223
 
 **Status:** IN_RESEARCH / DRAFT. Batch 201's earlier owner sign-off package is superseded by later source audits. No implementation approval is implied.
 
@@ -1488,7 +1488,8 @@ A document may carry more than one status for different claims, but never collap
 - **Batch 220 — [225 Independent Architecture Consistency Audit & Readiness Decision](225-independent-architecture-consistency-audit-and-readiness-decision-batch220.md):** reconciles Batches 202–219 and confirms the architecture is NOT READY FOR OWNER APPROVAL.
 - **Batch 221 — [226 Canonical Capability Identity and Routeability Remediation](226-canonical-capability-identity-router-validator-and-25-subject-routeability-remediation-batch221.md):** reconciles CapabilitySpec/Pydantic v2 as canonical source, qualified IDs, generated CCM, retrieval aliasing, strict parser and staged parity migration.
 - **Batch 222 — [227 Report-Only CCM Inventory and Two-Pilot Compatibility](227-report-only-ccm-inventory-and-two-pilot-source-impact-compatibility-batch222.md):** defines source-file impact, report artifact, exact pilot compatibility and acceptance checklist.
-- **Next:** Batch 223 — owner decision record and report-only CCM generation acceptance protocol.
+- **Batch 223 — [228 Owner Decision Record and Report-Only CCM Acceptance](228-owner-decision-record-and-report-only-ccm-generation-acceptance-protocol-batch223.md):** records pending owner decisions and deterministic no-runtime-change inventory acceptance.
+- **Next:** Batch 224 — retrieval canonicalization and explicit-subject routing compatibility audit.
 - No source implementation, merge or deployment is authorized by documentation research.
 
 
