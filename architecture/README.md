@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–190 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–191 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1359,3 +1359,11 @@ A document may carry more than one status for different claims, but never collap
 - It requires a second claim audit after lesson generation and keeps unsupported claims unverified or blocked.
 - **Status remains IN_RESEARCH / DRAFT.** No model/prompt/API/data changes.
 - **Next:** Batch 191 — claim-to-board/voice synchronization.
+
+
+## Latest research update — Batch 191
+
+- [194 — Provenance-Aware Lesson, Board & Voice Rendering Contract](194-provenance-aware-lesson-board-voice-and-word-alignment-contract-batch191.md) preserves the existing real word-boundary/audio-clock implementation while adding claim-aware mapping.
+- It identifies approximate fallback timing, formula-symbol mapping gaps, and the difference between a database-backed job record and a durable worker.
+- **Status remains IN_RESEARCH / DRAFT.** No UI/API/voice implementation changed.
+- **Next:** Batch 192 — lesson release state machine, persistence and revocation.
