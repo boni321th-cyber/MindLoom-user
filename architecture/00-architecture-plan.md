@@ -2831,5 +2831,5 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 ### Batch 220 — Independent Architecture Consistency Audit & Readiness Decision
 - **Document 225:** reconciles Batches 202–219, confirms 111 canonical capability identities, 55 direct cases, router/validator drift, 11 missing picker subjects, 12 database subject gaps, output-provenance and learner-model blockers.
 - **Decision:** NOT READY FOR OWNER APPROVAL. Batch 201 sign-off package is superseded.
-- GitHub compare shows the research branch diverged from main (942 ahead, 55 behind) with 246 changed files and no non-document paths; do not merge without a fresh three-way review.
+- GitHub compare shows the research branch diverged from main (948 ahead, 55 behind) with 247 changed files and no non-document paths; do not merge without a fresh three-way review.
 - **Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification.
