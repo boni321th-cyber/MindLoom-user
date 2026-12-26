@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.57  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 213; not yet an approved production architecture  
+**Plan version:** 8.58  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 214; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2869,3 +2869,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Target voice storage moves large base64 audio out of JSONB into private object storage or bounded streaming.
 - No SQL migration, RPC, endpoint, feature flag or backfill was created.
 - **Next:** Batch 214 — assessment integrity and BKT/FSRS migration design.
+
+
+## Batch 214 — Assessment Integrity, BKT + FSRS Learner Model
+
+- **Status:** IN_RESEARCH / DRAFT; research and migration design only.
+- **Document:** [217 — Assessment Integrity, BKT + FSRS Learner Model & Migration Design](217-assessment-integrity-bkt-fsrs-and-learner-model-migration-batch214.md).
+- Current generated MCQ answer keys are structurally checked but not independently validated; raw accuracy can set 100% after one correct answer.
+- 12 of the 25 engine subject IDs are missing from assessment/mastery SQL constraints.
+- Defines validated assessment-item lifecycle, LearningEvidenceEvent, BKT concept mastery and separate FSRS atomic-memory state.
+- FSRS model version must be pinned; current official ts-fsrs v6 defaults to FSRS-7, which differs from FSRS-6 and requires review-history-aware migration.
+- No BKT/FSRS implementation, item bank, migration or learner data analysis.
+- **Next:** Batch 215 — 25-subject concept taxonomy and knowledge-component mapping requirements, without topic lists inside engines.
