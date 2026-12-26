@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.71  
+**Plan version:** 8.72  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2889,3 +2889,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Pydantic v2 remains the proposed canonical capability schema source, pending owner approval; no placeholder schemas or models created.
 - No source, dependency, test, CI, API, database, migration, merge or deployment changed.
 - **Next:** Batch 227 — import-graph audit for all 25 subject modules and shared registry to prove report-only enumeration does not import optional dependencies.
+
+
+### Batch 227 — 25-Engine Import Graph & Manifest-Only Enumeration Safety
+- **Document 232:** static import audit of all 25 subject engine modules and shared base/registry.
+- No optional scientific dependency was found at module scope in the inspected engine modules; RDKit, SymPy, SciPy and RAG imports are handler-local/lazy.
+- EngineRegistry creates lazy closures; imports of arithmetic/symbolic/graph helpers occur only when handlers execute.
+- Report-only inventory may use capability_catalog per subject (include_shared=false) plus one general/shared call, subject to a clean-subprocess import guard.
+- QuestionRouter should be parsed statically in the first report generator because importing it imports AIEngine/provider-facing code.
+- No import-guard test was run; this remains a required acceptance gate.
+- **Next:** Batch 228 — clean-subprocess import guard, report determinism and exact-commit evidence-binding test specification.
