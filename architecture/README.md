@@ -1649,3 +1649,12 @@ A document may carry more than one status for different claims, but never collap
 - Proposed a versioned assurance object and end-to-end tests.
 - No source/runtime/database changes.
 - Next: Batch 212 — backward-compatible response and provenance persistence migration research.
+
+
+## Batch 212 — Assurance API and provenance migration
+
+- [215 — Backward-Compatible Assurance API and Provenance Persistence Migration Audit](215-backward-compatible-assurance-api-and-provenance-persistence-migration-audit-batch212.md)
+- Proposed additive assurance response and bounded provenance JSONB storage.
+- Found committed subject constraints lag the 25-engine API allowlist by 12 subjects across learning and assessment tables; live schema must be checked read-only before repair.
+- No database or API changes.
+- Next: Batch 213 — migration governance and live schema verification checklist.
