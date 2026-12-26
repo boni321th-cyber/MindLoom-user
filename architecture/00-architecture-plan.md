@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.43  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 199; not yet an approved production architecture  
+**Plan version:** 8.44  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 200; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2703,3 +2703,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Current evidence included:** 655 Python tests + 2 browser E2E pass; optional adapter smoke groups pass; live 215-case benchmark generated 54, not 215, and did not execute subject engines.
 - **No implementation:** no code, API, database, migration, provider, model, dependency, worker, service, branch merge or deployment changed.
 - **Next:** Batch 200 — independent consistency audit across architecture documents and source tree.
+
+
+## Batch 200 — Independent Architecture Consistency Audit & Correction Ledger
+
+- **Status:** IN_RESEARCH / DRAFT; cross-document/source consistency audit and documentation corrections.
+- **Document:** [203 — Independent Architecture Consistency Audit & Correction Ledger](203-independent-architecture-consistency-audit-and-correction-ledger-batch200.md).
+- **Canonical corrections:** 19 historical engine-candidate assignments represent 18 unique IDs; B0–B3 are compute classes and A0–A3 assurance overlays; ClaimEvidenceAuditor is lexical/source-integrity prototype only; frontend voice timing estimates unmatched words; source_supported is reference presence, not verified claims.
+- **Benchmark correction:** 215 prompts attempted, 54 lessons generated, 53 passed, 161 unavailable/failed; no subject-engine execution, human review or learning gain.
+- **Assessment correction:** current mastery is raw accuracy, one correct answer can create 100%, 12 subject IDs are absent from assessment constraints, and generated answer keys lack independent validation.
+- **Deployment correction:** Vercel FastAPI function and Render API are both configured; one canonical API host must be selected per environment using NEXT_PUBLIC_API_BASE_URL.
+- **Documentation:** root README, voice reliability and live benchmark docs corrected on the research branch to match source/artifact evidence.
+- **No implementation:** no source code, tests, prompts, models, database, migration, dependency, account, worker, service, merge or deployment changed.
+- **Next:** Batch 201 — final architecture sign-off package and user approval decisions.
