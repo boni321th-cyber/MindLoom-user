@@ -70,3 +70,19 @@ Use **Run workflow** and enter the previous run ID in `resume_run_id`. The workf
 ### Failure categories
 
 The attempt record uses bounded categories such as `daily_quota_exhausted`, `minute_token_limit`, `rate_limit`, `request_rejected`, `output_truncated`, `invalid_json` and `provider_error`. A generated lesson that fails the sequence contract remains a failed case and is eligible for retry on resume. Structural success is still not proof of factual accuracy, pronunciation quality, semantic correctness, or learning gain.
+
+
+## Observed run result — 50836246532
+
+The archived artifact for this run attempted 215 prompts and recorded:
+- 54 lessons generated;
+- 53 sequence-contract passes;
+- 1 generated lesson failed the sequence contract;
+- 161 prompts had no usable lesson;
+- 595 model attempts: 54 accepted, 35 rejected and 506 errors;
+- 447 rate-limit errors and 59 bad requests;
+- 34 truncated outputs and 1 invalid sequence output;
+- no subject-specific engine execution for any of the 215 cases;
+- no human review completed and no learning gain measured.
+
+Only ten subject contexts produced any lesson in this run; the remaining fifteen produced none after provider/quota failures. This result is evidence of provider availability fragility and mechanical sequence behavior, not 25-engine coverage or factual quality. The prompts attempted are not the same as lessons generated.
