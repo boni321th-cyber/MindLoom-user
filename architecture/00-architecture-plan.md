@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.35  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 191; not yet an approved production architecture  
+**Plan version:** 8.36  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 192; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2597,3 +2597,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Design:** preserve audio-clock/timestamp architecture; add TeachingBeat, transformation maps, explicit alignment status, claim/rights/release IDs, and coarse fallback when exact mapping is unavailable.
 - **No implementation:** no code, UI, API, database, migration, RLS, provider, voice model, worker, service, merge or deployment changed.
 - **Next:** Batch 192 — end-to-end lesson release state machine and transactional persistence/revocation.
+
+
+## Batch 192 — End-to-End Lesson Release State Machine, Persistence & Revocation
+
+- **Status:** IN_RESEARCH / DRAFT; lifecycle/security design only. No migration/API changes.
+- **Document:** [195 — End-to-End Lesson Release State Machine, Persistence & Revocation](195-end-to-end-lesson-release-state-machine-persistence-and-revocation-batch192.md).
+- **Current persistence:** authenticated /api/lesson writes learning_sessions.lesson_content and activity_events through separate REST requests; guest lessons are ephemeral. lesson_content is capped at 262,144 bytes.
+- **Voice jobs:** Supabase rows have user ownership and 10-minute expiry, but processing uses FastAPI BackgroundTasks in the same API process; audio_base64 is stored in JSONB up to 10 MiB raw audio; cleanup runs when new jobs are created.
+- **Design:** separate lesson revision, claim, rights, voice render and learner session state machines; immutable content digests and receipts; atomic Postgres RPC transitions; idempotency; read-time revocation.
+- **Security:** owner-scoped RLS, service-role server-only, restricted SECURITY DEFINER if required, private audio storage and short signed URLs; source revocation blocks reads immediately.
+- **Semantics:** Save Lesson persists immutable revision/provenance; Save Progress updates session only; guest-to-account save requires explicit action.
+- **No implementation:** no code, database table, RPC, migration, RLS policy, storage bucket, API, account, worker, service, merge or deployment changed.
+- **Next:** Batch 193 — end-to-end test and observability matrix across 25 engines, claims, evidence, board/voice and lifecycle failures.
