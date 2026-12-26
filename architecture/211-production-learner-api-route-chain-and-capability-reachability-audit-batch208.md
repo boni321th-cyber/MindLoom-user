@@ -209,3 +209,19 @@ This is static source tracing of api/index.py, app/page.tsx, QuestionRouter, Tas
 **Status remains IN_RESEARCH / DRAFT.** No source code, tests, dependencies, API, database, migrations, merge or deployment changed.
 
 **Next:** Batch 209 — perform a security and trust-boundary audit of the lesson route: model-produced subject/capability payload validation, user-controlled subject selection, prompt injection, source/evidence trust, no-source fallback, guest/auth boundaries, error/log redaction and request resource budgets.
+
+
+## Correction — UI assurance visibility and authenticated subject persistence
+
+A follow-up cross-layer check found two additional consequences that must be included in this route-chain audit:
+
+1. The API response includes route, plan and engine_execution metadata, but app/page.tsx primarily consumes and renders result.lesson. It does not expose the actual canonical capability ID, validator status, release status or assurance level to the learner. This makes global-AI fallback and a successfully executed deterministic capability visually indistinguishable. The UI must not infer capability success from lesson generation success.
+2. The API LessonRequest allowlist accepts all 25 subject IDs, but the inspected learning_sessions and assessment/mastery SQL constraints still permit only 13 subject IDs plus general. The 12 absent IDs are accounting_finance, arts_design, business_management, computer_science, engineering, health_sports_science, history, law, philosophy_ethics, political_science, psychology and sociology_anthropology. For an authenticated learner, the lesson may be generated before the session insert fails the database CHECK constraint; guest lessons are ephemeral and do not exercise this save path. Assessment/mastery persistence has the same subject-scope mismatch.
+
+Required acceptance:
+- frontend renders the canonical capability and assurance state from server response;
+- a successful global AI lesson is not presented as a successful subject capability execution;
+- all 25 subject IDs pass authenticated lesson/session and assessment persistence tests;
+- SQL subject constraints are generated from the same canonical SubjectRegistry as the API, not maintained as a separate list.
+
+These are source-level findings; no authenticated 25-subject integration test was run.
