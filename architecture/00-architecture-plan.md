@@ -2963,3 +2963,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Current 215-prompt run is not a learning benchmark; no human review or learner gain exists.
 - No benchmark dataset, learner study, consent workflow or code created.
 - **Next:** Batch 220 — final cross-document consistency and readiness audit through Batch 219.
+
+
+## Batch 206–207 — Cross-layer identity and owner decision record
+
+- **Document 209:** corrected effective manifest scope: 25 engines × 2 inherited capabilities = 50 generic declarations; plus 58 domain-specific = 108 subject-scoped declarations; plus 3 callable shared registry entries = 111 canonical identities.
+- GlobalCore has 19 aliases; QuestionRouter's allowlist admits only math among these aliases. The geo normalization branch is unreachable because geo is rejected before normalization. 18 aliases are missing from the router allowlist.
+- Router contains 69 subject-scoped entries: 25 domain_query + 22 knowledge_search + 22 custom; it omits 3 inherited knowledge_search and 36 custom capabilities.
+- Validator has 19 bare-name allowlist entries (domain_query + 18 custom); it does not receive subject scope. The catalogue's qualified IDs are reduced to bare names in planner/orchestrator/validator flow, creating an identity-loss risk.
+- GlobalCore health lists 8 shared names, but EngineRegistry registers only 3 callable shared handlers; remaining five require ownership mapping, not automatic activation.
+- **Document 210:** canonical CapabilityRef, alias resolution, contract envelope, state dimensions and owner approval checklist.
+- No source, test, dependency, API, database, migration, merge or deployment changed.
+- **Next:** Batch 208 — trace production API and frontend request path and find any routing/validation bypasses.
