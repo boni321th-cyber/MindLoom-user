@@ -1638,3 +1638,11 @@ A document may carry more than one status for different claims, but never collap
 - Human review is an assurance gate, not a compute tier.
 - No runtime changes.
 - Next: Batch 239 — architecture blocker dependency graph and sequenced implementation roadmap.
+
+
+## Batch 239 — Architecture Dependency Graph and Implementation Roadmap
+
+- [244 — Architecture Blocker Dependency Graph and Single Sequenced Implementation Roadmap](244-architecture-blocker-dependency-graph-and-single-implementation-roadmap-batch239.md) consolidates dependencies and PR0–PR11.
+- No new architecture layer was added. The sequence begins with owner decisions and report-only CCM; runtime changes remain gated.
+- Architecture freeze/implementation/merge/deployment are not approved.
+- Next: Batch 240 — executive freeze summary and first work package.
