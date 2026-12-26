@@ -1585,3 +1585,11 @@ A document may carry more than one status for different claims, but never collap
 - Branch compare: 1,031 ahead, 55 behind, 257 documentation-only changed files; no source/runtime paths.
 - No architecture freeze or owner approval is implied.
 - Next: Batch 233 — owner approval record and decision mechanism.
+
+
+## Batch 233 — Owner Architecture Approval Record
+
+- [238 — Owner Architecture Approval Record and Decision Revision Protocol](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md) records D-01 through D-14 with exact recommended defaults and alternatives.
+- All 14 decisions remain pending. Architecture approval, implementation, merge and deployment are separate permissions.
+- No source/runtime changes.
+- Next: Batch 234 — API raw JSON and request-boundary risk audit.
