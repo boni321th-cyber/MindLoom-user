@@ -1532,3 +1532,12 @@ A document may carry more than one status for different claims, but never collap
 - RFC 8785 is required for cross-language digest consistency; Python sorted JSON is not equivalent. Pydantic v2 schemas remain canonical only after owner approval.
 - No generator, schema model, dependency or runtime change was created.
 - Next: Batch 227 — import-graph audit for all 25 subject modules and shared registry.
+
+
+## Batch 227 — 25-Engine Import Graph and Manifest Safety
+
+- [232 — 25-Engine Import-Graph and Manifest-Only Enumeration Safety Audit](232-25-engine-import-graph-and-manifest-only-enumeration-safety-audit-batch227.md) finds the current engine module imports are lightweight; optional scientific/RAG imports are handler-local.
+- The report-only generator can use the capability catalogue without executing handlers, but must prove this in a fresh subprocess with import guards and an empty runtime cache.
+- QuestionRouter policy should be parsed statically in the first report generator to avoid importing AIEngine/provider code.
+- No test was run and no code/dependency/CI change occurred.
+- Next: Batch 228 — clean-subprocess import guard and deterministic report acceptance tests.
