@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.39  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 195; not yet an approved production architecture  
+**Plan version:** 8.40  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 196; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2649,3 +2649,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Engine rule:** topics are opaque runtime inputs; taxonomy nodes and topic-to-capability mappings live outside engines. Dynamic discovery creates provisional candidates and requires review before canonical promotion.
 - **No implementation:** no taxonomy database/node, capability, code, API, UI, dependency, migration, account, worker, service, merge or deployment changed.
 - **Next:** Batch 196 — core runtime/provider architecture, router/validator single source of truth, B0–B4 admission and $0 operating limits.
+
+
+## Batch 196 — Core Runtime, AI Provider Abstraction & $0 Operating Envelope
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and architecture only. No provider/runtime implementation.
+- **Document:** [199 — Core Runtime, AI Provider Abstraction & $0 Operating Envelope](199-core-runtime-provider-abstraction-and-zero-cost-operating-envelope-batch196.md).
+- **Provider audit:** AIEngine, QuestionRouter and assessment generation call Groq directly. Three Groq models are configured; ai_provider_policy is Groq-specific budgeting/error classification, not a provider-neutral abstraction.
+- **Existing strengths:** model-specific token budgets, bounded provider error diagnostics, daily quota model blocking, no synthetic lesson fallback, shared Supabase RPC rate-limit counters.
+- **Provider gaps:** no common adapter/model profile/task policy; QuestionRouter and assessment do not share the same retry/error policy; Retry-After is parsed but not used in a bounded backoff loop; no account token/cost budget or circuit breaker.
+- **Runtime gap:** capability execution remains synchronous in-process; catalogue says resource unmeasured and timeout not enforced. B2/B3 must be deferred on Render Free.
+- **Classification correction:** B0–B3 are compute/resource tiers; A0–A3 are assurance/review overlays. Assurance is not a CPU/RAM tier.
+- **Routing:** CapabilityContract must generate router, planner, validator and executor policy; missing validator policy defaults to blocked.
+- **No implementation:** no code, provider, model, dependency, rate limit, database, worker, service, merge or deployment changed.
+- **Next:** Batch 197 — learning/pedagogy architecture: lesson sequence, assessment, BKT+FSRS learner model, anti-crutch safeguards and learning outcomes.
