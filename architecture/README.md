@@ -1537,3 +1537,10 @@ A document may carry more than one status for different claims, but never collap
 - Revocation must deny reads immediately and clean dependent caches/audio asynchronously.
 - **Status remains IN_RESEARCH / DRAFT.** No migration or source changes.
 - **Next:** Batch 213 — API contract and migration sequencing with rollback.
+
+
+## Batch 213 — Revision API & Migration Plan
+
+- [216 — Lesson Revision API Contract, Migration Sequence & Rollback Plan](216-lesson-revision-api-contract-migration-and-rollback-batch213.md) lays out additive schema, backfill, dual-write, API compatibility, idempotency and rollback gates.
+- No destructive migration or production change is proposed. **Status remains IN_RESEARCH / DRAFT.**
+- **Next:** Batch 214 — assessment integrity and BKT/FSRS migration design.
