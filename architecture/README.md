@@ -1465,3 +1465,16 @@ A document may carry more than one status for different claims, but never collap
 - These counts are not end-to-end pass rates; the current test matrix calls GlobalCore.route directly.
 - **Status remains IN_RESEARCH / DRAFT.** No source or runtime changes.
 - **Next:** Batch 204 — disposition and schema/assurance requirements for all 58 declarations.
+
+
+## Batch 204 — 58-Capability Disposition
+
+- [207 — 58-Capability Routing Disposition and Assurance Matrix](207-58-capability-routing-disposition-and-assurance-matrix-batch204.md) classifies all 58 declarations by proposed routing mode and assurance/validation requirements.
+- It records semantic/schema defects that must be resolved before generated contracts can become authoritative.
+
+## Batch 205 — Integrated Test Harness
+
+- [208 — Integrated Capability Contract Test Harness and Oracle Evidence Protocol](208-integrated-capability-test-harness-and-oracle-evidence-protocol-batch205.md) defines the layered proof model, golden vector record, oracle independence, direct and end-to-end routeability tests, property/metamorphic testing, shadow routing and CI evidence artifacts.
+- Reuses existing Pydantic v2 for JSON Schema generation; no dependency was added.
+- **Status remains IN_RESEARCH / DRAFT.** No source/runtime changes.
+- **Next:** Batch 206 — independent oracle selection and golden-vector source inventory.
