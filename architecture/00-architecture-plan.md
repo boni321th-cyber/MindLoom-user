@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.19  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 175; not yet an approved production architecture  
+**Plan version:** 8.20  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 176; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2372,3 +2372,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **External licensing evidence:** OSM ODbL attribution/share-alike, World Bank dataset-specific license variation, NCBI third-party-content exceptions and WIPO CC policy scope demonstrate source-specific obligations.
 - **No implementation:** no code, tests, source catalog, dependency, SQL, database, account, bucket, policy, merge or deployment changed.
 - **Next:** Batch 176 — secure multi-provider source acquisition threat model (redirect/DNS/SSRF, rate limits, snapshot identity and rights-aware cache).
+
+
+## Batch 176 — Multi-Provider Source Acquisition Threat Model & Secure Fetch Contract
+
+- **Status:** IN_RESEARCH / DRAFT; read-only threat model and secure-fetch contract. No fetcher or acquisition worker implemented.
+- **Document:** [179 — Multi-Provider Source Acquisition Threat Model & Secure Fetch Contract](179-multi-provider-source-acquisition-threat-model-and-secure-fetch-contract-batch176.md).
+- **Interface decision:** accept provider ID + provider-native resource/query + operation, not arbitrary URL. Any future arbitrary URL path requires a separate hardened gateway.
+- **Threat model:** SSRF, DNS rebinding, URL parser confusion, cross-origin redirects, credential leakage, oversized/decompressed responses, quota exhaustion, source poisoning, rights expiry, stale cache and cross-tenant leakage.
+- **Controls:** exact host allowlist, A/AAAA validation, connection-time IP pinning, TLS/SNI validation, redirect denial by default, egress firewall, bounded streaming/time/decompression, provider quotas, immutable snapshot identity and rights-aware cache invalidation.
+- **Current retriever finding:** fixed Wikipedia hosts, 1 MB response read cap, 8-second timeout and 7,000-character extract; no explicit redirect-hop audit or DNS connection pinning. No application call sites found.
+- **RAG security:** retrieved documents remain untrusted data; prompt injection/poisoning must not grant tool or policy authority. Source → evidence → claim → lesson traceability is required.
+- **Free-tier gate:** do not run arbitrary parsing/fetching in Render Free API or relax isolation because no separate worker is available; defer until a safe runtime exists.
+- **External anchors:** OWASP SSRF Prevention, OWASP RAG Security and OWASP LLM Prompt Injection guidance.
+- **No implementation:** no code, tests, dependencies, source catalog, SQL, database, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 177 — provider adapter contract and source snapshot/revision lifecycle state machine.
