@@ -1622,3 +1622,13 @@ A document may carry more than one status for different claims, but never collap
 - Found router alias drift, 39 missing router entries, validator policy gaps and loss of qualified IDs at validation boundary.
 - Status remains IN_RESEARCH / DRAFT; no application source/runtime changes.
 - Next: Batch 208 — production API/frontend route-chain audit.
+
+
+## Batches 208–209 — Production route and security audit
+
+- [211 — Production Learner API Route-Chain and Capability Reachability Audit](211-production-learner-api-route-chain-and-capability-reachability-audit-batch208.md)
+- [212 — Lesson Route Security, Trust-Boundary and Resource-Budget Audit](212-lesson-route-security-trust-boundary-and-resource-budget-audit-batch209.md)
+- Confirmed the API calls the orchestration components, but several tool routes cannot pass validator policy; 36 domain-specific capabilities are not selectable and 11 subjects are absent from the picker.
+- Identified no-evidence/failed-tool fallback, field-level semantic grounding, indirect prompt-injection and request-body resource gaps.
+- No implementation or runtime changes; status remains IN_RESEARCH / DRAFT.
+- Next: Batch 210 — consolidated Phase 1 blocker register.
