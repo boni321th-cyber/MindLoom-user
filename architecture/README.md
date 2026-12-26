@@ -1602,3 +1602,12 @@ A document may carry more than one status for different claims, but never collap
 - Proposed 192 KiB cap needs Unicode boundary tests and runtime Starlette compatibility verification.
 - No implementation or dependency changes.
 - Next: Batch 235 — auth, proxy identity and shared rate-limit ordering audit.
+
+
+## Batch 235 — Authentication, Proxy Identity and Rate Limits
+
+- [240 — Authentication, Proxy Identity and Shared Rate-Limit Ordering Audit](240-auth-proxy-identity-and-shared-rate-limit-ordering-audit-batch235.md) finds invalid bearer requests are not rate-limited before Supabase Auth; recommends pre-auth IP admission plus existing post-auth per-user limits.
+- Vercel overwrites X-Forwarded-For with the client IP in its documented deployment path; proxy-chain changes require revalidation.
+- IP hashing is pseudonymization, not anonymization; HMAC and production enforce-mode guard are recommended.
+- No implementation changes.
+- Next: Batch 236 — provider budget, retry/circuit-breaker and concurrency admission audit.
