@@ -2966,3 +2966,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Updated docs/SUBJECT_ENGINE_BATCH_STATUS.md and docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md on the research branch to remove obsolete 3-engine claims and reflect the current 58-ID inventory and caveats.
 - Documentation-only edits; no source/prompt/runtime behavior changed.
 - **Next:** Batch 213 — benchmark methodology, expert sampling, factuality and learning-gain evidence audit.
+
+
+## Batch 213 — Benchmark, Expert Review and Learning-Gain Evidence
+
+- **Document:** [216 — 25-Subject Benchmark, Expert Review and Learning-Gain Evidence Audit](216-25-subject-benchmark-expert-review-and-learning-gain-audit-batch213.md).
+- Existing benchmark dynamically computes prompt_count, checks structure and sequence contracts, and explicitly reports learning_gain_measured=false.
+- The report's current human_review_completed counter counts non-empty reviewer_notes, not completed dimension scores or authenticated independent review. It must not be treated as expert-review completion.
+- Proposed separate evidence layers: structure, factuality, pedagogy, voice/visual quality and learner outcomes.
+- Learning-gain claims require consented learner studies with baseline, comparison, immediate/delayed retention and transfer evidence.
+- No live benchmark or learner study was run.
+- **Next:** Batch 214 — dependency-ordered architecture closure plan and final readiness gates.
