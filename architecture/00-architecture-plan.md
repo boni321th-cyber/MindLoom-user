@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.54  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 210; not yet an approved production architecture  
+**Plan version:** 8.55  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 211; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2833,3 +2833,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds cross-user negative tests, retention/deletion requirements and service-role threat controls.
 - No production access, RLS or deletion test was run; no runtime/data changes.
 - **Next:** Batch 211 — untrusted source content, prompt injection, evidence laundering and citation trust-boundary audit.
+
+
+## Batch 211 — Untrusted Source, Prompt Injection & Evidence Trust-Boundary Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and target trust policy only.
+- **Document:** [214 — Untrusted Source, Prompt Injection & Evidence Trust-Boundary Audit](214-untrusted-source-prompt-injection-and-evidence-trust-boundary-batch211.md).
+- AIEngine labels source notes as not necessarily teacher-reviewed and sets _grounded=false; lexical quote/number/board checks are not semantic entailment.
+- ClaimEvidenceAuditor verifies supplied content hash and Wikipedia hostname, but does not fetch the URL or prove publisher authenticity; it explicitly sets independent_truth_verification=false and is not integrated into lesson flow.
+- RAG reviewer is caller-supplied in the shared store; SourceGroundedSubjectEngine's authorizer path is fail-closed when absent.
+- Identifies delimiter injection, citation spoofing, evidence laundering, source poisoning, stale/revoked source replay and external-provider rights gaps.
+- Defines server-assigned source/claim IDs, source-span relations, verification states, structured prompt serialization and adversarial tests.
+- No adversarial test was run; no source/runtime change.
+- **Next:** Batch 212 — lesson revision, claim release and revocation state machine.
