@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.5  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 151; not yet an approved production architecture  
+**Plan version:** 7.6  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 152; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2028,3 +2028,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Unknowns:** actual Supabase organization/project plan and usage, backup/export status, Storage policies, Cloudflare R2 account/usage, live Render configuration and real source-data growth remain UNKNOWN.
 - **No implementation:** no code, SQL, migration, bucket, account setting, tests, dependency, merge or deployment changed.
 - **Next:** obtain explicit authorization for the correct Supabase project and conduct a read-only quota/security/backup inspection; inspect R2 only if the owner wants it considered. Then produce an actual $0 capacity forecast and recovery drill design before choosing the provider.
+
+
+## Batch 152 — RAG Ingestion, Storage Ownership & API Boundary Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source-code and test-reference audit only.
+- **Document:** [155 — RAG Ingestion, Storage Ownership & API Boundary Audit](155-rag-ingestion-storage-ownership-and-api-boundary-audit-batch152.md).
+- **API reachability:** re-read all 11 FastAPI route declarations and Supabase REST call sites in `api/index.py`; no document upload, source ingestion, passage review, object upload or signed-download route exists in the inspected API surface.
+- **Storage integration:** the inspected API does not call Supabase Storage; `requirements.txt` does not declare a Supabase SDK, S3 SDK or R2 client. Render config declares Supabase environment variable names but no R2 configuration.
+- **Local RAG boundary:** `RAGKnowledgeBase` persists extracted chunks in local SQLite, hashes but does not retain original binary bytes, has no owner/tenant fields, and accepts a free-form reviewer string.
+- **Review integrity defect:** repeated review can update the parent document status while leaving previously approved chunks unchanged; retrieval filters chunk approval but not parent document status. This is a dormant adapter defect, not a confirmed public route vulnerability.
+- **Parser gap:** the PDF helper allows up to 500 × 20,000 characters (10 million characters) in returned page text without an aggregate output cap; injected OCR callback has no isolation/timeout contract in this class.
+- **Test status:** existing RAG/PDF/local-knowledge tests exercise local adapters only. Reviewer authorization, tenant isolation, object retention, backup, orphan reconciliation, re-review integrity and production API reachability are not established. No tests were run.
+- **No implementation:** no application code, database, tests, dependency, bucket, account setting, merge or deployment changed.
+- **Next:** obtain explicit authorization for the correct MindLoom Supabase project and perform read-only quota/security/backup inspection; verify whether another service outside the audited FastAPI app handles uploads; then specify one canonical registry/object-store lifecycle before any implementation.
