@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.73  
+**Plan version:** 8.74  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2907,3 +2907,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Report generation must never mark tests passed from static test names; missing exact-commit CI artifact means unknown.
 - No test harness was created or run; no code/dependency/CI changes.
 - **Next:** Batch 229 — reconcile exact report records and counts against all 25 manifests, three shared tools, router and validator.
+
+
+### Batch 229 — Exact 25-Manifest and Cross-Layer Report Count Reconciliation
+- **Document 234:** reconciles 25 subjects, 19 aliases, 50 inherited retrieval registrations, 58 subject-specific declarations, 108 subject-scoped registrations, 3 shared callables and 111 raw registrations.
+- The 55 direct test case pairs are unique; per-subject counts and the three missing declarations are recorded.
+- Router has 69 entries (25 domain_query + 22 knowledge_search + 22 custom), 28 allowed subject values; validator has 19 subject allowlist entries plus 3 shared branches.
+- Candidate 86 behavior identities remains pending owner approval; current raw catalogue remains 111 registrations.
+- Static count reconciliation only; report not generated and tests not run.
+- **Next:** Batch 230 — reconcile the count model with capability_catalog's exact source output and record the execution-verification limitation.
