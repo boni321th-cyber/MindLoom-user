@@ -1558,3 +1558,12 @@ A document may carry more than one status for different claims, but never collap
 - 86 normalized behavior identities remains a pending proposal, not current catalogue output.
 - No report or test run occurred.
 - Next: Batch 230 — reconcile exact capability_catalog output shape and execution-verification limits.
+
+
+## Batch 230 — Catalogue Output-Shape and Execution Verification Boundary
+
+- [235 — Capability Catalogue Output-Shape Reconciliation and Execution Verification Boundary](235-capability-catalog-output-shape-and-execution-verification-boundary-batch230.md) confirms the current catalogue's declarations_only and untyped/unmeasured limits.
+- Raw registration count remains 111; 86 normalized behaviors is only a pending alias proposal.
+- The catalogue was not executed and no report JSON/hash or import-guard pass is claimed.
+- No source or runtime change.
+- Next: Batch 231 — final report-only CCM acceptance checklist and architecture freeze-readiness decision.
