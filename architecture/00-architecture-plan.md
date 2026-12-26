@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.44  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 200; not yet an approved production architecture  
+**Plan version:** 8.45  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 201; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2716,3 +2716,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Documentation:** root README, voice reliability and live benchmark docs corrected on the research branch to match source/artifact evidence.
 - **No implementation:** no source code, tests, prompts, models, database, migration, dependency, account, worker, service, merge or deployment changed.
 - **Next:** Batch 201 — final architecture sign-off package and user approval decisions.
+
+
+## Batch 201 — Final Architecture Sign-Off Package & Implementation Roadmap
+
+- **Status:** READY FOR OWNER APPROVAL; not approved, implementation remains blocked.
+- **Document:** [204 — Final Architecture Sign-Off Package & Implementation Roadmap](204-final-architecture-signoff-package-and-implementation-roadmap-batch201.md).
+- **Integrated reference:** Document 202; **consistency corrections:** Document 203.
+- **Recommended defaults:** keep 25 engines and 58 active IDs; retain 19 candidate assignments/18 unique IDs; preserve four P0 gaps; external taxonomy; one CapabilityContract source; Groq-first provider adapter; B0/B1 inline only after measurement; TXT/Markdown optional upload; BKT+FSRS; authenticated voice; Vercel frontend + Render API; no 10k active AI/TTS claim on Render Free.
+- **Implementation order:** contract/duplicate cleanup → 25-engine real capability activation/oracles → provider abstraction → lesson/evidence release → visual/voice → assessment/learner model → optional upload → free-tier hardening → real learner evaluation.
+- **Gate:** explicit owner approval required before any source implementation. No merge/deploy authorization implied.
+- **No implementation:** no code, test, database, API, provider, model, dependency, worker, service, merge or deployment changed.
