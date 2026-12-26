@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.33  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 189; not yet an approved production architecture  
+**Plan version:** 8.34  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 190; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2570,3 +2570,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Persistence:** keep lesson_content compact; store provenance sidecars separately with RLS, immutable receipts and revocation propagation. Guest lessons may return ephemeral receipts.
 - **No implementation:** no code, API response, database table, migration, RLS policy, account, worker, service, merge or deployment changed.
 - **Next:** Batch 190 — claim extraction and final-lesson validation strategy.
+
+
+## Batch 190 — Claim Extraction & Final-Lesson Validation Strategy
+
+- **Status:** IN_RESEARCH / DRAFT; research/design only. No implementation.
+- **Document:** [193 — Claim Extraction & Final-Lesson Validation Strategy](193-claim-extraction-and-final-lesson-validation-strategy-batch190.md).
+- **Research basis:** FActScore, ALCE, WiCE, A Closer Look at Claim Decomposition, Multilingual FActScore, AttributionBench, VERISCORE and ICAT.
+- **Core findings:** claim decomposition itself is fallible; citation presence does not prove support; NLI/LLM attribution is not a sole truth oracle; factual precision must be paired with recall/coverage; Bangla/code-mixed verification cannot rely on English translation alone.
+- **Pipeline:** intended claim plan → final lesson claim extraction → server-issued IDs → exact evidence spans → independent oracles/NLI triage/human review → final release receipt.
+- **Metrics:** extraction precision/recall, decomposition coherence, evidence Recall@k, citation precision/recall, false-support rate, contradiction recall, numeric oracle agreement, factual precision, expected-content coverage and abstention quality.
+- **$0 profile:** deterministic checks and existing oracles first; batched extraction/triage only within provider budget; no per-claim LLM call or local NLI model on Render Free; unresolved claims remain unverified/deferred.
+- **No implementation:** no code, prompt, model, dataset, API, database, table, migration, account, worker, service, merge or deployment changed.
+- **Next:** Batch 191 — provenance-aware lesson/board/voice rendering and synchronized claim-to-word alignment.
