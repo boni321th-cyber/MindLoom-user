@@ -9,7 +9,11 @@
 
 The source inventory confirms:
 - 25 dedicated subject engines;
+- 50 inherited subject-scoped declarations (25 domain_query + 25 knowledge_search);
 - 58 subject-specific declared capabilities;
+- 108 effective subject-scoped declarations;
+- 3 callable shared registry capabilities;
+- 111 canonical capability identities total;
 - 55 direct deterministic test cases;
 - 3 declared capabilities absent from the 55-case direct execution matrix;
 - 22 subject-specific capabilities explicitly listed in QuestionRouter contracts;
