@@ -1515,3 +1515,12 @@ A document may carry more than one status for different claims, but never collap
 - Raw 111 registration IDs normalize to 86 behavior identities only under the pending alias decision.
 - No runtime changes. Status remains IN_RESEARCH / DRAFT.
 - Next: Batch 225 — owner-decision reconciliation, report-only source inventory and branch diff/compatibility status.
+
+
+## Batch 225 — Owner Decision Reconciliation & Branch Hygiene
+
+- [230 — Owner Decision Reconciliation, Report-Only CCM Evidence Plan and Branch Hygiene](230-owner-decision-reconciliation-report-only-ccm-and-branch-hygiene-batch225.md) confirms all 14 owner decisions remain pending.
+- Branch comparison: diverged, 1,010 ahead, 55 behind, 250 documentation-only changed files; no source/test/config/migration path changes. Direct merge is not recommended.
+- The first CCM artifact remains report-only and has not been generated.
+- No implementation or deployment authorized.
+- Next: Batch 226 — report-only CCM artifact schema and deterministic digest protocol.
