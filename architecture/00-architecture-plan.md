@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.30  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 186; not yet an approved production architecture  
+**Plan version:** 8.31  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 187; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2528,3 +2528,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Freeze decision:** do not freeze 58 as final target until P0 and other candidate decisions are recorded. Keep 58 active, 19 historical candidates and 3 shared registry tools separately traceable.
 - **No implementation:** no code, tests, dependencies, registrations, branch merge, SQL, database, account, worker, service or deployment changed.
 - **Next:** Batch 187 — canonical capability schema/version and evidence contract.
+
+
+## Batch 187 — Canonical Capability Contract, Versioning & Evidence Schema
+
+- **Status:** IN_RESEARCH / DRAFT; contract design only. No registry code/schema.
+- **Document:** [190 — Canonical Capability Contract, Versioning & Evidence Schema](190-canonical-capability-contract-versioning-and-evidence-schema-batch187.md).
+- **Contract:** stable capability ID + SemVer; subject/global identity; input/output schemas; dependency profile; runtime ExecutionBudget; network/side-effect policy; rights/evidence contract; independent VerificationProfile; risk/privacy; tests/ownership; alias/deprecation lifecycle.
+- **Execution:** explicit input/output byte/item bounds, wall/CPU/RAM/concurrency/temp storage, cancellation and runtime profile. B2/B3 cannot run on Render Free API.
+- **Evidence:** source locator/rights operations, freshness, claim scope and attribution requirements are declared per capability.
+- **Verification:** independent oracle identity/version, independence rationale, reference data, tolerance/units, test vector digest and verification state.
+- **Aliases:** domain_query/knowledge_search share one handler; one canonical ID plus compatibility alias proposed. one_sample_t_test overlaps hypothesis_test; preserve only if its extra CI/effect-size contract is distinct. linear_equation is a misleading ID for a degree-four polynomial solver.
+- **Versioning:** breaking semantics require major version/new ID; deprecation uses telemetry, migration mapping and no silent deletion.
+- **Inventory:** separate 58 active, 19 historical candidates, 4 required backlog, 3 global tools, aliases and deprecated records.
+- **No implementation:** no code, tests, schema, registry, aliases, dependencies, IDs, database, account, worker, service, merge or deployment changed.
+- **Next:** Batch 188 — incremental capability-contract migration/rollout without breaking existing routes or API contracts.
