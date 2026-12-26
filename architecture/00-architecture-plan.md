@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.52  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 208; not yet an approved production architecture  
+**Plan version:** 8.53  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 209; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2806,3 +2806,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - No failure-injection/concurrency test was run; proposed thresholds are not measured SLOs.
 - No source, tests, dependency, database, migration, API, worker, merge or deployment changed.
 - **Next:** Batch 209 — persistence, idempotency, job lifecycle, retention and privacy threat-model audit.
+
+
+## Batch 209 — Persistence, Idempotency, Retention & Privacy Threat Model
+
+- **Status:** IN_RESEARCH / DRAFT; source/migration audit and target policy only.
+- **Document:** [212 — Persistence, Idempotency, Retention & Privacy Threat-Model Audit](212-persistence-idempotency-retention-and-privacy-threat-model-batch209.md).
+- Authenticated lessons persist in learning_sessions.lesson_content; guest lessons are ephemeral. No immutable lesson provenance sidecar or learner data deletion API was found.
+- Voice jobs are owner-filtered but store base64 audio in JSONB, expire logically after 10 minutes and are pruned only when another job is created. Worker is process-local.
+- Assessment question expiry has no cleanup job; mastery/activity/session retention is not defined.
+- RAG SQLite documents/chunks have no owner_id/tenant scope; approved retrieval is subject-wide, reviewer is caller-supplied, and no delete/revoke API exists. No upload API/UI currently exposes this path.
+- Lesson/voice/assessment generation have incomplete idempotency under concurrent retries.
+- No production data was inspected or changed; no RLS execution test or deletion test was run.
+- No source, test, database, migration, API, storage, worker, merge or deployment changed.
+- **Next:** Batch 210 — end-to-end privacy/authorization matrix and data-flow diagram.
