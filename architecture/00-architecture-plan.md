@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.24  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 180; not yet an approved production architecture  
+**Plan version:** 8.25  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 181; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2442,3 +2442,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **External policy anchors:** OSM ODbL, World Bank dataset-specific licensing, NCBI third-party content, WIPO Open Access policy.
 - **No implementation:** no code, tests, dependencies, source catalog, SQL, database, account, storage, policy, merge or deployment changed.
 - **Next:** Batch 181 — end-to-end rights enforcement decision-point map across acquisition, parser, RAG, lesson, board, voice, export and deletion.
+
+
+## Batch 181 — End-to-End Evidence Rights Enforcement Decision-Point Map
+
+- **Status:** IN_RESEARCH / DRAFT; enforcement map only. No policy engine or legal approval.
+- **Document:** [184 — End-to-End Evidence Rights Enforcement Decision-Point Map](184-end-to-end-evidence-rights-enforcement-decision-point-map-batch181.md).
+- **Pattern:** one deterministic Rights Policy Decision Point (PDP), with policy enforcement points at every operation boundary. Decisions bind exact source/version, operation, actor, tenant, vendor, audience and policy version.
+- **Lifecycle coverage:** discovery, fetch, raw storage, parser/OCR, source review, evidence spans, chunking/indexing/embedding, external model prompts, oracle verification, lesson generation, citations, board, TTS, save, assessment, export and deletion.
+- **Critical distinction:** INTERNAL_RETRIEVAL does not authorize EXTERNAL_MODEL_PROMPT, EMBEDDING or AUDIO_TTS. Each operation requires its own rights decision.
+- **Race handling:** recheck rights before persistence/release; revoke mid-generation, cancel/discard/regenerate; invalidate RAG, cache, audio and export derivatives via existing outbox.
+- **Current gaps:** source retriever/auditors not API-integrated; RAG lacks demonstrated operation-level rights; lesson API has no typed evidence manifest; board/voice/export do not show rights enforcement.
+- **Fail-closed:** missing/expired/revoked rights or PDP outage deny new content operations; no LLM/UI flag may grant rights.
+- **No implementation:** no code, tests, policy engine, SQL, database, account, storage, merge or deployment changed.
+- **Next:** Batch 182 — end-to-end rights/provenance failure-injection test architecture.
