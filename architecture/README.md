@@ -1563,3 +1563,11 @@ A document may carry more than one status for different claims, but never collap
 - On the research branch, rewrote docs/SUBJECT_ENGINE_BATCH_STATUS.md and docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md to remove stale three-engine statements and accurately list 58 current declarations.
 - These are documentation-only edits. No source, tests, prompts or runtime behavior changed.
 - Next: Batch 213 — benchmark methodology, expert sampling, factuality and learning-gain evidence audit.
+
+
+## Batch 213 — Benchmark, Expert Review and Learning-Gain Evidence
+
+- [216 — 25-Subject Benchmark, Expert Review and Learning-Gain Evidence Audit](216-25-subject-benchmark-expert-review-and-learning-gain-audit-batch213.md) separates structural checks, factuality, pedagogy, voice quality and learner outcomes.
+- Current human_review_completed metric counts reviewer notes, not fully scored, authenticated independent reviews; this must not be treated as expert review completion.
+- No live benchmark or learner study was run. No source/runtime changes.
+- Next: Batch 214 — dependency-ordered architecture closure plan and final readiness gates.
