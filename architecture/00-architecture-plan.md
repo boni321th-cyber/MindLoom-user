@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.14  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 170; not yet an approved production architecture  
+**Plan version:** 8.15  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 171; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2302,3 +2302,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **External anchors:** PostgreSQL transaction isolation/locking; Supabase auth.uid(), RLS, function security and pgTAP guidance.
 - **No implementation:** no code, SQL migration, tests, dependency, database, account, bucket, policy, merge or deployment changed.
 - **Next:** Batch 171 — source-level compatibility and impact map for claim/oracle schema against lesson JSON, voice/board segmentation, persistence limits and API response shape.
+
+
+## Batch 171 — Claim Provenance Lesson/Voice/Board Contract Compatibility Audit
+
+- **Status:** IN_RESEARCH / DRAFT; read-only source audit of main lesson generator, API, persistence migration, frontend board, voice timeline and tests.
+- **Document:** [174 — Claim Provenance Lesson/Voice/Board Contract Compatibility Audit](174-claim-provenance-lesson-voice-board-contract-compatibility-audit-batch171.md).
+- **Current lesson contract:** AIEngine normalizes a compact title/steps object; steps contain say, draw and sequence write/pronounce/explain, plus optional kind/source. Unknown model-supplied claim IDs/evidence states are not preserved by the normalizer.
+- **API gap:** /api/lesson executes shared RAG through engine context but does not pass typed RAG evidence as generate_lesson reference; only the lesson object is saved in learning_sessions.lesson_content.
+- **Persistence constraint:** lesson_content must remain a JSON object at or below 262,144 bytes. Store claim/evidence/oracle/release records in normalized sidecars; do not embed full evidence text or raw oracle logs into lesson JSON.
+- **Board/voice finding:** frontend renders say/draw/sequence; voice timeline concatenates say + pronounce + explain and maps word boundaries to source offsets. Existing UTF-16 conversion synchronizes audio to text but does not create claim/source provenance.
+- **Compatibility decision:** preserve lesson v1; server generates claim IDs after normalization and exposes optional versioned claim_provenance sidecar keyed by immutable lesson revision and exact text hash. Existing clients continue to render without metadata.
+- **Testing gaps:** existing teaching-sequence, voice alignment and browser playback tests do not prove claim-to-source-to-word-to-board mapping, stale-span invalidation, sidecar atomicity or 256 KiB worst-case compatibility.
+- **No implementation:** no code, SQL, dependency, test, database, account, storage, policy, merge or deployment changed.
+- **Next:** Batch 172 — claim extraction quality benchmark and span-identity failure analysis using real lesson outputs and independently adjudicated labels; no fabricated benchmark fixtures.
