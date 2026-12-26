@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–183 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–184 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1301,3 +1301,11 @@ A document may carry more than one status for different claims, but never collap
 - The $0 topology is suitable only as a constrained prototype/demo, not a proven production platform. Heavy parsing, OCR, durable workers, embeddings and high concurrency must be deferred rather than run unsafely in the API.
 - **Status remains IN_RESEARCH / DRAFT.** No service, database, bucket, queue or deployment changed.
 - **Next:** Batch 184 — $0-compatible capability admission and resource-budget matrix across all 25 Subject Engines.
+
+
+## Latest research update — Batch 184
+
+- [187 — $0-Compatible Capability Admission & Resource-Budget Matrix](187-zero-cost-capability-admission-and-25-engine-resource-budget-matrix-batch184.md) confirms 58 subject-specific capabilities across all 25 engines and identifies duplicate generic retrieval aliases.
+- Defines B0–B4 admission tiers and records the missing per-capability CPU/RAM/time/concurrency/dependency/oracle budget. Heavy work must be deferred rather than run unsafely in the Free API.
+- **Status remains IN_RESEARCH / DRAFT.** No runtime benchmark or implementation has been completed.
+- **Next:** Batch 185 — independent oracle and capability correctness coverage matrix for all 58 capabilities.
