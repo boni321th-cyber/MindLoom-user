@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.83  
+**Plan version:** 8.84  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2994,3 +2994,11 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Corrects prior B0–B4 mixing: human review is assurance A2/A3, not compute tier B4.
 - Shared retrieval and three shared tools remain separate from the 58; local SQLite RAG is not durable/shared across serverless instances.
 - **Next:** Batch 239 — dependency graph of all blockers and a single sequenced implementation roadmap.
+
+
+### Batch 239 — Architecture Blocker Dependency Graph & Single Implementation Roadmap
+- **Document 244:** consolidates all blockers into one dependency graph and sequenced PR0–PR11 plan.
+- Owner decisions precede report-only CCM; strict ingress/provider admission and subject DB compatibility precede learner-facing rollout; canonical contract precedes route parity; assessment verification and skill graph precede calibrated mastery.
+- B2/B3 remain deferred without isolated worker; one authoritative API host required.
+- Architecture freeze, implementation, merge and deployment remain NOT APPROVED/NOT AUTHORIZED.
+- **Next:** Batch 240 — executive freeze summary and exact first approved work package.
