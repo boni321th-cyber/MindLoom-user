@@ -1578,3 +1578,12 @@ A document may carry more than one status for different claims, but never collap
 - [219 — Taxonomy Governance, Provenance, Versioning & Dynamic Discovery Evaluation](219-taxonomy-governance-provenance-versioning-and-discovery-evaluation-batch216.md) defines review roles, source provenance, immutable versions, split/merge migrations and discovery metrics.
 - **Status remains IN_RESEARCH / DRAFT.** No taxonomy data or discovery service created.
 - **Next:** Batch 217 — pedagogy and TeachingBeat contract audit.
+
+
+## Batch 217 — TeachingBeat & Voice Synchronization Audit
+
+- [220 — TeachingBeat, Pedagogy, Board Reveal & Voice Synchronization Audit](220-teachingbeat-pedagogy-board-and-voice-sync-audit-batch217.md) audits the current prompt, lesson normalizer, frontend timeline and board reveal.
+- It confirms that provider word timestamps are not the same as exact write-to-speech mapping; current write reveal is proportional across combined pronunciation/explanation segments.
+- It also identifies Bengali grapheme-splitting risk and the missing stable TeachingBeat/objective/claim contract.
+- **Status remains IN_RESEARCH / DRAFT.** No source/runtime changes.
+- **Next:** Batch 218 — Bangla/English voice quality evaluation architecture.
