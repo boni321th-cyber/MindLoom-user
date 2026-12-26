@@ -1177,3 +1177,6 @@ A document may carry more than one status for different claims, but never collap
 
 
 - [170 — Canonical Knowledge Interface & Evidence-to-Lesson Provenance Contract (Batch 167)](170-canonical-knowledge-interface-and-evidence-to-lesson-provenance-contract-batch167.md) — traces the real API-to-lesson call graph and proves RAG citations are not passed as the lesson generator's trusted reference; defines typed evidence/computation separation, provenance, tenancy and state contracts.
+
+
+- [171 — 25-Subject Evidence Policy Matrix & Claim Verification Requirements (Batch 168)](171-25-subject-evidence-policy-matrix-and-claim-verification-requirements-batch168.md) — defines task-dependent source classes, independent verification modes, freshness and risk policies for all 25 subjects, with official reference anchors and explicit domain-review requirements.
