@@ -2997,3 +2997,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Phase 1 exit requires 25 canonical subjects, 108 subject declarations + 3 shared callable IDs, 58 fully specified custom capabilities, end-to-end tests, resource admission, provenance display and rollback drill.
 - No implementation or production changes.
 - **Next:** Batch 211 — trace output provenance/assurance through API response, frontend, board/voice and persistence.
+
+
+## Batch 211 — Lesson Output Provenance and Assurance Audit
+
+- **Document 214:** traces source/engine evidence and validator state through context formatting, lesson normalization, API response, frontend board/voice and authenticated persistence.
+- Internal validation warnings and citations are not a stable learner-facing contract. Frontend ignores engine_execution and step kind/source; TTS receives narration text only.
+- AIEngine checks local reference grounding only when reference is passed; RAG engine_context is not the reference argument. It sets _grounded=false and _source_supported based on local reference presence.
+- Authenticated persistence stores lesson_content but not route/plan/execution/validator/evidence/oracle receipts.
+- Recommended versioned assurance object separates content status, verification status, release status, evidence status, warnings, citations and verification receipts.
+- No implementation or database changes.
+- **Next:** Batch 212 — reconcile generation/normalization with backward-compatible assurance response and safe persistence migration.
