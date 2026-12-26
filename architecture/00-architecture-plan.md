@@ -2948,3 +2948,21 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Bangla/English translations share IDs only where the construct is equivalent; psychometric equivalence still needs evidence.
 - No source/data changes.
 - **Next:** Batch 211 — repository inventory of existing taxonomy/topic/skill assets and conflict mapping.
+
+
+## Batch 211 — Existing Taxonomy/Skill/Curriculum Asset Inventory
+
+- **Document:** [214 — Existing Taxonomy, Skill and Curriculum Asset Inventory](214-existing-taxonomy-skill-and-curriculum-asset-inventory-batch211.md).
+- Repository contains 25 engine IDs, 58 capability declarations, 25 static subject guides, 145 ephemeral benchmark prompts and learner topic/skill string fields.
+- No governed, versioned 25-subject skill graph, stable concept/skill IDs or prerequisite DAG was found in the inspected repository tree.
+- Benchmark prompts and capability IDs are not curriculum/skills.
+- Identified stale/conflicting docs: SUBJECT_ENGINE_BATCH_STATUS.md and SUBJECT_FIRST_ENGINE_ARCHITECTURE.md.
+
+## Batch 212 — Subject Teaching-Guide and Documentation Consistency
+
+- **Document:** [215 — Subject Teaching-Guide and Documentation Consistency Audit](215-subject-teaching-guide-and-documentation-consistency-audit-batch212.md).
+- Audited all 25 static subject guides. They provide teaching-method and safety prompt hints, but are not enforceable safety policy, factual evidence, skills or curriculum.
+- History guide's Bangladesh-textbook confidence wording needs source binding; Chemistry correctness guidance needs real scientific verification.
+- Updated docs/SUBJECT_ENGINE_BATCH_STATUS.md and docs/SUBJECT_FIRST_ENGINE_ARCHITECTURE.md on the research branch to remove obsolete 3-engine claims and reflect the current 58-ID inventory and caveats.
+- Documentation-only edits; no source/prompt/runtime behavior changed.
+- **Next:** Batch 213 — benchmark methodology, expert sampling, factuality and learning-gain evidence audit.
