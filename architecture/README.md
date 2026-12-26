@@ -1511,3 +1511,11 @@ A document may carry more than one status for different claims, but never collap
 - No complete deletion/retention workflow or idempotency contract exists across all creation paths.
 - **Status remains IN_RESEARCH / DRAFT.** No data or runtime changes.
 - **Next:** Batch 210 — end-to-end privacy/authorization matrix and data-flow diagram.
+
+
+## Batch 210 — Privacy & Authorization Matrix
+
+- [213 — End-to-End Privacy, Authorization & Data-Flow Matrix](213-end-to-end-privacy-authorization-and-data-flow-matrix-batch210.md) maps endpoint access, all 25 subjects, Supabase ownership, shared source retrieval, external provider data flows and deletion.
+- It records the critical pre-upload requirement: source knowledge needs explicit owner/visibility scoping before learner upload can be exposed.
+- **Status remains IN_RESEARCH / DRAFT.** No production access or deletion tests were run.
+- **Next:** Batch 211 — untrusted source content, prompt injection and evidence trust-boundary audit.
