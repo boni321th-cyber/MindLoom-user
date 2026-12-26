@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.55  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 211; not yet an approved production architecture  
+**Plan version:** 8.56  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 212; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2846,3 +2846,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines server-assigned source/claim IDs, source-span relations, verification states, structured prompt serialization and adversarial tests.
 - No adversarial test was run; no source/runtime change.
 - **Next:** Batch 212 — lesson revision, claim release and revocation state machine.
+
+
+## Batch 212 — Immutable Lesson Revision, Claim Release & Revocation State Machine
+
+- **Status:** IN_RESEARCH / DRAFT; lifecycle design only.
+- **Document:** [215 — Immutable Lesson Revision, Claim Release & Revocation State Machine](215-immutable-lesson-revision-claim-release-and-revocation-state-machine-batch212.md).
+- Current API saves mutable lesson_content in learning_sessions; voice requests accept raw text and do not bind to a revision digest; assessment questions are generated from lesson snapshots without revision/claim linkage.
+- Defines immutable LessonRevision, claim/evidence/rights/verification/release receipts, VoiceRender, AssessmentItem and explicit state transitions.
+- Revocation immediately blocks read/release, then asynchronously removes audio/cache/index derivatives.
+- External LLM/TTS/parser work remains outside short atomic Postgres transactions; compare-and-swap, leases and idempotency protect state transitions.
+- No schema migration, RPC, API or source change.
+- **Next:** Batch 213 — API contract and migration sequencing, backward compatibility and rollback.
