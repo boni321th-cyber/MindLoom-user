@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–192 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–193 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1375,3 +1375,12 @@ A document may carry more than one status for different claims, but never collap
 - It distinguishes immutable lesson content from learner progress and from process-local voice-job execution.
 - **Status remains IN_RESEARCH / DRAFT.** No database/API changes.
 - **Next:** Batch 193 — system-level E2E testing and observability matrix.
+
+
+## Latest research update — Batch 193
+
+- [196 — System E2E Test, Observability & Load Validation Matrix](196-system-e2e-observability-and-load-validation-matrix-batch193.md) consolidates current CI, subject coverage, claim/voice testing, observability and load-test gates.
+- Latest CI passes 655 unit tests and 2 browser E2E tests; optional adapter smoke groups also passed in the successful audit run.
+- The 215-case live benchmark generated only 54 lessons and executed no subject-specific engine; human review and learning-gain evaluation remain absent.
+- **Status remains IN_RESEARCH / DRAFT.** No tests/telemetry/load infrastructure added.
+- **Next:** Batch 194 — architecture completion checklist and finalization gate.
