@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.41  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 197; not yet an approved production architecture  
+**Plan version:** 8.42  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 198; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2678,3 +2678,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Anti-crutch:** progressive hints, worked-example fading, optional self-explanation/retrieval, step-anchored help and learner access to full explanations; no forced quiz or punitive delay.
 - **No implementation:** no model, prompt, database, assessment item, mastery logic, FSRS library, BKT module, UI, API, migration, account, worker, service, merge or deployment changed.
 - **Next:** Batch 198 — evidence, rights and multimodal architecture closeout.
+
+
+## Batch 198 — Evidence, Rights, Optional Upload, Board/Voice & Revocation Closeout
+
+- **Status:** IN_RESEARCH / DRAFT; policy/design only. No upload or provenance implementation.
+- **Document:** [201 — Evidence, Rights, Optional Upload, Board/Voice & Revocation Architecture](201-evidence-rights-upload-board-voice-and-revocation-architecture-batch198.md).
+- **Current ingestion:** RAGKnowledgeBase accepts bytes for PDF/DOCX/TXT/Markdown into local SQLite; PDFKnowledgeIngestion is a separate local-path parser. No production browser upload API/UI or Supabase Storage lifecycle was found.
+- **Security gaps:** pypdf/python-docx are not declared in base requirements; parser isolation/resource quotas are not proven; DOCX hostile archive controls are incomplete; reviewer identity is caller-supplied; SQLite is ephemeral on Render Free.
+- **$0 decision proposal:** optional TXT/Markdown only with strict limits and private ownership; PDF/DOCX/OCR remain disabled until isolated parser runtime; use FTS before embeddings.
+- **Evidence/rights:** exact source spans, claim-level receipts and operation-specific rights for retrieval, external model, display, TTS, cache, export and retention.
+- **Multimodal:** board and voice bind to one immutable lesson revision; TTS requires AUDIO_TTS rights; revocation blocks reads immediately and invalidates cached audio.
+- **Guest:** preserve ephemeral text/board and authenticated-only voice until an explicit guest TTS decision.
+- **No implementation:** no upload UI/API, storage bucket, parser, OCR, RAG database, claim auditor, TTS rights gate, RPC, RLS policy, migration, worker, service, merge or deployment changed.
+- **Next:** Batch 199 — integrated final architecture blueprint.
