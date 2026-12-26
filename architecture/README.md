@@ -1519,3 +1519,12 @@ A document may carry more than one status for different claims, but never collap
 - It records the critical pre-upload requirement: source knowledge needs explicit owner/visibility scoping before learner upload can be exposed.
 - **Status remains IN_RESEARCH / DRAFT.** No production access or deletion tests were run.
 - **Next:** Batch 211 — untrusted source content, prompt injection and evidence trust-boundary audit.
+
+
+## Batch 211 — Source Trust & Prompt-Injection Audit
+
+- [214 — Untrusted Source, Prompt Injection & Evidence Trust-Boundary Audit](214-untrusted-source-prompt-injection-and-evidence-trust-boundary-batch211.md) distinguishes content hashes, review approval, lexical overlap, source authenticity and claim verification.
+- Current ClaimEvidenceAuditor is prototype-only; source URL/content are caller-supplied and it does not prove URL authenticity or entailment.
+- Defines prompt-data separation, server-assigned claim/evidence IDs, rights checks and adversarial source tests.
+- **Status remains IN_RESEARCH / DRAFT.** No adversarial tests or implementation were run.
+- **Next:** Batch 212 — lesson revision, claim release and revocation state machine.
