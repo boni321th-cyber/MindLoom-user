@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.31  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 187; not yet an approved production architecture  
+**Plan version:** 8.32  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 188; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2543,3 +2543,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Inventory:** separate 58 active, 19 historical candidates, 4 required backlog, 3 global tools, aliases and deprecated records.
 - **No implementation:** no code, tests, schema, registry, aliases, dependencies, IDs, database, account, worker, service, merge or deployment changed.
 - **Next:** Batch 188 — incremental capability-contract migration/rollout without breaking existing routes or API contracts.
+
+
+## Batch 188 — Capability Contract Migration & Compatibility Rollout Plan
+
+- **Status:** IN_RESEARCH / DRAFT; rollout design only. No source changes.
+- **Document:** [191 — Capability Contract Migration & Compatibility Rollout Plan](191-capability-contract-migration-and-compatibility-rollout-plan-batch188.md).
+- **Existing foundations preserved:** CapabilitySpec IDs/versions, lazy handlers, GlobalCore 25-subject registry, capability_catalog manifest hash, TaskPlanner hash binding, ExecutionOrchestrator exact plan validation, capability_version in execution result.
+- **Critical parity gaps:** QuestionRouter uses a hardcoded subset and omits all 31 cross-discipline capabilities; EngineOutputValidator recognizes only 18 of 58 subject-specific IDs, leaving 40 without a validator policy; router/validator sets disagree.
+- **Release ambiguity:** structure-only validation can return needs_review with display_allowed=true. High-risk output must not be treated as verified or released solely from shape validation.
+- **State divergence:** capability_catalog builds/caches declarations through a separate GlobalCore instance from runtime get_global_core(), so runtime disable state can diverge from planner state.
+- **Rollout:** baseline snapshot → backward-compatible CapabilitySpec extension → additive catalogue → generated router contract → generated validator policy registry → execution admission → version pinning → evidence/rights receipts → aliases/deprecation → shadow release.
+- **Compatibility:** preserve existing GlobalCore.route/execute signatures, manifest keys, plan fields, API lesson request/response and guest/auth behavior; add metadata only.
+- **No implementation:** no code, tests, schemas, API contracts, dependencies, database, account, worker, service, merge or deployment changed.
+- **Next:** Batch 189 — lesson-level evidence/release receipt schema and API integration boundary.
