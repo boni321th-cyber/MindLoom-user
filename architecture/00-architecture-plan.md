@@ -2928,3 +2928,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines TeachingBeat, explicit write→pronounce→explain events, dual speech/write alignment and missing test layers.
 - No source, prompt, CSS, voice model or deployment changes.
 - **Next:** Batch 218 — Bangla/English voice quality evaluation architecture.
+
+
+## Batch 205 — Exact Handler Semantics, Test Harness and Rollout
+
+- **Document:** [208 — Exact Handler Semantics, Integrated Test Harness and Safe Rollout Specification](208-exact-handler-semantics-integrated-test-harness-and-rollout-batch205.md).
+- Extracted source-level bounds and assumptions for the 14 standalone engine modules and all 31 shared registered capabilities.
+- Key corrections: Chemistry equilibrium composition is a Cantera composition string; Geography uses a fixed-radius sphere; color inputs are #RRGGBB; Statistics has discriminated test/distribution variants; Python static analysis is capped at 100k source chars / 20k AST nodes / 200 reported functions/classes.
+- English text_profile accepts optional spaCy model name from payload and passes it to spaCy loader; future API must restrict this to a server-side preinstalled allowlist.
+- Documented 10 test suites, independent oracle rules, no-dummy-test policy, additive shadow → router shadow → canary → parity → deprecation rollout, kill switches and rollback triggers.
+- **No implementation:** no source code, tests, dependencies, API, database, migrations, merge or deployment changed.
+- **Next:** Batch 206 — verify subject-qualified capability IDs, aliases, GlobalCore/registry/router/validator consistency and machine-checkable policy requirements.
