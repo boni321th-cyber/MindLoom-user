@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.40  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 196; not yet an approved production architecture  
+**Plan version:** 8.41  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 197; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2663,3 +2663,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Routing:** CapabilityContract must generate router, planner, validator and executor policy; missing validator policy defaults to blocked.
 - **No implementation:** no code, provider, model, dependency, rate limit, database, worker, service, merge or deployment changed.
 - **Next:** Batch 197 — learning/pedagogy architecture: lesson sequence, assessment, BKT+FSRS learner model, anti-crutch safeguards and learning outcomes.
+
+
+## Batch 197 — Learning & Pedagogy Architecture: BKT, FSRS and Anti-Crutch
+
+- **Status:** IN_RESEARCH / DRAFT; audit/design only. No model or assessment changes.
+- **Document:** [200 — Learning & Pedagogy Architecture: BKT, FSRS and Anti-Crutch](200-learning-pedagogy-bkt-fsrs-and-anti-crutch-architecture-batch197.md).
+- **Current lesson strengths:** level-based step ranges, teacher-style say/draw/write/pronounce/explain sequence, final practice question without answer, sequence normalization and voice/writing tests.
+- **Mastery defects:** current skill_mastery is raw accuracy; one correct answer can create 100% mastery and next_topic recommendation. No BKT/FSRS module or concept-level review schedule exists.
+- **Subject coverage defect:** assessment mastery constraints cover 13 subjects plus general and exclude 12 of the 25 engines.
+- **Assessment integrity:** LLM-generated correct_option has no independent answer-key receipt; unverified items must not update mastery.
+- **Diagnostic gap:** single wrong answer correctly remains unresolved, but the discriminating-probe loop is not integrated into API.
+- **Architecture:** six layers (learner state, concept graph, pedagogical planner, subject intelligence, multimodal runtime, assessment/memory/adaptation); BKT estimates skill acquisition, FSRS schedules memory retention as separate state variables.
+- **Anti-crutch:** progressive hints, worked-example fading, optional self-explanation/retrieval, step-anchored help and learner access to full explanations; no forced quiz or punitive delay.
+- **No implementation:** no model, prompt, database, assessment item, mastery logic, FSRS library, BKT module, UI, API, migration, account, worker, service, merge or deployment changed.
+- **Next:** Batch 198 — evidence, rights and multimodal architecture closeout.
