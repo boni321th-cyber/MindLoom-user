@@ -2732,7 +2732,7 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 ## Current architecture research status — through Batch 220
 
 **Plan version:** 8.65  
-**Status:** IN_RESEARCH / DRAFT — not ready for owner approval. The earlier Batch 201 sign-off package is superseded by later routeability, persistence and provenance audits.  
+**Status:** IN_RESEARCH / DRAFT — consistency audit completed through Batch 220; not ready for owner approval.  
 **Code baseline:** main HEAD 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443. Research branch remains documentation-only and is behind/diverged from main; do not merge without a fresh three-way review.
 
 ### Batch 202 — Capability Contract, Router and Validator Deep Audit
@@ -2835,5 +2835,5 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 ### Batch 220 — Independent Architecture Consistency Audit & Readiness Decision
 - **Document 225:** reconciles Batches 202–219, confirms 111 canonical capability identities, 55 direct cases, router/validator drift, 11 missing picker subjects, 12 database subject gaps, output-provenance and learner-model blockers.
 - **Decision:** NOT READY FOR OWNER APPROVAL. Batch 201 sign-off package is superseded.
-- GitHub compare shows the research branch diverged from main (948 ahead, 55 behind) with 247 changed files and no non-document paths; do not merge without a fresh three-way review.
+- GitHub compare shows the research branch diverged from main (954 ahead, 55 behind) with 244 changed files and no non-document paths; do not merge without a fresh three-way review.
 - **Next:** Batch 221 — canonical capability identity, router/validator parity and 25-subject routeability remediation specification.
