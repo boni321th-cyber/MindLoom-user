@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.11  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 167; not yet an approved production architecture  
+**Plan version:** 8.12  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 168; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2259,3 +2259,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **25-engine direction:** one shared knowledge interface, subject-specific evidence policy extensions, and one canonical capability manifest generating router/planner/orchestrator/validator/lesson mappings.
 - **No implementation:** no source code, dependencies, tests, database, storage, API, account, merge or deployment changed.
 - **Next:** Batch 168 — 25-Subject Evidence Policy Matrix & Claim Verification Requirements.
+
+
+## Batch 168 — 25-Subject Evidence Policy Matrix & Claim Verification Requirements
+
+- **Status:** IN_RESEARCH / DRAFT; subject-level policy research using official standards/reference anchors, with domain-expert and Bangladesh-context review still required.
+- **Document:** [171 — 25-Subject Evidence Policy Matrix & Claim Verification Requirements](171-25-subject-evidence-policy-matrix-and-claim-verification-requirements-batch168.md).
+- **Scope:** all 25 canonical engines receive task-dependent evidence classes, independent verification modes, freshness/scope caveats and high-risk boundaries; no topic catalogue was added.
+- **Core rule:** source authority depends on claim type and intended use; one global source ranking or numeric confidence score is unsafe. Separate normative authority, official primary data, peer-reviewed synthesis, validated reference data, primary artifacts, secondary explanations and unverified contributions.
+- **External anchors:** NIST metrology; IUPAC and NIST Chemistry WebBook; NASA/JPL Horizons; WHO/GRADE; AERA/APA/NCME testing standards and APA ethics; IPCC calibrated confidence; IFRS licensing/versioning; IEEE/ISO standards catalogues.
+- **Important caveats:** IUPAC Gold Book entries may be superseded; IFRS standards integration can require licensing; law/accounting/standards require jurisdiction/version/effective date; health/psychology require population validity and professional boundaries; model confidence and lexical overlap are not truth.
+- **No implementation:** no code, dependencies, tests, database, storage, account, merge or deployment changed.
+- **Next:** Batch 169 — Canonical Claim Verification State Machine & Independent Oracle Registry.
