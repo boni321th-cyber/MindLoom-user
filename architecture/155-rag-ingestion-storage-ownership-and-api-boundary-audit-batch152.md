@@ -252,7 +252,7 @@ This was a static source/test review. No tests were executed. Test references ar
 
 ## 9. Frontend and product-documentation reconciliation
 
-A recursive Git tree inspection of the exact documentation branch found 389 tracked tree entries and seven TypeScript/JavaScript files:
+A recursive Git tree inspection of the exact documentation branch found 389 tracked tree entries and nine frontend/config/test TypeScript/JavaScript files:
 - `app/page.tsx`;
 - `app/admin/page.tsx`;
 - `app/layout.tsx`;
@@ -263,7 +263,7 @@ A recursive Git tree inspection of the exact documentation branch found 389 trac
 - `playwright.config.ts`;
 - `app/tests/e2e/lesson-playback.spec.ts`.
 
-The list contains eight files, not seven; all eight frontend/config/test files were included in the path inventory. The inspected UI sources establish:
+All nine listed frontend/config/test files were included in the path inventory. The inspected UI sources establish:
 
 - `app/page.tsx` contains email/password sign-in, lesson chat, subject selection, lesson board, voice controls and quiz controls. It has no `input type="file"`, `FormData` upload, document upload action or source-review form.
 - `app/admin/page.tsx` loads an admin overview (students, sessions and activity); it has no document queue or source review controls.
