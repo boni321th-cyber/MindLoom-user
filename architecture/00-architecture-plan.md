@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.7  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 153; not yet an approved production architecture  
+**Plan version:** 7.8  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 154; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2056,3 +2056,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Execution status:** Supabase connector is not connected in this session; no live project, Storage bucket, quota, backup or RLS state has been inspected.
 - **No implementation:** no code, SQL, migration, database, bucket, account setting, test, merge or deployment changed.
 - **Next:** connect the correct Supabase project and explicitly authorize read-only inspection; then run the gates in order and produce a live evidence report. If the project is not connected, continue only with repository/public-source research and keep all account-specific values UNKNOWN.
+
+
+## Batch 154 — R2 Presigned Upload Threat & Free-Quota Admission Review
+
+- **Status:** IN_RESEARCH / DRAFT; official public-doc research only; no R2 account inspection or upload test.
+- **Document:** [157 — R2 Presigned Upload Threat & Free-Quota Admission Review](157-r2-presigned-upload-threat-and-free-quota-admission-review-batch154.md).
+- **Reusable bearer URL:** Cloudflare documents that the same presigned PUT URL can be reused until expiry; it is not a one-time upload token.
+- **Overwrite semantics:** ordinary PUT to an existing key overwrites it unless a supported conditional operation is used. Client write access must never target the immutable final object key.
+- **Size enforcement:** public R2 presigned-URL guidance documents Content-Type signing and CORS but does not establish a browser-safe hard byte-range policy. R2 does not support presigned HTML-form POST. Exact signed Content-Length behavior must be tested before direct browser upload is approved.
+- **Provider limits:** R2 supports 5 GiB single-part uploads and up to 4.995 TiB multipart uploads, while its Standard free tier is 10 GB-month. Provider limits are not MindLoom file admission limits.
+- **Candidate design:** unique private staging key → short-lived presigned PUT → server-side size/hash/type verification → server-controlled immutable finalization → Postgres registry/outbox → isolated parser. Do not approve a source from a mutable staging object.
+- **Quota controls:** reserve declared bytes, hard-stop before free allowance, count staging/retries/orphans and operation classes, and keep the upload service isolated from ordinary lessons/calculations.
+- **No implementation:** no R2 account, bucket, token, URL, upload, test, dependency, code, database, merge or deployment changed.
+- **Next:** inspect actual R2 account availability/usage only if the owner wants it considered; validate signed size-header behavior and conditional finalization in a non-production test bucket after explicit approval. Otherwise prefer the simpler Supabase Storage pilot if its actual quotas and RLS policies are adequate.
