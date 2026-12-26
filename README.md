@@ -1176,3 +1176,14 @@ The live Groq benchmark is a separate, manually dispatched evaluation—not a pr
 The benchmark runs sequentially, uses per-model output-token caps, blocks models whose daily quota is exhausted, and respects a provider `Retry-After` value only within a bounded wait window. An incomplete quota-paused run is reported separately from a completed run with invalid lessons. It never weakens the lesson sequence validator to improve the pass rate.
 
 See [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md) for the exact budgets, resume procedure, failure categories and limitations. The checkpoint is not learner-facing lesson persistence.
+
+
+## Architecture research status
+
+The integrated architecture blueprint and final sign-off package are available on the [architecture research branch](https://github.com/boni321th-cyber/MindLoom-user/tree/docs/mindloom-architecture-plan/architecture):
+
+- [Integrated architecture blueprint](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/architecture/202-integrated-mindloom-final-architecture-blueprint-batch199.md)
+- [Consistency audit and correction ledger](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/architecture/203-independent-architecture-consistency-audit-and-correction-ledger-batch200.md)
+- [Final sign-off package and implementation roadmap](https://github.com/boni321th-cyber/MindLoom-user/blob/docs/mindloom-architecture-plan/architecture/204-final-architecture-signoff-package-and-implementation-roadmap-batch201.md)
+
+**Status: READY FOR OWNER APPROVAL — not yet ARCHITECTURE_COMPLETE.** The architecture documents are consolidated, but the recommended scope/runtime/learner-model decisions require approval. No source implementation, merge or deployment is authorized by this documentation work.
