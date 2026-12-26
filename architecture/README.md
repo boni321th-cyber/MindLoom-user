@@ -1441,3 +1441,9 @@ A document may carry more than one status for different claims, but never collap
 - Root README and voice/benchmark docs were corrected on this research branch to match verified source/artifact behavior.
 - **Status remains IN_RESEARCH / DRAFT.** No code or runtime behavior changed.
 - **Next:** Batch 201 — final architecture sign-off package.
+
+
+## Batch 201 — Final Architecture Sign-Off Package
+
+- [204 — Final Architecture Sign-Off Package & Implementation Roadmap](204-final-architecture-signoff-package-and-implementation-roadmap-batch201.md) consolidates the recommended defaults, owner approval decisions, implementation phases, acceptance gates and risk register.
+- **Status: READY FOR OWNER APPROVAL — not yet ARCHITECTURE_COMPLETE.** No implementation begins until the owner approves the defaults.
