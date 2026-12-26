@@ -10,11 +10,12 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–98 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–151 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
 - Batch 4 reconciles the runtime contract, adaptive-runtime research and canonical capability migration plan. A deeper API/voice/RAG audit additionally found inner voice threads that may outlive timeout, unbounded voice key-lock/cache growth in inspected paths, request-time Piper model downloads, post-allocation audio size checks, and local SQLite RAG locking/fallback-scan/cross-instance risks. An expanded scan of all 64 Python files under `src/`, the API module and the admin utility found no general process/thread executor or worker manager. Batch 5 inventories 58 domain capability IDs, 50 inherited retrieval declarations and three shared callables; actual package-to-adapter coverage, Chemistry native adapter evidence, complete per-capability oracle/resource matrix, platform limits, benchmarks and independent review remain open.
+- Batches 147–150 define the curriculum evidence registry, threat model, Supabase migration security and database-test architecture, then confirm that the Render Free blueprint's local SQLite RAG path is not durable and that production ingestion/review reachability is not established. Batch 151 adds public-plan feasibility research for Supabase Free and Cloudflare R2; actual account quotas, backup state, Storage policies and provider selection remain UNKNOWN pending read-only account inspection.
 - No architecture component is declared production-final by this plan.
 - Existing documents under `docs/` remain historical/current evidence until individually reviewed and reconciled. This directory does not silently supersede them.
 
@@ -1139,3 +1140,6 @@ A document may carry more than one status for different claims, but never collap
 - [152 — Curriculum Registry Database Test Architecture (Batch 149)](152-curriculum-registry-database-test-architecture-and-security-acceptance-batch149.md) — pgTAP/schema/RLS/function ACL/reviewer separation/replay/concurrency/rights/outbox/Storage test matrix; no tests written or run.
 
 - [153 — Shared RAG Runtime Durability & Ingestion Reachability Audit (Batch 150)](153-shared-rag-runtime-durability-and-ingestion-reachability-audit-batch150.md) — confirms the Render Free blueprint has ephemeral local storage, traces all 25 subject-engine retrieval paths, and distinguishes reachable retrieval code from durable production ingestion.
+
+
+- [154 — Supabase Free-Tier & R2 Durable Storage Feasibility Assessment (Batch 151)](154-supabase-free-tier-and-r2-durable-storage-assessment-batch151.md) — compares current Supabase Free quotas, inactivity pause, backup gaps and Cloudflare R2 free allowance; defines source-of-truth/object-store separation and live inspection gates.
