@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.26  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 182; not yet an approved production architecture  
+**Plan version:** 8.27  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 183; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2469,3 +2469,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Observability:** rights allow/deny, external provider transmissions, evidence/release coverage, stale reads blocked, revocation propagation, cache/audio/export invalidation and zero cross-tenant successes.
 - **No implementation:** no code, tests, dependencies, policy engine, SQL, database, account, storage, merge or deployment changed.
 - **Next:** Batch 183 — runtime enforcement architecture and free-tier feasibility review under the $0 constraint.
+
+
+## Batch 183 — Runtime Enforcement Architecture & Free-Tier Feasibility Audit
+
+- **Status:** IN_RESEARCH / DRAFT; read-only repository/platform/account audit. No infrastructure changes.
+- **Document:** [186 — Runtime Enforcement Architecture & Free-Tier Feasibility Audit](186-runtime-enforcement-and-free-tier-feasibility-audit-batch183.md).
+- **Render Blueprint:** one Python web service, plan free; no worker/cron/queue service declared. API dependencies install Piper/Edge TTS/audio libraries; optional audio and embedding worker manifests exist but are not wired into Render.
+- **Rate limiting:** positive finding — current API uses Supabase-backed shared counters, default fail-closed; defaults 6/min+100/day authenticated lessons, 3/min+20/day guest; separate voice limits. Must still load-test DB pressure.
+- **RAG persistence:** RAGKnowledgeBase uses local SQLite; Render Free filesystem is ephemeral, so it is not durable across spin-down/restart/redeploy.
+- **Render account inspection:** accessible workspace shows three web services, zero background workers and no service named mindloom-api. This does not rule out another workspace; no resources were changed.
+- **Current Render Free constraints:** 0.1 CPU/512 MB, 15-minute idle spin-down, ~1-minute wake, 750 workspace instance hours, one instance only, no persistent disk/one-off jobs/SSH; Render says Free instances are not for production.
+- **Supabase Free constraints:** 500 MB DB, 500 MB shared RAM, 1 GB file storage, 5 GB egress, 50 MB max file size, project pause after one week inactivity; daily backups are listed on Pro, not Free.
+- **Decision:** strict $0 can support a constrained prototype/demo: lightweight synchronous API, Supabase metadata/auth/shared limits, candidate Postgres FTS, small deterministic oracles. Defer arbitrary file parsing/OCR, durable jobs, local embeddings/Qdrant, bulk acquisition, heavy scientific/audio workloads and 1,000–10,000 concurrency promises.
+- **No implementation:** no code, dependency, service, environment variable, database, storage bucket, queue, migration, merge or deployment changed.
+- **Next:** Batch 184 — $0-compatible capability admission and resource-budget matrix across all 25 Subject Engines.
