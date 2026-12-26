@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–188 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–189 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1343,3 +1343,11 @@ A document may carry more than one status for different claims, but never collap
 - It identifies route/validator parity gaps, separate catalogue/runtime state and the need for fail-closed release decisions.
 - **Status remains IN_RESEARCH / DRAFT.** No code or API contract changed.
 - **Next:** Batch 189 — lesson-level evidence/release receipt schema.
+
+
+## Latest research update — Batch 189
+
+- [192 — Lesson-Level Claim, Evidence & Release Receipt Schema](192-lesson-level-claim-evidence-and-release-receipt-schema-batch189.md) defines a provenance sidecar connecting capability outputs and sources to claims, lesson steps, board rendering, voice segments and saved sessions.
+- It prevents the LLM from inventing claim/evidence IDs or verification states and keeps large source text out of lesson_content.
+- **Status remains IN_RESEARCH / DRAFT.** No database/API implementation occurred.
+- **Next:** Batch 190 — claim extraction and final-lesson validation strategy.
