@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–186 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–187 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1327,3 +1327,11 @@ A document may carry more than one status for different claims, but never collap
 - The old quality branch is not merged; its candidate tests/dependencies need revalidation.
 - **Status remains IN_RESEARCH / DRAFT.** No code restoration or merge occurred.
 - **Next:** Batch 187 — canonical capability schema/version and evidence contract.
+
+
+## Latest research update — Batch 187
+
+- [190 — Canonical Capability Contract, Versioning & Evidence Schema](190-canonical-capability-contract-versioning-and-evidence-schema-batch187.md) defines the full contract required for all subject and shared capabilities.
+- It adds resource budgets, typed input/output schemas, dependency profiles, rights/evidence, independent-oracle metadata, aliases and deprecation policy to the design.
+- **Status remains IN_RESEARCH / DRAFT.** No registry implementation has started.
+- **Next:** Batch 188 — incremental contract migration and compatibility rollout.
