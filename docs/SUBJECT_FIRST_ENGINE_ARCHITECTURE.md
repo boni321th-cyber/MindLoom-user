@@ -1,178 +1,110 @@
-# MindLoom subject-engine architecture
+# MindLoom Subject-Engine Architecture and Capability Inventory
 
-## Actual architecture
+## 1. Actual architecture
 
-MindLoom registers **25 dedicated subject engines** and a separate shared
-Global AI route for the general and science contexts. The shared diagram,
-voice, OCR, graph, symbolic mathematics, ingestion and learning-analytics
-capabilities are reusable tools, not extra subject engines.
+MindLoom registers **25 dedicated subject engines** and separate shared Global AI contexts for general and science. Engines are lazy-loaded through src/engines/global_core.py. Shared diagram, voice, OCR, graph, symbolic mathematics, ingestion, retrieval and analytics capabilities are reusable tools, not extra subject engines.
 
-All subject engines are lazy-loaded through `src/engines/global_core.py`.
-Registration and routing do not imply that every engine has broad expert
-capability. The capability inventory below records the code currently
-implemented; it is not a claim of complete sector coverage.
+Registration, declaration and direct execution are separate from:
+- learner-facing QuestionRouter selection;
+- planner/orchestrator execution;
+- validator coverage;
+- independent correctness evidence;
+- runtime resource admission;
+- pedagogical quality and learner learning gain.
 
-## Audited subject capability inventory
+No curriculum topic/chapter hierarchy is embedded in engine code. Topics are evaluation inputs or external learner context only.
 
-| Subject engine | Implemented domain-specific capability IDs | Current scope |
+## 2. Current 58 subject-specific capability declarations
+
+| Subject engine | Declared capability IDs | Current scope |
 |---|---|---|
-| Mathematics | `linear_equation` | One symbolic equation capability plus shared evidence retrieval |
-| Physics | `projectile_motion`, `linear_kinematics`, `work_and_energy` | Selected mechanics calculations |
-| Chemistry | `molecule_analysis`, `reaction_balance`, `chemical_equilibrium` | Selected molecular and reaction calculations |
-| Biology | `dna_sequence_analysis` | Sequence analysis capability |
-| Geography | `great_circle_distance`, `spherical_polygon_area` | Spherical coordinate calculations |
-| ICT | `base_conversion`, `truth_table`, `boolean_expression_truth_table` | Number systems and Boolean logic |
-| Economics | `market_equilibrium`, `price_elasticity` | Selected microeconomics calculations |
-| Statistics | `descriptive_statistics`, `frequency_table`, `pearson_correlation`, `one_sample_t_test`, `probability_distribution`, `hypothesis_test` | Descriptive statistics, 16 probability distributions and 12 parametric/nonparametric hypothesis-test families |
-| Electronics | `ohms_law` | Basic DC circuit relation |
-| Astronomy | `kepler_orbital_period` | Idealized Kepler period calculation |
-| English | `text_profile` | Supplied-text profiling, not comprehensive language tutoring |
-| Bangla | `text_profile` | Supplied-text profiling, not comprehensive Bangla NLP |
-| Music | `midi_pitch_frequency` | MIDI pitch-to-frequency conversion |
-| History | None beyond shared source-grounded retrieval | No dedicated historical analysis tools yet |
-| Computer Science | `python_static_analysis` | Bounded Python AST inspection: syntax, structure, complexity and sensitive API indicators; never executes submitted code |
-| Business & Management | None beyond shared source-grounded retrieval | No dedicated business tools yet |
-| Accounting & Finance | None beyond shared source-grounded retrieval | No dedicated accounting/finance tools yet |
-| Psychology | None beyond shared source-grounded retrieval | No dedicated psychology tools yet |
-| Sociology & Anthropology | None beyond shared source-grounded retrieval | No dedicated sociology/anthropology tools yet |
-| Political Science | None beyond shared source-grounded retrieval | No dedicated political-science tools yet |
-| Philosophy & Ethics | None beyond shared source-grounded retrieval | No dedicated philosophy/ethics tools yet |
-| Law | None beyond shared source-grounded retrieval | No dedicated legal-analysis tools yet |
-| Engineering | None beyond shared source-grounded retrieval | No dedicated engineering tools yet |
-| Health & Sports Science | None beyond shared source-grounded retrieval | No dedicated health/sports-science tools yet |
-| Arts & Design | None beyond shared source-grounded retrieval | No dedicated arts/design tools yet |
+| Mathematics | linear_equation | One symbolic equation capability |
+| Physics | projectile_motion; linear_kinematics; work_and_energy | Selected mechanics calculations |
+| Chemistry | molecule_analysis; reaction_balance; chemical_equilibrium | Molecular/reaction/equilibrium operations; equilibrium requires additional mechanism and scientific assurance |
+| Biology | dna_sequence_analysis | Sequence analysis |
+| Geography | great_circle_distance; spherical_polygon_area | Spherical coordinate calculations |
+| ICT | base_conversion; truth_table; boolean_expression_truth_table | Number systems and Boolean logic |
+| Economics | market_equilibrium; price_elasticity | Selected microeconomics calculations |
+| Statistics | descriptive_statistics; frequency_table; pearson_correlation; probability_distribution; hypothesis_test; one_sample_t_test | Descriptive, probability and inference operations |
+| Electronics | ohms_law | Basic electrical relation |
+| Astronomy | kepler_orbital_period | Idealized Kepler period calculation |
+| English | text_profile | Supplied-text profiling, not comprehensive language tutoring |
+| Bangla | text_profile | Supplied-text profiling, not comprehensive Bangla NLP |
+| Music | midi_pitch_frequency | MIDI pitch-to-frequency conversion |
+| History | chronology_audit; timeline_interval_analysis | User-supplied chronology and date arithmetic; not historical fact verification |
+| Computer Science | python_static_analysis | Bounded Python AST inspection; never executes submitted code |
+| Business Management | break_even_analysis; unit_economics; discounted_cash_flow; inventory_turnover | Bounded financial/business calculations |
+| Accounting & Finance | financial_ratios; straight_line_depreciation; cash_conversion_cycle | Supplied statement/asset/working-capital calculations |
+| Psychology | likert_scale_score; cronbach_alpha; z_score_standardization | Descriptive scoring/statistical calculations; not diagnosis |
+| Sociology & Anthropology | categorical_crosstab; shannon_diversity; gini_coefficient | Descriptive data summaries; not causal explanation |
+| Political Science | dhondt_seat_allocation; largest_remainder_allocation; voter_turnout | Electoral mathematics from supplied counts; not election-data verification |
+| Philosophy & Ethics | argument_structure; propositional_truth_table; propositional_argument_validity | Formal/structural argument analysis; not truth of premises |
+| Law | legal_citation_completeness; irac_structure_check | Citation-field and IRAC structure checks; not legal authority or advice |
+| Engineering | axial_member_analysis; simply_supported_beam_center_load; thermal_expansion | Bounded classroom mechanics calculations; not certified design |
+| Health & Sports Science | session_training_load; weekly_training_load_summary | Descriptive training-load metrics; not diagnosis or individualized prescription |
+| Arts & Design | color_contrast; hsl_color_harmony; palette_contrast_audit | Color conversion and WCAG contrast calculations; not complete design judgement |
 
-Every engine also inherits `domain_query` and `knowledge_search` from
-`SourceGroundedSubjectEngine`. Those capabilities search approved, attributable
-source passages; they are not a substitute for dedicated domain methods.
+**Total: 58 subject-specific declarations across 25 subject engines.**
 
-## Evidence review and authorization
+The 11 later source-grounded engines register 31 of these declarations through src/engines/cross_discipline_capabilities.py. The other 14 engine modules define 27 declarations directly.
 
-Passage review is default-deny. A reviewer name and rationale are not
-authentication. The base engine exposes `configure_reviewer_authorizer` for
-trusted server-side setup. The callback must return literal boolean `True`;
-missing callbacks, false/non-boolean results and callback exceptions reject
-review. The callback must validate an authenticated reviewer and permission
-for the specific subject and document.
+## 3. Shared source-grounded capabilities
 
-`GlobalCore(reviewer_authorizer=...)` can inject a subject-scoped policy into
-all lazily-created engines. Its callback signature is
-`(subject_id, reviewer, passage_id, approved, rationale) -> bool`.
-The default remains deny-all. Never accept a client-controlled callback or
-treat user-supplied reviewer text as identity. The public API does not currently
-provide an authenticated approval workflow; no such workflow is implied by
-this dependency-injection capability.
+Subject engines also expose shared domain_query and knowledge_search behavior where registered by their base lifecycle. Retrieval requires approved, attributable source passages and is not a substitute for a deterministic domain capability or a reviewed curriculum.
 
-## Shared capabilities
+Passage review is default-deny. Reviewer display text is not authentication. Trusted server-side reviewer authorization must be injected and validated for the subject and document. The public lesson API does not itself establish a general authenticated source-approval workflow.
 
-Safe arithmetic, symbolic math utilities, graph rendering, document ingestion,
-OCR, audio, diagram rendering, retrieval, learning analytics and output
-validation are reusable capabilities. They are not additional subject engines.
-A shared capability may be invoked only with validated inputs and outputs that
-satisfy its contract.
+## 4. Direct test and benchmark scope
 
-## Student data and security
+- tests/test_subject_engine_capability_matrix.py contains 55 deterministic direct calls through GlobalCore.route across all 25 subjects.
+- Three declarations do not have a case in that matrix: Chemistry molecule_analysis, Chemistry chemical_equilibrium and Statistics one_sample_t_test.
+- Direct tests do not prove router/planner/orchestrator/validator parity or independent correctness.
+- tests/subject_topic_benchmark.py contains 145 ephemeral prompts across 25 subject contexts and exercises the shared AIEngine.generate_lesson. It explicitly records that a subject engine was not executed for lesson generation.
+- The automated benchmark score checks lesson structure. It does not certify factual correctness, expert teaching quality or learner learning gain.
+- Human expert review and consented learner outcome studies are separate evidence requirements.
 
-Student-owned records are protected with Supabase Row Level Security. Client
-requests must use a publishable key and the student's Auth token; server-only
-secret/service-role keys must never be sent to the browser. Admin controls and
-audit records are private and must be accessed only by trusted server-side
-admin workflows.
+## 5. Capability governance and current blockers
 
-## Validation status
+Current code has separate hardcoded policy sources:
+- QuestionRouter._ENGINE_CONTRACTS and _ALLOWED_SUBJECTS;
+- EngineOutputValidator._SUBJECT_ENGINE_CAPABILITIES;
+- capability_catalog declaration projection.
 
-GitHub Actions runs Python unit tests and a Next.js production build on pushes
-to main. Live model benchmarks are separate because they require a configured
-model secret and incur provider usage. Report benchmark totals and pass rates
-only after a completed run.
+The catalogue is declarations_only and does not yet provide complete typed input/output schemas or measured/enforced resource profiles. The router and validator are not generated from one canonical contract. The 55-case direct matrix is not an integrated routeability test.
 
-## Improvement priorities from this audit
+See:
+- architecture/205 — capability contract/router/validator audit;
+- architecture/206 — exact 25-engine/58-capability parity inventory;
+- architecture/207 — proposed routing disposition and schema assurance.
 
-1. Add broad, independently validated capabilities to the 11 source-only
-   engines, using temporary test inputs and no bundled curriculum.
-2. Expand the 13 existing engines beyond their current narrow capability set;
-   validate edge cases, units, numerical stability and failure behaviour.
-3. Add cross-engine tests and property-based or reference-value tests where
-   practical.
-4. Integrate a real authenticated reviewer identity and audit trail before
-   enabling any production source approvals.
+## 6. Learning taxonomy boundary
 
+The repository currently has 25 subject IDs, static subject teaching guides, ephemeral benchmark prompts, capability IDs and session topic/skill string fields. These are not a governed 25-subject skill graph.
 
-## Statistics probability and inference capability (2026-12-16)
+Concept IDs, learner skill IDs, capability IDs, topic labels and benchmark prompts must remain distinct. A versioned external skill/concept graph is proposed; it is not yet implemented. No sample prompt or test fixture may be seeded as real curriculum.
 
-The Statistics engine now provides two additional SciPy-backed capabilities.
+## 7. Subject-specific teaching guidance
 
-### Probability distributions
+src/ai_engine.py contains static teaching-method and safety guidance for every subject. tests/test_subject_teaching_guides.py verifies coverage and prompt injection in Bengali and English. These instructions are prompt guidance, not enforceable safety policy, verified subject knowledge or curriculum.
 
-`probability_distribution` supports discrete Bernoulli, binomial, geometric,
-Poisson, hypergeometric and negative-binomial distributions; and continuous
-uniform, normal, exponential, gamma, beta, log-normal, Weibull-min, chi-square,
-Student-t and F distributions. Supported operations include PDF/PMF, log
-density/mass, CDF, survival function, quantile/inverse survival, moments and
-central intervals. Parameters, domains, operation/distribution compatibility,
-quantile probabilities and vector lengths are validated. The distribution
-names are explicitly allowlisted; arbitrary SciPy attributes cannot be called.
+Safety constraints that matter for release must be enforced by server-side policy and UI state, not solely by prompt prose.
 
-### Hypothesis testing
+## 8. Persistence and deployment caveats
 
-`hypothesis_test` supports one-sample, independent and paired t-tests;
-Mann–Whitney U; Wilcoxon signed-rank; one-way ANOVA; Kruskal–Wallis;
-Shapiro–Wilk; chi-square goodness-of-fit and independence; Fisher exact; and
-exact binomial tests. It validates sample sizes, paired lengths, contingency
-table shapes/counts, alternatives and probability bounds. T-test outputs
-include degrees of freedom when provided by SciPy and confidence intervals
-when supported by the SciPy result object.
+Checked-in migrations constrain six learner tables to 13 subjects plus general; 12 newer engine IDs are missing. This is repository migration evidence only. Live Supabase constraints and row distributions have not been inspected. Do not deploy a taxonomy migration without authorized live-state inspection, staging rehearsal and RLS tests.
 
-The API explicitly warns that a p-value is not the probability that the null
-hypothesis is true. Users must check sampling design, independence,
-distributional assumptions, multiple testing and practical effect sizes.
-Statistical tests do not establish causation. The engine does not select a
-test automatically without a justified study design, and it does not invent
-data or store learner observations.
+## 9. Further quality requirements
 
-### Verification
+1. Canonical typed CapabilityContract generated from source manifests.
+2. Router/planner/orchestrator/validator parity for all 58 declarations.
+3. Independent oracle/reference evidence for numerical and scientific claims.
+4. Measured resource limits and runtime admission.
+5. Assessment item answer-key verification before mastery updates.
+6. Raw accuracy separated from calibrated skill-state estimates.
+7. Reviewed external skill graph for all 25 subjects.
+8. Subject-specific factuality, safety and pedagogical regression tests.
+9. Learner studies before claims of improved learning.
 
-`tests/test_statistics_probability.py` covers all 16 allowlisted
-distributions, density/mass/CDF/survival/quantile/moment/interval operations,
-all 12 hypothesis-test families, directional alternatives, domain boundaries
-and malformed inputs. SciPy is supplied to CI through the optional
-science-core dependency group; it remains optional in the Render base API.
+## 10. Status
 
-
-## Learning-quality benchmark
-
-`tests/subject_topic_benchmark.py` now contains 145 ephemeral prompts across
-all 25 subject contexts and exercises `AIEngine.generate_lesson`. It does not
-claim that the subject-specific engine performed the lesson generation:
-the shared lesson generator is the system under evaluation, while subject
-engine registration is reported separately.
-
-The automatic five-point score checks only output structure (title, level
-step count, spoken content, board content, final question). Every response
-also carries a 10-dimension, 0–4 independent expert-review template. The
-report does not claim factual correctness or learning gain. Those require
-independent subject-expert scoring and learner pre/post assessments, ideally
-with a comparison group. Test prompts are temporary and are not ingested as
-knowledge, saved as lessons, or added to subject capabilities.
-
-Unit tests for the rubric live in `tests/test_learning_benchmark.py`.
-
-
-### How to interpret learning quality (do not overclaim)
-
-The five-point automated score is a structural compliance indicator only. It
-must never be reported as a percentage of teaching quality or learning gain.
-For expert review, two independent subject-qualified reviewers should score
-the ten dimensions (0–4 each, 40 points maximum) while blind to the model
-identity. Record critical factual errors separately; a critical error blocks
-a high-quality designation regardless of the average. Resolve large reviewer
-disagreements and report per-dimension agreement, not only a single mean.
-
-A claim that MindLoom improves learning requires a separate consented learner
-study: baseline assessment, lesson exposure, an equivalent but non-identical
-post-assessment, a delayed retention assessment (for example, after seven
-days), and a transfer task. Prefer randomized assignment to an appropriate
-comparison condition, preregister outcome measures, report uncertainty,
-attrition and subgroup results, and use pseudonymous identifiers. Do not
-infer learning from response length, user satisfaction, model output validity
-or a high structural score. No learner cohort has been tested by this code.
+This file describes the repository source snapshot and known limitations. It does not claim full subject expertise, full end-to-end coverage, production deployment status or learning gain. Architecture remains IN_RESEARCH / DRAFT on docs/mindloom-architecture-plan.
