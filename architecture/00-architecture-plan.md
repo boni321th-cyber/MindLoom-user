@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 7.9  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 155; not yet an approved production architecture  
+**Plan version:** 8.0  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 156; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2085,3 +2085,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Recovery:** use immutable source keys, registry version records and an independent object backup copy. Bucket Lock is not versioning or backup.
 - **No implementation:** no account, bucket, lock, lifecycle, object, API token, database, code, dependency, test, merge or deployment changed.
 - **Next:** if the owner wants R2 considered, inspect existing bucket/lock/lifecycle/usage metadata read-only; decide retention/deletion policy before any test bucket or configuration change.
+
+
+## Batch 156 — R2 Credential Delegation & Least-Privilege Security Audit
+
+- **Status:** IN_RESEARCH / DRAFT; official public-doc research only; no token/account inspection.
+- **Document:** [159 — R2 Credential Delegation & Least-Privilege Security Audit](159-r2-credential-delegation-and-least-privilege-security-audit-batch156.md).
+- **Parent token model:** Cloudflare supports account/user R2 tokens, bucket-scoped Object Read & Write and Object Read Only, and broader Admin permissions. Runtime must not use Admin Read & Write.
+- **Temporary credentials:** a delegated credential can be scoped to one bucket and exact object/prefix paths; explicit S3 `actions` can restrict operations (e.g. `PutObject` only) via local signing, not currently through the Temporary Credentials API.
+- **Candidate upload security:** a server-only bucket-scoped parent token can mint a short-lived exact-object PutObject-only credential; combine with conditional `If-None-Match: *` and server-side immutable finalization. This reduces replay scope but does not enforce maximum body size.
+- **Secret handling:** parent secret remains server-only; temporary credentials are bearer tokens; parent rotation immediately invalidates derived temporary credentials. Use dual-token rotation to avoid outage.
+- **Activation gate:** Cloudflare's R2 authentication docs state that R2 must be purchased/enabled before an API token can be generated. The user's actual activation and billing setup are UNKNOWN; free usage quota does not prove no-cost activation.
+- **No implementation:** no token, credential, bucket, Worker, code, dependency, test, account setting, database, merge or deployment changed.
+- **Next:** if R2 is considered, inspect account activation/usage read-only and only then run an owner-approved non-production test of exact-key PutObject-only credentials, conditional writes, CORS and strict body-size enforcement.
