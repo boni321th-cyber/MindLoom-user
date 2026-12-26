@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.69  
+**Plan version:** 8.70  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2871,3 +2871,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - API explicit-subject selection forcibly replaces a valid same-subject direct capability with domain_query. Proposed policy: explicit subject constrains ownership; preserve a grounded same-subject capability; otherwise use canonical subject-scoped retrieval or clarification.
 - Owner decisions remain pending. No source/tests/API/database/migration/merge/deployment changed.
 - **Next:** Batch 225 — reconcile owner decisions, report-only source inventory and current branch diff/compatibility status.
+
+
+### Batch 225 — Owner Decision Reconciliation, Report-Only CCM and Branch Hygiene
+- **Document 230:** all 14 owner decisions in Document 228 remain PENDING; no approval is inferred.
+- Latest compare main...docs/mindloom-architecture-plan: diverged, 1,010 commits ahead, 55 behind, 250 changed files; 245 architecture files, 4 docs files and root README only. No source/test/config/migration paths changed.
+- Branch remains unsuitable for direct merge; recommended future integration is a fresh docs-only branch from current main with curated approved files.
+- Report-only CCM generator is not created; its required source-derived fields, prohibited side effects and acceptance gates are documented.
+- No source, test, dependency, API, database, migration, merge or deployment changed.
+- **Next:** Batch 226 — finalize report-only CCM artifact schema, deterministic inventory fields and cross-language digest golden vectors.
