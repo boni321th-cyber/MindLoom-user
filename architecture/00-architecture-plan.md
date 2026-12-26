@@ -2034,11 +2034,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 
 - **Status:** IN_RESEARCH / DRAFT; source-code and test-reference audit only.
 - **Document:** [155 — RAG Ingestion, Storage Ownership & API Boundary Audit](155-rag-ingestion-storage-ownership-and-api-boundary-audit-batch152.md).
-- **API reachability:** re-read all 11 FastAPI route declarations and Supabase REST call sites in `api/index.py`; no document upload, source ingestion, passage review, object upload or signed-download route exists in the inspected API surface.
+- **API/UI reachability:** re-read all 11 FastAPI route declarations and Supabase REST call sites in `api/index.py`, plus the complete frontend/config/test file inventory; no document upload, source ingestion, passage review, object upload or signed-download route/control exists in the inspected UI/API surface.
 - **Storage integration:** the inspected API does not call Supabase Storage; `requirements.txt` does not declare a Supabase SDK, S3 SDK or R2 client. Render config declares Supabase environment variable names but no R2 configuration.
 - **Local RAG boundary:** `RAGKnowledgeBase` persists extracted chunks in local SQLite, hashes but does not retain original binary bytes, has no owner/tenant fields, and accepts a free-form reviewer string.
 - **Review integrity defect:** repeated review can update the parent document status while leaving previously approved chunks unchanged; retrieval filters chunk approval but not parent document status. This is a dormant adapter defect, not a confirmed public route vulnerability.
 - **Parser gap:** the PDF helper allows up to 500 × 20,000 characters (10 million characters) in returned page text without an aggregate output cap; injected OCR callback has no isolation/timeout contract in this class.
+- **Documentation mismatch:** `docs/RAG_KNOWLEDGE_BASE.md` describes a visible upload control and upload/review workflow that are absent from the inspected frontend/API. This user-facing claim must be corrected before it is relied on.
 - **Test status:** existing RAG/PDF/local-knowledge tests exercise local adapters only. Reviewer authorization, tenant isolation, object retention, backup, orphan reconciliation, re-review integrity and production API reachability are not established. No tests were run.
 - **No implementation:** no application code, database, tests, dependency, bucket, account setting, merge or deployment changed.
 - **Next:** obtain explicit authorization for the correct MindLoom Supabase project and perform read-only quota/security/backup inspection; verify whether another service outside the audited FastAPI app handles uploads; then specify one canonical registry/object-store lifecycle before any implementation.
