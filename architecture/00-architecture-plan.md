@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.50  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 206; not yet an approved production architecture  
+**Plan version:** 8.51  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 207; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2782,3 +2782,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Chemistry equilibrium and source-dependent History/Law capabilities require stronger authoritative data/review; they cannot be verified by generic formula tests.
 - No test vectors, source code, dependencies, database, migration, merge or deployment changed.
 - **Next:** Batch 207 — resource/admission budgets and algorithmic complexity audit for all 58 capabilities.
+
+
+## Batch 207 — Resource, Complexity & Admission-Budget Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and proposed budgets only.
+- **Document:** [210 — Resource, Complexity and Admission-Budget Audit](210-resource-complexity-and-admission-budget-audit-batch207.md).
+- Audited per-handler bounds across 58 capabilities and the shared source-grounded engine.
+- High-risk findings: source passage storage lacks aggregate memory cap; statistics distribution parameters can be extreme; Cronbach alpha can materialize up to 2M cells; D'Hondt can perform up to 1M quotient comparisons; Cantera composition/solve bounds are incomplete; central timeout/cancellation/concurrency admission is absent.
+- B0–B3 classification retained; B2/B3 remain deferred/blocked on current Render Free API runtime.
+- No benchmark was run; no numeric CPU/RSS budget is claimed as measured.
+- No source, test, dependency, database, migration, merge or deployment changed.
+- **Next:** Batch 208 — failure taxonomy, retries, circuit breakers, concurrency isolation and cancellation semantics.
