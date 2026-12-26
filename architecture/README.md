@@ -1174,3 +1174,6 @@ A document may carry more than one status for different claims, but never collap
 
 
 - [169 — Shared RAG Integration, 25-Engine Call-Site & Evidence-Flow Audit (Batch 166)](169-shared-rag-integration-25-engine-callsite-and-evidence-flow-audit-batch166.md) — confirms all 25 engines inherit the same shared retrieval hook, but identifies the SQLite reviewer-authorization gap, 3-subject router parity gap, missing proof of 25-engine end-to-end tests, local SQLite durability limits and unproven claim-to-lesson citation propagation.
+
+
+- [170 — Canonical Knowledge Interface & Evidence-to-Lesson Provenance Contract (Batch 167)](170-canonical-knowledge-interface-and-evidence-to-lesson-provenance-contract-batch167.md) — traces the real API-to-lesson call graph and proves RAG citations are not passed as the lesson generator's trusted reference; defines typed evidence/computation separation, provenance, tenancy and state contracts.
