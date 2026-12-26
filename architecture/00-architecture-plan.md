@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.62  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 218; not yet an approved production architecture  
+**Plan version:** 8.63  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2951,3 +2951,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Voice quality is distinct from word-boundary metadata; provider timestamps alone do not prove teacher quality or write-to-speech alignment.
 - No voice model, provider, UI or prompt changed.
 - **Next:** Batch 219 — end-to-end lesson-generation evaluation and real learner study design across 25 subjects.
+
+
+## Batch 219 — End-to-End Lesson Evaluation & Real Learner Study Design
+
+- **Status:** IN_RESEARCH / DRAFT; evaluation protocol proposal only.
+- **Document:** [222 — End-to-End Lesson Evaluation & Real Learner Study Design](222-end-to-end-lesson-evaluation-and-real-learner-study-design-batch219.md).
+- Separates contract, capability, orchestration, correctness, pedagogy, multimodal, learning-outcome and equity evidence.
+- Reviews ITS/AI-tutor literature: K-12 ITS meta-analysis, 2024 K-12 systematic review, LearnLM evaluation benchmarks, MRBench pedagogical taxonomy, supervised UK classroom RCT and emerging StudentBench evidence.
+- Defines a 25-subject balanced benchmark, blinded educator review, staged feasibility + controlled study, delayed retention/transfer, power analysis and Bangla/English subgroup analysis.
+- Current 215-prompt run is not a learning benchmark; no human review or learner gain exists.
+- No benchmark dataset, learner study, consent workflow or code created.
+- **Next:** Batch 220 — final cross-document consistency and readiness audit through Batch 219.
