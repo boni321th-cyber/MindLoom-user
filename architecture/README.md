@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–172 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–173 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1213,3 +1213,11 @@ A document may carry more than one status for different claims, but never collap
 - Defines the real-corpus annotation pilot, independent annotators/adjudication, span metrics, Unicode identity rules and all-25 coverage requirements.
 - **Status remains IN_RESEARCH / DRAFT.** No application implementation or deployment changed.
 - **Next:** Batch 173 — claim-annotation handbook and adversarial span benchmark design using real artifact failures.
+
+
+## Latest research update — Batch 173
+
+- [176 — Claim Annotation Handbook & Real-Output Adversarial Span Benchmark Design](176-claim-annotation-handbook-and-real-output-adversarial-span-benchmark-design-batch173.md) defines atomic-claim annotation, independent double review, adjudication, field-specific span rules, Unicode handling and separate extraction/evidence metrics.
+- The adversarial seeds come from actual historical output patterns, not invented “passing” lesson fixtures. No gold labels or extraction accuracy are claimed.
+- **Status remains IN_RESEARCH / DRAFT.** No application implementation or deployment changed.
+- **Next:** Batch 174 — pilot annotation sampling, agreement protocol and gold-set freeze criteria.
