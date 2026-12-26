@@ -2,9 +2,9 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.45  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 201; not yet an approved production architecture  
-**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
+**Plan version:** 8.46  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 202; not yet an approved production architecture  
+**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
 ---
@@ -2727,3 +2727,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Implementation order:** contract/duplicate cleanup → 25-engine real capability activation/oracles → provider abstraction → lesson/evidence release → visual/voice → assessment/learner model → optional upload → free-tier hardening → real learner evaluation.
 - **Gate:** explicit owner approval required before any source implementation. No merge/deploy authorization implied.
 - **No implementation:** no code, test, database, API, provider, model, dependency, worker, service, merge or deployment changed.
+
+
+## Batch 202 — Capability Contract, Router and Validator Deep Audit
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and architecture proposal only.
+- **Document:** [205 — Capability Contract, Router and Validator Deep Audit](205-capability-contract-router-validator-deep-audit-batch202.md).
+- **Source finding:** 25 subject engines, lazy manifests, capability versions, manifest hash and plan-bound orchestration exist. However capability_catalog is declarations_only with untyped input/output schemas, unmeasured resources and unenforced timeouts.
+- **Critical parity finding:** QuestionRouter and EngineOutputValidator maintain separate hardcoded lists. The 55-case deterministic matrix directly invokes GlobalCore.route; it does not prove integrated router/planner/orchestrator/validator reachability. Newer subject capabilities such as Python static analysis, financial ratios, engineering calculations, law/history/psychology and arts are not all exposed by router contracts.
+- **Migration recommendation:** additive typed contracts → shadow manifest/router parity → canary → complete parity → retire duplicated lists. No handler migration before parity evidence.
+- **Standards:** standalone contracts should pin JSON Schema 2020-12; HTTP API description can use OpenAPI 3.1 with explicit dialect. Production DB changes must use version-controlled migrations and controlled environments.
+- **No implementation:** no source, test, database, dependency, migration, merge or deployment changed.
+- **Next:** Batch 203 — exact 25-engine manifest inventory and end-to-end routeability/validator parity matrix.
