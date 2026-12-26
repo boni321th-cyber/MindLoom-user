@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.56  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 212; not yet an approved production architecture  
+**Plan version:** 8.57  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 213; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2858,3 +2858,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - External LLM/TTS/parser work remains outside short atomic Postgres transactions; compare-and-swap, leases and idempotency protect state transitions.
 - No schema migration, RPC, API or source change.
 - **Next:** Batch 213 — API contract and migration sequencing, backward compatibility and rollback.
+
+
+## Batch 213 — Lesson Revision API Contract, Migration Sequence & Rollback
+
+- **Status:** IN_RESEARCH / DRAFT; migration/API design only.
+- **Document:** [216 — Lesson Revision API Contract, Migration Sequence & Rollback Plan](216-lesson-revision-api-contract-migration-and-rollback-batch213.md).
+- Defines additive revision/evidence/release/voice/assessment schema migrations, legacy backfill, dual-read/dual-write, revision-bound voice and assessment APIs, idempotent RPCs, RLS, feature flags and rollback.
+- Legacy lessons are marked provenance_incomplete; no fabricated claim/verification receipts.
+- Target voice storage moves large base64 audio out of JSONB into private object storage or bounded streaming.
+- No SQL migration, RPC, endpoint, feature flag or backfill was created.
+- **Next:** Batch 214 — assessment integrity and BKT/FSRS migration design.
