@@ -2805,6 +2805,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Appendix D:** persistence/idempotency/retention/privacy threat model.
 - **Appendix E:** end-to-end privacy/authorization/data-flow matrix.
 - **Appendix F:** untrusted-source/prompt-injection/evidence trust boundary.
+- **Appendix G:** 58-capability benchmark protocol.
+- **Appendix H:** 58-capability handler contract inventory.
+- **Appendix I:** 58-capability oracle implementation tracker.
+- **Appendix J:** Chemistry adapter deep audit.
+- **Appendix K:** Non-capability import/callsite audit.
+- **Appendix L:** P0 resource-amplification threat review.
+- **Appendix M:** Session schema, RLS and idempotency audit.
 
 ## Current blockers before any new sign-off
 1. Preserve all 111 canonical capability identities end-to-end; eliminate bare-name identity loss.
