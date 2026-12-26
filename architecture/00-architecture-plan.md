@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.34  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 190; not yet an approved production architecture  
+**Plan version:** 8.35  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 191; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2583,3 +2583,17 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **$0 profile:** deterministic checks and existing oracles first; batched extraction/triage only within provider budget; no per-claim LLM call or local NLI model on Render Free; unresolved claims remain unverified/deferred.
 - **No implementation:** no code, prompt, model, dataset, API, database, table, migration, account, worker, service, merge or deployment changed.
 - **Next:** Batch 191 — provenance-aware lesson/board/voice rendering and synchronized claim-to-word alignment.
+
+
+## Batch 191 — Provenance-Aware Lesson, Board & Voice Rendering Contract
+
+- **Status:** IN_RESEARCH / DRAFT; source audit and design only. No UI/API changes.
+- **Document:** [194 — Provenance-Aware Lesson, Board & Voice Rendering Contract](194-provenance-aware-lesson-board-voice-and-word-alignment-contract-batch191.md).
+- **Existing foundation:** Edge-TTS word boundaries, Piper phoneme/sample alignment, UTF-16 source offsets, audio.currentTime-driven timeline, pause/seek/speed/captions, sequence write/pronounce/explain, tests for Bangla source-span mapping.
+- **Gap:** no stable step/beat/claim IDs or claim-to-word map; voice API receives only text/language; job rows lack lesson revision/content digest/rights receipts.
+- **Alignment issue:** write text is currently revealed proportionally over the spoken segment, not through explicit write-token-to-spoken-token pairs. Incomplete alignment falls back to proportional estimated word timing, despite a UI notice that describes sentence-level fallback.
+- **Symbol mapping issue:** prepare_text expands operators to spoken Bangla but provider words are mapped back by token equality against the original formula, so symbols can produce unmatched spans.
+- **Job/runtime:** Supabase voice job records are persisted, but execution uses FastAPI BackgroundTasks in the same API process; this is not a durable external worker. Audio base64 is stored in JSONB up to 10 MiB raw audio, and /tmp cache is ephemeral.
+- **Design:** preserve audio-clock/timestamp architecture; add TeachingBeat, transformation maps, explicit alignment status, claim/rights/release IDs, and coarse fallback when exact mapping is unavailable.
+- **No implementation:** no code, UI, API, database, migration, RLS, provider, voice model, worker, service, merge or deployment changed.
+- **Next:** Batch 192 — end-to-end lesson release state machine and transactional persistence/revocation.
