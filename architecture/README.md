@@ -1180,3 +1180,11 @@ A document may carry more than one status for different claims, but never collap
 
 
 - [171 — 25-Subject Evidence Policy Matrix & Claim Verification Requirements (Batch 168)](171-25-subject-evidence-policy-matrix-and-claim-verification-requirements-batch168.md) — defines task-dependent source classes, independent verification modes, freshness and risk policies for all 25 subjects, with official reference anchors and explicit domain-review requirements.
+
+
+## Latest research update — Batch 169
+
+- [172 — Canonical Claim Verification State Machine & Independent Oracle Registry](172-canonical-claim-verification-state-machine-and-independent-oracle-registry-batch169.md) defines claim-level verification, separate evidence/source/freshness/dispute/release states, a versioned oracle registry, independence classes A–E, risk tiers and minimum verification profiles for all 25 subjects.
+- Main repository audit shows the current claim auditors primarily check source integrity and lexical overlap; a canonical independent-oracle registry and verified claim-to-lesson citation handoff are not yet demonstrated.
+- **Status remains IN_RESEARCH / DRAFT.** No application implementation, test, dependency, database, migration, storage, account, merge or deployment changed.
+- **Next:** Batch 170 — relational/event schema and transition authorization matrix, reconciled against the curriculum evidence registry before any implementation.
