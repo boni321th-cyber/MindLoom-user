@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–173 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–174 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1221,3 +1221,11 @@ A document may carry more than one status for different claims, but never collap
 - The adversarial seeds come from actual historical output patterns, not invented “passing” lesson fixtures. No gold labels or extraction accuracy are claimed.
 - **Status remains IN_RESEARCH / DRAFT.** No application implementation or deployment changed.
 - **Next:** Batch 174 — pilot annotation sampling, agreement protocol and gold-set freeze criteria.
+
+
+## Latest research update — Batch 174
+
+- [177 — Pilot Annotation Sampling, Agreement Protocol & Gold-Set Freeze Criteria](177-pilot-annotation-sampling-agreement-and-gold-set-freeze-criteria-batch174.md) defines a reproducible sample from actual benchmark outputs, two independent annotators, third-party adjudication and immutable gold-set requirements.
+- Separates Span Gold from Truth/Evidence Gold; the historical corpus cannot establish factual correctness because it contains no source-grounded lessons or completed human review.
+- **Status remains IN_RESEARCH / DRAFT.** No annotators or labels exist yet; no application implementation or deployment changed.
+- **Next:** Batch 175 — rights-cleared source evidence acquisition and reference-pack requirements across all subject areas.
