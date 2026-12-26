@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.38  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 194; not yet an approved production architecture  
+**Plan version:** 8.39  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 195; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2636,3 +2636,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Closeout sequence:** Batch 195 scope decisions; 196 runtime/provider; 197 learning/pedagogy; 198 evidence/rights/multimodal; 199 integrated blueprint; 200 independent consistency audit; 201 sign-off package.
 - **No implementation:** no code, tests, database, API, model, prompt, dependency, worker, service, merge or deployment changed.
 - **Next:** Batch 195 — resolve scope/product decisions and freeze the 25-subject taxonomy boundary plus active/candidate capability inventory.
+
+
+## Batch 195 — 25-Subject Scope, Taxonomy Boundary & Capability Inventory Freeze Proposal
+
+- **Status:** IN_RESEARCH / DRAFT; scope/taxonomy proposal only. No taxonomy data or UI.
+- **Document:** [198 — 25-Subject Scope, Taxonomy Boundary & Capability Inventory](198-25-subject-scope-taxonomy-boundary-and-capability-inventory-freeze-proposal-batch195.md).
+- **Subject scope:** all 25 GlobalCore subjects are mapped to sector responsibilities and cross-subject boundaries; general/science remain global AI subjects, not subject engines.
+- **Active inventory:** 58 current-main capabilities mapped across 25 subjects. Eight subjects currently have only one subject-specific capability; breadth gaps are explicit.
+- **Candidate inventory:** 19 historical candidates remain visible; four P0 gaps (Math linear algebra, numerical ODE, symbolic calculus; Statistics OLS) are required target backlog; 15 remain candidate/deferred.
+- **Taxonomy boundary:** Subject → Domain → Topic → Subtopic → Concept → Learning Objective; curriculum mapping is a separate overlay.
+- **Engine rule:** topics are opaque runtime inputs; taxonomy nodes and topic-to-capability mappings live outside engines. Dynamic discovery creates provisional candidates and requires review before canonical promotion.
+- **No implementation:** no taxonomy database/node, capability, code, API, UI, dependency, migration, account, worker, service, merge or deployment changed.
+- **Next:** Batch 196 — core runtime/provider architecture, router/validator single source of truth, B0–B4 admission and $0 operating limits.
