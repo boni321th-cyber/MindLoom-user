@@ -151,7 +151,7 @@ Global general/science routes are global AI contexts, not additional subject eng
 
 ### 4.2 Capability inventory
 
-Current main inventory: 58 subject-specific capabilities. Historical quality-branch candidates: 19. Four required target gaps:
+Current main inventory: 50 inherited subject-scoped capabilities (25 domain_query + 25 knowledge_search) plus 58 subject-specific capabilities = 108 effective subject-scoped declarations; with 3 shared callable registry capabilities this is 111 canonical capability identities. Historical quality-branch candidates: 19 assignments / 18 unique IDs. Four required target gaps:
 - Mathematics: linear_algebra, numerical_ode, symbolic_calculus;
 - Statistics: ordinary_least_squares.
 
