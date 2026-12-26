@@ -1629,3 +1629,12 @@ A document may carry more than one status for different claims, but never collap
 - Render Free is not a durable worker/production SLA; current Vercel config explicitly caps API function at 30 seconds; Supabase Free is shared state with finite quota.
 - No deployment or runtime change.
 - Next: Batch 238 — R0–R3 capability resource-admission matrix for all 58 declarations.
+
+
+## Batch 238 — 58-Capability Runtime Admission Matrix
+
+- [243 — 58-Capability Runtime Admission Matrix and 25-Engine Runtime Disposition](243-58-capability-resource-admission-and-25-engine-runtime-disposition-matrix-batch238.md) assigns provisional compute B0–B3 and assurance A0–A3 to all 58 declarations.
+- No capability is currently resource-admitted; all profiles remain unmeasured. B2/B3 are deferred without an isolated worker.
+- Human review is an assurance gate, not a compute tier.
+- No runtime changes.
+- Next: Batch 239 — architecture blocker dependency graph and sequenced implementation roadmap.
