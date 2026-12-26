@@ -2903,3 +2903,23 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Voice alignment_complete is separate from content correctness assurance; approximate timing must not imply correctness.
 - Recommended additive response envelope and claim-level UI trust state; no code changes.
 - **Next:** Batch 207 — guest/authenticated persistence, assessment and diagnostic evidence boundary audit.
+
+
+## Batch 207 — Learner Persistence, Assessment and Diagnostic Evidence
+
+- **Document:** [210 — Learner Persistence, Assessment and Diagnostic Evidence Audit](210-learner-persistence-assessment-and-diagnostic-evidence-audit-batch207.md).
+- Assessment answer keys are LLM-generated and structurally checked but not independently verified.
+- The SQL function initializes raw mastery_score to 100 after one correct answer and 0 after one wrong answer; this is not calibrated mastery.
+- Diagnostic reasoning remains conservative: one wrong answer yields unresolved/insufficient, not a final misconception diagnosis.
+- Authenticated session persistence stores lesson_content only, not execution/assurance receipts.
+- **Correction from Batch 208:** learning_sessions itself has the restricted subject constraint, so newer subjects may fail session persistence before assessment.
+
+## Batch 208 — Canonical 25-Subject Registry & Database Compatibility
+
+- **Document:** [211 — Canonical 25-Subject Registry and Database Compatibility Audit](211-canonical-25-subject-registry-and-database-compatibility-audit-batch208.md).
+- GlobalCore has 25 subject IDs; API accepts those plus general/science.
+- All six subject-bearing learner tables inspected (learning_sessions, assessment_questions, assessment_attempts, skill_mastery, error_patterns, learning_recommendations) are constrained in checked-in migrations to 13 subjects plus general. Twelve newer subjects are absent.
+- This is repository migration evidence only; live Supabase constraints and row distributions were not queried.
+- Recommend one versioned subject registry with generated/checked API, engine, frontend and SQL parity; no live migration before rehearsal.
+- Raw accuracy must be separated from calibrated mastery. No code/SQL/database changes.
+- **Next:** Batch 209 — assessment item quality, answer-key verification and uncertainty-aware mastery design.
