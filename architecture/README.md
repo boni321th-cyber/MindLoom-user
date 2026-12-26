@@ -1456,3 +1456,12 @@ A document may carry more than one status for different claims, but never collap
 - The 55 direct execution cases do not establish integrated routeability or independent correctness.
 - **Status remains IN_RESEARCH / DRAFT.** No source or runtime changes.
 - **Next:** Batch 203 — exact 25-engine manifest inventory and end-to-end parity matrix.
+
+
+## Batch 203 — Exact Capability Inventory & Parity
+
+- [206 — Exact 25-Engine Capability Inventory & Parity Matrix](206-exact-25-engine-capability-inventory-and-parity-matrix-batch203.md) enumerates 58 declared capabilities across all 25 subject engines.
+- It reconciles the 55 direct execution cases against router and validator policy: 22 router IDs, 18 validator IDs and 16 in common. Three declarations are absent from the direct test matrix.
+- These counts are not end-to-end pass rates; the current test matrix calls GlobalCore.route directly.
+- **Status remains IN_RESEARCH / DRAFT.** No source or runtime changes.
+- **Next:** Batch 204 — disposition and schema/assurance requirements for all 58 declarations.
