@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.82  
+**Plan version:** 8.83  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2985,3 +2985,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Recommended one authoritative API host, shared Supabase provider budget, no durable worker claims, and block heavy parser/long TTS until isolation exists.
 - No host/project/service/deployment or code changes.
 - **Next:** Batch 238 — R0–R3 capability resource-admission matrix across all 58 capabilities and 25 engines.
+
+
+### Batch 238 — 58-Capability Runtime Admission Matrix
+- **Document 243:** assigns provisional B0–B3 compute classes and A0–A3 assurance targets to all 58 subject-specific capabilities.
+- No capability is currently admitted inline/worker because resource profiles are unmeasured and timeouts unenforced.
+- B2/B3 remain deferred until isolated runtime exists; B0/B1 still require exact target-runtime measurement.
+- Corrects prior B0–B4 mixing: human review is assurance A2/A3, not compute tier B4.
+- Shared retrieval and three shared tools remain separate from the 58; local SQLite RAG is not durable/shared across serverless instances.
+- **Next:** Batch 239 — dependency graph of all blockers and a single sequenced implementation roadmap.
