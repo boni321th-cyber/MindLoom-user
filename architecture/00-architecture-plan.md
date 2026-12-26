@@ -2987,3 +2987,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - OWASP prompt-injection guidance requires treating retrieved content and tool outputs as untrusted data; labels alone do not enforce a trust boundary.
 - No code, test, API, database, migration, merge or deployment changed.
 - **Next:** Batch 210 — consolidated Phase 1 blocker register and severity/acceptance/dependency ordering.
+
+
+## Batch 210 — Phase 1 Consolidated Blocker Register
+
+- **Document 213:** consolidates 20 blockers with S0–S3 severity, source evidence, provisional owner roles, dependencies and measurable exit criteria.
+- Critical dependency order: canonical identity/contracts → evidence/fallback and prompt trust → validator/routing parity → runtime/resource and test gates → shadow/canary/rollback.
+- S0 blockers include qualified identity loss, no-evidence/failed-tool fallback, incomplete validator coverage, field-semantic grounding and retrieved-content prompt trust.
+- Phase 1 exit requires 25 canonical subjects, 108 subject declarations + 3 shared callable IDs, 58 fully specified custom capabilities, end-to-end tests, resource admission, provenance display and rollback drill.
+- No implementation or production changes.
+- **Next:** Batch 211 — trace output provenance/assurance through API response, frontend, board/voice and persistence.
