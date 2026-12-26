@@ -2936,3 +2936,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Raw accuracy remains separate from calibrated mastery; one answer cannot justify a 0%/100% mastery claim.
 - No source/database changes.
 - **Next:** Batch 210 — skill graph governance, prerequisite DAG and cross-subject assessment blueprint.
+
+
+## Batch 210 — 25-Subject Skill Graph Governance
+
+- **Document:** [213 — 25-Subject Skill Graph Governance and Assessment Blueprint](213-25-subject-skill-graph-governance-and-assessment-blueprint-batch210.md).
+- Recommends an external, versioned skill/concept graph for all 25 subjects; no topic/skill trees inside Subject Engine code.
+- CASE 1.1 is an interoperability reference for competencies, outcomes, associations and rubrics; SKOS is a reference for stable concepts, multilingual labels and semantic relations. No conformance claim is made.
+- Only prerequisite edges form the DAG; related/associative edges are not prerequisites. Prerequisite cycles block publication.
+- Skill IDs, concept IDs and capability IDs are distinct. Historical learner evidence must remain bound to the graph version used.
+- Bangla/English translations share IDs only where the construct is equivalent; psychometric equivalence still needs evidence.
+- No source/data changes.
+- **Next:** Batch 211 — repository inventory of existing taxonomy/topic/skill assets and conflict mapping.
