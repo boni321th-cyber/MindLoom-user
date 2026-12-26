@@ -1530,3 +1530,11 @@ A document may carry more than one status for different claims, but never collap
 - Lesson generation success must not be confused with deterministic execution success; voice alignment is a separate quality axis.
 - No code changes. Status remains IN_RESEARCH / DRAFT.
 - Next: Batch 207 — guest/authenticated persistence, assessment and diagnostic evidence boundary audit.
+
+
+## Batches 207–208 — Learner Evidence and Subject Persistence
+
+- [210 — Learner Persistence, Assessment and Diagnostic Evidence Audit](210-learner-persistence-assessment-and-diagnostic-evidence-audit-batch207.md): LLM-authored answer keys lack independent correctness verification; one response initializes raw accuracy at 0/100; session storage omits execution receipts.
+- [211 — Canonical 25-Subject Registry and Database Compatibility Audit](211-canonical-25-subject-registry-and-database-compatibility-audit-batch208.md): six learner tables have only 13 subject IDs plus general in checked-in migrations, missing 12 newer engines. Live database state not inspected.
+- No code, SQL, tests, dependencies or deployment changed. Status remains IN_RESEARCH / DRAFT.
+- Next: Batch 209 — assessment item quality, answer-key verification and uncertainty-aware mastery design.
