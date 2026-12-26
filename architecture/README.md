@@ -1587,3 +1587,12 @@ A document may carry more than one status for different claims, but never collap
 - It also identifies Bengali grapheme-splitting risk and the missing stable TeachingBeat/objective/claim contract.
 - **Status remains IN_RESEARCH / DRAFT.** No source/runtime changes.
 - **Next:** Batch 218 — Bangla/English voice quality evaluation architecture.
+
+
+## Batch 205 — Handler semantics and rollout specification
+
+- [208 — Exact Handler Semantics, Integrated Test Harness and Safe Rollout Specification](208-exact-handler-semantics-integrated-test-harness-and-rollout-batch205.md)
+- Source-level input limits, conditional fields, defaults, algorithm assumptions and dynamic Statistics variants are documented.
+- End-to-end test harness and safe staged rollout/rollback requirements are specified.
+- No application source or runtime changes; status remains IN_RESEARCH / DRAFT.
+- Next: Batch 206 — identity, alias and cross-layer consistency audit.
