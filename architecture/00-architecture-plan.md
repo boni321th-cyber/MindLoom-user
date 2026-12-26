@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.49  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 205; not yet an approved production architecture  
+**Plan version:** 8.50  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 206; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2771,3 +2771,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Establishes machine-readable CI artifacts and privacy-safe shadow routing without double execution or extra LLM calls.
 - No source, test, dependency, database, migration, merge or deployment changed.
 - **Next:** Batch 206 — independent oracle selection and golden-vector source inventory for all 58 capabilities.
+
+
+## Batch 206 — Independent Oracle Selection & Golden-Vector Source Inventory
+
+- **Status:** IN_RESEARCH / DRAFT; oracle plan only.
+- **Document:** [209 — Independent Oracle & Golden-Vector Source Inventory](209-independent-oracle-and-golden-vector-source-inventory-batch206.md).
+- Maps oracle/reference strategy for all 58 capabilities, including exact arithmetic, SciPy, Biopython, NIST, NASA, W3C, independent stoichiometric solving, source review and human evaluation.
+- Explicitly rejects self-oracles and repeated calls to the same implementation as independent verification.
+- Chemistry equilibrium and source-dependent History/Law capabilities require stronger authoritative data/review; they cannot be verified by generic formula tests.
+- No test vectors, source code, dependencies, database, migration, merge or deployment changed.
+- **Next:** Batch 207 — resource/admission budgets and algorithmic complexity audit for all 58 capabilities.
