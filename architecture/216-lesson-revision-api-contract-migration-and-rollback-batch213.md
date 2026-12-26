@@ -289,3 +289,62 @@ Before production:
 No source code, tests, dependency, database, migration, API, storage bucket, worker, merge or deployment changed.
 
 **Next:** Batch 214 — assessment integrity and BKT/FSRS migration design, including validated answer keys, subject taxonomy constraints, mastery calibration and deletion.
+
+
+## 12. Repository migration-chain audit addendum — 25-subject persistence parity
+
+A source audit of the committed migration chain found a compatibility gap that must be reconciled before the revision/provenance migration is designed against production:
+
+### 12.1 Existing lesson_content storage
+- The committed migration 20261216043500_mindloom_persist_lesson_content.sql adds learning_sessions.lesson_content as JSONB NOT NULL DEFAULT {}.
+- It requires an object and caps pg_column_size(lesson_content) at 262,144 bytes.
+- It grants authenticated INSERT on lesson_content as a column-level privilege.
+- The API writes learning_sessions using the learner JWT and relies on RLS ownership checks; preserve this model.
+
+### 12.2 Subject constraint mismatch
+- 20261216043000_mindloom_general_subject_sessions.sql allows 13 subject engines plus general on learning_sessions.
+- 20261216050000_mindloom_assessment_mastery_pipeline.sql applies the same subject set to assessment_attempts, skill_mastery, error_patterns and learning_recommendations.
+- 20261216050500_mindloom_adaptive_recommendations.sql applies the same set to assessment_questions.
+- The other inspected migrations do not expand these constraints to all 25 canonical engines.
+
+The API LessonRequest and _create_lesson persistence allowlist include all 25 canonical subject IDs. The 12 IDs absent from the inspected migration constraints are:
+computer_science, business_management, accounting_finance, psychology, sociology_anthropology, political_science, philosophy_ethics, law, engineering, health_sports_science, arts_design and history.
+
+If the committed migrations represent the deployed schema, authenticated lesson persistence and related assessment/mastery writes for these 12 subjects can fail their database CHECK constraints. This is a repository migration-chain finding, not a confirmed live Supabase incident. The live schema and applied migration history were not queried.
+
+### 12.3 Provenance storage direction
+The target design in this document already introduces immutable LessonRevision and claim/evidence/verification/release sidecars. Prefer that single revision graph as the long-term source of truth. Do not create a second parallel provenance store merely to duplicate the same data. A compact lesson_provenance JSONB column may be used only as an explicitly approved transitional compatibility bridge; if used, it must be bounded, versioned, server-authored, and treated as a mirror rather than an independent source of truth.
+
+### 12.4 Assessment assurance dependency
+The current /api/assessment/generate path reads lesson_content and does not load route, execution, evidence or assurance receipts. Before revision-bound assessment is enabled, assessment generation must read the immutable revision and only use claims allowed for assessment. Legacy lessons without receipts remain provenance_incomplete; do not invent past verification.
+
+## 13. Read-only live-schema verification protocol
+
+Before any repair migration, an authorized operator must inspect the actual target Supabase project using a read-only role/transaction. This research batch did not connect to the live database.
+
+Inspect and record only sanitized metadata:
+1. expected project reference, database name/version, current role and inspection time;
+2. applied Supabase migration version IDs vs repository timestamped migration files;
+3. pg_constraint/pg_get_constraintdef for learning_sessions, assessment_questions, assessment_attempts, skill_mastery, error_patterns and learning_recommendations;
+4. information_schema.columns for lesson_content and any existing revision/provenance columns;
+5. pg_class RLS flags and pg_policies for owner-scoped policies;
+6. information_schema table/column grants for anon, authenticated and service_role;
+7. aggregate row counts by subject and counts of legacy/unknown subject values only; no student IDs, emails, question text or lesson JSON;
+8. lesson_content pg_column_size aggregates and orphan counts without selecting raw content;
+9. a sanitized expected-vs-actual schema diff and explicit no-mutation attestation.
+
+Use BEGIN READ ONLY and ROLLBACK or a dedicated read-only connection. Do not execute DDL, DML, GRANT, migration commands or Dashboard edits during inspection. Never expose credentials, service-role keys or learner data in the report.
+
+Decision after inspection:
+- if live schema already supports all 25, do not apply a duplicate repair migration;
+- if live schema has the 13-subject constraints and no legacy incompatible values, prepare an additive migration expanding all six tables and test it in staging;
+- if aliases/unknown values exist in stored rows, design a reconciliation plan before adding new CHECK constraints;
+- if migration history diverges from repository, reconcile source of truth before applying any file.
+
+## 14. Migration CI coverage addendum
+
+The inspected .github/workflows/mindloom-tests.yml migration-validation job runs only 20261223160045_mindloom_voice_job_ownership.sql against a minimal PostgreSQL 17 fixture. It does not apply the entire committed migration chain or assert all 25 subject constraints, lesson_content grants/RLS or revision/provenance schema. The engine dependency audit is not a database migration test.
+
+Before Phase 1 migration readiness, CI must apply every committed migration in timestamp order to a disposable Supabase-compatible database and assert schema, subject constraints, RLS, column grants, legacy lesson compatibility, assessment writes, provenance size constraints and rollback/forward-fix behavior. Keep the focused voice ownership test as a targeted test, not as a substitute for full-chain validation.
+
+No live database query or migration was performed. No source code, test, API, database, migration, merge or deployment changed.
