@@ -1632,3 +1632,11 @@ A document may carry more than one status for different claims, but never collap
 - Identified no-evidence/failed-tool fallback, field-level semantic grounding, indirect prompt-injection and request-body resource gaps.
 - No implementation or runtime changes; status remains IN_RESEARCH / DRAFT.
 - Next: Batch 210 — consolidated Phase 1 blocker register.
+
+
+## Batch 210 — Consolidated Phase 1 blocker register
+
+- [213 — Phase 1 Consolidated Architecture Blocker Register](213-phase1-consolidated-architecture-blocker-register-batch210.md)
+- 20 blockers classified by severity with evidence, ownership roles, dependency order and acceptance criteria.
+- Phase 1 implementation remains gated; no source/runtime changes.
+- Next: Batch 211 — end-to-end lesson output provenance and assurance audit.
