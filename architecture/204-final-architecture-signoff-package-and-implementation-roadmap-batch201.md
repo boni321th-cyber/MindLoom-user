@@ -4,7 +4,7 @@
 **Research batch:** 201  
 **Candidate architecture version:** MindLoom Architecture 1.0 (proposed)  
 **Master plan version:** 8.45 draft  
-**Status:** READY FOR OWNER APPROVAL — not yet approved; implementation remains blocked  
+**Status:** SUPERSEDED — NOT READY FOR OWNER APPROVAL; later audits identified material blockers  
 **Research branch:** docs/mindloom-architecture-plan  
 **Code baseline:** main source tree at 56bb17cee4f6416a10aa33e1bd8664a921ac86aa  
 **Primary reference:** Document 202 — Integrated MindLoom Final Architecture Blueprint  
@@ -12,15 +12,16 @@
 
 ## 1. Sign-off decision
 
-The architecture research and integrated design package are ready for owner review. This does not mean the production system is complete or that every design choice has been approved.
+This was the earlier sign-off proposal. Later audits in Batches 208–211 found critical issues not represented in this package. It is retained as historical planning context, but must not be used as the current approval request.
 
 The correct status is:
 
-**READY FOR OWNER APPROVAL — implementation blocked until explicit approval.**
+**SUPERSEDED — NOT READY FOR OWNER APPROVAL.** Re-issue a new sign-off package only after the current blockers and identity/routeability findings are reconciled.
 
 The architecture package contains:
 - 25 topic-independent subject engines;
-- 58 active-main subject-specific capabilities;
+- 50 inherited + 58 subject-specific = 108 effective subject-scoped declarations;
+- 3 shared callable registry handlers; 111 canonical capability identities total;
 - 19 historical subject-to-capability assignments / 18 unique candidate IDs;
 - four required priority capability gaps;
 - one canonical capability contract and routing/validation source;
@@ -223,7 +224,7 @@ A release cannot claim “production-ready” until:
 
 ## 8. Final sign-off status
 
-<badge color="warning">READY FOR OWNER APPROVAL</badge>
+<badge color="warning">SUPERSEDED — NOT READY FOR OWNER APPROVAL</badge>
 
 The architecture research package is assembled and internally corrected. It is not yet marked ARCHITECTURE_COMPLETE because the owner decisions in Section 3 have not been approved.
 
@@ -236,3 +237,16 @@ After approval:
 No code, test, database, API, provider, model, dependency, worker, service, merge or deployment changed.
 
 **Next action:** owner approval of the recommended defaults in Section 2, or a targeted correction to any decision before architecture freeze.
+
+
+## Supersession notice — later source audits
+
+This Batch 201 approval package is superseded by later findings:
+- 111 canonical capability identities, not only 58 subject-specific declarations;
+- explicit subject selection in the API forces domain_query, bypassing custom subject capabilities;
+- 11 subject engines are absent from the current learner picker;
+- 12 subject IDs are absent from lesson/assessment persistence constraints;
+- frontend does not surface engine/assurance status;
+- no complete lesson claim/provenance/release chain exists.
+
+Use the current Master Plan and Batches 208–211 documents before any owner approval. No implementation is authorized.
