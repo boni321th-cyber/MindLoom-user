@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.28  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 184; not yet an approved production architecture  
+**Plan version:** 8.29  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 185; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2498,3 +2498,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Optional dependency audit:** SymPy/NumPy/SciPy/Z3, RDKit/ChemPy/Cantera, Biopython, GeoPandas, Astropy, PySpice, spaCy, OCR, sentence-transformers/Qdrant and multimodal stacks are in optional manifests, not the Render base API image (except audio packages).
 - **No implementation:** no code, tests, dependencies, registrations, migrations, database, account, worker, service, merge or deployment changed.
 - **Next:** Batch 185 — independent oracle and capability correctness coverage matrix for all 58 capabilities.
+
+
+## Batch 185 — Independent Oracle & Correctness Coverage Matrix — All 58 Subject-Specific Capabilities
+
+- **Status:** IN_RESEARCH / DRAFT; current source/test audit and proposed oracle matrix. No correctness scores or implementation.
+- **Document:** [188 — Independent Oracle & Correctness Coverage Matrix](188-independent-oracle-and-correctness-coverage-matrix-58-capabilities-batch185.md).
+- **Current main:** 58 subject-specific capabilities across 25 engines; 31 cross-discipline + 27 directly declared. Plus 50 generic manifest rows (two aliases per subject, same knowledge-search handler) and three separate shared registry tools.
+- **Test evidence:** 55-case matrix checks execution success, not most numerical outputs; Chemistry optional tests cover two more capabilities; one_sample_t_test has a direct execution test. All 58 have an execution test source, but this is not independent correctness proof.
+- **Stronger current tests:** 200 independent formula regression cases cover 8 capabilities; 8 metamorphic tests cover 8 capabilities. Other known-answer/smoke tests vary in strength.
+- **Dependency artifact:** run 51395873185 at older source SHA ee83fd4 reports 108 declarations and declaration_only verification; workflow conclusion was cancelled. Science-core smoke succeeded; Chemistry test step passed but job cancelled during cleanup; language-NLP smoke failed due missing SymPy/SciPy in that job's dependency set.
+- **Historical divergence:** prior quality branch had 77 subject-specific capabilities; 19 are absent from current main, including Mathematics linear_algebra/numerical_ode/symbolic_calculus and Statistics ordinary_least_squares. This is branch divergence and requires owner reconciliation, not an assumed deletion.
+- **Oracle matrix:** all 58 mapped to independent formulas, software libraries, authoritative references or qualified human review, with units, assumptions and forbidden claims.
+- **Key issues:** mathematics.linear_equation handles polynomials up to degree four; one_sample_t_test overlaps hypothesis_test one_sample_t; Chemistry reaction_balance may fall back to SymPy, absent from chemistry optional manifest.
+- **No implementation:** no code, tests, dependencies, registrations, SQL, database, account, worker, service, merge or deployment changed.
+- **Next:** Batch 186 — reconcile historical capability divergences and missing priorities, then freeze the canonical 58-capability inventory.
