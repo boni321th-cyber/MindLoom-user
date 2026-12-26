@@ -1640,3 +1640,12 @@ A document may carry more than one status for different claims, but never collap
 - 20 blockers classified by severity with evidence, ownership roles, dependency order and acceptance criteria.
 - Phase 1 implementation remains gated; no source/runtime changes.
 - Next: Batch 211 — end-to-end lesson output provenance and assurance audit.
+
+
+## Batch 211 — Lesson provenance and assurance
+
+- [214 — Lesson Output Provenance and Assurance: End-to-End Audit](214-lesson-output-provenance-and-assurance-end-to-end-audit-batch211.md)
+- Found internal validation/evidence signals are not reliably displayed or persisted; the board and voice path drops assurance metadata.
+- Proposed a versioned assurance object and end-to-end tests.
+- No source/runtime/database changes.
+- Next: Batch 212 — backward-compatible response and provenance persistence migration research.
