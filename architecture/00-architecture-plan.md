@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.67  
+**Plan version:** 8.68  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -2729,7 +2729,7 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **No implementation:** no code, test, database, API, provider, model, dependency, worker, service, merge or deployment changed.
 
 
-## Current architecture research status — through Batch 222
+## Current architecture research status — through Batch 223
 
 **Plan version:** 8.65  
 **Status:** IN_RESEARCH / DRAFT — consistency audit completed through Batch 220; not ready for owner approval.  
@@ -2812,6 +2812,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines a deterministic report-only CCM artifact that enumerates source declarations, duplicate IDs, aliases, schema readiness, router/validator gaps and test evidence without executing handlers or importing optional scientific libraries.
 - Preserves two existing pilots: physics:linear_kinematics and ict:base_conversion. Their current handler outputs require compatibility adapters; ICT's arbitrary-precision decimal integer should become a decimal string in a versioned output adapter, not a silent type change.
 - No Pydantic model, schema, report artifact, dependency, test or source change.
+
+
+### Batch 223 — Owner Decision Record and Report-Only CCM Acceptance Protocol
+- **Document 228:** records 14 recommended owner decisions as PENDING; no approval inferred.
+- Defines a read-only CCM inventory generator: enumerate 25 subjects, 108 raw subject registrations and 3 shared callables; report aliases, duplicate bare IDs, route/validator drift, schemas, dependencies, resource profiles and declared test evidence.
+- Generator must not execute handlers, import optional scientific packages, call AI providers, access databases or change runtime behavior.
+- Distinguishes 111 raw registration IDs from 86 normalized behavior identities only under the proposed knowledge_search/domain_query alias assumption.
+- Defines report-only PR acceptance gates and prohibits route/schema enforcement switches in the first PR.
+- No source, schema, dependency, test, API, database, migration, merge or deployment changed.
 
 ## Supporting research appendices (not numbered batches)
 - **Appendix A:** independent oracle and golden-vector source inventory.
