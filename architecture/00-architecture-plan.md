@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.5  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 161; not yet an approved production architecture  
+**Plan version:** 8.6  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 162; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2170,3 +2170,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Implementation status:** Auth/PostgREST and local ingestion utilities exist; a production Supabase Storage upload lifecycle is not established in audited source paths.
 - **No implementation:** no app source, SQL, test, dependency, account, bucket, policy, database, merge or deployment changed.
 - **Next:** audit the full browser/API call graph for ingestion/upload references, then design upload-intent state machine and consistency model before any implementation.
+
+
+## Batch 162 — Upload Intent State Machine & Storage/Database Reconciliation Contract
+
+- **Status:** IN_RESEARCH / DRAFT; protocol/provider documentation research only.
+- **Document:** [165 — Upload Intent State Machine & Storage/Database Reconciliation Contract](165-upload-intent-state-machine-and-storage-database-reconciliation-contract-batch162.md).
+- **Core consistency rule:** Postgres is authoritative for workflow state; Storage is authoritative for binary bytes/existence. They are not one atomic transaction; every cross-system transition needs idempotency and reconciliation.
+- **Ambiguous completion:** Supabase documents that client can lose final response after bytes are sent while upload still completes. Client callback is notification, not proof.
+- **In-progress visibility:** in-progress resumable sessions are not queryable as ordinary Storage objects; maintain an application upload-intent ledger.
+- **TUS:** unique URL per upload, up to 24h; same URL concurrent requests conflict; different URLs to same path first completion wins unless upsert changes semantics. Negotiate optional TUS extensions rather than assume checksum/expiration support.
+- **Events:** Supabase webhook delivery is at-least-once and may be out of order; deduplicate by event ID, verify signature, process asynchronously, treat events as wake-up signals and reconcile authoritative state.
+- **State machine:** requested → admitted → upload_authorized → uploading → uploaded_unconfirmed → uploaded_quarantined → verifying → verified_pending_review → approved → promoting → ready, with rejected/expired/cancelled/cleanup/recovery branches.
+- **Crash recovery:** documents intent/session/object/DB/webhook/verifier/promotion/cleanup failure windows and idempotent recovery paths.
+- **No implementation:** no schema, SQL, bucket, policy, object, API, code, dependency, test, account, merge or deployment changed.
+- **Next:** inspect full repository call graph for upload intents, Storage triggers/webhooks and knowledge-upload APIs; connect Supabase for read-only configuration audit; any implementation needs separate approval.
