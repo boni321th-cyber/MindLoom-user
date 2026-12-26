@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–199 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–219 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1449,221 +1449,41 @@ A document may carry more than one status for different claims, but never collap
 - **Status: READY FOR OWNER APPROVAL — not yet ARCHITECTURE_COMPLETE.** No implementation begins until the owner approves the defaults.
 
 
-## Batch 202 — Capability Contract, Router and Validator Deep Audit
-
-- [205 — Capability Contract, Router and Validator Deep Audit](205-capability-contract-router-validator-deep-audit-batch202.md) records the verified gaps between 25 lazy subject manifests, 55 direct deterministic execution tests, the hardcoded QuestionRouter contracts and the validator allowlist.
-- The current catalogue is declaration-only: typed input/output schemas, measured resource profiles and enforced timeouts are not yet present.
-- The 55 direct execution cases do not establish integrated routeability or independent correctness.
-- **Status remains IN_RESEARCH / DRAFT.** No source or runtime changes.
-- **Next:** Batch 203 — exact 25-engine manifest inventory and end-to-end parity matrix.
-
-
-## Batch 203 — Exact Capability Inventory & Parity
-
-- [206 — Exact 25-Engine Capability Inventory & Parity Matrix](206-exact-25-engine-capability-inventory-and-parity-matrix-batch203.md) enumerates 58 declared capabilities across all 25 subject engines.
-- It reconciles the 55 direct execution cases against router and validator policy: 22 router IDs, 18 validator IDs and 16 in common. Three declarations are absent from the direct test matrix.
-- These counts are not end-to-end pass rates; the current test matrix calls GlobalCore.route directly.
-- **Status remains IN_RESEARCH / DRAFT.** No source or runtime changes.
-- **Next:** Batch 204 — disposition and schema/assurance requirements for all 58 declarations.
-
-
-## Batch 204 — 58-Capability Disposition
-
-- [207 — 58-Capability Routing Disposition and Assurance Matrix](207-58-capability-routing-disposition-and-assurance-matrix-batch204.md) classifies all 58 declarations by proposed routing mode and assurance/validation requirements.
-- It records semantic/schema defects that must be resolved before generated contracts can become authoritative.
-
-## Batch 205 — Integrated Test Harness
-
-- [208 — Integrated Capability Contract Test Harness and Oracle Evidence Protocol](208-integrated-capability-test-harness-and-oracle-evidence-protocol-batch205.md) defines the layered proof model, golden vector record, oracle independence, direct and end-to-end routeability tests, property/metamorphic testing, shadow routing and CI evidence artifacts.
-- Reuses existing Pydantic v2 for JSON Schema generation; no dependency was added.
-- **Status remains IN_RESEARCH / DRAFT.** No source/runtime changes.
-- **Next:** Batch 206 — independent oracle selection and golden-vector source inventory.
-
-
-## Batch 206 — Independent Oracle Inventory
-
-- [209 — Independent Oracle & Golden-Vector Source Inventory](209-independent-oracle-and-golden-vector-source-inventory-batch206.md) maps oracle choices and proof limitations for all 58 capability IDs.
-- It distinguishes independent libraries, exact derivations, authoritative references, metamorphic properties and qualified review.
-- No dependencies or golden-vector fixtures were added. **Status remains IN_RESEARCH / DRAFT.**
-- **Next:** Batch 207 — resource/admission budgets and algorithmic complexity audit for all 58 capabilities.
-
-
-## Batch 207 — Resource and Complexity Audit
-
-- [210 — Resource, Complexity and Admission-Budget Audit](210-resource-complexity-and-admission-budget-audit-batch207.md) records current per-handler limits and missing central controls across all 58 capabilities.
-- It identifies aggregate in-memory source passage risk, unbounded/extreme statistical distribution parameters, heavy matrix/seat-allocation workloads, and missing timeouts/concurrency admission.
-- No runtime measurements or numeric SLOs were fabricated. **Status remains IN_RESEARCH / DRAFT.**
-- **Next:** Batch 208 — failure taxonomy, retries, circuit breakers and cancellation semantics.
-
-
-## Batch 208 — Resilience & Cancellation Audit
-
-- [211 — Failure Taxonomy, Retry, Circuit Breaker, Concurrency & Cancellation Architecture](211-resilience-retry-circuit-breaker-concurrency-and-cancellation-batch208.md) records provider, capability, rate-limit, voice and worker failure behavior.
-- Key issues: Retry-After not honored, no circuit breaker/global concurrency budget, soft thread timeout is not hard cancellation, voice jobs are process-local BackgroundTasks, and cache/lock cardinality is unbounded.
-- No runtime or failure-injection test was run. **Status remains IN_RESEARCH / DRAFT.**
-- **Next:** Batch 209 — persistence, idempotency, job lifecycle, retention and privacy audit.
-
-
-## Batch 209 — Persistence & Privacy Audit
-
-- [212 — Persistence, Idempotency, Retention & Privacy Threat-Model Audit](212-persistence-idempotency-retention-and-privacy-threat-model-batch209.md) maps lesson, voice, assessment, RAG and learner-state data lifecycles.
-- Critical pre-upload issue: RAG SQLite has no per-user owner scope; approved documents are shared by subject. This is not currently exposed through a production upload API/UI.
-- No complete deletion/retention workflow or idempotency contract exists across all creation paths.
-- **Status remains IN_RESEARCH / DRAFT.** No data or runtime changes.
-- **Next:** Batch 210 — end-to-end privacy/authorization matrix and data-flow diagram.
-
-
-## Batch 210 — Privacy & Authorization Matrix
-
-- [213 — End-to-End Privacy, Authorization & Data-Flow Matrix](213-end-to-end-privacy-authorization-and-data-flow-matrix-batch210.md) maps endpoint access, all 25 subjects, Supabase ownership, shared source retrieval, external provider data flows and deletion.
-- It records the critical pre-upload requirement: source knowledge needs explicit owner/visibility scoping before learner upload can be exposed.
-- **Status remains IN_RESEARCH / DRAFT.** No production access or deletion tests were run.
-- **Next:** Batch 211 — untrusted source content, prompt injection and evidence trust-boundary audit.
-
-
-## Batch 211 — Source Trust & Prompt-Injection Audit
-
-- [214 — Untrusted Source, Prompt Injection & Evidence Trust-Boundary Audit](214-untrusted-source-prompt-injection-and-evidence-trust-boundary-batch211.md) distinguishes content hashes, review approval, lexical overlap, source authenticity and claim verification.
-- Current ClaimEvidenceAuditor is prototype-only; source URL/content are caller-supplied and it does not prove URL authenticity or entailment.
-- Defines prompt-data separation, server-assigned claim/evidence IDs, rights checks and adversarial source tests.
-- **Status remains IN_RESEARCH / DRAFT.** No adversarial tests or implementation were run.
-- **Next:** Batch 212 — lesson revision, claim release and revocation state machine.
-
-
-## Batch 212 — Lesson Revision & Revocation State Machine
-
-- [215 — Immutable Lesson Revision, Claim Release & Revocation State Machine](215-immutable-lesson-revision-claim-release-and-revocation-state-machine-batch212.md) defines revision, claim, evidence, rights, release, voice and assessment lifecycles.
-- It separates immutable lesson content from learner progress and binds every channel to the same revision digest.
-- Revocation must deny reads immediately and clean dependent caches/audio asynchronously.
-- **Status remains IN_RESEARCH / DRAFT.** No migration or source changes.
-- **Next:** Batch 213 — API contract and migration sequencing with rollback.
-
-
-## Batch 213 — Revision API & Migration Plan
-
-- [216 — Lesson Revision API Contract, Migration Sequence & Rollback Plan](216-lesson-revision-api-contract-migration-and-rollback-batch213.md) lays out additive schema, backfill, dual-write, API compatibility, idempotency and rollback gates.
-- No destructive migration or production change is proposed. **Status remains IN_RESEARCH / DRAFT.**
-- **Next:** Batch 214 — assessment integrity and BKT/FSRS migration design.
-
-
-## Batch 214 — Assessment Integrity & Learner Model
-
-- [217 — Assessment Integrity, BKT + FSRS Learner Model & Migration Design](217-assessment-integrity-bkt-fsrs-and-learner-model-migration-batch214.md) defines answer-key validation, validated evidence events, separate BKT/FSRS state and migration.
-- It records the 12-subject database constraint gap and rejects raw accuracy as mastery.
-- **Status remains IN_RESEARCH / DRAFT.** No learner data or implementation changed.
-- **Next:** Batch 215 — concept taxonomy and knowledge-component mapping across all 25 subjects.
-
-
-## Batches 203–204 — Capability inventory and routing disposition
-
-- [206 — Exact 25-Engine Capability Inventory & Parity Matrix](206-exact-25-engine-capability-inventory-and-parity-matrix-batch203.md)
-- [207 — Capability-by-Capability Routing, Schema and Assurance Disposition](207-capability-routing-schema-and-assurance-disposition-batch204.md)
-- Inventory: 25 subject engines, 58 declared capabilities, 55 direct deterministic test cases, 3 missing direct cases. Direct engine execution is not integrated routeability.
-- Router explicit subject capability IDs: 22; validator explicit subject IDs: 18; overlap: 16.
-- Proposed routing disposition for 58: 25 prompt-explicit-only, 4 prompt-or-structured, 29 structured-input-only. Optional dependencies and unmeasured resource profiles can independently block runtime activation.
-- Status remains IN_RESEARCH / DRAFT; no application source or runtime changed.
-
-
-## Batch 215 — 25-Subject Taxonomy Requirements
-
-- [218 — 25-Subject Taxonomy, Concept Graph & Knowledge-Component Mapping Requirements](218-25-subject-taxonomy-concept-graph-and-kc-mapping-requirements-batch215.md) establishes the external taxonomy model and governance requirements.
-- Confirms no canonical taxonomy exists in current source; ephemeral topic benchmark prompts are not curriculum coverage.
-- Defines multilingual labels, concept/KC graph, curriculum overlays, dynamic discovery and external capability mapping without topic lists inside engines.
-- **Status remains IN_RESEARCH / DRAFT.** No taxonomy data or frontend work.
-- **Next:** Batch 216 — taxonomy governance and discovery evaluation.
-
-
-## Batch 216 — Taxonomy Governance & Discovery Evaluation
-
-- [219 — Taxonomy Governance, Provenance, Versioning & Dynamic Discovery Evaluation](219-taxonomy-governance-provenance-versioning-and-discovery-evaluation-batch216.md) defines review roles, source provenance, immutable versions, split/merge migrations and discovery metrics.
-- **Status remains IN_RESEARCH / DRAFT.** No taxonomy data or discovery service created.
-- **Next:** Batch 217 — pedagogy and TeachingBeat contract audit.
-
-
-## Batch 217 — TeachingBeat & Voice Synchronization Audit
-
-- [220 — TeachingBeat, Pedagogy, Board Reveal & Voice Synchronization Audit](220-teachingbeat-pedagogy-board-and-voice-sync-audit-batch217.md) audits the current prompt, lesson normalizer, frontend timeline and board reveal.
-- It confirms that provider word timestamps are not the same as exact write-to-speech mapping; current write reveal is proportional across combined pronunciation/explanation segments.
-- It also identifies Bengali grapheme-splitting risk and the missing stable TeachingBeat/objective/claim contract.
-- **Status remains IN_RESEARCH / DRAFT.** No source/runtime changes.
-- **Next:** Batch 218 — Bangla/English voice quality evaluation architecture.
-
-
-## Batch 205 — Handler semantics and rollout specification
-
-- [208 — Exact Handler Semantics, Integrated Test Harness and Safe Rollout Specification](208-exact-handler-semantics-integrated-test-harness-and-rollout-batch205.md)
-- Source-level input limits, conditional fields, defaults, algorithm assumptions and dynamic Statistics variants are documented.
-- End-to-end test harness and safe staged rollout/rollback requirements are specified.
-- No application source or runtime changes; status remains IN_RESEARCH / DRAFT.
-- Next: Batch 206 — identity, alias and cross-layer consistency audit.
-
-
-## Batch 218 — Bangla/English Voice Quality
-
-- [221 — Bangla/English Voice Quality, Prosody & Pronunciation Evaluation Architecture](221-bangla-english-voice-quality-prosody-and-pronunciation-evaluation-batch218.md) audits Piper, Edge and optional Gemini TTS and defines native-speaker/educator evaluation.
-- It separates provider word timestamps, write-to-speech alignment and actual voice quality; adds notation normalization and ITU-T listening-study methodology.
-- **Status remains IN_RESEARCH / DRAFT.** No voice/provider changes.
-- **Next:** Batch 219 — end-to-end lesson-generation evaluation and real learner study design.
-
-
-## Batch 219 — Lesson Evaluation & Learner Study
-
-- [222 — End-to-End Lesson Evaluation & Real Learner Study Design](222-end-to-end-lesson-evaluation-and-real-learner-study-design-batch219.md) defines a layered proof model and controlled learner study with delayed retention/transfer.
-- Reviews current AI tutor/ITS evidence while separating traditional ITS results, pedagogical benchmark results and emerging generative AI RCTs.
-- **Status remains IN_RESEARCH / DRAFT.** No learner study or benchmark data was created.
-- **Next:** Batch 220 — final cross-document consistency and readiness audit.
-
-
-## Batches 206–207 — Identity and alias consistency
-
-- [209 — Cross-Layer Capability Identity, Alias and Policy Consistency Audit](209-cross-layer-capability-identity-alias-and-policy-consistency-audit-batch206.md)
-- [210 — Canonical Capability Identity Contract and Owner Approval Checklist](210-canonical-capability-identity-contract-and-owner-approval-checklist-batch207.md)
-- Effective source inventory corrected to 108 subject-scoped declarations plus 3 callable shared registry capabilities.
-- Found router alias drift, 39 missing router entries, validator policy gaps and loss of qualified IDs at validation boundary.
-- Status remains IN_RESEARCH / DRAFT; no application source/runtime changes.
-- Next: Batch 208 — production API/frontend route-chain audit.
-
-
-## Batches 208–209 — Production route and security audit
-
-- [211 — Production Learner API Route-Chain and Capability Reachability Audit](211-production-learner-api-route-chain-and-capability-reachability-audit-batch208.md)
-- [212 — Lesson Route Security, Trust-Boundary and Resource-Budget Audit](212-lesson-route-security-trust-boundary-and-resource-budget-audit-batch209.md)
-- Confirmed the API calls the orchestration components, but several tool routes cannot pass validator policy; 36 domain-specific capabilities are not selectable and 11 subjects are absent from the picker.
-- Identified no-evidence/failed-tool fallback, field-level semantic grounding, indirect prompt-injection and request-body resource gaps.
-- No implementation or runtime changes; status remains IN_RESEARCH / DRAFT.
-- Next: Batch 210 — consolidated Phase 1 blocker register.
-
-
-## Batch 210 — Consolidated Phase 1 blocker register
-
-- [213 — Phase 1 Consolidated Architecture Blocker Register](213-phase1-consolidated-architecture-blocker-register-batch210.md)
-- 20 blockers classified by severity with evidence, ownership roles, dependency order and acceptance criteria.
-- Phase 1 implementation remains gated; no source/runtime changes.
-- Next: Batch 211 — end-to-end lesson output provenance and assurance audit.
-
-
-## Batch 211 — Lesson provenance and assurance
-
-- [214 — Lesson Output Provenance and Assurance: End-to-End Audit](214-lesson-output-provenance-and-assurance-end-to-end-audit-batch211.md)
-- Found internal validation/evidence signals are not reliably displayed or persisted; the board and voice path drops assurance metadata.
-- Proposed a versioned assurance object and end-to-end tests.
-- No source/runtime/database changes.
-- Next: Batch 212 — backward-compatible response and provenance persistence migration research.
-
-
-## Batch 212 — Assurance API and provenance migration
-
-- [215 — Backward-Compatible Assurance API and Provenance Persistence Migration Audit](215-backward-compatible-assurance-api-and-provenance-persistence-migration-audit-batch212.md)
-- Proposed additive assurance response and bounded provenance JSONB storage.
-- Found committed subject constraints lag the 25-engine API allowlist by 12 subjects across learning and assessment tables; live schema must be checked read-only before repair.
-- No database or API changes.
-- Next: Batch 213 — migration governance and live schema verification checklist.
-
-
-## Batch 213 — Supabase migration governance
-
-- [216 — Supabase Migration Governance and Read-Only Live Schema Verification Protocol](216-supabase-migration-governance-and-read-only-schema-verification-batch213.md)
-- CI currently validates the voice ownership migration only, not the full migration chain.
-- A read-only schema inspection protocol is defined; no live database was queried.
-- No migration or database change.
-- Next: Batch 214 — final architecture completeness audit.
+## Current numbered research map — Batches 202–219
+
+**Status:** IN_RESEARCH / DRAFT. Batch 201's earlier owner sign-off package is superseded by later source audits. No implementation approval is implied.
+
+- **Batch 202 — [205 Capability Contract, Router and Validator Deep Audit](205-capability-contract-router-validator-deep-audit-batch202.md):** declarations_only catalogue, hardcoded router/validator lists and direct-vs-integrated proof limits.
+- **Batch 203 — [206 Exact 25-Engine Capability Inventory](206-exact-25-engine-capability-inventory-and-parity-matrix-batch203.md):** 58 subject-specific declarations, 55 direct cases and 3 missing direct cases. Effective inventory correction: 50 inherited + 58 subject-specific = 108 subject-scoped, plus 3 shared callable = 111 canonical identities.
+- **Batch 204 — [207 Capability Routing Disposition](207-capability-routing-schema-and-assurance-disposition-batch204.md):** proposed route/assurance profile for all 58 subject-specific declarations.
+- **Batch 205 — [208 Exact Handler Semantics and Integrated Test Harness](208-exact-handler-semantics-integrated-test-harness-and-rollout-batch205.md):** exact input/output behavior, assumptions, schema gaps and safe rollout.
+- **Batch 206 — [209 Cross-Layer Capability Identity and Alias Audit](209-cross-layer-capability-identity-alias-and-policy-consistency-audit-batch206.md):** 111 identities, alias drift, 69 router entries, 39 missing route entries and identity loss.
+- **Batch 207 — [210 Canonical Capability Identity Contract](210-canonical-capability-identity-contract-and-owner-approval-checklist-batch207.md):** canonical CapabilityRef and owner approval checklist.
+- **Batch 208 — [211 Production Learner API Route-Chain Audit](211-production-learner-api-route-chain-and-capability-reachability-audit-batch208.md):** explicit subject override, validator-blocked paths, 11 missing picker subjects, permissive fallback and 12-subject persistence mismatch.
+- **Batch 209 — [212 Lesson Route Security and Trust-Boundary Audit](212-lesson-route-security-trust-boundary-and-resource-budget-audit-batch209.md):** field-semantic grounding, indirect prompt injection, body limits, proxy trust, rate-limit modes and resource budgets.
+- **Batch 210 — [213 Phase 1 Consolidated Blocker Register](213-phase1-consolidated-architecture-blocker-register-batch210.md):** 21 tracked blockers, dependencies and measurable exit criteria.
+- **Batch 211 — [224 End-to-End Lesson Output Provenance and Assurance Audit](224-end-to-end-lesson-output-provenance-and-assurance-audit-batch211.md):** traces capability/source metadata through AIEngine, API, frontend, persistence, voice and assessment.
+- **Batch 212 — [215 Immutable Lesson Revision and Revocation State Machine](215-immutable-lesson-revision-claim-release-and-revocation-state-machine-batch212.md):** immutable revision, claim/evidence/rights/release and revocation lifecycle.
+- **Batch 213 — [216 Revision API, Migration and Rollback Plan](216-lesson-revision-api-contract-migration-and-rollback-batch213.md):** additive schema, legacy backfill, dual-read/write, API contract and rollback.
+- **Batch 214 — [217 Assessment Integrity, BKT and FSRS](217-assessment-integrity-bkt-fsrs-and-learner-model-migration-batch214.md):** validated answer keys, separate skill mastery and memory retention state.
+- **Batch 215 — [218 25-Subject Taxonomy and KC Requirements](218-25-subject-taxonomy-concept-graph-and-kc-mapping-requirements-batch215.md):** external taxonomy, concept/KC graph and dynamic topic discovery.
+- **Batch 216 — [219 Taxonomy Governance and Versioning](219-taxonomy-governance-provenance-versioning-and-discovery-evaluation-batch216.md):** curator roles, provenance, immutable releases and discovery metrics.
+- **Batch 217 — [220 TeachingBeat and Voice Synchronization Audit](220-teachingbeat-pedagogy-board-and-voice-sync-audit-batch217.md):** lesson schema, prompt/normalizer gaps, approximate write-to-speech reveal and Bengali grapheme safety.
+- **Batch 218 — [221 Bangla/English Voice Quality Evaluation](221-bangla-english-voice-quality-prosody-and-pronunciation-evaluation-batch218.md):** Piper/Edge/Gemini paths, native-speaker evaluation, prosody and notation transforms.
+- **Batch 219 — [222 End-to-End Lesson Evaluation and Learner Study](222-end-to-end-lesson-evaluation-and-real-learner-study-design-batch219.md):** 25-subject quality benchmark, educator review, delayed retention and transfer.
+
+## Supporting research appendices (not numbered batches)
+
+- [Appendix A — Independent Oracle and Golden-Vector Source Inventory](appendix-independent-oracle-and-golden-vector-source-inventory.md)
+- [Appendix B — Resource, Complexity and Admission-Budget Audit](appendix-resource-complexity-and-admission-budget-audit.md)
+- [Appendix C — Retry, Circuit Breaker, Concurrency and Cancellation](appendix-resilience-retry-circuit-breaker-concurrency-and-cancellation.md)
+- [Appendix D — Persistence, Idempotency, Retention and Privacy](appendix-persistence-idempotency-retention-and-privacy-threat-model.md)
+- [Appendix E — End-to-End Privacy and Authorization Matrix](appendix-end-to-end-privacy-authorization-and-data-flow-matrix.md)
+- [Appendix F — Untrusted Source and Evidence Trust Boundary](appendix-untrusted-source-prompt-injection-and-evidence-trust-boundary.md)
+
+## Current status and next work
+
+- **Architecture status:** IN_RESEARCH / DRAFT — not ready for owner approval.
+- **Current blocker set:** 111 capability identities and route parity; 25-subject UI/database coverage; evidence-aware fallback; output provenance; safe resource/cancellation; assessment integrity; taxonomy; exact voice/board mapping; learner evaluation.
+- **Next:** Batch 220 — independent cross-document consistency audit and revised owner sign-off readiness decision.
+- No source implementation, merge or deployment is authorized by documentation research.
