@@ -1512,3 +1512,12 @@ A document may carry more than one status for different claims, but never collap
 - [207 — Capability Routing Dispositions and Schema Assurance](207-capability-routing-dispositions-and-schema-assurance-batch204.md): proposed dispositions for all 58 IDs (18 LLM-selectable with explicit grounding, 39 structured-input-only, one blocked).
 - Both are static research/documentation; no source or runtime changes. Status remains IN_RESEARCH / DRAFT.
 - Next: Batch 205 — end-to-end contract-test and shadow-routing harness design.
+
+
+## Batch 205 — End-to-End Contract Test & Shadow-Routing Harness
+
+- [208 — End-to-End Contract Test and Shadow-Routing Harness](208-end-to-end-contract-test-and-shadow-routing-harness-batch205.md) defines six independent evidence layers and end-to-end acceptance gates.
+- Existing focused tests do not establish complete orchestration parity; a dedicated integrated test harness is required.
+- Shadow routing compares decisions only; it must not execute handlers twice. Canary rollout requires measurable indicators and capability-specific rollback.
+- No source changes, test run or dependency addition. Status remains IN_RESEARCH / DRAFT.
+- Next: Batch 206 — API/OpenAPI/Frontend response-boundary and verification-status compatibility audit.
