@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.9  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 165; not yet an approved production architecture  
+**Plan version:** 8.10  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 166; not yet an approved production architecture  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 98 audit: `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`; source delta after the initial baseline has not been comprehensively re-audited. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -2231,3 +2231,18 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Tests:** existing tests cover local temporary SQLite, pending review, retrieval, idempotency and basic input limits; they do not establish hostile parser isolation, API auth, durable Storage or reviewer identity.
 - **No implementation:** no code, dependencies, database, test, account, merge or deployment changed.
 - **Next:** inspect all RAGKnowledgeBase call sites and shared-RAG engine hooks; reconcile both PDF parser implementations and dependency/CI state.
+
+
+## Batch 166 — Shared RAG Integration, 25-Engine Call-Site & Evidence-Flow Audit
+
+- **Status:** IN_RESEARCH / DRAFT; complete static source inventory of all 25 Subject Engine modules plus shared RAG, Global Core, router, parser, tests and dependency manifest at main SHA `56bb17cee4f6416a10aa33e1bd8664a921ac86aa`.
+- **Document:** [169 — Shared RAG Integration, 25-Engine Call-Site & Evidence-Flow Audit](169-shared-rag-integration-25-engine-callsite-and-evidence-flow-audit-batch166.md).
+- **25-engine finding:** all 25 dedicated engine modules inherit `SourceGroundedSubjectEngine`; its shared `_search_knowledge` handler calls `RAGKnowledgeBase().retrieve(query, subject_id, limit=20)`. This confirms a common source-level retrieval hook, not 25 independently validated end-to-end flows.
+- **Review boundary:** Global Core injects reviewer authorization into the in-memory Subject Engine passage store. SQLite `RAGKnowledgeBase.review_document()` accepts a caller-provided reviewer string and has no equivalent authorizer in the inspected implementation. These review paths are separate; one does not secure the other.
+- **Routing parity:** the base declares `knowledge_search` for all 25 engines, while the manually maintained QuestionRouter contract omits it for Mathematics, Physics and Chemistry. Canonical manifest parity remains unresolved.
+- **Evidence semantics:** approved-chunk filtering and provenance metadata exist, but retrieval relevance is not factual verification; the conflict detector is heuristic; citation propagation into final learner lessons is not proven.
+- **Ingestion/storage:** the shared byte-ingestion class and local SQLite store exist, but a learner-facing upload/review API and durable hosted RAG lifecycle are not established. Duplicate PDF parser paths remain.
+- **Test boundary:** RAG tests cover one direct ICT engine integration and basic store behavior, not all 25 engines, tenant/reviewer authorization, hostile parser isolation, durability, or claim-to-lesson citation preservation.
+- **Architecture correction:** retain one shared knowledge service; use a storage-neutral injected interface; separate tenant/subject associations from document content identity; separate technical validation, source rights, human review, factual verification and retrieval relevance; generate routing/validator/planner contracts from one canonical manifest.
+- **No implementation:** no application code, dependencies, tests, database, storage, API, account, merge or deployment changed.
+- **Next:** Batch 167 — Canonical Knowledge Interface & Evidence-to-Lesson Provenance Contract; reconcile documents 147–165 and prove the exact lesson-generation citation call graph.
