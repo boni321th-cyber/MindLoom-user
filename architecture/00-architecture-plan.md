@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.57  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 310; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.58  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 311; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3839,3 +3839,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Finds 40 of 58 subject-specific rows absent from the validator allowlist and no aggregate output byte/node cap.
 - D-10 remains PENDING; no validator, policy, schema, tests, planner, source, API, merge or deployment changes.
 - **Next:** Batch 311 — D-11 runtime admission and resource budget audit: dependency readiness, concurrency, timeouts and cancellation.
+
+
+## Batch 311 — D-11 Runtime Admission and Resource Budget Audit
+
+- **Document:** [316 — D-11 Runtime Admission and Resource Budget Audit: Dependency Readiness, Concurrency, Timeouts and Cancellation](316-d11-runtime-admission-resource-budget-and-worker-audit-batch311.md).
+- Confirms lazy loading but no per-capability timeout, CPU/memory budget, concurrency admission or cancellation in DemandDrivenSubjectEngine, EngineRegistry or ExecutionOrchestrator.
+- library_readiness uses find_spec only and marks worker locations declared_only_unverified; Render manifest contains one free web service and no separate Python worker.
+- API rate limits control request frequency, not in-flight execution concurrency. Voice BackgroundTasks run in the web process, not a durable worker.
+- D-11 remains PENDING; no worker, queue, timeout, resource budget, dependency, code, tests, API or infrastructure changes.
+- **Next:** Batch 312 — D-12 pilot capability selection audit: Physics linear_kinematics and ICT base_conversion.
