@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–300 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–301 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2192,3 +2192,11 @@ A document may carry more than one status for different claims, but never collap
 - Does not change Document 238 or approve any decision. D-01–D-14 remain pending; implementation, merge and deployment remain unauthorized.
 - No parser, schema, tests, CI, OIDC, attestation or source changes.
 - Next: owner review of the canonical decision register or a specifically identified research gap.
+
+
+## Batch 301 — D-03 Canonical Capability ID Grammar Conflict Audit
+
+- [306 — D-03 Canonical Capability ID Grammar Conflict Audit and Resolution Gate](306-d03-canonical-capability-id-grammar-conflict-audit-batch301.md) identifies inconsistent literal ID formats between the owner decision register and the detailed identity specification.
+- Shows the effect on all contract/runtime/client/persistence layers and documents three resolution options without choosing for the owner.
+- D-03 remains pending; no canonical ID/schema/code changes.
+- Next: Batch 302 — D-01 canonical capability contract source audit: CapabilitySpec and Pydantic model coverage.
