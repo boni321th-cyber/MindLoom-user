@@ -3734,3 +3734,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Presents options A/B/C for owner consideration without selecting or changing D-03. D-03 and all other decisions remain PENDING.
 - No canonical IDs, schema, code, tests, dependencies, API, database, merge or deployment changes.
 - **Next:** Batch 302 — D-01 canonical capability contract source audit: CapabilitySpec and Pydantic model coverage.
+
+
+## Batch 301 — PR0 Workflow Dependency Lock, Action SHA Pinning and Runner Reproducibility
+
+- **Document:** [306 — PR0 Workflow Dependency Lock, Action SHA Pinning and Runner Reproducibility Audit](306-pr0-workflow-dependency-lock-action-sha-and-runner-reproducibility-audit-batch301.md).
+- Re-fetched historical job logs and verified checkout@v4 → 11d5960a..., setup-python@v5 → a26af69b..., setup-node@v4 → 49933ea5....
+- Exact workflow YAML path/content remains unavailable through current connector actions; no path is guessed.
+- Checked .github/workflows/actions.lock on main; exact path is NOT_FOUND.
+- Reviews GitHub's generated actions.lock/gh actions-lock model for direct/transitive action dependency locking, with limits around reusable workflows and runner images.
+- Requires full SHA pins or reviewed generated lock, Node24-compatible exact action commits, persist-credentials=false and minimal permissions for future PR0.
+- No workflow, action lock, source, tests, dependencies, branch protection, merge or deployment changes.
+- **Next:** Batch 302 — PR0 implementation preflight evidence packet and final technical blocker matrix.
