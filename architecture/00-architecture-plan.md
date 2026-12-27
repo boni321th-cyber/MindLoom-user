@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.08  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 263; not ready for owner approval  
+**Plan version:** 9.09  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 264; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3288,3 +3288,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines PR0 preflight gates for owner authorization, source binding, AST inventory, guarded manifest enumeration, JCS determinism, evidence artifacts and scope control.
 - PR0 remains NOT AUTHORIZED. No parser, import guard, report, test, dependency, CI workflow, API, database, migration, merge or deployment changed.
 - **Next:** Batch 264 — PR0 static parser implementation risk review and minimal safe file/module impact map.
+
+
+## Batch 264 — PR0 Static Parser Risk Review and Minimal File Impact Map
+
+- **Document:** [269 — PR0 Static Parser Implementation Risk Review and Minimal Safe File/Module Impact Map](269-pr0-static-parser-risk-review-and-minimal-file-impact-map-batch264.md).
+- Audits scripts/audit_engine_dependencies.py: it imports GlobalCore, capability_catalog and library_readiness and therefore is not a safe pure-static parser entrypoint.
+- Proposes 5–6 new report-only files plus one verified existing CI workflow change; zero changes to engines, API, frontend, database or production dependencies.
+- The exact CI workflow path remains unidentified and must not be guessed.
+- Separates pure AST parsing, report validation and optional guarded manifest-only runtime parity.
+- No implementation, tests, dependencies, CI workflow, API, database, migration, merge or deployment changed.
+- **Next:** Batch 265 — PR0 parser test fixture catalogue and static grammar coverage matrix.
