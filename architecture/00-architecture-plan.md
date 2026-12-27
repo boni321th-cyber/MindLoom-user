@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.03  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 258; not ready for owner approval  
+**Plan version:** 9.04  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 259; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3237,3 +3237,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Specifies rights/redistribution gates, SHA digest chain, immutable snapshot versions, offline CI, manual refresh/diff/review and data protection rules.
 - No data or fixture files were downloaded/created; no tooling or tests changed.
 - **Next:** Batch 259 — oracle snapshot refresh security, supply-chain integrity and reference drift detection.
+
+
+## Batch 259 — Oracle Snapshot Security, Supply-Chain Integrity and Drift Detection
+
+- **Document:** [264 — Oracle Snapshot Refresh Security, Supply-Chain Integrity and Reference Drift Detection](264-oracle-snapshot-security-supply-chain-and-drift-detection-batch259.md).
+- Defines external-source threat model, allowlisted HTTPS acquisition, SSRF/redirect controls, archive/parser isolation, hash/signature/attestation binding and immutable promotion/rollback.
+- Separates publisher version, content, API schema, license, transformation, oracle and semantic drift; stale snapshots remain historical but cannot silently support current claims.
+- Aligns with GitHub Artifact Attestations, Sigstore/in-toto, SLSA provenance, full-SHA GitHub Action pinning and NIST SSDF; attestations are not correctness proof.
+- No acquisition pipeline or tooling implemented. No source, dependency, CI workflow, API, database, migration, merge or deployment changes.
+- **Next:** Batch 260 — final oracle evidence readiness matrix and PR0/PR5 dependency boundary.
