@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.10  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 265; not ready for owner approval  
+**Plan version:** 9.11  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 265; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3273,7 +3273,7 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 
 - **Document:** [267 — Final Research Closure Audit and Master Architecture Cross-Reference Integrity](267-final-research-closure-and-cross-reference-integrity-audit-batch262.md).
 - Verified all 21 document paths for Batches 241–261, unique sequential IDs MINDLOOM-ARCH-246 through MINDLOOM-ARCH-266, non-empty content, file SHAs and matching README/master-plan links.
-- Corrected stale README Current status and clarified the recorded main baseline is historical; current main HEAD has not been re-established after Batch 202.
+- Corrected stale README Current status. Batch 263 subsequently re-established main HEAD at 58b2f5a... and verified 41 critical source/test file SHAs.
 - Confirms D-01–D-14 remain pending, architecture is not frozen and PR0 remains unauthorized.
 - No source, test, dependency, dataset, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 263 — current main baseline revalidation and PR0 preflight evidence checklist.
@@ -3297,6 +3297,8 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Proposes 5–6 new report-only files plus one verified existing CI workflow change; zero changes to engines, API, frontend, database or production dependencies.
 - The exact CI workflow path remains unidentified and must not be guessed.
 - Separates pure AST parsing, report validation and optional guarded manifest-only runtime parity.
+- Supplementary source inspection confirmed unbounded AST parsing, silent skip-on-error behavior, import-time sys.path mutation and runtime GlobalCore calls in the existing dependency audit; it is unsuitable as a static-only parser.
+- Exact push CI run 51945077672 passed 655 Python tests, 2 browser tests, Next.js build and disposable PostgreSQL migration validation; topic-benchmark was skipped. The CI Python job installed science-core optional dependencies, which the proposed minimal PR0 job must avoid.
 - No implementation, tests, dependencies, CI workflow, API, database, migration, merge or deployment changed.
 - **Next:** Batch 265 — PR0 parser test fixture catalogue and static grammar coverage matrix.
 
@@ -3309,3 +3311,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Requires AST branch/grammar coverage, mutation tests, source-span/Unicode checks and no application imports.
 - No tests, fixtures, parser or dependencies created.
 - **Next:** Batch 266 — PR0 static parser output contract, finding code registry and error precedence.
+
+
+## Batch 264 supplementary verification — PR0 parser boundary
+
+- Re-fetched `scripts/audit_engine_dependencies.py`, `tests/test_engine_dependency_audit.py`, `requirements-optional/science-core.txt` and `src/engines/library_readiness.py` from main 58b2f5a...; hashes match the recorded source map.
+- Confirmed the dependency audit script modifies `sys.path`, imports runtime modules, constructs GlobalCore, silently skips some parse/read failures, has no pre-parse size or AST limits and invokes runtime registry data. It is not a safe static-only parser.
+- Inspected exact GitHub Actions run 51945077672 and job logs: 655 Python tests in 4.314s; 2 browser playback tests; Next.js build; disposable PostgreSQL migration validation; topic benchmark skipped.
+- The existing Python CI job installs the optional science-core dependency group. PR0's dedicated static job should use the standard library only and must not copy that broad installation.
+- Exact workflow YAML path and permissions remain unverified; do not guess or edit a workflow.
