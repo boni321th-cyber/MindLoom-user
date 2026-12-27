@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–271 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–272 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. Branch HEAD is refreshed by each documentation commit; the last separately queried branch SHA before Batches 264–265 updates was `11979d57d13b0f7141d92c7828ecef208b99c1bc`.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–265.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 272 — PR0 static parser source-span semantics, Unicode columns and raw blob mapping**.
+- Next: **Batch 273 — PR0 parser runtime version pin, AST grammar compatibility and cross-version reproducibility**.
 
 ## Reading order
 
@@ -1953,3 +1953,11 @@ A document may carry more than one status for different claims, but never collap
 - Defines complete source-to-report traceability and keeps CI/test/oracle evidence distinct.
 - No manifest, parser, tests or implementation created.
 - Next: Batch 272 — PR0 static parser source-span semantics, Unicode columns and raw blob mapping.
+
+
+## Batch 272 — PR0 Source-Span and Unicode Byte Mapping
+
+- [277 — PR0 Static Parser Source-Span Semantics, Unicode Columns and Raw Blob Mapping](277-pr0-source-span-utf8-byte-column-and-raw-blob-mapping-batch272.md) specifies AST byte-column mapping to exact Git blob bytes.
+- Separates AST UTF-8 byte columns from tokenize Unicode code-point columns; covers Bangla/emoji, tabs, line endings, multi-source provenance and span digests.
+- No parser or tests created.
+- Next: Batch 273 — PR0 parser runtime version pin, AST grammar compatibility and cross-version reproducibility.
