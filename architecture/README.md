@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–311 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–312 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2287,3 +2287,11 @@ A document may carry more than one status for different claims, but never collap
 - Finds lazy loading without runtime admission, no per-capability timeout/resource isolation, and no separate worker service in the Render manifest.
 - D-11 remains pending; no runtime or infrastructure changes.
 - Next: Batch 312 — D-12 pilot capability selection audit: Physics linear_kinematics and ICT base_conversion.
+
+
+## Batch 312 — D-12 Pilot Capability Selection Audit
+
+- [317 — D-12 Pilot Capability Selection Audit: Physics linear_kinematics and ICT base_conversion](317-d12-pilot-capability-selection-and-evidence-audit-batch312.md) audits handler contracts, validator checks, test evidence and exact numeric interoperability.
+- Identifies SIO/free-text mismatch for physics and a large-integer JSON/JCS risk for ICT; both pilots remain report-only and unauthorized.
+- No schemas, tests, code or route changes.
+- Next: Batch 313 — D-13 rollout sequence audit: report-only, shadow schema, shadow routing, canary and rollback gates.
