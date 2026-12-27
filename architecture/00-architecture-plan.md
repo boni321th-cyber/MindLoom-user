@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.90  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 245; not ready for owner approval  
+**Plan version:** 8.91  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 246; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3099,3 +3099,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines a claim/evidence/computation receipt graph and explicit UI release contract as required architecture.
 - No tests were executed. No source, frontend, test, dependency, database, migration, CI, merge or deployment changes.
 - **Next:** Batch 246 — final architecture contradiction and decision register reconciliation.
+
+
+## Batch 246 — Architecture Contradiction Register and Freeze Readiness
+
+- **Document:** [251 — Architecture Contradiction Register, Owner Decision Dependencies and Freeze Readiness](251-architecture-contradiction-register-and-freeze-readiness-batch246.md).
+- Reconciles the 14 pending owner decisions D-01–D-14 with source evidence from Batches 241–245 and existing PR0–PR11 roadmap.
+- Consolidates 14 cross-layer contradictions, including missing canonical typed contracts, retrieval alias/prompt semantics, ID and digest mismatch, raw JSON admission, explicit-subject override, router/validator parity, resource admission and learner-facing evidence release.
+- Adds 12 newly evidenced blockers, including Shannon key collision, crosstab output amplification, impossible Ohm's-law route, deterministic execution failure propagation and missing frontend release state.
+- Confirms architecture is not frozen; user permission for continued research is not owner approval. PR0 remains the first package only after explicit approval and is report-only.
+- No tests were run. No source, test, dependency, database, migration, CI, merge or deployment changes.
+- **Next:** Batch 247 — PR0 report-only CCM static inventory completeness and evidence-binding audit.
