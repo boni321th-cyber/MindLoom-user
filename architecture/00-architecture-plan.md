@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.11  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 265; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.12  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 266; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3320,3 +3320,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Inspected exact GitHub Actions run 51945077672 and job logs: 655 Python tests in 4.314s; 2 browser playback tests; Next.js build; disposable PostgreSQL migration validation; topic benchmark skipped.
 - The existing Python CI job installs the optional science-core dependency group. PR0's dedicated static job should use the standard library only and must not copy that broad installation.
 - Exact workflow YAML path and permissions remain unverified; do not guess or edit a workflow.
+
+
+## Batch 266 — PR0 Static Parser Output Contract, Finding Code Registry and Error Precedence
+
+- **Document:** [271 — PR0 Static Parser Output Contract, Finding Code Registry and Error Precedence](271-pr0-static-parser-output-contract-finding-code-registry-and-error-precedence-batch266.md).
+- Defines the report envelope, source snapshot, parser identity, records, relationships, unresolved syntax, invariant results and integrity digest.
+- Establishes stable finding-code families for source integrity, parser safety, syntax/grammar, identity, relationships, parity, schema and digest failures.
+- Defines precedence from source integrity through parser safety, syntax, grammar, identity, relationship, parity/count, schema and canonical digest; includes cascade suppression and PARTIAL/FAILED derivation.
+- Requires RFC 8785 JCS conformance, I-JSON restrictions, Unicode preservation and array-order rules; current sorted `json.dumps` is not JCS.
+- Separates static AST evidence from runtime manifest, CI pass, oracle correctness, resource readiness and learner-facing release evidence.
+- No schema, parser, test, fixture, dependency, CI, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 267 — PR0 report schema draft, JSON Schema validator compatibility and JCS library selection.
