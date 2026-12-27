@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.18  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 271; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.19  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 272; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3399,3 +3399,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Separates source declarations, router reachability, validator support, direct test cases, generated templates, CI pass and oracle evidence.
 - No manifest file, parser, tests, dependencies, CI, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 272 — PR0 static parser source-span semantics, Unicode columns and raw blob mapping.
+
+
+## Batch 272 — PR0 Static Parser Source-Span Semantics and Raw Blob Mapping
+
+- **Document:** [277 — PR0 Static Parser Source-Span Semantics, Unicode Columns and Raw Blob Mapping](277-pr0-source-span-utf8-byte-column-and-raw-blob-mapping-batch272.md).
+- Confirms Python AST columns are UTF-8 byte offsets while tokenize columns count Unicode code points; these must not be mixed.
+- Defines raw Git blob byte line maps, LF/CRLF/CR behavior, strict UTF-8 policy, absolute offsets, end-exclusive spans and span SHA-256.
+- Adds Bangla, emoji, combining-character, tab and line-ending fixtures; preserves source bytes without normalization.
+- Defines multi-file provenance for inherited/shared records and stable source locator IDs.
+- Adds source-span finding codes SRC026–SRC034.
+- No parser, tests, source, dependencies, CI, schema, API, database, migration, merge or deployment changes.
+- **Next:** Batch 273 — PR0 parser runtime version pin, AST grammar compatibility and cross-version reproducibility.
