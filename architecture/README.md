@@ -10,18 +10,20 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–262 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–265 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
-- Latest research focus: 25 Subject Engines, 58 subject-specific capability declarations, 111 raw registration rows, PR0 static inventory, exact-commit CI evidence, independent oracle strategy, fixture licensing and offline snapshot security.
-- Exact historical CI evidence: source commit 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443 had a successful GitHub Actions run with 655 unit tests reported; the topic-benchmark job was skipped and no workflow artifacts were attached. This does not establish current main status or independent oracle/resource readiness.
+- Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
+- Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
+- Exact GitHub Actions push run `51945077672` for that commit succeeded: 655 Python unit tests, 2 browser playback tests, Next.js production build and disposable PostgreSQL migration validation passed; topic-benchmark was skipped. The Python job installed optional science-core packages, so the future PR0 static job should use a narrower standard-library-only environment.
+- Existing `scripts/audit_engine_dependencies.py` is runtime-backed: it imports capability_catalog, GlobalCore and library_readiness, modifies `sys.path`, constructs runtime registries and silently skips some parse/read errors. It is not suitable as a pure static parser.
+- PR0 proposal is a new static-only AST parser with pinned source hashes, explicit unresolved findings, strict byte/resource bounds, deterministic report and no application imports. The exact CI workflow YAML path remains unidentified and must not be guessed.
 - All 58 capabilities have test references, but no complete A1 independent-oracle or A2 authoritative/human-review receipt has been established; resource budgets remain unmeasured.
 - No complete API → QuestionRouter → TaskPlanner → ExecutionOrchestrator → EngineOutputValidator → lesson → frontend end-to-end path has been established.
 - Owner decisions D-01–D-14 remain **PENDING**. Architecture is **not frozen**; PR0 implementation is **not authorized**.
-- Current application main HEAD was re-queried at Batch 263 and verified as 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the recorded source map.
-- Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The documentation branch HEAD was also queried at Batch 263 before the latest batch updates.
-- Research batches are documentation-only. No source implementation, tests, dependency changes, database migrations, merge or deployment were made in Batches 241–263.
+- Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. Branch HEAD is refreshed by each documentation commit; the last separately queried branch SHA before Batches 264–265 updates was `11979d57d13b0f7141d92c7828ecef208b99c1bc`.
+- Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–265.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 263 — current main baseline revalidation and PR0 preflight evidence checklist**.
+- Next: **Batch 266 — PR0 static parser output contract, finding code registry and error precedence**.
 
 ## Reading order
 
@@ -1871,6 +1873,21 @@ A document may carry more than one status for different claims, but never collap
 - No implementation or tests changed.
 - Next: Batch 265 — PR0 parser test fixture catalogue and static grammar coverage matrix.
 
+
+## Batch 265 — PR0 Parser Grammar Test Catalogue
+
+- [270 — PR0 Parser Test Fixture Catalogue and Static Grammar Coverage Matrix](270-pr0-parser-test-fixture-catalogue-and-grammar-coverage-batch265.md) defines positive/negative AST fixtures, cross-file invariants and restricted generated-test parsing.
+- Parser tests remain non-executing and separate from runtime/handler tests.
+- No tests or fixtures created.
+- Next: Batch 266 — PR0 static parser output contract, finding code registry and error precedence.
+
+
+## Batch 264 — PR0 Static Parser Risk Review
+
+- [269 — PR0 Static Parser Implementation Risk Review and Minimal Safe File/Module Impact Map](269-pr0-static-parser-risk-review-and-minimal-file-impact-map-batch264.md) identifies the existing dependency audit as runtime-backed and unsafe to reuse as a static-only parser.
+- Exact CI evidence confirms 655 Python tests, 2 browser tests, frontend build and disposable migration validation passed; topic-benchmark was skipped.
+- PR0 should use a standard-library-only static parser and a separate CI job; exact workflow path remains unresolved.
+- No implementation, tests, dependencies or workflow changes.
 
 ## Batch 265 — PR0 Parser Grammar Test Catalogue
 
