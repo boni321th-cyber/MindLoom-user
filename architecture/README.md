@@ -1659,3 +1659,8 @@ A document may carry more than one status for different claims, but never collap
 ## Batch 204 — Capability Routing, Schema and Assurance
 
 [207 — Capability Routing, Schema and Assurance Register](207-capability-routing-schema-assurance-register-batch204.md) classifies all 58 capability declarations across 25 engines. It defines conservative LLM-selectable vs structured-input-only vs blocked dispositions, schema requirements, assurance levels and measured resource-admission gates. Router/validator parity is not complete. No implementation changes. Next: Batch 205 integrated parity test and oracle protocol.
+
+
+## Batch 205 — Integrated Verification Harness
+
+[208 — Integrated Capability Verification and Migration Protocol](208-integrated-capability-verification-and-migration-protocol-batch205.md) defines layered tests from manifest through resource/security, independent oracle receipts, deterministic CI, shadow migration, canary, kill switch and rollback. No tests were run; no implementation changed. Next: Batch 206 handler-level source audit.
