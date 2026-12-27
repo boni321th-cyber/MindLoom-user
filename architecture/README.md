@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–257 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–258 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1810,3 +1810,11 @@ A document may carry more than one status for different claims, but never collap
 - Identifies NC datasets, mixed treebank licenses, contributor-specific data rights, restricted standards and package license checks.
 - No datasets or fixtures downloaded/created; no dependency or test changes.
 - Next: Batch 258 — offline fixture manifest schema, reference snapshot versioning and refresh controls.
+
+
+## Batch 258 — Offline Fixture Manifest and Refresh Controls
+
+- [263 — Offline Fixture Manifest Schema, Reference Snapshot Versioning and Refresh Controls](263-offline-fixture-manifest-schema-versioning-and-refresh-controls-batch258.md) defines the reference/fixture schema, digest chain, rights gate and immutable refresh lifecycle.
+- CI uses pinned offline fixtures; source refresh is a separate reviewed workflow.
+- No data or fixtures downloaded/created.
+- Next: Batch 259 — oracle snapshot refresh security, supply-chain integrity and reference drift detection.
