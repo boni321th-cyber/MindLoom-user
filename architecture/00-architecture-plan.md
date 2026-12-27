@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.21  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 274; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.22  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 275; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3434,3 +3434,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Confirms source-specific syntax variants: compact/spaced calls, keyword CapabilitySpec fields, lambda self-method, shared default-bound lambda, router empty set(), API IfExp and test helper forwarding.
 - No parser, test, fixture, CI, dependency, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 275 — PR0 extractor scope control, unsupported syntax coverage and false-positive/negative evaluation plan.
+
+
+## Batch 275 — PR0 Extractor Scope Control and FP/FN Evaluation
+
+- **Document:** [280 — PR0 Extractor Scope Control, Unsupported Syntax Coverage and False-Positive/Negative Evaluation Plan](280-pr0-extractor-scope-control-coverage-and-fp-fn-evaluation-batch275.md).
+- Separates source-scope completeness, broad candidate discovery, exact resolution and semantic completeness.
+- Defines terminal classifications for every candidate AST node; no silent skip/ignore status.
+- Defines scope/candidate/resolved coverage and gold precision/recall, with zero unclassified candidates and zero baseline FP/FN as acceptance targets.
+- Requires independent manual gold inventory across all source-derived baseline records, plus mutation-based fixtures for new/dynamic syntax and drift.
+- Clarifies unsupported-but-surfaced candidates cause PARTIAL; silent omission causes FAILED.
+- No parser, tests, fixtures, CI, dependency, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 276 — PR0 candidate discovery grammar and broad AST sweep: preventing silent omission.
