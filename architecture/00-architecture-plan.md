@@ -3021,3 +3021,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Validator/router parity: 16 overlapping subject IDs; six router IDs absent from validator allowlist; two validator IDs not explicit router choices.
 - No code, test, dependency, database, migration, merge or deployment changed. Status remains IN_RESEARCH / DRAFT.
 - **Next:** Batch 205 — integrated parity test harness, independent oracle protocol, migration/canary/rollback and evidence template.
+
+
+## Batch 205 — Integrated Verification Harness and Migration Protocol
+
+- **Document:** [208 — Integrated Capability Verification and Migration Protocol](208-integrated-capability-verification-and-migration-protocol-batch205.md).
+- Separates manifest, direct execution, schema, router grounding, planner integrity, orchestration, validator/release, browser/API and resource/security test layers.
+- Defines independent oracle receipts and source/review evidence requirements.
+- Defines additive shadow migration, router/validator shadow comparison, narrow canary, kill switch and immutable policy rollback.
+- No tests were run and no code/runtime changes were made. Status remains IN_RESEARCH / DRAFT.
+- **Next:** Batch 206 — source-level audit of each handler's actual validation, output shape, edge cases, imports and resource hazards.
