@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.37  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 290; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.38  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 291; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3615,3 +3615,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines deterministic error ordering/caps and COMPLETE/PARTIAL/FAILED variants.
 - No schema files, parser, validator code, tests, dependencies, workflow, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 291 — PR0 semantic validator invariants, cross-record referential integrity and status derivation.
+
+
+## Batch 291 — PR0 Semantic Validator Invariants and Status Derivation
+
+- **Document:** [296 — PR0 Semantic Validator Invariants, Cross-Record Referential Integrity and Status Derivation](296-pr0-semantic-validator-invariants-and-status-derivation-batch291.md).
+- Defines S0–S10 semantic validation phases for source, subject/alias, capability/handler, inheritance/shared registration, router, validator, API, test, proof graph, count and digest consistency.
+- Reconciles 27 direct + 31 shared + 50 inherited expansions + 3 global tools = 111 raw registration rows; inherited templates (2) remain separate.
+- Preserves known router/validator parity: six routed IDs missing validator policy and two validator IDs not explicit router choices.
+- Separates source-derived semantic consistency from historical baseline drift; counts are derived, not hard-coded permanently.
+- Defines deterministic COMPLETE/PARTIAL/FAILED precedence and SEM001–SEM025 findings.
+- No semantic validator, schema, tests, parser, dependencies, source, workflow, API, database, migration, merge or deployment changes.
+- **Next:** Batch 292 — PR0 semantic validator adversarial fixtures, mutation testing and false-status prevention.
