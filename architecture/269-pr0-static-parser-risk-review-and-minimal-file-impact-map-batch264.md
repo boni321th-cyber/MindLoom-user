@@ -231,3 +231,47 @@ This is a proposed minimal footprint, not an approved implementation plan. Actua
 - Source baseline main: 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443.
 
 No source code, test, dependency, workflow, API, database, migration, merge or deployment changed in this batch.
+
+
+## 13. Batch 264 supplementary source-level verification
+
+The three files listed in Section 2 were fetched directly from the verified main baseline during this batch. Their returned GitHub blob SHAs match the source evidence already recorded above:
+- `scripts/audit_engine_dependencies.py`: `fa2576f3b801b96ca4852fd3dfc4eb55410f5ade`.
+- `tests/test_engine_dependency_audit.py`: `f9087852455aef59a09aaf5a5cc70d77eeddcc6e`.
+- `requirements-optional/science-core.txt`: `eb9af00b4464e7396b50a297c024a1ab163f02bc`.
+- `src/engines/library_readiness.py`: `1195759baa87f83910d0eeabc77ed1c802360573`.
+
+### 13.1 Additional audit-script hazards
+
+The direct source inspection confirms further reasons not to reuse `scripts/audit_engine_dependencies.py` as the PR0 static parser:
+
+1. **Import-time global mutation:** it inserts the repository root into `sys.path` before importing MindLoom modules.
+2. **Runtime enumeration inside a function named build_inventory:** it constructs `GlobalCore()`, iterates `core.subjects`, calls `capability_catalog(...)`, and reads `_LIBRARY_GROUPS`.
+3. **Runtime enumeration inside static test discovery:** `_execution_test_binding_index` invokes `GlobalCore().subjects` when resolving a loop over the canonical subject registry.
+4. **Silent incomplete parse index:** `_test_binding_index` and `_execution_test_binding_index` catch source read/parse/Unicode failures and continue. The output does not include a first-class completeness ledger for every skipped test file.
+5. **Unbounded parsing:** test files are read wholly and passed to `ast.parse` without pre-parse byte limits, node limits or process resource isolation.
+6. **Version-sensitive source reconstruction:** `ast.unparse` is used to stringify receiver expressions; the parser runtime version is not recorded as part of a content-addressed parser receipt.
+7. **Runtime package-group contract coupling:** package mappings and requirement resolution are joined to `_LIBRARY_GROUPS`, a production module import. This is useful runtime audit context but disqualifies the script from a static-only dependency boundary.
+8. **Validation remains runtime-backed:** `validate_inventory` again reads `GlobalCore().subjects` and `_LIBRARY_GROUPS`; it cannot be imported by a static-only validator.
+
+The existing test file imports `build_inventory` and invokes it repeatedly. Its green result validates this combined runtime audit path; it does not validate a pure static parser.
+
+### 13.2 CI evidence refined
+
+The exact push run `51945077672` on main commit `58b2f5a...` was inspected at job and log level:
+- Python job ID `160604096997` ran `python -m unittest discover -s tests -v` and reported 655 tests in 4.314 seconds.
+- The same job installed `requirements.txt`, `requirements-optional/science-core.txt`, `pypdf` and `httpx`.
+- Web job ID `160604096886` passed 2 Playwright playback tests and completed `npm run build`.
+- Migration job ID `160604096710` validated the voice ownership migration against a disposable PostgreSQL service.
+- `topic-benchmark` job ID `160604098398` was skipped.
+
+Important distinction: the optional science dependency file says packages are installed only in workers that need them and are not part of Render's base API; the audited CI job nevertheless installs that optional group for its broad unit-test environment. The proposed PR0 job should not copy this broad dependency-install step. Its parser requires only the Python standard library and should run in a minimal job without optional scientific packages, providers or secrets.
+
+### 13.3 Final minimal boundary
+
+- Reuse neither the audit script nor its tests as the parser implementation.
+- Keep the existing audit script/test unchanged as a separate runtime-backed audit.
+- New static parser: standard library only, pinned source manifest, byte/hash verification, AST allowlist, explicit unresolved findings, deterministic report.
+- Optional manifest-only comparison: separate, explicitly labelled process and separate approval; defer if hard isolation cannot be proven.
+- Exact workflow path remains unknown; discover it from authoritative workflow metadata/repository tree before any CI edit.
+- No source, test, dependency, workflow, API, database, migration, merge or deployment changes were made.
