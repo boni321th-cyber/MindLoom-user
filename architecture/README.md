@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–246 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–247 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1721,3 +1721,11 @@ A document may carry more than one status for different claims, but never collap
 - Consolidates routing, validator, schema, ID, JCS, raw-ingress, resource, evidence, lesson-failure and frontend release contradictions.
 - No implementation, tests, merge or deployment.
 - Next: Batch 247 — PR0 report-only CCM static inventory completeness and evidence-binding audit.
+
+
+## Batch 247 — PR0 CCM Inventory and Evidence Binding
+
+- [252 — PR0 CCM Static Inventory Completeness and Evidence-Binding Audit](252-pr0-ccm-static-inventory-completeness-and-evidence-binding-batch247.md) defines the exact source inventory, counts, non-double-counting rules, report records, AST/manifest comparison and evidence binding.
+- Static expected counts are reconciled; the report, generator, tests and import guard remain unimplemented/unrun.
+- D-01–D-14 remain pending; PR0 remains unauthorized.
+- Next: Batch 248 — PR0 static parser grammar and source-provenance completeness specification.
