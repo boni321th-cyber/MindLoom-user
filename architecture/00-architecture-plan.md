@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.12  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 266; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.13  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 267; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3332,3 +3332,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Separates static AST evidence from runtime manifest, CI pass, oracle correctness, resource readiness and learner-facing release evidence.
 - No schema, parser, test, fixture, dependency, CI, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 267 — PR0 report schema draft, JSON Schema validator compatibility and JCS library selection.
+
+
+## Batch 267 — PR0 Report Schema, Validator Compatibility and JCS Library Selection
+
+- **Document:** [272 — PR0 Report Schema Draft, JSON Schema Validator Compatibility and JCS Library Selection](272-pr0-report-schema-jsonschema-and-jcs-library-selection-batch267.md).
+- Recommends JSON Schema Draft 2020-12 as the report contract, with strict object properties and a separate semantic validator for cross-record identity, source-span, digest and count checks.
+- Evaluates Python jsonschema Draft202012Validator for development/CI only; Pydantic generation is not treated as full arbitrary JSON Schema validation.
+- Compares rfc8785 (Trail of Bits, pure Python, no runtime dependencies, Apache-2.0, Beta status) with jcs (Apache-2.0, one maintainer, surfaced 0.3.0 release metadata); rfc8785 is the leading candidate, not yet selected or installed.
+- Requires RFC 8785 vectors, upstream corpus and differential testing; explicitly rejects custom JCS and json.dumps(sort_keys=True) as substitutes.
+- Keeps schema/JCS dependencies out of production and scientific optional requirements.
+- No schema, parser, tests, dependencies, workflow, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 268 — PR0 dependency provenance, exact release pinning and cross-implementation conformance test plan.
