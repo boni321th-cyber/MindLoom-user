@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.87  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 242; not ready for owner approval  
+**Plan version:** 8.88  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 243; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3062,3 +3062,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Exact integer arithmetic and explicit professional-domain limitations are positive controls, but do not replace typed contracts, independent oracles or runtime admission.
 - No tests or benchmarks were run. No source, test, dependency, database, migration, CI, merge or deployment changes.
 - **Next:** Batch 243 — reconcile all 58 declarations to actual handlers, router, planner, validator and test coverage.
+
+
+## Batch 243 — 58-Capability Declaration, Router, Planner, Validator and Test Reconciliation
+
+- **Document:** [248 — 58-Capability Routing, Validator and Test Reconciliation](248-58-capability-routing-validator-test-reconciliation-batch243.md).
+- Reconciled 27 direct engine declarations plus 31 shared discipline registrations across 25 engine modules.
+- Found five direct capabilities absent from QuestionRouter contracts and all 31 shared discipline handlers absent from router contracts. The direct matrix has 55 cases but omits Chemistry molecule_analysis, Chemistry chemical_equilibrium and Statistics one_sample_t_test.
+- Router/validator mismatch remains: six router-exposed subject/capability pairs are not in the validator allowlist; frequency_table and pearson_correlation are validator-listed but not router-selectable; knowledge_search has no validator policy.
+- Confirmed impossible ohms_law route semantics: router requires all three fields and rejects null, while the handler requires exactly two non-null values.
+- Catalogue schemas remain untyped, resource profiles unmeasured and timeouts unenforced. The 55-case test matrix calls GlobalCore directly and does not cover the integrated learner request path or independent oracle correctness.
+- No tests were executed. No source, test, dependency, database, migration, CI, merge or deployment changes.
+- **Next:** Batch 244 — route provenance, grounding integrity and learner-request trust boundary audit.
