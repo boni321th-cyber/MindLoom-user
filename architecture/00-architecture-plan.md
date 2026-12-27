@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.09  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 264; not ready for owner approval  
+**Plan version:** 9.10  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 265; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3299,3 +3299,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Separates pure AST parsing, report validation and optional guarded manifest-only runtime parity.
 - No implementation, tests, dependencies, CI workflow, API, database, migration, merge or deployment changed.
 - **Next:** Batch 265 — PR0 parser test fixture catalogue and static grammar coverage matrix.
+
+
+## Batch 265 — PR0 Parser Test Fixture Catalogue and Static Grammar Coverage Matrix
+
+- **Document:** [270 — PR0 Parser Test Fixture Catalogue and Static Grammar Coverage Matrix](270-pr0-parser-test-fixture-catalogue-and-grammar-coverage-batch265.md).
+- Defines 30 positive grammar fixtures, 38 negative/unresolved fixtures and 15 cross-file integration fixtures for the static parser.
+- Adds restricted non-executing grammar for the eight generated regression templates (200 cases) and separates synthetic parser tests from pinned-source integration tests.
+- Requires AST branch/grammar coverage, mutation tests, source-span/Unicode checks and no application imports.
+- No tests, fixtures, parser or dependencies created.
+- **Next:** Batch 266 — PR0 static parser output contract, finding code registry and error precedence.
