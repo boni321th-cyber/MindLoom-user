@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.56  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 309; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.57  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 310; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3828,3 +3828,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Inherited domain_query/knowledge_search and 3 global shared tools lack explicit disposition in the 58-row register.
 - D-09 remains PENDING; no policy, allowlist, schema, tests, planner, validator, source, API, merge or deployment changes.
 - **Next:** Batch 310 — D-10 validator policy source audit: structural validation, semantic checks and pre-execution authorization boundary.
+
+
+## Batch 310 — D-10 Validator Policy Source Audit
+
+- **Document:** [315 — D-10 Validator Policy Source Audit: Structural Validation, Semantic Checks and Pre-Execution Authorization Boundary](315-d10-validator-structural-semantic-and-authorization-boundary-audit-batch310.md).
+- Audits all 19 allowlist entries and seven deterministic formula branches; only five of seven recomputation branches have direct tests in the inspected validator test file.
+- Finds safe_arithmetic validation reuses the same SafeMathExecutor, symbolic_math only checks a verification string, and generic outputs receive bounded structure checks rather than capability schemas.
+- needs_review remains display_allowed=true; validation runs after handler execution and cannot enforce BLOCKED disposition or runtime admission.
+- Finds 40 of 58 subject-specific rows absent from the validator allowlist and no aggregate output byte/node cap.
+- D-10 remains PENDING; no validator, policy, schema, tests, planner, source, API, merge or deployment changes.
+- **Next:** Batch 311 — D-11 runtime admission and resource budget audit: dependency readiness, concurrency, timeouts and cancellation.
