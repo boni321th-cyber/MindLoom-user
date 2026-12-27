@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.58  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 311; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.59  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 312; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3849,3 +3849,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - API rate limits control request frequency, not in-flight execution concurrency. Voice BackgroundTasks run in the web process, not a durable worker.
 - D-11 remains PENDING; no worker, queue, timeout, resource budget, dependency, code, tests, API or infrastructure changes.
 - **Next:** Batch 312 — D-12 pilot capability selection audit: Physics linear_kinematics and ICT base_conversion.
+
+
+## Batch 312 — D-12 Pilot Capability Selection and Evidence Audit
+
+- **Document:** [317 — D-12 Pilot Capability Selection Audit: Physics linear_kinematics and ICT base_conversion](317-d12-pilot-capability-selection-and-evidence-audit-batch312.md).
+- Confirms Physics linear_kinematics is SIO but currently exposed via free-text router; pilot must use typed structured input unless D-09 changes.
+- Confirms ICT base_conversion accepts up to 4,096 digits and returns arbitrary-precision decimal as JSON integer, creating JavaScript/JCS exactness risk; requires safe-range or string representation decision.
+- Existing tests assert execution and selected validator vectors, but no independent external oracle, cross-language BigInt tests or measured resource budgets exist.
+- Pair remains suitable for report-only evidence pilot only; D-12 remains PENDING and pilot activation is not authorized.
+- No schemas, tests, oracle dependencies, code, route, API, source, merge or deployment changes.
+- **Next:** Batch 313 — D-13 rollout sequence audit: report-only, shadow schema, shadow routing, canary and rollback gates.
