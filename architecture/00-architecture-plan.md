@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.48  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 301; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.49  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 302; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3746,3 +3746,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Requires full SHA pins or reviewed generated lock, Node24-compatible exact action commits, persist-credentials=false and minimal permissions for future PR0.
 - No workflow, action lock, source, tests, dependencies, branch protection, merge or deployment changes.
 - **Next:** Batch 302 — PR0 implementation preflight evidence packet and final technical blocker matrix.
+
+
+## Batch 302 — D-01 CapabilitySpec and Pydantic Model Coverage Audit
+
+- **Document:** [307 — D-01 Canonical Capability Contract Source Audit: CapabilitySpec and Pydantic Model Coverage](307-d01-capabilityspec-and-pydantic-model-coverage-audit-batch302.md).
+- Reverified main HEAD 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443 and statically inspected the 25 subject engine module files.
+- CapabilitySpec currently has five fields and no input/output model references. The 25 subject modules contain zero capability-specific Pydantic model declarations; 27 direct CapabilitySpec calls were counted. Four API Pydantic models are transport models, not capability contracts.
+- capability_catalog emits field_types=not_declared/output_schema.type=not_declared and is runtime-backed (constructs subject engines/shared registry); it is not a static PR0 parser.
+- Pydantic is declared as pydantic>=2.9.0, but no exact lock is established in requirements.txt.
+- D-01 remains PENDING; no models, schemas, tests, dependencies, source, CI, API, database, merge or deployment changes.
+- **Next:** Batch 303 — D-02 retrieval identity audit: domain_query and knowledge_search behavioral equivalence.
