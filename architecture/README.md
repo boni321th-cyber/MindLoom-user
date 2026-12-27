@@ -2175,3 +2175,11 @@ A document may carry more than one status for different claims, but never collap
 - Keeps id-token:write and attestations:write out of the untrusted parser job.
 - No OIDC or workflow changes.
 - Next: Batch 299 — PR0 architecture research closure, unresolved decisions and owner approval readiness.
+
+
+## Batch 279 — PR0 Source-to-Report Proof Graph
+
+- [284 — PR0 Source-to-Report Proof Graph, Dependency Ordering and Incremental Revalidation](284-pr0-source-to-report-proof-graph-and-incremental-revalidation-batch279.md) defines a content-addressed evidence graph and deterministic topological dependency model.
+- Specifies invalidation propagation, cycle findings, cache keys and full-run versus future incremental-run policy.
+- No parser or tests created.
+- Next: Batch 280 — PR0 error recovery, partial reports and failure-atomic artifact publication.
