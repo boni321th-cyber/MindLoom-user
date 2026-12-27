@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.19  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 272; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.20  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 273; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3411,3 +3411,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds source-span finding codes SRC026–SRC034.
 - No parser, tests, source, dependencies, CI, schema, API, database, migration, merge or deployment changes.
 - **Next:** Batch 273 — PR0 parser runtime version pin, AST grammar compatibility and cross-version reproducibility.
+
+
+## Batch 273 — PR0 Python Runtime Pin and AST Grammar Compatibility
+
+- **Document:** [278 — PR0 Parser Runtime Version Pin, AST Grammar Compatibility and Cross-Version Reproducibility](278-pr0-python-runtime-pin-ast-grammar-and-cross-version-reproducibility-batch273.md).
+- Inspected the exact historical GitHub Actions Python job log: CPython 3.12.16 at /opt/hostedtoolcache/Python/3.12.16/x64.
+- Recommends CPython 3.12.16 as the initial canonical PR0 runtime, with exact patch recorded in parser identity and receipt.
+- Separates Python runtime, grammar/AST contract, MindLoom extractor grammar, report schema and JCS version domains.
+- Documents PEP 695/701 changes in 3.12, AST field/API changes in 3.13 and TemplateStr/Interpolation plus legacy node removals in 3.14.
+- Defines 3.13/3.14 shadow-only compatibility runs and semantic projection comparison; no canonical report switching.
+- No parser, tests, dependency, CI, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 274 — PR0 AST extractor grammar: literal resolution, unsupported syntax and confidence classification.
