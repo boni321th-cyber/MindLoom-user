@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.96  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 251; not ready for owner approval  
+**Plan version:** 8.97  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 252; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3162,3 +3162,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines two-process PYTHONHASHSEED determinism receipt and exact source/CI artifact binding.
 - No schema file, generator, report or test was created/run. No source, dependency, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 252 — PR0 evidence bundle verification, CI run identity and artifact retention policy.
+
+
+## Batch 252 — PR0 CI Evidence Bundle, Run Identity and Artifact Retention
+
+- **Document:** [257 — PR0 Evidence Bundle Verification, CI Run Identity and Artifact Retention Audit](257-pr0-ci-evidence-bundle-and-artifact-retention-audit-batch252.md).
+- Inspected exact-commit GitHub Actions run #2613 / run ID 51945077672 for source commit 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443.
+- Unit job passed 655 tests in 4.314 seconds, including the 55-case capability matrix, 25-engine registration/retrieval tests, router/planner/validator component tests and selected orchestrator-validator integrations.
+- Chemistry optional tests passed their dependency-aware contract, but RDKit/Cantera success paths are not established; ChemPy was absent and SymPy fallback was available.
+- Frontend voice/E2E/build and disposable PostgreSQL migration-validation jobs succeeded; topic-benchmark was skipped; workflow artifacts list was empty.
+- Clarifies 3 missing direct-matrix cases are not absent from the entire test suite; separate tests exist, including one_sample_t_test.
+- No new workflow was run. No code, tests, dependency, CI workflow, database, migration, merge or deployment changed.
+- **Next:** Batch 253 — exact-commit CI coverage map and integrated learner-path test gap matrix.
