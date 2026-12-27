@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.17  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 270; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.18  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 271; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3387,3 +3387,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds source-manifest finding codes SRC014–SRC025.
 - No Git source commands, parser, schema, tests, dependencies, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 271 — PR0 source manifest coverage, explicit path set and commit-to-report traceability matrix.
+
+
+## Batch 271 — PR0 Source Manifest Coverage and Commit-to-Report Traceability Matrix
+
+- **Document:** [276 — PR0 Source Manifest Coverage, Explicit Path Set and Commit-to-Report Traceability Matrix](276-pr0-source-manifest-coverage-explicit-path-set-and-traceability-matrix-batch271.md).
+- Defines 33 fixed application source files: 25 subject engines and 8 central factory/inheritance/registry/router/validator/API modules.
+- Defines the test-source set as every regular Git-tree path under tests/ matching test_*.py; exact baseline count/path digest remains UNKNOWN until tree preflight, avoiding guessed file counts.
+- Maps 18 extractor IDs to source files and record kinds; includes 25 factories, 19 aliases, 27 direct declarations, 31 shared registrations, 50 inherited expansions, 3 global tools, 69 router entries, 28 router subject values, 19 validator IDs, 3 shared branches, API mappings and test execution references.
+- Defines commit→tree→blob→raw hash→AST span→record→relationship→finding→report digest→execution receipt traceability.
+- Separates source declarations, router reachability, validator support, direct test cases, generated templates, CI pass and oracle evidence.
+- No manifest file, parser, tests, dependencies, CI, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 272 — PR0 static parser source-span semantics, Unicode columns and raw blob mapping.
