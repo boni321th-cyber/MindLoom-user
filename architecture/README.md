@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–301 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–302 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2208,3 +2208,11 @@ A document may carry more than one status for different claims, but never collap
 - GitHub documents generated actions.lock via gh actions-lock; workflow source path remains unavailable and .github/workflows/actions.lock is absent on main.
 - No workflow or action changes.
 - Next: Batch 302 — PR0 implementation preflight evidence packet and final technical blocker matrix.
+
+
+## Batch 302 — D-01 CapabilitySpec and Pydantic Model Coverage Audit
+
+- [307 — D-01 Canonical Capability Contract Source Audit: CapabilitySpec and Pydantic Model Coverage](307-d01-capabilityspec-and-pydantic-model-coverage-audit-batch302.md) audits the current CapabilitySpec, catalog, API models, dependency declaration and all 25 subject engine modules.
+- Finds no capability-specific Pydantic model references in CapabilitySpec or the 25 subject modules; catalog schema fields remain placeholders and the catalog is runtime-backed, not static.
+- D-01 remains pending; no models, schemas, tests, dependencies or source changes.
+- Next: Batch 303 — D-02 retrieval identity audit: domain_query and knowledge_search behavioral equivalence.
