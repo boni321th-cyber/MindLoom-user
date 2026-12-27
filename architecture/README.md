@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–313 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–314 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2303,3 +2303,12 @@ A document may carry more than one status for different claims, but never collap
 - Defines six staged rollout gates and rollback triggers; no report success automatically authorizes live routing or deployment.
 - D-13 remains pending; no workflow or deployment changes.
 - Next: Batch 314 — D-14 approval boundary audit: architecture freeze, implementation, merge and deployment as separate authorizations.
+
+
+## Batch 314 — D-14 Approval Boundary Audit
+
+- [319 — D-14 Approval Boundary Audit: Architecture Freeze, Implementation, Merge and Deployment as Separate Authorizations](319-d14-approval-boundary-architecture-implementation-merge-deployment-audit-batch314.md) formalizes non-transitive approval stages and exact commit/path/environment binding.
+- Confirms main branch protected=false and no rulesets returned; external auto-deploy remains unverified.
+- Clarifies research allow/next is documentation-only, not implementation/merge/deployment permission.
+- D-14 remains pending; no settings or source changes.
+- Next: Batch 315 — PR0 research-to-implementation handoff checklist: source refresh, owner decisions, scope freeze and safe first commit.
