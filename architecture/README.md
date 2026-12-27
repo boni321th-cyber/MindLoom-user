@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–266 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–267 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. Branch HEAD is refreshed by each documentation commit; the last separately queried branch SHA before Batches 264–265 updates was `11979d57d13b0f7141d92c7828ecef208b99c1bc`.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–265.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 267 — PR0 report schema draft, JSON Schema validator compatibility and JCS library selection**.
+- Next: **Batch 268 — PR0 dependency provenance, exact release pinning and cross-implementation conformance test plan**.
 
 ## Reading order
 
@@ -1904,3 +1904,11 @@ A document may carry more than one status for different claims, but never collap
 - Separates source/AST evidence from runtime, CI, oracle, resource and learner-facing evidence.
 - No schema, parser, tests, dependencies or workflow changes.
 - Next: Batch 267 — PR0 report schema draft, JSON Schema validator compatibility and JCS library selection.
+
+
+## Batch 267 — PR0 Report Schema and JCS Tooling
+
+- [272 — PR0 Report Schema Draft, JSON Schema Validator Compatibility and JCS Library Selection](272-pr0-report-schema-jsonschema-and-jcs-library-selection-batch267.md) recommends Draft 2020-12 and a separate semantic validator.
+- Compares Python jsonschema and two RFC 8785 libraries; rfc8785 is the leading candidate only, pending provenance and conformance testing.
+- All tooling remains development-only; no dependency or schema was added.
+- Next: Batch 268 — PR0 dependency provenance, exact release pinning and cross-implementation conformance test plan.
