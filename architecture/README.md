@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–250 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–251 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1753,3 +1753,11 @@ A document may carry more than one status for different claims, but never collap
 - Report acceptance requires complete AST/runtime parity and clean-subprocess evidence; resource/production readiness remains false.
 - No report/parser/tests/import guard were run.
 - Next: Batch 251 — PR0 final evidence artifact schema and cross-process determinism receipt.
+
+
+## Batch 251 — PR0 Evidence Artifact and Determinism Receipt
+
+- [256 — PR0 Final Evidence Artifact Schema and Cross-Process Determinism Receipt](256-pr0-final-evidence-artifact-schema-and-determinism-receipt-batch251.md) specifies report JSON, evidence bundle, owner approval binding, JCS digest and cross-process determinism.
+- Report status dimensions remain separate; missing runtime/CI/oracle/resource evidence stays unknown.
+- No schema/generator/report/tests were created or run.
+- Next: Batch 252 — PR0 evidence bundle verification, CI run identity and artifact retention policy.
