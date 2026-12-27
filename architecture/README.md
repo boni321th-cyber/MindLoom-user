@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–312 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–313 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2295,3 +2295,11 @@ A document may carry more than one status for different claims, but never collap
 - Identifies SIO/free-text mismatch for physics and a large-integer JSON/JCS risk for ICT; both pilots remain report-only and unauthorized.
 - No schemas, tests, code or route changes.
 - Next: Batch 313 — D-13 rollout sequence audit: report-only, shadow schema, shadow routing, canary and rollback gates.
+
+
+## Batch 313 — D-13 Rollout Sequence Audit
+
+- [318 — D-13 Rollout Sequence Audit: Report-Only, Shadow Schema, Shadow Routing, Canary and Rollback Gates](318-d13-staged-rollout-ci-trust-and-rollback-audit-batch313.md) audits current workflows, trust permissions, runtime versions and deployment uncertainty.
+- Defines six staged rollout gates and rollback triggers; no report success automatically authorizes live routing or deployment.
+- D-13 remains pending; no workflow or deployment changes.
+- Next: Batch 314 — D-14 approval boundary audit: architecture freeze, implementation, merge and deployment as separate authorizations.
