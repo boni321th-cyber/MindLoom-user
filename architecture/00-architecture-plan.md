@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.49  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 302; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.50  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 303; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3757,3 +3757,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Pydantic is declared as pydantic>=2.9.0, but no exact lock is established in requirements.txt.
 - D-01 remains PENDING; no models, schemas, tests, dependencies, source, CI, API, database, merge or deployment changes.
 - **Next:** Batch 303 — D-02 retrieval identity audit: domain_query and knowledge_search behavioral equivalence.
+
+
+## Batch 303 — D-02 Retrieval Identity Audit
+
+- **Document:** [308 — D-02 Retrieval Identity Audit: domain_query and knowledge_search Behavioral Equivalence](308-d02-retrieval-identity-domain-query-knowledge-search-audit-batch303.md).
+- Source audit confirms both declarations use the same _search_knowledge handler, identical query field and version; handler does not receive the capability ID.
+- Finds 25 domain_query entries versus 22 explicit knowledge_search entries in QuestionRouter (missing from mathematics, physics and chemistry); output validator allowlist includes domain_query but omits knowledge_search.
+- The only inspected knowledge_search test is direct ICTEngine.execute; no integrated router→planner→orchestrator→validator equivalence test was found in the reviewed files.
+- D-02 remains PENDING; recommends one canonical retrieval identity with compatibility alias only if approved. No ID, router, validator, API, tests, source, merge or deployment changes.
+- **Next:** Batch 304 — D-04 Subject Registry and alias normalization audit: canonical IDs, collisions and API/router drift.
