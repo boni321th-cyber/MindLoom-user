@@ -8,16 +8,20 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 ## Current status
 
-- Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
-- Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–261 IN_RESEARCH / DRAFT**.
+- Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
+- Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–262 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
-- Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
-- Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
-- Batch 4 reconciles the runtime contract, adaptive-runtime research and canonical capability migration plan. A deeper API/voice/RAG audit additionally found inner voice threads that may outlive timeout, unbounded voice key-lock/cache growth in inspected paths, request-time Piper model downloads, post-allocation audio size checks, and local SQLite RAG locking/fallback-scan/cross-instance risks. An expanded scan of all 64 Python files under `src/`, the API module and the admin utility found no general process/thread executor or worker manager. Batch 5 inventories 58 domain capability IDs, 50 inherited retrieval declarations and three shared callables; actual package-to-adapter coverage, Chemistry native adapter evidence, complete per-capability oracle/resource matrix, platform limits, benchmarks and independent review remain open.
-- Batches 147–150 define the curriculum evidence registry, threat model, Supabase migration security and database-test architecture, then confirm that the Render Free blueprint's local SQLite RAG path is not durable and that production ingestion/review reachability is not established. Batch 151 adds public-plan feasibility research for Supabase Free and Cloudflare R2; actual account quotas, backup state, Storage policies and provider selection remain UNKNOWN pending read-only account inspection. Batch 152 re-traces the FastAPI routes, Supabase REST calls, local SQLite RAG review path, PDF/OCR and local knowledge ingestion; no production upload/review API or Storage/R2 adapter is present in the audited API path, and the local RAG adapter has no tenant ownership or trusted reviewer identity. A recursive frontend check also found no upload/review UI, while docs/RAG_KNOWLEDGE_BASE.md incorrectly describes a live upload control and workflow. Batch 153 defines a SELECT-only Supabase inventory protocol; no live account or SQL inspection has been performed because the correct project is not connected. Batch 154 stress-tests the R2 option: presigned PUT URLs are reusable until expiry, direct upload size enforcement is not established by the public guide, and final objects require server-controlled immutable promotion. Batch 155 confirms that R2's S3 versioning/Object Lock APIs are unsupported, while Cloudflare-specific Bucket Lock and lifecycle rules have retention/deletion interactions that require explicit policy. Batch 156 documents bucket-scoped parent tokens and temporary credentials restricted to exact objects/actions; R2 activation requires purchase/enabling before token creation, so strict $0 feasibility remains an account-level unknown. Batch 157 evaluates a safer alternative: a fail-closed Cloudflare Worker upload gateway streaming request bodies into an R2 binding, bounded by the Free domain's 100 MB request limit and Worker CPU/request quotas. Batch 158 compares this with Supabase Storage's native RLS and resumable uploads; Supabase Storage is the lower-complexity initial-pilot candidate if the live 1 GB quota is sufficient. Batch 159 deepens the RLS/TUS audit, corrects the egress accounting ambiguity, documents the December 2026 Public Alpha object versioning feature, and distinguishes database backups, object versions and independent object backups.
-- No architecture component is declared production-final by this plan.
-- Existing documents under `docs/` remain historical/current evidence until individually reviewed and reconciled. This directory does not silently supersede them.
+- Latest research focus: 25 Subject Engines, 58 subject-specific capability declarations, 111 raw registration rows, PR0 static inventory, exact-commit CI evidence, independent oracle strategy, fixture licensing and offline snapshot security.
+- Exact historical CI evidence: source commit 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443 had a successful GitHub Actions run with 655 unit tests reported; the topic-benchmark job was skipped and no workflow artifacts were attached. This does not establish current main status or independent oracle/resource readiness.
+- All 58 capabilities have test references, but no complete A1 independent-oracle or A2 authoritative/human-review receipt has been established; resource budgets remain unmeasured.
+- No complete API → QuestionRouter → TaskPlanner → ExecutionOrchestrator → EngineOutputValidator → lesson → frontend end-to-end path has been established.
+- Owner decisions D-01–D-14 remain **PENDING**. Architecture is **not frozen**; PR0 implementation is **not authorized**.
+- Last recorded application main HEAD at Batch 202 was 58b2f5a...; current main HEAD has not been re-established after Batch 202. Do not treat that historical SHA as today's main HEAD.
+- Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified; the documentation branch HEAD itself was not independently queried in Batch 262.
+- Research batches are documentation-only. No source implementation, tests, dependency changes, database migrations, merge or deployment were made in Batches 241–262.
+- Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
+- Next: **Batch 263 — current main baseline revalidation and PR0 preflight evidence checklist**.
 
 ## Reading order
 
@@ -1841,3 +1845,12 @@ A document may carry more than one status for different claims, but never collap
 - All 14 decisions remain pending; architecture is not frozen and PR0 is not authorized.
 - No implementation, merge or deployment changes.
 - Next: Batch 262 — final research closure audit and master architecture cross-reference integrity.
+
+
+## Batch 262 — Final Research Closure and Cross-Reference Audit
+
+- [267 — Final Research Closure Audit and Master Architecture Cross-Reference Integrity](267-final-research-closure-and-cross-reference-integrity-audit-batch262.md) verifies all 21 documents for Batches 241–261, unique document IDs and matching links.
+- Corrects stale status summaries and clarifies that the last recorded main SHA is historical, not a verified current branch head.
+- D-01–D-14 remain pending; architecture is not frozen and PR0 is not authorized.
+- No source, test, dependency, database, merge or deployment changes.
+- Next: Batch 263 — current main baseline revalidation and PR0 preflight evidence checklist.
