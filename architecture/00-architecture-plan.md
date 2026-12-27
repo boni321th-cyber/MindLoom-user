@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.36  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 289; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.37  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 290; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3603,3 +3603,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Provisional resource caps remain unmeasured and must be validated against actual report size.
 - No parser, schema, tests, packages, workflow, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 290 — PR0 JSON Schema contract architecture, structural vs semantic validation and local reference registry.
+
+
+## Batch 290 — PR0 JSON Schema Contract Architecture and Semantic Validation
+
+- **Document:** [295 — PR0 JSON Schema Contract Architecture, Structural vs Semantic Validation and Local Reference Registry](295-pr0-json-schema-contract-architecture-and-semantic-validation-batch290.md).
+- Defines separate report/diagnostic/worker/receipt/test/SBOM schema modules, Draft 2020-12 immutable IDs and schema manifest hashes.
+- Specifies local-only referencing.Registry, no remote $ref retrieval, check_schema meta-validation and no deprecated RefResolver.
+- Separates structural constraints from semantic referential integrity, source spans, graph cycles, counts and status derivation.
+- Notes jsonschema format is annotation-only by default; no broad FormatChecker/extras; domain formats require explicit semantic validators.
+- Defines deterministic error ordering/caps and COMPLETE/PARTIAL/FAILED variants.
+- No schema files, parser, validator code, tests, dependencies, workflow, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 291 — PR0 semantic validator invariants, cross-record referential integrity and status derivation.
