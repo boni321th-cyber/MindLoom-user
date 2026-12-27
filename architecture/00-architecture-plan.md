@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.32  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 285; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.33  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 286; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3557,3 +3557,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Records the historical 655/654 ONNX interleaving as a regression fixture and keeps application tests separate from PR0 parser conformance tests.
 - No test runner, schema, dependency, workflow, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 286 — PR0 historical CI evidence bundle reconstruction and provenance completeness matrix.
+
+
+## Batch 286 — PR0 Historical CI Evidence Provenance Completeness Matrix
+
+- **Document:** [291 — PR0 Historical CI Evidence Bundle Reconstruction and Provenance Completeness Matrix](291-pr0-historical-ci-evidence-provenance-completeness-matrix-batch286.md).
+- Re-fetched job steps/logs for migration-validation, web-build and unit-tests, plus run metadata and artifact list.
+- Captures PostgreSQL 16.11.1 migration validation, Node 24.11.1/npm 11.6.2 voice/E2E/build, and Python 3.12.16/Git 2.56.1/Ubuntu 26.04 unit tests.
+- Records existing checkout persist-credentials=true, action tags/resolved SHAs, read-only token permissions and science-core dependency installation; PR0 should use a separate minimal no-credential path.
+- Separates DIRECT, RECONSTRUCTED, MISSING, UNKNOWN and NOT_APPLICABLE fields; no historical artifact was fabricated.
+- Confirms no artifacts attached, no benchmark result, and workflow YAML path/run attempt/tree SHA remain unavailable.
+- No tests rerun, no dependencies installed, no workflow/source/branch protection/merge/deployment changes.
+- **Next:** Batch 287 — PR0 audit-only dependency lock, wheel provenance and minimal SBOM.
