@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.01  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 256; not ready for owner approval  
+**Plan version:** 9.02  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 257; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3218,3 +3218,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines fixture provenance schema and assurance acceptance rules.
 - No tests were run. No source, test, dependency, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 257 — 58-capability oracle fixture backlog, dataset licensing and offline reference snapshot plan.
+
+
+## Batch 257 — Oracle Fixture Backlog, Dataset Licensing and Offline Reference Snapshots
+
+- **Document:** [262 — 58-Capability Oracle Fixture Backlog, Dataset Licensing and Offline Reference Snapshot Plan](262-oracle-fixture-backlog-licensing-and-offline-snapshots-batch257.md).
+- Defines a free/local-first fixture acquisition plan across all 25 subjects and 58 capabilities, with source manifests, raw/normalized/derived digest separation and offline deterministic CI.
+- Audits licensing: BanglaNLG and ScienceQA are non-commercial; Universal Dependencies treebanks have mixed licenses; PubChem/NCBI rights are source/submitter-dependent; IFRS/MIDI text redistribution is restricted; NIST/NASA data remain dataset-specific.
+- Flags Open Babel GPL-2.0 for legal review; RDKit BSD, SciPy BSD, SymPy New BSD and Z3 MIT are candidates subject to release/dependency checks.
+- No datasets downloaded, no fixture/dependency/test changes.
+- **Next:** Batch 258 — offline fixture manifest schema, reference snapshot versioning and refresh controls.
