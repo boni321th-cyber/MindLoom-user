@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–308 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–309 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2263,3 +2263,11 @@ A document may carry more than one status for different claims, but never collap
 - Finds cross-subject guards, but explicit selection discards valid same-subject grounded capabilities in favor of domain_query; D-08 remains pending.
 - No routing or source changes.
 - Next: Batch 309 — D-09 capability routing disposition audit: LLM-selectable, structured-input-only, internal and blocked states.
+
+
+## Batch 309 — D-09 Capability Routing Disposition Audit
+
+- [314 — D-09 Capability Routing Disposition Audit: LLM-Selectable, Structured-Input-Only, Internal and Blocked States](314-d09-capability-routing-disposition-and-policy-enforcement-audit-batch309.md) compares the 58-row register with router/planner/validator enforcement.
+- Finds a BLOCKED chemistry capability exposed in the model route, SIO free-text exposure without typed schemas, and missing LS/validator parity.
+- D-09 remains pending; no runtime policy changes.
+- Next: Batch 310 — D-10 validator policy source audit: structural validation, semantic checks and pre-execution authorization boundary.
