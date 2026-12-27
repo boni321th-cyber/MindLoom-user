@@ -17,9 +17,9 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - All 58 capabilities have test references, but no complete A1 independent-oracle or A2 authoritative/human-review receipt has been established; resource budgets remain unmeasured.
 - No complete API → QuestionRouter → TaskPlanner → ExecutionOrchestrator → EngineOutputValidator → lesson → frontend end-to-end path has been established.
 - Owner decisions D-01–D-14 remain **PENDING**. Architecture is **not frozen**; PR0 implementation is **not authorized**.
-- Last recorded application main HEAD at Batch 202 was 58b2f5a...; current main HEAD has not been re-established after Batch 202. Do not treat that historical SHA as today's main HEAD.
-- Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified; the documentation branch HEAD itself was not independently queried in Batch 262.
-- Research batches are documentation-only. No source implementation, tests, dependency changes, database migrations, merge or deployment were made in Batches 241–262.
+- Current application main HEAD was re-queried at Batch 263 and verified as 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the recorded source map.
+- Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The documentation branch HEAD was also queried at Batch 263 before the latest batch updates.
+- Research batches are documentation-only. No source implementation, tests, dependency changes, database migrations, merge or deployment were made in Batches 241–263.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
 - Next: **Batch 263 — current main baseline revalidation and PR0 preflight evidence checklist**.
 
@@ -1854,3 +1854,11 @@ A document may carry more than one status for different claims, but never collap
 - D-01–D-14 remain pending; architecture is not frozen and PR0 is not authorized.
 - No source, test, dependency, database, merge or deployment changes.
 - Next: Batch 263 — current main baseline revalidation and PR0 preflight evidence checklist.
+
+
+## Batch 263 — Current Main Baseline and PR0 Preflight
+
+- [268 — Current Main Baseline Revalidation and PR0 Preflight Evidence Checklist](268-current-main-baseline-revalidation-and-pr0-preflight-checklist-batch263.md) re-establishes main HEAD and confirms 41 critical source/test file SHAs.
+- PR0 preflight gates are specified; PR0 remains not authorized.
+- No parser, import guard, report, tests or implementation changes.
+- Next: Batch 264 — PR0 static parser implementation risk review and minimal safe file/module impact map.
