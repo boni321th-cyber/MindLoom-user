@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.14  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 267; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.15  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 268; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3353,3 +3353,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Verified rfc8785 PyPI 0.1.4 hashes and the discrepancy between published release metadata and current main source metadata; do not install from branch or assume release parity.
 - Verified jsonschema 4.26.0 metadata: MIT, Python >=3.10, Draft 2020-12 support, and exact transitive dependency set; candidate remains dev-only.
 - Updated candidate recommendation: jcs 0.3.0 + jsonschema 4.26.0 as proposed audit-only pins, conditional on local RFC vector reproduction and owner approval. No packages installed.
+
+
+## Batch 268 — PR0 Dependency Lock Provenance and JCS Conformance Test Plan
+
+- **Document:** [273 — PR0 Dependency Lock Provenance and JCS Conformance Test Plan](273-pr0-dependency-lock-provenance-and-jcs-conformance-test-plan-batch268.md).
+- Verifies jcs 0.3.0 exact tag commit, PyPI wheel/sdist hashes, Apache-2.0 + PSF license files, RFC/reference test sources and multi-platform Python CI.
+- Verifies jsonschema 4.26.0 MIT metadata, Draft 2020-12 support, wheel/sdist hashes and transitive dependency set.
+- Records rfc8785 0.1.4 hashes as a comparator and documents the published artifact/current-main metadata discrepancy.
+- Defines the full RFC Appendix B numeric vectors, Unicode UTF-16 property-order vector, strict invalid-input tests, differential/metamorphic checks and JSON Schema/semantic validation suites.
+- Requires JCS golden bytes to come from RFC expected vectors; two implementations with shared reference lineage are not independent oracles.
+- No packages installed; no tests run; no lockfile, schema, parser, CI, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 269 — PR0 strict JSON input, duplicate-key rejection and canonical payload boundary.
