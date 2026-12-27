@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.93  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 248; not ready for owner approval  
+**Plan version:** 8.94  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 249; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3130,3 +3130,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - The shared registration function is statically structured as literal subject-keyed tuples and can be parsed without invoking handlers; no parser was implemented or run.
 - No report, tests or import guard were executed. No source, dependency, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 249 — PR0 source-map, alias collision and manifest parity acceptance matrix.
+
+
+## Batch 249 — PR0 Source Map, Alias Collision and Manifest Parity
+
+- **Document:** [254 — PR0 Static Parser Source Map, Alias Collision and Manifest Parity Acceptance Matrix](254-pr0-source-map-alias-collision-and-manifest-parity-batch249.md).
+- Adds a 25-module source map with source SHAs and declaration/registration line ranges; confirms 14 direct modules/27 declarations and 11 shared modules/31 registrations.
+- Reconciles inherited 50 rows, 108 subject-scoped rows, 3 global shared tools and 111 raw registration rows.
+- Finds subject-boundary drift: GlobalCore has 19 aliases, Router accepts only math, API accepts no aliases, and persisted subject IDs are canonical-only. Router's geo normalization branch is unreachable because geo is rejected before alias normalization.
+- Defines AST-to-manifest parity, alias normalization invariants, cross-boundary test vectors and PR0 source-map acceptance.
+- No parser/report/tests/import guard were run. No source, dependency, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 250 — static-vs-runtime manifest parity failure model and report severity matrix.
