@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.88  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 243; not ready for owner approval  
+**Plan version:** 8.89  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 244; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3074,3 +3074,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Catalogue schemas remain untyped, resource profiles unmeasured and timeouts unenforced. The 55-case test matrix calls GlobalCore directly and does not cover the integrated learner request path or independent oracle correctness.
 - No tests were executed. No source, test, dependency, database, migration, CI, merge or deployment changes.
 - **Next:** Batch 244 — route provenance, grounding integrity and learner-request trust boundary audit.
+
+
+## Batch 244 — Learner Request Provenance, Grounding and Lesson-Release Trust Boundary
+
+- **Document:** [249 — Learner Request Provenance, Grounding and Lesson-Release Trust Boundary Audit](249-learner-request-provenance-grounding-trust-audit-batch244.md).
+- Traced the actual `POST /api/lesson` path from Pydantic request through QuestionRouter, subject override, planner, orchestrator, output validator, context formatter and AI lesson generation.
+- Confirmed the public request does not accept arbitrary route/plan/engine payloads; route is constructed internally and the API applies authentication/rate-limit before AI generation.
+- Identified a high-priority failure-propagation gap: failed/blocked deterministic execution is omitted from engine context but lesson generation still proceeds without an explicit failure state.
+- Identified a retrieval/computation semantic mismatch: reviewed source passages and citation provenance from `domain_query` are labelled as computation and explicitly described as not citations/external evidence in the AI prompt.
+- Explicit subject selection currently overwrites any deterministic route capability with `domain_query`; this requires an owner/product decision.
+- Positive control: successful `needs_review` outputs retain their release label/warning in context and prompt instructions require disclosure.
+- No tests were run. No source, test, dependency, database, migration, CI, merge or deployment changes.
+- **Next:** Batch 245 — final lesson claim provenance, evidence binding and failure-safe release contract.
