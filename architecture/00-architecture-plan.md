@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.00  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 255; not ready for owner approval  
+**Plan version:** 9.01  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 256; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3207,3 +3207,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Synthesizes peer-reviewed software-oracle/metamorphic-testing research and AI tutoring benchmark/RCT/rubric research; interactive SciSpace paper table was presented.
 - No dependency or test changes; no capability promoted to A1/A2; D-01–D-14 remain pending.
 - **Next:** Batch 256 — oracle independence audit for existing 58 capabilities and test fixture provenance.
+
+
+## Batch 256 — Oracle Independence and Fixture Provenance Audit
+
+- **Document:** [261 — Oracle Independence Audit for Existing 58 Capabilities and Test Fixture Provenance](261-oracle-independence-and-fixture-provenance-audit-batch256.md).
+- Audits the 55 direct matrix cases, 36 shared tests, 200 generated regression cases, eight metamorphic properties and validator secondary checks.
+- Finds no complete A1 independent-oracle or A2 authoritative/human-review receipt for any of the 58 capabilities in inspected test evidence.
+- Distinguishes fixed hand-calculated fixtures, formula-correlated regression cases, metamorphic properties, secondary validator checks and optional dependency-unavailable tests.
+- Defines fixture provenance schema and assurance acceptance rules.
+- No tests were run. No source, test, dependency, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 257 — 58-capability oracle fixture backlog, dataset licensing and offline reference snapshot plan.
