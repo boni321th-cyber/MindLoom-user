@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.28  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 281; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.29  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 282; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3512,3 +3512,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Records GitHub-hosted runner network egress is not disabled by workflow permissions; hard no-egress requires additional enforcement.
 - No workflow, branch protection, dependency, parser, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 282 — PR0 required-check semantics, merge gate and CI evidence provenance.
+
+
+## Batch 282 — PR0 Required-Check Semantics and CI Evidence Provenance
+
+- **Document:** [287 — PR0 Required-Check Semantics, Merge Gate and CI Evidence Provenance](287-pr0-required-check-semantics-merge-gate-and-ci-provenance-batch282.md).
+- Establishes the exact required-check success contract: COMPLETE report, all source/candidate/invariant gates, schema/semantic/JCS pass and verified artifact upload.
+- Incorporates GitHub status behavior: skipped jobs report Success; skipped/neutral can satisfy dependencies; merge queues need merge_group; avoids conditional jobs and path filters.
+- Defines one stable non-skippable gate job, native Actions check provenance and no duplicate manual check runs.
+- Separates in-archive execution receipt from post-upload artifact ID/archive digest metadata to avoid circular digests.
+- Records merge queue, expected App source, current required checks and workflow path remain unverified.
+- No workflow, branch protection, source, tests, dependencies, merge or deployment changes.
+- **Next:** Batch 283 — PR0 merge queue, branch protection and required-check configuration audit.
