@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.44  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 297; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.45  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 298; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3693,3 +3693,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Recommends no OIDC/signing/attestation in initial untrusted PR job; separate trust-policy review later.
 - No workflow, artifact, storage, source, tests, dependencies, API, database, migration, merge or deployment changes.
 - **Next:** Batch 298 — PR0 artifact attestation, OIDC permissions and provenance trust-policy decision.
+
+
+## Batch 298 — PR0 Artifact Attestation, OIDC and Provenance Trust Policy
+
+- **Document:** [303 — PR0 Artifact Attestation, OIDC Permissions and Provenance Trust-Policy Decision](303-pr0-artifact-attestation-oidc-and-provenance-trust-policy-batch298.md).
+- Verified repository is public and owned by a personal user account; GitHub documents artifact attestations are available on public repositories for Free/Pro/Team plans.
+- GitHub attestation requires contents:read, id-token:write and attestations:write; the PR parser job must not receive OIDC or attestation permissions.
+- GitHub recommends not attesting frequent automated test builds; decision is NO attestation for each PR, OPTIONAL separate protected-main baseline attestation after approval.
+- Defines exact signer workflow/ref/event/commit/subject digest trust policy and verification.
+- No OIDC permission, signing, attestation, workflow, source, merge or deployment changes.
+- **Next:** Batch 299 — PR0 architecture research closure, unresolved decisions and owner approval readiness.
