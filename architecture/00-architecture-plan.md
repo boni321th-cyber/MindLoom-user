@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.02  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 257; not ready for owner approval  
+**Plan version:** 9.03  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 258; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3228,3 +3228,12 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Flags Open Babel GPL-2.0 for legal review; RDKit BSD, SciPy BSD, SymPy New BSD and Z3 MIT are candidates subject to release/dependency checks.
 - No datasets downloaded, no fixture/dependency/test changes.
 - **Next:** Batch 258 — offline fixture manifest schema, reference snapshot versioning and refresh controls.
+
+
+## Batch 258 — Offline Fixture Manifest Schema, Snapshot Versioning and Refresh Controls
+
+- **Document:** [263 — Offline Fixture Manifest Schema, Reference Snapshot Versioning and Refresh Controls](263-offline-fixture-manifest-schema-versioning-and-refresh-controls-batch258.md).
+- Defines separate ReferenceManifest, RawReferenceSnapshot, NormalizedFixture, ExpectedResultFixture and EvidenceReceipt artifacts.
+- Specifies rights/redistribution gates, SHA digest chain, immutable snapshot versions, offline CI, manual refresh/diff/review and data protection rules.
+- No data or fixture files were downloaded/created; no tooling or tests changed.
+- **Next:** Batch 259 — oracle snapshot refresh security, supply-chain integrity and reference drift detection.
