@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.85  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 219; not ready for owner approval  
+**Plan version:** 8.86  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 241; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3042,3 +3042,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - A3 law/health/psychology/finance tools are descriptive calculators, not professional advice or authoritative truth.
 - Static inspection only; no tests run and no implementation changes.
 - **Next:** Batch 207 — remaining shared registration handlers and the rest of the subject engine handler audit.
+
+
+## Batch 241 — Subject Handler, Shared Execution and Knowledge-Layer Source Audit
+
+- **Document:** [246 — Subject Handler, Shared Execution and Knowledge-Layer Source Audit](246-subject-handler-source-audit-batch241.md).
+- Source-inspected nine direct engines: Mathematics, Physics, Biology, Geography, Astronomy, Electronics, Economics, ICT and Music; additionally inspected the shared demand-driven lifecycle, source-grounded knowledge layer and the shared cross-discipline registration function.
+- Positive controls include lazy loading, finite-value checks, explicit scientific model assumptions, DNA alphabet/length validation, coordinate bounds, pending-review ingestion, default-deny reviewer authorization and several bounded shared tools.
+- Main unresolved risks include missing typed input/output schemas and enforced resource budgets; missing cancellation/timeouts; shallow output validation; aggregate knowledge-memory exposure; retrieval degradation/deduplication semantics; geographic spherical-model limitations; parser/AST depth; numerical overflow/tolerance; and shared crosstab category/output amplification.
+- No tests were executed. No source, test, dependency, database, migration, CI, merge or deployment changes.
+- **Next:** Batch 242 — complete shared 31-handler contract and resource audit.
