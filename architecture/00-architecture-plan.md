@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.46  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 299; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.47  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 300; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3714,3 +3714,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines ten minimum authorization-packet requirements and preserves separate approvals for parser implementation, CI, merge and deployment.
 - No parser, schema, tests, fixtures, CI, OIDC, attestation, dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** owner review of the canonical D-01–D-14 decision register. No automatic implementation transition.
+
+
+## Batch 300 — PR0 Owner Decision Impact Brief D-01–D-14
+
+- **Document:** [305 — PR0 Owner Decision Impact Brief: D-01–D-14 Dependencies, Trade-offs and Evidence Gaps](305-pr0-owner-decision-impact-brief-d01-d14-batch300.md).
+- Expands the canonical 14 pending decisions into plain-language questions, recorded defaults, supporting evidence, trade-offs, dependencies and implementation blockers.
+- Defines a logical review order while preserving independent approval of each decision; D-14 remains a governance boundary throughout.
+- Does not change the canonical owner register or record any approval. D-01–D-14 remain PENDING; architecture freeze and PR0 implementation remain unauthorized.
+- No parser, schemas, tests, fixtures, CI, OIDC, attestation, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** owner review of Document 238 or identification of a specific remaining research gap; no automatic implementation transition.
