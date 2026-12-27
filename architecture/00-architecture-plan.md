@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.98  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 253; not ready for owner approval  
+**Plan version:** 8.99  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 254; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3186,3 +3186,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Topic benchmark job was skipped; no artifacts were attached.
 - No new tests/workflows were run. No source, test, dependency, CI, database, migration, merge or deployment changes.
 - **Next:** Batch 254 — capability-by-capability test adequacy, oracle independence and missing boundary matrix.
+
+
+## Batch 254 — Capability-by-Capability Test Adequacy, Oracle Independence and Missing Boundary Matrix
+
+- **Document:** [259 — Capability Test Adequacy, Oracle and Boundary Matrix](259-capability-test-adequacy-oracle-and-boundary-matrix-batch254.md).
+- Maps all 27 direct and 31 shared declarations to test evidence and known boundaries.
+- Confirms 55 direct matrix pairs executed, three absent from that matrix but separately tested; one_sample_t_test passed separately; RDKit/Cantera success paths remain unknown.
+- Maps 200 generated formula-regression cases across eight shared tools and eight metamorphic properties; neither is an external independent oracle receipt.
+- Identifies untested Shannon collision, crosstab amplification, recursive parser depth, extreme numerical/memory/geometry and optional adapter success boundaries.
+- No tests were run. No source, test, dependency, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 255 — oracle candidate selection and domain reference protocol for all 25 subjects.
