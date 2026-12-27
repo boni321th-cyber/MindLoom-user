@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.24  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 277; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.25  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 278; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3468,3 +3468,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds proof receipts with binding edges, scope IDs, source locators, shadowing/mutation scans and interprocedural depth.
 - No parser, tests, fixtures, CI, dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 278 — PR0 source-scope mutation and adversarial binding test catalogue.
+
+
+## Batch 278 — PR0 Source-Scope Mutation and Adversarial Binding Test Catalogue
+
+- **Document:** [283 — PR0 Source-Scope Mutation and Adversarial Binding Test Catalogue](283-pr0-binding-mutation-and-adversarial-scope-test-catalogue-batch278.md).
+- Defines 80 adversarial mutations across module/function shadowing, duplicate bindings, lambda closure capture, shared registration loops, subject-ID propagation, registry constructors, test-helper forwarding, regression templates and decorators/scope bindings.
+- Adds BND001–BND020 binding findings and deterministic fixture requirements.
+- Separates source locator identity, semantic record identity and proof receipt identity; formatting-only changes preserve semantic records but change source locators/report digest.
+- No parser, tests, fixtures, CI, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 279 — PR0 source-to-report proof graph, dependency ordering and incremental revalidation.
