@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.61  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 314; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.62  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 315; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3882,3 +3882,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Explicitly records that current allow/next permission covers docs-only research, not source, CI, merge or deployment.
 - D-14 remains PENDING; no branch settings, secrets, OIDC, code, tests, merge or deployment changes.
 - **Next:** Batch 315 — PR0 research-to-implementation handoff checklist: source refresh, owner decisions, scope freeze and safe first commit.
+
+
+## Batch 315 — PR0 Research-to-Implementation Handoff Checklist
+
+- **Document:** [320 — PR0 Research-to-Implementation Handoff Checklist: Source Refresh, Owner Decisions, Scope Freeze and Safe First Commit](320-pr0-research-to-implementation-handoff-checklist-batch315.md).
+- Defines the minimum static-only first implementation slice, preflight source refresh, D-01–D-14 decision reconciliation, G0–G9 gates and hard-stop conditions.
+- Proposes isolated scripts/pr0_inventory paths as a draft only; first commit excludes runtime routing, API, DB, dependencies, CI workflow, OIDC, merge and deployment unless separately authorized.
+- D-01–D-14 remain PENDING; PR0 implementation remains NOT AUTHORIZED.
+- No parser, tests, schema, workflow, source, dependency, branch, merge or deployment changes.
+- **Next:** Batch 316 — PR0 source manifest refresh and critical-file coverage audit.
