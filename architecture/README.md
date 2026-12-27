@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–306 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–307 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2247,3 +2247,11 @@ A document may carry more than one status for different claims, but never collap
 - Specifies JCS constraints, numeric/Unicode hazards, digest domain separation and the required golden vectors.
 - D-06 remains pending; no serializer or code changes.
 - Next: Batch 307 — D-07 raw JSON ingress audit: duplicate keys, body limits, non-finite numbers and parse-before-validation risks.
+
+
+## Batch 307 — D-07 Raw JSON Ingress Audit
+
+- [312 — D-07 Raw JSON Ingress Audit: Duplicate Keys, Body Limits, Non-Finite Numbers and Parse-Before-Validation Risks](312-d07-raw-json-ingress-duplicate-keys-body-limits-and-parse-order-audit-batch307.md) identifies missing application-level strict ingress guarantees and the parse-before-rate-limit ordering.
+- Defines a bounded one-parser design while preserving guest/authenticated behavior.
+- D-07 remains pending; no middleware or API changes.
+- Next: Batch 308 — D-08 explicit subject selection and capability routing audit: subject ownership, grounding and retrieval fallback.
