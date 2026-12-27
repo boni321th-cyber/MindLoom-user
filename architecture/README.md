@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–315 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–316 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2320,3 +2320,11 @@ A document may carry more than one status for different claims, but never collap
 - Proposes a static-only parser package as a future option, not an approved implementation. D-01–D-14 remain pending.
 - No source, tests, schemas, workflows, dependencies, merge or deployment changes.
 - Next: Batch 316 — PR0 source manifest refresh and critical-file coverage audit.
+
+
+## Batch 316 — PR0 Source Manifest Refresh and Critical-File Coverage Audit
+
+- [321 — PR0 Source Manifest Refresh and Critical-File Coverage Audit](321-pr0-source-manifest-refresh-and-critical-file-coverage-audit-batch316.md) revalidates all 41 historical critical files at the unchanged main SHA and records 20 supplementary files.
+- 41/41 historical SHAs match; expanded candidate scope is at least 61 files and remains non-exhaustive pending frontend/migration/deployment review.
+- No parser, source, tests, schema, CI, dependency, merge or deployment changes.
+- Next: Batch 317 — PR0 frontend, migration and deployment scope audit: closing remaining 61-file manifest gaps.
