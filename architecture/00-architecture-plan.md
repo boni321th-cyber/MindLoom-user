@@ -2,9 +2,9 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.07  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 262; not ready for owner approval  
-**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Last recorded `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; the comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` was historical at that audit point. Current `main` HEAD has not been re-established after Batch 202, so 58b2f5a... must not be treated as today's branch head. Documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` (historical); current documentation branch HEAD has not been independently queried.  
+**Plan version:** 9.08  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 263; not ready for owner approval  
+**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
 ---
@@ -3277,3 +3277,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Confirms D-01–D-14 remain pending, architecture is not frozen and PR0 remains unauthorized.
 - No source, test, dependency, dataset, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 263 — current main baseline revalidation and PR0 preflight evidence checklist.
+
+
+## Batch 263 — Current Main Baseline Revalidation and PR0 Preflight Evidence Checklist
+
+- **Document:** [268 — Current Main Baseline Revalidation and PR0 Preflight Evidence Checklist](268-current-main-baseline-revalidation-and-pr0-preflight-checklist-batch263.md).
+- Re-queried current main and verified HEAD 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443; docs branch HEAD before this batch's updates was 11979d57d13b0f7141d92c7828ecef208b99c1bc.
+- Re-fetched 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files; all 41 SHAs match.
+- Clarifies the 2-commit compare response and latest docs-only deletion; does not claim the entire repository had zero changed files.
+- Defines PR0 preflight gates for owner authorization, source binding, AST inventory, guarded manifest enumeration, JCS determinism, evidence artifacts and scope control.
+- PR0 remains NOT AUTHORIZED. No parser, import guard, report, test, dependency, CI workflow, API, database, migration, merge or deployment changed.
+- **Next:** Batch 264 — PR0 static parser implementation risk review and minimal safe file/module impact map.
