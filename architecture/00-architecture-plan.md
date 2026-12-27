@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.45  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 298; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.46  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 299; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3704,3 +3704,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines exact signer workflow/ref/event/commit/subject digest trust policy and verification.
 - No OIDC permission, signing, attestation, workflow, source, merge or deployment changes.
 - **Next:** Batch 299 — PR0 architecture research closure, unresolved decisions and owner approval readiness.
+
+
+## Batch 299 — PR0 Architecture Research Closure and Owner Approval Readiness
+
+- **Document:** [304 — PR0 Architecture Research Closure, Unresolved Decisions and Owner Approval Readiness](304-pr0-architecture-research-closure-unresolved-decisions-and-owner-approval-readiness-batch299.md).
+- Consolidates PR0 research across source inventory, 25 engines, 58 capabilities/111 registration rows, routing/API/validator/test parity, parser safety, EX01–EX18, CD001–CD048, binding proofs/adversarial cases, proof graph, recovery/publication, canonical serialization, artifact integrity and attestation trust policy.
+- Marks the tranche **DRAFT CLOSED FOR REVIEW**, not architecture-frozen or implementation-ready. D-01–D-14 remain PENDING; current main/source manifest and exact CI workflow path must be reverified before any implementation.
+- Defines ten minimum authorization-packet requirements and preserves separate approvals for parser implementation, CI, merge and deployment.
+- No parser, schema, tests, fixtures, CI, OIDC, attestation, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** owner review of the canonical D-01–D-14 decision register. No automatic implementation transition.
