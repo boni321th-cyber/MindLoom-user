@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.27  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 280; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.28  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 281; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3501,3 +3501,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds recovery scenarios for syntax errors, worker crashes/timeouts, schema/JCS failures and upload failures.
 - No parser, tests, fixtures, artifact, workflow, dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 281 — PR0 CI workflow integration, permissions, action pinning and artifact retention design.
+
+
+## Batch 281 — PR0 CI Workflow Security and Artifact Retention
+
+- **Document:** [286 — PR0 CI Workflow Integration, Permissions, Action Pinning and Artifact Retention Design](286-pr0-ci-workflow-permissions-action-pinning-and-artifact-retention-batch281.md).
+- Verified current core workflow run ID 51945077672/workflow ID 449945844 and resolved historical action commits for checkout/setup-python; logs emit Node 20 deprecation warnings.
+- Exact current workflow YAML path remains UNVERIFIED because available GitHub connector actions expose run/job/logs but not workflow listing/tree enumeration; no guessed path or edit.
+- Proposes separate PR0 workflow, pull_request only, contents:read, no secrets/write/OIDC, full-SHA action pins, CPython 3.12.16, audit-only hashed wheels, 30-day artifact retention and explicit required check.
+- Records GitHub-hosted runner network egress is not disabled by workflow permissions; hard no-egress requires additional enforcement.
+- No workflow, branch protection, dependency, parser, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 282 — PR0 required-check semantics, merge gate and CI evidence provenance.
