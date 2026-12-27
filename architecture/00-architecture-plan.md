@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.34  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 287; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.35  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 288; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3581,3 +3581,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Exact transitive versions/hashes remain unselected pending resolver/lock review; no packages installed and no lockfile changed.
 - No parser, tests, CI, production dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 288 — PR0 JCS canonicalization edge cases, RFC 8785 golden vectors and cross-language parity.
+
+
+## Batch 288 — PR0 JCS Canonicalization Edge Cases and Cross-Language Parity
+
+- **Document:** [293 — PR0 JCS Canonicalization Edge Cases, RFC 8785 Golden Vectors and Cross-Language Parity](293-pr0-jcs-canonicalization-edge-cases-and-cross-language-parity-batch288.md).
+- Specifies I-JSON admission, duplicate-key rejection, lone-surrogate rejection, no Unicode normalization, UTF-16 code-unit property ordering, ECMAScript number serialization, UTF-8 bytes and no whitespace.
+- Requires full RFC 8785 Appendix B number vectors, Section 3.2.3 Unicode property order vectors and cross-language Python jcs 0.3.0 vs RFC Appendix A ECMAScript reference.
+- Separates JCS-valid numbers from MindLoom safe-integer domain; large IDs remain strings.
+- Defines JCS001–JCS015 failure codes and domain-separated digest protocols.
+- No package installed, tests, parser, source, dependencies, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 289 — PR0 strict JSON parsing, duplicate-key detection and I-JSON admission boundary.
