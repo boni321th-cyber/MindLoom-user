@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–307 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–308 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2255,3 +2255,11 @@ A document may carry more than one status for different claims, but never collap
 - Defines a bounded one-parser design while preserving guest/authenticated behavior.
 - D-07 remains pending; no middleware or API changes.
 - Next: Batch 308 — D-08 explicit subject selection and capability routing audit: subject ownership, grounding and retrieval fallback.
+
+
+## Batch 308 — D-08 Explicit Subject Selection and Capability Routing Audit
+
+- [313 — D-08 Explicit Subject Selection and Capability Routing Audit: Subject Ownership, Grounding and Retrieval Fallback](313-d08-explicit-subject-selection-and-capability-routing-audit-batch308.md) audits router grounding, planner membership, orchestrator plan binding and API subject override.
+- Finds cross-subject guards, but explicit selection discards valid same-subject grounded capabilities in favor of domain_query; D-08 remains pending.
+- No routing or source changes.
+- Next: Batch 309 — D-09 capability routing disposition audit: LLM-selectable, structured-input-only, internal and blocked states.
