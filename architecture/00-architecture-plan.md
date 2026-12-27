@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.99  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 254; not ready for owner approval  
+**Plan version:** 9.00  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 255; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3197,3 +3197,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Identifies untested Shannon collision, crosstab amplification, recursive parser depth, extreme numerical/memory/geometry and optional adapter success boundaries.
 - No tests were run. No source, test, dependency, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 255 — oracle candidate selection and domain reference protocol for all 25 subjects.
+
+
+## Batch 255 — Independent Oracle Candidate Selection and Domain Reference Protocol for All 25 Subjects
+
+- **Document:** [260 — Independent Oracle Candidate Selection and Domain Reference Protocol for All 25 Subjects](260-independent-oracle-candidate-selection-all-25-subjects-batch255.md).
+- Defines A0–A3 assurance levels, independence criteria, metamorphic-testing rules and per-capability evidence receipts.
+- Maps independent oracle/reference strategies across all 25 subjects and the 58 declarations, including SymPy/Z3, SciPy/R, RDKit/Open Babel/PubChem, Cantera/NASA CEA/NIST, Biopython/NCBI, PROJ/GeographicLib, JPL Horizons, ngspice/Xyce, W3C WCAG, MIDI, IFRS, Bangla corpora and expert-reviewed humanities/education rubrics.
+- Synthesizes peer-reviewed software-oracle/metamorphic-testing research and AI tutoring benchmark/RCT/rubric research; interactive SciSpace paper table was presented.
+- No dependency or test changes; no capability promoted to A1/A2; D-01–D-14 remain pending.
+- **Next:** Batch 256 — oracle independence audit for existing 58 capabilities and test fixture provenance.
