@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.39  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 292; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.40  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 293; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3638,3 +3638,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Requires independent gold review and deterministic semantic error aggregation.
 - No validator, schema, tests, fixtures, parser, dependencies, source, workflow, API, database, migration, merge or deployment changes.
 - **Next:** Batch 293 — PR0 canonical report field-level contract and record identity schema.
+
+
+## Batch 293 — PR0 Canonical Report Field-Level Contract and Record Identity Schema
+
+- **Document:** [298 — PR0 Canonical Report Field-Level Contract and Record Identity Schema](298-pr0-canonical-report-field-contract-and-record-identity-schema-batch293.md).
+- Defines canonical report top-level fields, source snapshot/files/locators, parser identity, subjects/aliases, capability templates/records, router/validator/API/test references, candidates, proofs, graph, invariants, findings and summary.
+- Separates semantic record IDs from source locator, candidate, proof, relationship and finding IDs; proposes domain-separated JCS hashing.
+- Defines omission/null policy, derived counters and report digest boundary outside the canonical report to avoid circularity.
+- D-03 ID grammar remains a proposal pending owner approval.
+- No schema files, parser, IDs, tests, dependencies, workflow, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 294 — PR0 stable ID hashing, canonical report projection and schema evolution compatibility.
