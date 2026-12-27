@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.30  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 283; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.31  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 284; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3535,3 +3535,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines future safe branch-protection baseline and exact owner-approved activation sequence; no settings changed.
 - No workflow, source, test, dependency, merge or deployment changes.
 - **Next:** Batch 284 — PR0 CI run evidence reconciliation, test-count discrepancy and artifact gap.
+
+
+## Batch 284 — PR0 CI Test Count Reconciliation and Artifact Gap
+
+- **Document:** [289 — PR0 CI Run Evidence Reconciliation, Test Count Discrepancy and Artifact Gap](289-pr0-ci-run-test-count-reconciliation-and-artifact-gap-batch284.md).
+- Re-fetched unit-test job logs and steps: python -m unittest discover -s tests -v, CPython 3.12.16, 655 tests in 4.314s, final OK.
+- Resolved 655-vs-654 discrepancy: 654 complete verbose records plus one test record split across two lines by an ONNX Runtime warning; 655 fully qualified unique test identities, no duplicates, failures or skips.
+- Reconfirmed workflow jobs: migration-validation, web-build and unit-tests succeeded; topic-benchmark skipped.
+- Reconfirmed no workflow artifacts were attached: no JUnit/JSON, CCM, dependency receipt or benchmark artifact.
+- No tests rerun; no workflow, source, dependency, branch protection, merge or deployment changes.
+- **Next:** Batch 285 — PR0 machine-readable test evidence receipt and test-result reconciliation schema.
