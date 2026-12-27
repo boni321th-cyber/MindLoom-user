@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.51  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 304; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.52  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 305; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3777,3 +3777,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Finds only one alias test (math) in inspected tests; no full 25-subject/19-alias parity test.
 - D-04 remains PENDING; no registry, alias, API, persistence, tests, source, merge or deployment changes.
 - **Next:** Batch 305 — D-05 schema dialect and validation compatibility audit: Pydantic v2, JSON Schema 2020-12 and OpenAPI 3.1.2.
+
+
+## Batch 305 — D-05 Schema Dialect and Validation Compatibility Audit
+
+- **Document:** [310 — D-05 Schema Dialect and Validation Compatibility Audit: Pydantic v2, JSON Schema 2020-12 and OpenAPI 3.1.2](310-d05-schema-dialect-pydantic-openapi-compatibility-audit-batch305.md).
+- Rechecks Python 3.12, unpinned FastAPI/Pydantic lower bounds and FastAPI app creation with no OpenAPI version override.
+- Official FastAPI default OpenAPI output is 3.1.0, while D-05 currently recommends 3.1.2; changing only the version string is not a conformance proof.
+- Specifies Draft 2020-12 standalone schema validation, format annotation/assertion distinction, Pydantic input/output schema modes and strict JSON-vs-Python behavior.
+- D-05 remains PENDING; no dependencies, schemas, models, tests, CI, API or source changes.
+- **Next:** Batch 306 — D-06 canonical digest audit: RFC 8785 JCS, Python json.dumps and cross-language numeric semantics.
