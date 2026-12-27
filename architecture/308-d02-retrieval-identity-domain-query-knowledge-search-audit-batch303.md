@@ -91,8 +91,8 @@ Blob SHA: 73ffaa5a51ca28481b00d205ad241b0b1187cf4b
 Static count:
 - 25 subject entries in _ENGINE_CONTRACTS;
 - domain_query appears in all 25;
-- knowledge_search appears in 21;
-- the four subject entries without an explicit knowledge_search contract are mathematics, physics, chemistry and (as listed in the actual map) the map's remaining non-knowledge_search entry is not inferred; verify exact set from the source spans before any generated parity claim.
+- knowledge_search appears in 22;
+- the three subject entries without an explicit knowledge_search contract are mathematics, physics and chemistry.
 
 The source contract map is manually maintained. The LLM prompt tells the model to select domain_query for conceptual questions and to use domain_query when no supported calculation applies. It does not tell the model to select knowledge_search as the canonical retrieval name.
 
