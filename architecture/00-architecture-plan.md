@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.22  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 275; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.23  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 276; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3446,3 +3446,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Clarifies unsupported-but-surfaced candidates cause PARTIAL; silent omission causes FAILED.
 - No parser, tests, fixtures, CI, dependency, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 276 — PR0 candidate discovery grammar and broad AST sweep: preventing silent omission.
+
+
+## Batch 276 — PR0 Broad AST Candidate Discovery and Silent-Omission Controls
+
+- **Document:** [281 — PR0 Candidate Discovery Grammar and Broad AST Sweep: Preventing Silent Omission](281-pr0-candidate-discovery-broad-ast-sweep-and-silent-omission-controls-batch276.md).
+- Defines a two-pass pipeline: broad deterministic AST candidate sweep, then exact EX01–EX18 resolution.
+- Adds detector rules CD001–CD048 for declarations, router/validator/API, test execution, mutations, dynamic imports and conditional registration.
+- Defines scope trees, tracked bindings, shadowing, instance receiver rules and control-flow ancestry.
+- Requires one terminal classification for every candidate, deterministic deduplication and per-file/per-extractor coverage matrix; no silent omission.
+- No parser, tests, fixtures, CI, dependency, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 277 — PR0 scope/binding resolution proofs and interprocedural boundary for shared registrations and tests.
