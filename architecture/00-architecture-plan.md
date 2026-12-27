@@ -3010,3 +3010,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - All 14 owner decisions remain pending.
 - If approved, only PR0 report-only CCM generator and safety tests are authorized; no runtime route changes, database migrations, merge or deployment.
 - No source/test/dependency/CI/API/database/migration/merge/deployment changed.
+
+
+## Batch 204 — 58-Capability Routing, Schema and Assurance Register
+
+- **Document:** [207 — Capability Routing, Schema and Assurance Register](207-capability-routing-schema-assurance-register-batch204.md).
+- All 58 declarations across 25 subject engines receive a conservative initial disposition, assurance target and schema/verification gate.
+- Most deterministic operations are STRUCTURED_INPUT_ONLY; a small set of scalar/text operations may be LLM_SELECTABLE only when every value is explicit and grounded. Chemistry equilibrium, statistical distributions/hypothesis tests, secure Python analysis and weekly training-load output remain blocked pending exact review.
+- Schema design must use explicit JSON Schema dialect, typed inputs/outputs, units, bounds and semantic validation. JSON Schema format alone is not enough for domain constraints.
+- Validator/router parity: 16 overlapping subject IDs; six router IDs absent from validator allowlist; two validator IDs not explicit router choices.
+- No code, test, dependency, database, migration, merge or deployment changed. Status remains IN_RESEARCH / DRAFT.
+- **Next:** Batch 205 — integrated parity test harness, independent oracle protocol, migration/canary/rollback and evidence template.
