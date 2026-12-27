@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.04  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 259; not ready for owner approval  
+**Plan version:** 9.05  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 260; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3247,3 +3247,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Aligns with GitHub Artifact Attestations, Sigstore/in-toto, SLSA provenance, full-SHA GitHub Action pinning and NIST SSDF; attestations are not correctness proof.
 - No acquisition pipeline or tooling implemented. No source, dependency, CI workflow, API, database, migration, merge or deployment changes.
 - **Next:** Batch 260 — final oracle evidence readiness matrix and PR0/PR5 dependency boundary.
+
+
+## Batch 260 — Final Oracle Readiness Matrix and PR0/PR5 Boundary
+
+- **Document:** [265 — Final Oracle Evidence Readiness Matrix and PR0/PR5 Dependency Boundary](265-final-oracle-readiness-matrix-and-pr0-pr5-boundary-batch260.md).
+- Consolidates readiness across all 25 subjects and 58 declarations: all have test references, but no A1/A2 oracle receipt or measured/enforced resource budget is established.
+- Separates PR0 report-only inventory from PR5 pilot oracle/resource admission and PR6 lesson evidence/UI release work.
+- Identifies all blockers to capability promotion and confirms no production-ready status.
+- No code, test, dependency, dataset, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 261 — final architecture decision pack, owner approval checklist and implementation authorization boundary.
