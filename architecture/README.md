@@ -2200,3 +2200,11 @@ A document may carry more than one status for different claims, but never collap
 - Shows the effect on all contract/runtime/client/persistence layers and documents three resolution options without choosing for the owner.
 - D-03 remains pending; no canonical ID/schema/code changes.
 - Next: Batch 302 — D-01 canonical capability contract source audit: CapabilitySpec and Pydantic model coverage.
+
+
+## Batch 301 — PR0 Workflow Action Pinning and Runner Reproducibility
+
+- [306 — PR0 Workflow Dependency Lock, Action SHA Pinning and Runner Reproducibility Audit](306-pr0-workflow-dependency-lock-action-sha-and-runner-reproducibility-audit-batch301.md) verifies three historical action SHAs and checks the workflow dependency lock path.
+- GitHub documents generated actions.lock via gh actions-lock; workflow source path remains unavailable and .github/workflows/actions.lock is absent on main.
+- No workflow or action changes.
+- Next: Batch 302 — PR0 implementation preflight evidence packet and final technical blocker matrix.
