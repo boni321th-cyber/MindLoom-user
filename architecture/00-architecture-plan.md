@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.25  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 278; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.26  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 279; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3478,3 +3478,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Separates source locator identity, semantic record identity and proof receipt identity; formatting-only changes preserve semantic records but change source locators/report digest.
 - No parser, tests, fixtures, CI, dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 279 — PR0 source-to-report proof graph, dependency ordering and incremental revalidation.
+
+
+## Batch 279 — PR0 Source-to-Report Proof Graph and Incremental Revalidation
+
+- **Document:** [284 — PR0 Source-to-Report Proof Graph, Dependency Ordering and Incremental Revalidation](284-pr0-source-to-report-proof-graph-and-incremental-revalidation-batch279.md).
+- Defines typed graph nodes/edges from commit/tree/blob through AST, scopes, bindings, candidates, records, relationships, invariants, findings, report digest and execution receipt.
+- Establishes topological resolution order and cycle detection for aliases, inheritance, helpers and proof dependencies.
+- Defines source/config-specific invalidation sets for all 25 engines, central registries, router, validator, API and tests.
+- Recommends full scans for initial PR0; incremental cache is deferred until clean/full equivalence is proven.
+- Adds GRF001–GRF010 graph/invalidation findings.
+- No parser, tests, fixtures, cache, CI, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 280 — PR0 error recovery, partial reports and failure-atomic artifact publication.
