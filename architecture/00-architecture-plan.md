@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.20  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 273; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.21  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 274; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3423,3 +3423,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines 3.13/3.14 shadow-only compatibility runs and semantic projection comparison; no canonical report switching.
 - No parser, tests, dependency, CI, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 274 — PR0 AST extractor grammar: literal resolution, unsupported syntax and confidence classification.
+
+
+## Batch 274 — PR0 AST Extractor Grammar and Resolution Classification
+
+- **Document:** [279 — PR0 AST Extractor Grammar: Literal Resolution, Unsupported Syntax and Confidence Classification](279-pr0-ast-extractor-grammar-literal-resolution-and-confidence-classification-batch274.md).
+- Defines exact EX01–EX18 patterns for GlobalCore factory comprehension/aliases, direct CapabilitySpec declarations, shared registration tuple loops, inherited capabilities, global tools, router sets/contracts, validator branches, API regex/persistence mapping and test references.
+- Introduces R0–R5 evidence classes: exact literal, exact local symbol, exact pattern, partial static, dynamic unresolved and unsupported syntax. These are not production assurance levels.
+- Prohibits arbitrary expression evaluation; f-strings, dynamic imports, conditionals and unsupported calls remain unresolved.
+- Confirms source-specific syntax variants: compact/spaced calls, keyword CapabilitySpec fields, lambda self-method, shared default-bound lambda, router empty set(), API IfExp and test helper forwarding.
+- No parser, test, fixture, CI, dependency, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 275 — PR0 extractor scope control, unsupported syntax coverage and false-positive/negative evaluation plan.
