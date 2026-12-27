@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.33  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 286; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.34  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 287; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3569,3 +3569,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Confirms no artifacts attached, no benchmark result, and workflow YAML path/run attempt/tree SHA remain unavailable.
 - No tests rerun, no dependencies installed, no workflow/source/branch protection/merge/deployment changes.
 - **Next:** Batch 287 — PR0 audit-only dependency lock, wheel provenance and minimal SBOM.
+
+
+## Batch 287 — PR0 Audit-Only Dependency Lock, Wheel Provenance and Minimal SBOM
+
+- **Document:** [292 — PR0 Audit-Only Dependency Lock, Wheel Provenance and Minimal SBOM](292-pr0-audit-only-dependency-lock-wheel-provenance-and-minimal-sbom-batch287.md).
+- Current package research recommends jcs 0.3.0 (PyPI Trusted Publishing provenance, wheel SHA-256 recorded) and jsonschema 4.26.0 (Draft 2020-12, stable; four required transitive dependencies).
+- Compares rfc8785 0.1.4 (older, beta, no provenance) and cyclonedx-bom/pip-audit (larger separate tooling dependency sets).
+- Defines audit-only standard-library parser + JCS/schema validation boundary, hash-locked wheel-only offline install and minimal CycloneDX 1.6 generation/validation without adding a large SBOM generator to the parser environment.
+- Restricts JCS numbers to safe IEEE-754 integer range; IDs use strings; rejects duplicate keys and non-finite numbers.
+- Exact transitive versions/hashes remain unselected pending resolver/lock review; no packages installed and no lockfile changed.
+- No parser, tests, CI, production dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 288 — PR0 JCS canonicalization edge cases, RFC 8785 golden vectors and cross-language parity.
