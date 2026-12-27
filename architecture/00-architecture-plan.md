@@ -2,9 +2,9 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.06  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 261; not ready for owner approval  
-**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
+**Plan version:** 9.07  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 262; not ready for owner approval  
+**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Last recorded `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; the comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` was historical at that audit point. Current `main` HEAD has not been re-established after Batch 202, so 58b2f5a... must not be treated as today's branch head. Documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` (historical); current documentation branch HEAD has not been independently queried.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
 ---
@@ -3267,3 +3267,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Canonical owner record Document 238 remains unchanged; all 14 decisions are PENDING.
 - No source, test, dependency, database, CI, merge or deployment changes.
 - **Next:** Batch 262 — final research closure audit and master architecture cross-reference integrity.
+
+
+## Batch 262 — Final Research Closure Audit and Master Architecture Cross-Reference Integrity
+
+- **Document:** [267 — Final Research Closure Audit and Master Architecture Cross-Reference Integrity](267-final-research-closure-and-cross-reference-integrity-audit-batch262.md).
+- Verified all 21 document paths for Batches 241–261, unique sequential IDs MINDLOOM-ARCH-246 through MINDLOOM-ARCH-266, non-empty content, file SHAs and matching README/master-plan links.
+- Corrected stale README Current status and clarified the recorded main baseline is historical; current main HEAD has not been re-established after Batch 202.
+- Confirms D-01–D-14 remain pending, architecture is not frozen and PR0 remains unauthorized.
+- No source, test, dependency, dataset, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 263 — current main baseline revalidation and PR0 preflight evidence checklist.
