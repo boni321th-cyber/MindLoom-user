@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.89  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 244; not ready for owner approval  
+**Plan version:** 8.90  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 245; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3087,3 +3087,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Positive control: successful `needs_review` outputs retain their release label/warning in context and prompt instructions require disclosure.
 - No tests were run. No source, test, dependency, database, migration, CI, merge or deployment changes.
 - **Next:** Batch 245 — final lesson claim provenance, evidence binding and failure-safe release contract.
+
+
+## Batch 245 — Final Lesson Claim Provenance, Evidence Binding and Learner-Facing Release
+
+- **Document:** [250 — Final Lesson Claim Provenance, Evidence Binding and Learner-Facing Release Audit](250-final-lesson-claim-provenance-evidence-binding-release-audit-batch245.md).
+- Traced local teacher-note retrieval, lesson prompt construction, normalization, source-grounding checks, API response/persistence and frontend rendering.
+- Confirmed local notes and subject-engine RAG are separate channels; engine RAG is passed as generic computation context, not as the structured source-reference argument.
+- Source quote checks cover selected step fields but not sequence pronunciation/explanation; lexical overlap is not claim entailment or authoritative verification.
+- Frontend lesson types/rendering do not consume engine_execution, release_status, source quotes or evidence metadata; the model's verbal disclaimer is not a machine-enforced learner-visible status.
+- Defines a claim/evidence/computation receipt graph and explicit UI release contract as required architecture.
+- No tests were executed. No source, frontend, test, dependency, database, migration, CI, merge or deployment changes.
+- **Next:** Batch 246 — final architecture contradiction and decision register reconciliation.
