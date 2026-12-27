@@ -54,8 +54,8 @@ and hashes the resulting UTF-8 bytes with hashlib.sha256.
 
 Notable defaults:
 - ensure_ascii defaults to True, so non-ASCII characters are escaped;
-- allow_nan defaults to True, so Python can emit non-standard NaN/Infinity tokens;
-- no duplicate-key check exists at this stage because Python dicts cannot retain duplicate object names;
+- allow_nan defaults to True, so Python can emit non-standard NaN/Infinity tokens if future digest fields contain such values (the inspected current projection does not establish that these values occur);
+- no duplicate-key check exists in this catalog projection path; its values are already Python dicts, so duplicate names would have been lost before this stage;
 - no RFC 8785 number serialization or UTF-16 property sorting is implemented;
 - no JCS conformance library or cross-language golden vectors are referenced.
 
@@ -253,9 +253,9 @@ No runtime plan format change is authorized by this document.
 
 - DIG001 — capability_catalog uses json.dumps sorted compact JSON, not RFC 8785 JCS.
 - DIG002 — current serializer defaults ensure_ascii=True, unlike JCS's as-is Unicode serialization for non-control code points.
-- DIG003 — current serializer defaults allow_nan=True, unlike JCS's mandatory rejection of NaN/Infinity.
+- DIG003 — current serializer defaults allow_nan=True; this is a latent policy mismatch if numeric fields are later added, although the inspected current projection is not evidence that NaN/Infinity presently occur.
 - DIG004 — Python sort_keys does not establish JCS UTF-16 property ordering for all Unicode keys.
-- DIG005 — no duplicate-key validation is present in the catalog digest path.
+- DIG005 — no duplicate-key validation is present in the catalog projection path; duplicate-key rejection is required at any raw-JSON parsing boundary before dict construction.
 - DIG006 — JCS preserves array order; semantically unordered arrays require explicit projection-level sorting.
 - DIG007 — current manifest_hash covers declarations but not source, handler code, schemas, policies, dependencies or oracle evidence.
 - DIG008 — TaskPlanner/ExecutionOrchestrator manifest equality is declaration-snapshot binding, not complete source provenance.
