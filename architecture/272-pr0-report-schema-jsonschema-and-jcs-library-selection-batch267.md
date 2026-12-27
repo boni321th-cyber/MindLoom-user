@@ -16,7 +16,7 @@ This batch evaluates the Batch 266 report contract against JSON Schema Draft 202
 
 1. Define the PR0 report schema as JSON Schema Draft 2020-12, with a fixed schema ID, strict object properties, explicit enums and reusable definitions.
 2. Use Python jsonschema's Draft202012Validator for development/CI schema validation, pinned as a development-only tool. Do not add it to production requirements.
-3. Prefer rfc8785 (Trail of Bits, pure Python, no runtime dependencies, Apache-2.0) as the leading JCS candidate, subject to exact-version pinning, source/license review and RFC conformance vectors. Keep jcs (Anders Rundgren-origin implementation, Apache-2.0) as a second candidate for differential verification, not a second production dependency.
+3. Prefer jcs 0.3.0 as the leading JCS candidate for further conformance review: its PyPI release and source tag align, the 2026-11-06 release adds exact-integer safety and documented RFC/reference-vector coverage, and its release workflow publishes with provenance attestations. Keep rfc8785 as a comparison candidate. Both implementations derive from the same upstream reference lineage, so differential agreement alone is not an independent oracle.
 4. Do not implement a custom JCS algorithm. Do not use json.dumps(sort_keys=True) as a substitute.
 5. Keep schema validation and JCS canonicalization in the isolated PR0 audit-tool environment only. No runtime application dependency is justified.
 
@@ -187,7 +187,7 @@ Risks/open checks:
 
 ### 5.4 Recommendation
 
-Select rfc8785 as the leading candidate for a dedicated PR0 audit-tool environment, but do not install it yet.
+Select jcs 0.3.0 as the leading candidate for a dedicated PR0 audit-tool environment, but do not install it yet. This is a research recommendation only, not dependency approval.
 
 Before approval:
 1. choose one exact release;
@@ -198,7 +198,7 @@ Before approval:
 6. test Unicode, escaped controls, astral characters, negative zero, exponent thresholds, integer safe range, duplicate input keys and non-finite values;
 7. record the selected release and conformance report in the tool lock manifest.
 
-If candidate A fails a vector, do not silently fall back to candidate B. Record the failure and investigate. If both differ, block JCS approval until a conforming implementation is selected.
+If jcs fails a vector, do not silently fall back to rfc8785. Record the failure and investigate. If both implementations agree but fail an RFC expected vector, both are wrong for the required contract. If they differ, block JCS approval until the discrepancy is resolved against the RFC's expected bytes.
 
 ## 6. Number and identifier policy
 
@@ -291,3 +291,67 @@ No package should be installed in the Render base API or production runtime. If 
 - Documentation-only; no dependency install, schema file, parser, tests or workflow changes.
 
 No schema file, parser, tests, fixtures, dependency, CI workflow, source, API, database, migration, merge or deployment changed in this batch.
+
+
+## 12. Batch 267 supplementary release-artifact and source verification
+
+This supplementary review used GitHub source files at the exact v0.3.0 tag and PyPI release JSON. It also checked the current PyPI metadata for rfc8785 and jsonschema.
+
+### 12.1 jcs 0.3.0 exact release
+
+- GitHub tag: v0.3.0.
+- pyproject version: 0.3.0; requires Python >=3.8; runtime dependencies are absent (development tools are declared separately).
+- License: Apache-2.0 plus LICENSE.PSF because jcs/_jcs.py is derived from CPython's json/encoder.py.
+- Wheel: jcs-0.3.0-py3-none-any.whl, SHA-256 c8e0113e717873f22ea7090cf877eed45a8715997eedc60c18ff789a3e89106d.
+- Source archive: jcs-0.3.0.tar.gz, SHA-256 92fecdd084a3e2cf896d11fdd5e2c52b6b86996061a3455fb3a4885cf651c6d6.
+- Upload time: 2026-11-06.
+- PyPI reports provenance metadata for both release files.
+- Source changelog says 0.3.0 rejects integers that cannot be represented exactly or whose canonical representation reads back as a different integer; rejects non-string keys and lone surrogates; adds RFC Appendix B, upstream reference tests, checksums for the first 100,000 upstream ES6 number vectors and property-based tests.
+- The tagged GitHub CI tests Python 3.8–3.15 across Ubuntu, macOS and Windows. Third-party Actions are pinned to full commit SHAs. Workflow permissions default to empty and the test workflow grants contents: read. Release publishing uses OIDC trusted publishing and PEP 740 attestations.
+
+Important limitation: this package's canonicalizer and rfc8785 both descend from Andrew Rundgren's reference implementation. They are useful differential implementations but not independent algorithmic oracles. RFC expected vectors remain the normative conformance gate.
+
+### 12.2 rfc8785 0.1.4 release/source discrepancy
+
+PyPI's current release metadata reports:
+- version 0.1.4, uploaded 2024-09-27;
+- Python >=3.8;
+- Apache-2.0;
+- wheel SHA-256 520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48;
+- sdist SHA-256 e545841329fe0eee4f6a3b44e7034343100c12b4ec566dc06ca9735681deb4da.
+
+The current GitHub main pyproject reports Python >=3.10, while the published PyPI artifact metadata reports >=3.8. The repository's source version remains 0.1.4 while its main branch contains newer source/test/workflow changes. Do not install from an unpinned main branch and do not assume the PyPI 0.1.4 artifact includes current main changes. A release/tag/source comparison is required before any selection.
+
+Its current source test suite includes six reference-vector groups and a separate full ES6 float-test workflow, which is meaningful conformance evidence. However, the current PyPI release is older than jcs 0.3.0 and the package remains classified Beta. The current source workflow also has a full float test job for Python 3.10–3.15 with pinned actions.
+
+### 12.3 jsonschema 4.26.0 exact candidate
+
+PyPI metadata for jsonschema 4.26.0 reports:
+- MIT license;
+- Python >=3.10;
+- Draft 2020-12 full support and lazy error iteration in project documentation;
+- direct dependencies: attrs >=22.2.0, jsonschema-specifications >=2023.03.6, referencing >=0.28.4, rpds-py >=0.25.0;
+- optional format extras add more packages and should not be installed unless format checks are explicitly required.
+- Wheel SHA-256 d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce.
+- Source archive SHA-256 0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326.
+
+Recommendation: jsonschema 4.26.0 is a reasonable development-only Draft 2020-12 validator candidate for the Python 3.12 PR0 job. Do not install the format extras if the report schema uses strict patterns and does not rely on date-time/URI format assertions. Pin all transitive dependencies and hashes.
+
+### 12.4 Updated candidate matrix
+
+| Candidate | Version | Python floor | Runtime deps | License | Release evidence | Recommendation |
+|---|---|---:|---:|---|---|---|
+| jcs | 0.3.0 | 3.8 | none declared | Apache-2.0 + PSF file | recent release, provenance, RFC/reference vectors, multi-OS/Python CI | leading candidate |
+| rfc8785 | 0.1.4 PyPI | 3.8 | none | Apache-2.0 | older published release; current main differs from release metadata | comparator; resolve source/tag mismatch |
+| jsonschema | 4.26.0 | 3.10 | attrs, jsonschema-specifications, referencing, rpds-py | MIT | Draft 2020-12 support, stable release | dev-only validator candidate |
+
+### 12.5 Updated recommendation
+
+For the first PR0 toolchain proposal, pin:
+- jcs==0.3.0;
+- jsonschema==4.26.0;
+- all transitive packages and artifact hashes in a separate audit-only lockfile.
+
+This remains conditional on owner approval and local reproduction of the RFC vectors. The two exact package wheels above must be downloaded only through a reviewed dependency-resolution process and compared against the recorded hashes before installation.
+
+No package was installed and no project dependency file changed.
