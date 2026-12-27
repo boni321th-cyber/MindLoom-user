@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.50  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 303; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.51  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 304; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3767,3 +3767,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - The only inspected knowledge_search test is direct ICTEngine.execute; no integrated router→planner→orchestrator→validator equivalence test was found in the reviewed files.
 - D-02 remains PENDING; recommends one canonical retrieval identity with compatibility alias only if approved. No ID, router, validator, API, tests, source, merge or deployment changes.
 - **Next:** Batch 304 — D-04 Subject Registry and alias normalization audit: canonical IDs, collisions and API/router drift.
+
+
+## Batch 304 — D-04 Subject Registry and Alias Normalization Audit
+
+- **Document:** [309 — D-04 Subject Registry and Alias Normalization Audit: Canonical IDs, Collisions and API/Router Drift](309-d04-subject-registry-alias-normalization-and-api-router-drift-batch304.md).
+- Reconciles 25 canonical engine IDs and 19 GlobalCore aliases against QuestionRouter's 28 allowed values, LessonRequest's 27-value regex, persistence's 25-ID allowlist and library_health.
+- Finds only math alias accepted by QuestionRouter, no aliases accepted by LessonRequest, and an unreachable geo normalization branch because geo is rejected before mapping.
+- Finds only one alias test (math) in inspected tests; no full 25-subject/19-alias parity test.
+- D-04 remains PENDING; no registry, alias, API, persistence, tests, source, merge or deployment changes.
+- **Next:** Batch 305 — D-05 schema dialect and validation compatibility audit: Pydantic v2, JSON Schema 2020-12 and OpenAPI 3.1.2.
