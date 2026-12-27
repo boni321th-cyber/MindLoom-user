@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–242 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–243 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1685,3 +1685,12 @@ A document may carry more than one status for different claims, but never collap
 - Identifies a reproducible Shannon category-normalization overwrite defect, crosstab output-amplification risk, recursive Boolean parser-depth risk, large Cronbach-alpha matrix cost, and numerical/domain-assurance gaps.
 - Source inspection only; no tests or benchmarks were run and no implementation/runtime changes were made.
 - Next: Batch 243 — full 58-capability declaration-to-handler/router/validator/test reconciliation.
+
+
+## Batch 243 — Capability Routing, Validator and Test Reconciliation
+
+- [248 — 58-Capability Routing, Validator and Test Reconciliation](248-58-capability-routing-validator-test-reconciliation-batch243.md) reconciles all 58 subject-specific declarations against router, planner, orchestrator, validator and direct tests.
+- Identifies five direct router omissions, all 31 shared tools absent from router contracts, six router-exposed subject/capability pairs missing validator policy, three missing direct test cases, and an impossible Ohm's-law route contract.
+- The 55 direct cases bypass the integrated learner request path and do not establish independent correctness.
+- Source inspection only; no tests or implementation changes.
+- Next: Batch 244 — route provenance, grounding integrity and learner-request trust boundary audit.
