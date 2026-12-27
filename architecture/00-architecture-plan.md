@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.41  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 294; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.42  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 295; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3660,3 +3660,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - D-03 capability ID grammar remains pending owner approval.
 - No serializer, schema, ID generator, tests, dependencies, workflow, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 295 — PR0 canonical serialization pipeline, deterministic ordering and digest golden-file protocol.
+
+
+## Batch 295 — PR0 Canonical Serialization and Digest Golden-File Protocol
+
+- **Document:** [300 — PR0 Canonical Serialization Pipeline, Deterministic Ordering and Digest Golden-File Protocol](300-pr0-canonical-serialization-ordering-and-digest-golden-file-protocol-batch295.md).
+- Defines a pure build→normalize→order→validate→JCS→digest→read-back pipeline.
+- Specifies UTF-16 string comparators and explicit ordered/unordered array policies for all report arrays.
+- Defines golden-file structure, full baseline report fixtures, hash-seed/fresh-process determinism and Python/ECMAScript byte comparison.
+- Separates source manifest, report, test results, execution receipt and SBOM digest domains; no self-referential artifact hash.
+- No serializer, fixtures, tests, schema, package, workflow, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 296 — PR0 report/receipt/artifact integrity chain and post-upload verification protocol.
