@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.91  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 246; not ready for owner approval  
+**Plan version:** 8.92  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 247; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3110,3 +3110,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Confirms architecture is not frozen; user permission for continued research is not owner approval. PR0 remains the first package only after explicit approval and is report-only.
 - No tests were run. No source, test, dependency, database, migration, CI, merge or deployment changes.
 - **Next:** Batch 247 — PR0 report-only CCM static inventory completeness and evidence-binding audit.
+
+
+## Batch 247 — PR0 Report-Only CCM Static Inventory and Evidence Binding
+
+- **Document:** [252 — PR0 CCM Static Inventory Completeness and Evidence-Binding Audit](252-pr0-ccm-static-inventory-completeness-and-evidence-binding-batch247.md).
+- Reconciles exact expected counts: 25 subject manifests, 19 aliases, 50 inherited retrieval rows, 58 subject-specific declarations, 108 subject-scoped rows, 3 global shared tools, 111 raw rows, 69 router entries, 28 allowed subjects, 19 validator entries plus 3 shared branches, and 55 unique direct test references.
+- Defines separate record types, non-double-counting rules, source provenance, AST plus manifest-only inventory, clean-subprocess boundary and JCS/CI evidence binding.
+- 86 normalized behavior identities remain conditional on pending D-02; no test definitions are marked as passing.
+- No report was generated and no tests/import guard were run. No source, test, dependency, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 248 — PR0 static parser grammar and source-provenance completeness specification.
