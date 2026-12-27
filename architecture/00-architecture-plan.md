@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.40  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 293; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.41  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 294; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3649,3 +3649,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - D-03 ID grammar remains a proposal pending owner approval.
 - No schema files, parser, IDs, tests, dependencies, workflow, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 294 — PR0 stable ID hashing, canonical report projection and schema evolution compatibility.
+
+
+## Batch 294 — PR0 Stable ID Hashing, Canonical Projection and Schema Evolution
+
+- **Document:** [299 — PR0 Stable ID Hashing, Canonical Report Projection and Schema Evolution Compatibility](299-pr0-stable-id-hashing-canonical-projection-and-schema-evolution-batch294.md).
+- Defines domain-separated JCS/SHA-256 identity payloads for source locators, scopes, bindings, candidates, proofs, graph edges and findings; semantic record IDs remain human-readable domain keys.
+- Specifies canonical array ordering vs meaningful order, report projection contents/exclusions and separate report/receipt/SBOM/test-result digest domains.
+- Defines strict schema versioning, historical verification and explicit migration without overwriting old reports.
+- D-03 capability ID grammar remains pending owner approval.
+- No serializer, schema, ID generator, tests, dependencies, workflow, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 295 — PR0 canonical serialization pipeline, deterministic ordering and digest golden-file protocol.
