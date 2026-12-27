@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–298 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–299 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2183,3 +2183,12 @@ A document may carry more than one status for different claims, but never collap
 - Specifies invalidation propagation, cycle findings, cache keys and full-run versus future incremental-run policy.
 - No parser or tests created.
 - Next: Batch 280 — PR0 error recovery, partial reports and failure-atomic artifact publication.
+
+
+## Batch 299 — PR0 Architecture Research Closure and Owner Approval Readiness
+
+- [304 — PR0 Architecture Research Closure, Unresolved Decisions and Owner Approval Readiness](304-pr0-architecture-research-closure-unresolved-decisions-and-owner-approval-readiness-batch299.md) consolidates the PR0 research tranche and the outstanding owner decisions.
+- D-01–D-14 remain pending; architecture freeze and implementation authorization are not granted.
+- Reverification of the current source tree and exact CI workflow path is mandatory before any implementation.
+- No parser, schema, tests, fixtures, CI, OIDC, attestation, source, merge or deployment changes.
+- Next: owner review of the canonical decision register and explicit authorization packet; no automatic implementation transition.
