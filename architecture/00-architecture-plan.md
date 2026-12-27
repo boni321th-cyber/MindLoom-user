@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.59  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 312; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.60  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 313; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3860,3 +3860,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Pair remains suitable for report-only evidence pilot only; D-12 remains PENDING and pilot activation is not authorized.
 - No schemas, tests, oracle dependencies, code, route, API, source, merge or deployment changes.
 - **Next:** Batch 313 — D-13 rollout sequence audit: report-only, shadow schema, shadow routing, canary and rollback gates.
+
+
+## Batch 313 — D-13 Rollout Sequence, CI Trust and Rollback Audit
+
+- **Document:** [318 — D-13 Rollout Sequence Audit: Report-Only, Shadow Schema, Shadow Routing, Canary and Rollback Gates](318-d13-staged-rollout-ci-trust-and-rollback-audit-batch313.md).
+- Reviews both existing GitHub Actions workflows; neither deploys, and both use read-only permissions. engine-dependency-audit uses Python 3.13 while app runtime/main tests use Python 3.12.
+- Finds live Groq benchmark secret use in workflow_dispatch without an explicit main-ref/protected-environment guard; no OIDC permission declared.
+- Rulesets endpoint returned empty list; branch protection API was inaccessible (403), so required-check enforcement remains unverified. Render/Vercel auto-deploy settings are external and unverified.
+- Defines six staged rollout gates and zero-tolerance rollback triggers; passing report does not authorize live routing, merge or deployment.
+- D-13 remains PENDING; no workflow, branch, secret, OIDC, route, source, merge or deployment changes.
+- **Next:** Batch 314 — D-14 approval boundary audit: architecture freeze, implementation, merge and deployment as separate authorizations.
