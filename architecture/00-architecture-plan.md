@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.31  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 284; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.32  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 285; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3546,3 +3546,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Reconfirmed no workflow artifacts were attached: no JUnit/JSON, CCM, dependency receipt or benchmark artifact.
 - No tests rerun; no workflow, source, dependency, branch protection, merge or deployment changes.
 - **Next:** Batch 285 — PR0 machine-readable test evidence receipt and test-result reconciliation schema.
+
+
+## Batch 285 — PR0 Machine-Readable Test Evidence Receipt and Result Schema
+
+- **Document:** [290 — PR0 Machine-Readable Test Evidence Receipt and Test-Result Reconciliation Schema](290-pr0-machine-readable-test-evidence-receipt-and-result-schema-batch285.md).
+- Recommends canonical strict JSON evidence generated from CPython unittest TestResult callbacks; JUnit XML is optional derivative only.
+- Separates discovered/started/body-executed, pass/fail/error/skip/expected-failure/unexpected-success and subtest counts.
+- Defines unique fully qualified test IDs, loader-error handling, duplicate detection, stable test-result digest and volatile execution receipt digest.
+- Records the historical 655/654 ONNX interleaving as a regression fixture and keeps application tests separate from PR0 parser conformance tests.
+- No test runner, schema, dependency, workflow, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 286 — PR0 historical CI evidence bundle reconstruction and provenance completeness matrix.
