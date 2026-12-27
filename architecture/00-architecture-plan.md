@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.95  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 250; not ready for owner approval  
+**Plan version:** 8.96  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 251; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3152,3 +3152,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - PR0 acceptance requires complete inventory, verified source commit, AST/runtime parity, clean subprocess and exact-commit evidence; production_readiness remains false.
 - No report, parser, tests or import guard were run. No source, dependency, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 251 — PR0 final evidence artifact schema and cross-process determinism receipt.
+
+
+## Batch 251 — PR0 Final Evidence Artifact Schema and Cross-Process Determinism Receipt
+
+- **Document:** [256 — PR0 Final Evidence Artifact Schema and Cross-Process Determinism Receipt](256-pr0-final-evidence-artifact-schema-and-determinism-receipt-batch251.md).
+- Defines report/evidence-bundle/owner-approval separation, top-level JSON Schema 2020-12 envelope, nested record requirements, status dimensions and digest inclusion/exclusion.
+- Specifies RFC 8785 JCS + SHA-256, safe integer/decimal-string/Unicode policy, duplicate-key/non-finite rejection and Python/TypeScript golden vectors.
+- Defines two-process PYTHONHASHSEED determinism receipt and exact source/CI artifact binding.
+- No schema file, generator, report or test was created/run. No source, dependency, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 252 — PR0 evidence bundle verification, CI run identity and artifact retention policy.
