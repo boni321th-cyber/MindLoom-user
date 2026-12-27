@@ -1870,3 +1870,11 @@ A document may carry more than one status for different claims, but never collap
 - Proposes a minimal report-only footprint; exact CI workflow path remains unresolved and must not be guessed.
 - No implementation or tests changed.
 - Next: Batch 265 — PR0 parser test fixture catalogue and static grammar coverage matrix.
+
+
+## Batch 265 — PR0 Parser Grammar Test Catalogue
+
+- [270 — PR0 Parser Test Fixture Catalogue and Static Grammar Coverage Matrix](270-pr0-parser-test-fixture-catalogue-and-grammar-coverage-batch265.md) defines positive/negative AST fixtures, cross-file invariants and restricted generated-test parsing.
+- Parser tests remain non-executing and separate from runtime/handler tests.
+- No tests or fixtures created.
+- Next: Batch 266 — PR0 static parser output contract, finding code registry and error precedence.
