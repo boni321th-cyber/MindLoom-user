@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–259 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–260 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1825,3 +1825,11 @@ A document may carry more than one status for different claims, but never collap
 - [264 — Oracle Snapshot Refresh Security, Supply-Chain Integrity and Reference Drift Detection](264-oracle-snapshot-security-supply-chain-and-drift-detection-batch259.md) specifies source acquisition isolation, signature/provenance, drift detection, promotion and rollback.
 - No downloader, verifier, refresh tool or test was implemented.
 - Next: Batch 260 — final oracle evidence readiness matrix and PR0/PR5 dependency boundary.
+
+
+## Batch 260 — Final Oracle Readiness and PR0/PR5 Boundary
+
+- [265 — Final Oracle Evidence Readiness Matrix and PR0/PR5 Dependency Boundary](265-final-oracle-readiness-matrix-and-pr0-pr5-boundary-batch260.md) consolidates all 25 subjects/58 capabilities.
+- No A1/A2 oracle receipt or measured/enforced resource budget is established; PR0, PR5 and PR6 responsibilities are separated.
+- No implementation or deployment changes.
+- Next: Batch 261 — final architecture decision pack, owner approval checklist and implementation authorization boundary.
