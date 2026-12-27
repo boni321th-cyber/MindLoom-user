@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.42  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 295; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.43  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 296; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3671,3 +3671,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Separates source manifest, report, test results, execution receipt and SBOM digest domains; no self-referential artifact hash.
 - No serializer, fixtures, tests, schema, package, workflow, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 296 — PR0 report/receipt/artifact integrity chain and post-upload verification protocol.
+
+
+## Batch 296 — PR0 Report/Receipt/Artifact Integrity and Post-Upload Verification
+
+- **Document:** [301 — PR0 Report/Receipt/Artifact Integrity Chain and Post-Upload Verification Protocol](301-pr0-report-receipt-artifact-integrity-and-post-upload-verification-batch296.md).
+- Defines Git source → source manifest → canonical report → execution receipt → artifact manifest/member hashes → GitHub artifact ID/digest → post-upload receipt.
+- Uses one immutable artifact, overwrite=false, exact artifact ID download, digest-mismatch=error, raw archive SHA check and member read-back validation.
+- Separates in-archive report/receipt/member hashes from external archive digest and post-upload metadata to avoid circularity.
+- Defines safe extraction, retention, expiry and tamper failure handling.
+- No workflow, artifact, serializer, tests, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 297 — PR0 artifact threat model, archive extraction safety and retention/deletion controls.
