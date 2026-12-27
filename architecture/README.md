@@ -1664,3 +1664,8 @@ A document may carry more than one status for different claims, but never collap
 ## Batch 205 — Integrated Verification Harness
 
 [208 — Integrated Capability Verification and Migration Protocol](208-integrated-capability-verification-and-migration-protocol-batch205.md) defines layered tests from manifest through resource/security, independent oracle receipts, deterministic CI, shadow migration, canary, kill switch and rollback. No tests were run; no implementation changed. Next: Batch 206 handler-level source audit.
+
+
+## Batch 206 — Priority Handler Source Audit
+
+[209 — Priority Handler Source Audit](209-priority-handler-source-audit-chemistry-statistics-python-batch206.md) inspects Chemistry, Statistics and Python static analysis. It identifies actual safeguards and remaining scientific, schema and resource gates. Static inspection only; no tests run. Next: Batch 207 remaining handler audit.
