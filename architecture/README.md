@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–304 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–305 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2231,3 +2231,11 @@ A document may carry more than one status for different claims, but never collap
 - Finds alias-set drift and an unreachable geo normalization branch; D-04 remains pending.
 - No SubjectRegistry, alias, API or persistence changes.
 - Next: Batch 305 — D-05 schema dialect and validation compatibility audit: Pydantic v2, JSON Schema 2020-12 and OpenAPI 3.1.2.
+
+
+## Batch 305 — D-05 Schema Dialect and Validation Compatibility Audit
+
+- [310 — D-05 Schema Dialect and Validation Compatibility Audit: Pydantic v2, JSON Schema 2020-12 and OpenAPI 3.1.2](310-d05-schema-dialect-pydantic-openapi-compatibility-audit-batch305.md) compares repository pins and official framework/standard behavior.
+- Identifies FastAPI's documented 3.1.0 default versus the proposed 3.1.2 contract, plus format-assertion and strict JSON/Python differences.
+- D-05 remains pending; no schema or dependency changes.
+- Next: Batch 306 — D-06 canonical digest audit: RFC 8785 JCS, Python json.dumps and cross-language numeric semantics.
