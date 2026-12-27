@@ -1654,3 +1654,8 @@ A document may carry more than one status for different claims, but never collap
 - Architecture research is consolidated through Batch 240 but is not owner-approved or frozen.
 - Approval of the 14 defaults would authorize only PR0 report-only CCM and safety tests; implementation, merge and deployment remain separate approvals.
 - No source/runtime changes.
+
+
+## Batch 204 — Capability Routing, Schema and Assurance
+
+[207 — Capability Routing, Schema and Assurance Register](207-capability-routing-schema-assurance-register-batch204.md) classifies all 58 capability declarations across 25 engines. It defines conservative LLM-selectable vs structured-input-only vs blocked dispositions, schema requirements, assurance levels and measured resource-admission gates. Router/validator parity is not complete. No implementation changes. Next: Batch 205 integrated parity test and oracle protocol.
