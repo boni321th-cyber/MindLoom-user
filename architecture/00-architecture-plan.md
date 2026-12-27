@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.35  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 288; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.36  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 289; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3592,3 +3592,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines JCS001–JCS015 failure codes and domain-separated digest protocols.
 - No package installed, tests, parser, source, dependencies, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 289 — PR0 strict JSON parsing, duplicate-key detection and I-JSON admission boundary.
+
+
+## Batch 289 — PR0 Strict JSON Parsing and I-JSON Admission Boundary
+
+- **Document:** [294 — PR0 Strict JSON Parsing, Duplicate-Key Detection and I-JSON Admission Boundary](294-pr0-strict-json-parsing-duplicate-key-and-ijson-admission-batch289.md).
+- Defines strict UTF-8/BOM/depth/byte limits before JSON decode, recursive duplicate-key detection through object_pairs_hook, parse_int/parse_float/parse_constant policies and strict control-character handling.
+- Rejects NaN/Infinity, unsafe report integers, lone surrogates, non-string keys, custom Python types and remote schema retrieval.
+- Defines worker stdout as one bounded strict JSON envelope; pickle and default JSON fallback are prohibited.
+- Provisional resource caps remain unmeasured and must be validated against actual report size.
+- No parser, schema, tests, packages, workflow, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 290 — PR0 JSON Schema contract architecture, structural vs semantic validation and local reference registry.
