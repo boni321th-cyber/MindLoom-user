@@ -1909,6 +1909,14 @@ A document may carry more than one status for different claims, but never collap
 ## Batch 267 — PR0 Report Schema and JCS Tooling
 
 - [272 — PR0 Report Schema Draft, JSON Schema Validator Compatibility and JCS Library Selection](272-pr0-report-schema-jsonschema-and-jcs-library-selection-batch267.md) recommends Draft 2020-12 and a separate semantic validator.
-- Compares Python jsonschema and two RFC 8785 libraries; rfc8785 is the leading candidate only, pending provenance and conformance testing.
+- Compares jsonschema 4.26.0 (dev-only Draft 2020-12 validator) and exact JCS release artifacts; jcs 0.3.0 is the leading candidate, with rfc8785 0.1.4 as comparator pending local RFC vector reproduction.
 - All tooling remains development-only; no dependency or schema was added.
 - Next: Batch 268 — PR0 dependency provenance, exact release pinning and cross-implementation conformance test plan.
+
+
+### Batch 267 supplementary provenance update
+
+- jcs 0.3.0 release/tag, wheel/sdist hashes, Apache-2.0 + PSF license files, conformance test sources, multi-platform CI and PyPI provenance were verified.
+- jsonschema 4.26.0 metadata and Draft 2020-12 support were verified; it remains development-only.
+- rfc8785 0.1.4 published artifact metadata differs from its current main branch project metadata; do not assume the current branch is the published release.
+- No dependencies installed; next: Batch 268 — dependency provenance and cross-implementation conformance test plan.
