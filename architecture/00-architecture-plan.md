@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.43  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 296; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.44  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 297; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3682,3 +3682,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines safe extraction, retention, expiry and tamper failure handling.
 - No workflow, artifact, serializer, tests, dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 297 — PR0 artifact threat model, archive extraction safety and retention/deletion controls.
+
+
+## Batch 297 — PR0 Artifact Threat Model, Safe Extraction and Retention
+
+- **Document:** [302 — PR0 Artifact Threat Model, Archive Extraction Safety and Retention/Deletion Controls](302-pr0-artifact-threat-model-safe-extraction-and-retention-controls-batch297.md).
+- Defines threat actors/trust boundaries, path traversal/ZIP bomb/symlink/duplicate-file/TOCTOU risks and bounded safe extraction.
+- Requires exact artifact ID, outer digest, member allowlist, member hashes, strict JSON read-back and no execution/pickle.
+- Separates immutable artifact identity, retention/expiry/deletion and integrity hashes from cryptographic provenance.
+- Recommends no OIDC/signing/attestation in initial untrusted PR job; separate trust-policy review later.
+- No workflow, artifact, storage, source, tests, dependencies, API, database, migration, merge or deployment changes.
+- **Next:** Batch 298 — PR0 artifact attestation, OIDC permissions and provenance trust-policy decision.
