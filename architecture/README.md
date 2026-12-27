@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–249 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–250 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1745,3 +1745,11 @@ A document may carry more than one status for different claims, but never collap
 - Confirms alias drift: 19 GlobalCore aliases, only math accepted by Router, none accepted by API, canonical-only persistence; geo normalization is unreachable under current router allowlist.
 - No parser/report/tests/import guard were run.
 - Next: Batch 250 — static-vs-runtime manifest parity failure model and report severity matrix.
+
+
+## Batch 250 — PR0 Manifest Parity and Severity Model
+
+- [255 — PR0 Static-vs-Runtime Manifest Parity Failure Model and Report Severity Matrix](255-pr0-manifest-parity-failure-model-and-severity-matrix-batch250.md) defines P0/P1/P2/UNKNOWN outcomes, partial report semantics, exact parity fields and evidence requirements.
+- Report acceptance requires complete AST/runtime parity and clean-subprocess evidence; resource/production readiness remains false.
+- No report/parser/tests/import guard were run.
+- Next: Batch 251 — PR0 final evidence artifact schema and cross-process determinism receipt.
