@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.05  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 260; not ready for owner approval  
+**Plan version:** 9.06  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 261; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3257,3 +3257,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Identifies all blockers to capability promotion and confirms no production-ready status.
 - No code, test, dependency, dataset, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 261 — final architecture decision pack, owner approval checklist and implementation authorization boundary.
+
+
+## Batch 261 — Final Architecture Decision Pack and Approval Boundary
+
+- **Document:** [266 — Final Architecture Decision Pack, Owner Approval Checklist and Implementation Authorization Boundary](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
+- Consolidates all D-01–D-14 recommended defaults, rationale, affected source areas, consequences and package dependencies.
+- Confirms architecture approval, PR0 implementation, later PRs, merge and deployment remain separate authorization gates.
+- Canonical owner record Document 238 remains unchanged; all 14 decisions are PENDING.
+- No source, test, dependency, database, CI, merge or deployment changes.
+- **Next:** Batch 262 — final research closure audit and master architecture cross-reference integrity.
