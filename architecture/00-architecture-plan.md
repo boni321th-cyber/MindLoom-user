@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.23  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 276; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.24  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 277; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3457,3 +3457,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Requires one terminal classification for every candidate, deterministic deduplication and per-file/per-extractor coverage matrix; no silent omission.
 - No parser, tests, fixtures, CI, dependency, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 277 — PR0 scope/binding resolution proofs and interprocedural boundary for shared registrations and tests.
+
+
+## Batch 277 — PR0 Binding Resolution Proofs and Interprocedural Boundary
+
+- **Document:** [282 — PR0 Scope/Binding Resolution Proofs and Interprocedural Boundary for Shared Registrations and Tests](282-pr0-binding-resolution-proofs-and-interprocedural-boundary-batch277.md).
+- Defines a bounded lexical binding model and six explicit static proof patterns: GlobalCore factory comprehension, subject ID propagation, shared registration tuple/lambda capture, direct CapabilitySpec handler binding, EngineRegistry local handlers and one-level test helper forwarding.
+- Specifies the subject constructor chain from subclass → SourceGroundedSubjectEngine → DemandDrivenSubjectEngine, including normalized literal fixed-point and call order.
+- Distinguishes default-bound lambda capture from closure capture; rejects arbitrary helper chains, alias chains, dynamic imports and mutations.
+- Adds proof receipts with binding edges, scope IDs, source locators, shadowing/mutation scans and interprocedural depth.
+- No parser, tests, fixtures, CI, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 278 — PR0 source-scope mutation and adversarial binding test catalogue.
