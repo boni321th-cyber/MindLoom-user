@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–243 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–244 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1694,3 +1694,12 @@ A document may carry more than one status for different claims, but never collap
 - The 55 direct cases bypass the integrated learner request path and do not establish independent correctness.
 - Source inspection only; no tests or implementation changes.
 - Next: Batch 244 — route provenance, grounding integrity and learner-request trust boundary audit.
+
+
+## Batch 244 — Learner Request Trust Boundary and Lesson Release
+
+- [249 — Learner Request Provenance, Grounding and Lesson-Release Trust Boundary Audit](249-learner-request-provenance-grounding-trust-audit-batch244.md) traces the actual `POST /api/lesson` request path.
+- Confirms route objects are server-created, but finds deterministic execution failures can be omitted from context while LLM lesson generation continues; source retrieval is mislabelled as non-citation computation; and explicit subject selection overwrites deterministic capability selection.
+- `needs_review` warnings are preserved in the model context; frontend preservation remains unverified.
+- Source inspection only; no tests or implementation changes.
+- Next: Batch 245 — final lesson claim provenance, evidence binding and failure-safe release contract.
