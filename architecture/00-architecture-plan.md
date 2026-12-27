@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.62  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 315; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.63  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 316; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3892,3 +3892,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - D-01–D-14 remain PENDING; PR0 implementation remains NOT AUTHORIZED.
 - No parser, tests, schema, workflow, source, dependency, branch, merge or deployment changes.
 - **Next:** Batch 316 — PR0 source manifest refresh and critical-file coverage audit.
+
+
+## Batch 316 — PR0 Source Manifest Refresh and Critical-File Coverage Audit
+
+- **Document:** [321 — PR0 Source Manifest Refresh and Critical-File Coverage Audit](321-pr0-source-manifest-refresh-and-critical-file-coverage-audit-batch316.md).
+- Reverified main HEAD 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443 and tree 60c7a46e0a10fffacf5b85f347ea25ff51f5c875.
+- Re-fetched all 41 historical critical files: 25 subject modules, 7 shared/global/router/validator/API files and 9 core tests; all 41/41 blob SHAs match Batch 263 records.
+- Added 20 supplementary current-SHA records for catalog/planner/orchestrator/readiness/base engine, API rate limiter, 8 additional tests, requirements/Python/Render config, 2 workflows and existing runtime audit script.
+- Expanded minimum candidate source scope to at least 61 files; frontend, migrations/RPCs, further API/tests and deployment config still need review.
+- No parser, tests, schemas, workflows, dependencies, source, DB, merge or deployment changes.
+- **Next:** Batch 317 — PR0 frontend, migration and deployment scope audit: closing remaining 61-file manifest gaps.
