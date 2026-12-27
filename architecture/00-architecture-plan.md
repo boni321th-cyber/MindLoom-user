@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.54  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 307; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.55  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 308; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3807,3 +3807,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Preserves guest lesson access, authenticated-user rate limiting, invalid-token rejection, and voice/assessment policies.
 - D-07 remains PENDING; no middleware, decoder, tests, dependency, API, source, CI, merge or deployment changes.
 - **Next:** Batch 308 — D-08 explicit subject selection and capability routing audit: subject ownership, grounding and retrieval fallback.
+
+
+## Batch 308 — D-08 Explicit Subject Selection and Capability Routing Audit
+
+- **Document:** [313 — D-08 Explicit Subject Selection and Capability Routing Audit: Subject Ownership, Grounding and Retrieval Fallback](313-d08-explicit-subject-selection-and-capability-routing-audit-batch308.md).
+- Confirms router payload grounding, planner catalog membership and orchestrator plan binding block unregistered/cross-subject capability execution in the reviewed flow.
+- Finds explicit dedicated-subject API selection unconditionally overwrites any valid same-subject grounded capability with domain_query, matching the less-preferred always-retrieval alternative rather than the D-08 recommended default.
+- Inspected tests cover router grounding and plan integrity but not the explicit-subject API override matrix.
+- D-08 remains PENDING; no route/planner/orchestrator/API/test/source/persistence changes.
+- **Next:** Batch 309 — D-09 capability routing disposition audit: LLM-selectable, structured-input-only, internal and blocked states.
