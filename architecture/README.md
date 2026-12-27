@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–251 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–252 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1761,3 +1761,12 @@ A document may carry more than one status for different claims, but never collap
 - Report status dimensions remain separate; missing runtime/CI/oracle/resource evidence stays unknown.
 - No schema/generator/report/tests were created or run.
 - Next: Batch 252 — PR0 evidence bundle verification, CI run identity and artifact retention policy.
+
+
+## Batch 252 — PR0 CI Evidence and Artifact Retention
+
+- [257 — PR0 Evidence Bundle Verification, CI Run Identity and Artifact Retention Audit](257-pr0-ci-evidence-bundle-and-artifact-retention-audit-batch252.md) inspects exact-commit GitHub Actions run #2613.
+- 655 unit tests passed, the 55-case capability matrix ran, frontend voice/E2E/build and disposable migration validation passed; topic benchmark was skipped and no artifacts were attached.
+- Clarifies optional Chemistry tests may pass through dependency-unavailable branches; successful RDKit/Cantera execution is not proven.
+- No new workflow or code/test run was performed by this research.
+- Next: Batch 253 — exact-commit CI coverage map and integrated learner-path test gap matrix.
