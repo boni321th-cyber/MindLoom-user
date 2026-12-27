@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.15  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 268; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.16  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 269; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3365,3 +3365,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Requires JCS golden bytes to come from RFC expected vectors; two implementations with shared reference lineage are not independent oracles.
 - No packages installed; no tests run; no lockfile, schema, parser, CI, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 269 — PR0 strict JSON input, duplicate-key rejection and canonical payload boundary.
+
+
+## Batch 269 — PR0 Strict JSON Input, Duplicate-Key Rejection and Canonical Payload Boundary
+
+- **Document:** [274 — PR0 Strict JSON Input, Duplicate-Key Rejection and Canonical Payload Boundary](274-pr0-strict-json-input-duplicate-key-and-canonical-payload-boundary-batch269.md).
+- Defines strict serialized-report ingestion: byte cap, strict UTF-8, nesting preflight, duplicate-aware object-pairs hook, non-finite/float rejection, safe integer range, Unicode scalar validation and post-parse limits.
+- Separates source-manifest, canonical report-content and execution-receipt digests using distinct domain prefixes and non-recursive payload projections.
+- Proposes configurable limits (8 MiB report, depth 64, 64 KiB string, 20k members, 100k array items, 500k nodes, 10s wall time) explicitly marked unmeasured and subject to 3× headroom calibration.
+- Adds strict-input and digest finding codes; no code/schema/tests/lockfile/workflow changed.
+- **Next:** Batch 270 — PR0 source manifest acquisition, repository-root containment and symlink/path threat model.
