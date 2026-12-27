@@ -3031,3 +3031,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines additive shadow migration, router/validator shadow comparison, narrow canary, kill switch and immutable policy rollback.
 - No tests were run and no code/runtime changes were made. Status remains IN_RESEARCH / DRAFT.
 - **Next:** Batch 206 — source-level audit of each handler's actual validation, output shape, edge cases, imports and resource hazards.
+
+
+## Batch 206 — Priority Handler Source Audit
+
+- **Document:** [209 — Priority Handler Source Audit: Chemistry, Statistics and Python Static Analysis](209-priority-handler-source-audit-chemistry-statistics-python-batch206.md).
+- Inspected the three declarations missing from the 55-case direct matrix, plus Statistics distribution/hypothesis handlers and Python AST analyzer.
+- Found real safeguards: lazy scientific imports, finite numeric validation, bounded arrays/AST and non-execution of submitted Python code.
+- Open risks: Cantera free-form composition/mechanism constraints and no enforced resource budgets; chemistry solver bounds/oracle; Statistics family-specific assumptions and missing integrated tests; AST parser resource isolation and incomplete static detection semantics.
+- A3 law/health/psychology/finance tools are descriptive calculators, not professional advice or authoritative truth.
+- Static inspection only; no tests run and no implementation changes.
+- **Next:** Batch 207 — remaining shared registration handlers and the rest of the subject engine handler audit.
