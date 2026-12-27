@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–254 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–255 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1786,3 +1786,11 @@ A document may carry more than one status for different claims, but never collap
 - Distinguishes direct matrix tests, optional adapter success paths, generated formula regression, metamorphic checks and independent external oracle evidence.
 - No tests or implementation changes.
 - Next: Batch 255 — oracle candidate selection and domain reference protocol for all 25 subjects.
+
+
+## Batch 255 — Independent Oracle Strategy for All 25 Subjects
+
+- [260 — Independent Oracle Candidate Selection and Domain Reference Protocol for All 25 Subjects](260-independent-oracle-candidate-selection-all-25-subjects-batch255.md) maps oracle/reference strategies for all 25 subject engines.
+- Defines A0–A3, independent implementation criteria, metamorphic test rules, domain standards/reference data and human/learner evaluation.
+- Includes peer-reviewed software testing and AI tutoring evidence; no dependency/test changes and no capability assurance promotion.
+- Next: Batch 256 — oracle independence audit for existing 58 capabilities and test fixture provenance.
