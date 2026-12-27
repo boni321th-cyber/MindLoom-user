@@ -1862,3 +1862,11 @@ A document may carry more than one status for different claims, but never collap
 - PR0 preflight gates are specified; PR0 remains not authorized.
 - No parser, import guard, report, tests or implementation changes.
 - Next: Batch 264 — PR0 static parser implementation risk review and minimal safe file/module impact map.
+
+
+## Batch 264 — PR0 Static Parser Risk and File Impact
+
+- [269 — PR0 Static Parser Implementation Risk Review and Minimal Safe File/Module Impact Map](269-pr0-static-parser-risk-review-and-minimal-file-impact-map-batch264.md) separates pure AST parsing from the existing runtime dependency audit.
+- Proposes a minimal report-only footprint; exact CI workflow path remains unresolved and must not be guessed.
+- No implementation or tests changed.
+- Next: Batch 265 — PR0 parser test fixture catalogue and static grammar coverage matrix.
