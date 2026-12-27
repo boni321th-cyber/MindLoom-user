@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.55  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 308; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.56  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 309; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3817,3 +3817,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Inspected tests cover router grounding and plan integrity but not the explicit-subject API override matrix.
 - D-08 remains PENDING; no route/planner/orchestrator/API/test/source/persistence changes.
 - **Next:** Batch 309 — D-09 capability routing disposition audit: LLM-selectable, structured-input-only, internal and blocked states.
+
+
+## Batch 309 — D-09 Capability Routing Disposition and Policy Enforcement Audit
+
+- **Document:** [314 — D-09 Capability Routing Disposition Audit: LLM-Selectable, Structured-Input-Only, Internal and Blocked States](314-d09-capability-routing-disposition-and-policy-enforcement-audit-batch309.md).
+- Reconciles the 58-row register (8 LS, 45 SIO, 5 BLOCKED) with current router, catalog, planner and validator source.
+- Finds chemical_equilibrium is BLOCKED but remains LLM-selectable in QuestionRouter and allowlisted by EngineOutputValidator; planner checks declaration membership only, not disposition.
+- Finds 16 SIO capability IDs exposed through free-text model extraction without typed capability schemas; 3 LS rows are not router-exposed and 3 route-visible LS rows lack validator allowlist entries.
+- Inherited domain_query/knowledge_search and 3 global shared tools lack explicit disposition in the 58-row register.
+- D-09 remains PENDING; no policy, allowlist, schema, tests, planner, validator, source, API, merge or deployment changes.
+- **Next:** Batch 310 — D-10 validator policy source audit: structural validation, semantic checks and pre-execution authorization boundary.
