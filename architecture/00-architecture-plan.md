@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.97  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 252; not ready for owner approval  
+**Plan version:** 8.98  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 253; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3174,3 +3174,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Clarifies 3 missing direct-matrix cases are not absent from the entire test suite; separate tests exist, including one_sample_t_test.
 - No new workflow was run. No code, tests, dependency, CI workflow, database, migration, merge or deployment changed.
 - **Next:** Batch 253 — exact-commit CI coverage map and integrated learner-path test gap matrix.
+
+
+## Batch 253 — Exact-Commit CI Coverage Map and Integrated Learner-Path Test Gap Matrix
+
+- **Document:** [258 — Exact-Commit CI Coverage Map and Integrated Learner-Path Test Gap Matrix](258-exact-commit-ci-coverage-and-integrated-learner-path-gaps-batch253.md).
+- Maps 655 unittest-reported results (654 named verbose lines across 63 modules) into engine/capability, lesson, evidence/RAG, API/security, voice, pedagogy/learning, libraries and Chemistry adapter coverage.
+- Identifies 200 generated formula-regression cases across eight tools and eight metamorphic properties; these are meaningful regression tests but not independent external oracle receipts.
+- Confirms separate tests for all three capabilities missing from the 55-case matrix; RDKit/Cantera/ChemPy success paths remain unproven in the CI environment.
+- Clarifies component and selected orchestrator-validator integration tests exist, but no complete API→router→planner→orchestrator→validator→lesson→frontend path was established.
+- Topic benchmark job was skipped; no artifacts were attached.
+- No new tests/workflows were run. No source, test, dependency, CI, database, migration, merge or deployment changes.
+- **Next:** Batch 254 — capability-by-capability test adequacy, oracle independence and missing boundary matrix.
