@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**
 - Baseline: the six-component architecture and four cross-cutting responsibilities recorded in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–220 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–241 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Batch 2 has a source-reconciled lifecycle draft, focused policy/runtime/claim-release reviews, a scoped service-role call-site audit, and typed runtime and claim-release contract drafts. Live database/RLS proof, a repository-wide privileged-call scan, runtime contract source reconciliation, complete final-artifact surface mapping, assessment/voice consumer version binding, subject-specific oracle/source policy review and claim-release integration validation remain open.
 - Batch 3 has a source-grounded 25-engine integration draft. Complete call-site/dependency audits, typed schema/version decisions, manifest cache semantics, cross-subject composition and independent review remain open.
@@ -1669,3 +1669,11 @@ A document may carry more than one status for different claims, but never collap
 ## Batch 206 — Priority Handler Source Audit
 
 [209 — Priority Handler Source Audit](209-priority-handler-source-audit-chemistry-statistics-python-batch206.md) inspects Chemistry, Statistics and Python static analysis. It identifies actual safeguards and remaining scientific, schema and resource gates. Static inspection only; no tests run. Next: Batch 207 remaining handler audit.
+
+
+## Batch 241 — Subject Handler, Shared Execution and Knowledge-Layer Source Audit
+
+- [246 — Subject Handler, Shared Execution and Knowledge-Layer Source Audit](246-subject-handler-source-audit-batch241.md) inspects nine direct Subject Engines plus the shared capability lifecycle, source-grounded retrieval and cross-discipline registration.
+- The audit records positive controls and unresolved correctness, schema, numerical, parser, aggregate-memory, output-amplification and runtime-admission risks. No capability is promoted to production-ready.
+- Source inspection only; no tests were executed and no implementation/runtime changes were made.
+- Next: Batch 242 — complete shared 31-handler contract and resource audit.
