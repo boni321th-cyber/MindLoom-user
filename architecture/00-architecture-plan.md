@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 8.92  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 247; not ready for owner approval  
+**Plan version:** 8.93  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 248; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD at Batch 202: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; GitHub comparison against `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and zero changed files, so the audited application source tree is unchanged from that baseline. Current documentation branch at audit start: `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3120,3 +3120,13 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - 86 normalized behavior identities remain conditional on pending D-02; no test definitions are marked as passing.
 - No report was generated and no tests/import guard were run. No source, test, dependency, CI, API, database, migration, merge or deployment changes.
 - **Next:** Batch 248 — PR0 static parser grammar and source-provenance completeness specification.
+
+
+## Batch 248 — PR0 Static Parser Grammar and Source-Provenance Completeness
+
+- **Document:** [253 — PR0 Static Parser Grammar and Source-Provenance Completeness Specification](253-pr0-static-parser-grammar-and-source-provenance-spec-batch248.md).
+- Defines non-executing AST grammar for GlobalCore maps, 11 shared engine registrations, 31 shared handler tuples, 27 direct CapabilitySpec declarations, 50 inherited retrieval rows, 3 global shared tools, router/validator literals and 55 direct test references.
+- Defines exact source provenance, AST allowlist, parser failure taxonomy, source-to-manifest parity and clean-process constraints.
+- The shared registration function is statically structured as literal subject-keyed tuples and can be parsed without invoking handlers; no parser was implemented or run.
+- No report, tests or import guard were executed. No source, dependency, CI, API, database, migration, merge or deployment changes.
+- **Next:** Batch 249 — PR0 source-map, alias collision and manifest parity acceptance matrix.
