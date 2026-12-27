@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–280 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–281 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. Branch HEAD is refreshed by each documentation commit; the last separately queried branch SHA before Batches 264–265 updates was `11979d57d13b0f7141d92c7828ecef208b99c1bc`.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–265.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 281 — PR0 CI workflow integration, permissions, action pinning and artifact retention design**.
+- Next: **Batch 282 — PR0 required-check semantics, merge gate and CI evidence provenance**.
 
 ## Reading order
 
@@ -2025,3 +2025,12 @@ A document may carry more than one status for different claims, but never collap
 - Requires one validated archive with report/receipt together, unique attempt names and no stale-success artifact after failure.
 - No parser, artifact or workflow changes.
 - Next: Batch 281 — PR0 CI workflow integration, permissions, action pinning and artifact retention design.
+
+
+## Batch 281 — PR0 CI Workflow Security and Artifact Retention
+
+- [286 — PR0 CI Workflow Integration, Permissions, Action Pinning and Artifact Retention Design](286-pr0-ci-workflow-permissions-action-pinning-and-artifact-retention-batch281.md) proposes a separate least-privilege report-only workflow.
+- Existing workflow YAML path remains unverified; no guessed path edited. Historical action tags resolved to SHAs and emitted Node 20 deprecation warnings.
+- Defines pull_request-only execution, read-only permissions, no secrets, full-SHA pins, exact Python runtime, artifact retention and hard egress limitation.
+- No workflow or branch protection changes.
+- Next: Batch 282 — PR0 required-check semantics, merge gate and CI evidence provenance.
