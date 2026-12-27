@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–303 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–304 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2223,3 +2223,11 @@ A document may carry more than one status for different claims, but never collap
 - [308 — D-02 Retrieval Identity Audit: domain_query and knowledge_search Behavioral Equivalence](308-d02-retrieval-identity-domain-query-knowledge-search-audit-batch303.md) confirms both declarations currently share one handler and identifies router/validator/test parity gaps.
 - D-02 remains pending; no alias, route, validator or API changes.
 - Next: Batch 304 — D-04 Subject Registry and alias normalization audit: canonical IDs, collisions and API/router drift.
+
+
+## Batch 304 — D-04 Subject Registry and Alias Normalization Audit
+
+- [309 — D-04 Subject Registry and Alias Normalization Audit: Canonical IDs, Collisions and API/Router Drift](309-d04-subject-registry-alias-normalization-and-api-router-drift-batch304.md) compares GlobalCore, QuestionRouter, LessonRequest, persistence and library_health.
+- Finds alias-set drift and an unreachable geo normalization branch; D-04 remains pending.
+- No SubjectRegistry, alias, API or persistence changes.
+- Next: Batch 305 — D-05 schema dialect and validation compatibility audit: Pydantic v2, JSON Schema 2020-12 and OpenAPI 3.1.2.
