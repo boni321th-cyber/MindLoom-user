@@ -757,13 +757,17 @@ Return only valid JSON matching this structure:
                             if retry_budget < 256:
                                 break
                     if not lesson:
-                        attempts.append({
+                        attempt = {
                             "model": model_name,
                             "status": "rejected",
                             "reason": first_failure or "invalid_lesson_or_sequence_contract",
-                            "completion_budget": retry_budget,
-                            "estimated_prompt_tokens": math.ceil(len(system + "\n" + retry_prompt) / 2.5),
-                        })
+                        }
+                        if first_failure == "output_truncated":
+                            attempt["completion_budget"] = retry_budget
+                            attempt["estimated_prompt_tokens"] = math.ceil(
+                                len(system + "\n" + retry_prompt) / 2.5
+                            )
+                        attempts.append(attempt)
                         print(f"[AIEngine {model_name}] lesson validation failed after one correction retry; trying next model")
                         continue
                     if first_failure:
