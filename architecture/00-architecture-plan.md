@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.82  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 335; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.83  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 336; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4132,3 +4132,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Known-path closure expands to 89 paths / 68 Python / 21 non-Python; this is not a complete repository manifest. EX18 remains PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 336 — PR0 import graph integrity, duplicate module identity and source-root ambiguity audit.
+
+
+## Batch 336 — PR0 Import Graph Identity, Source-Root Ambiguity and Duplicate Module Audit
+
+- **Document:** [341 — PR0 Import Graph Integrity, Duplicate Module Identity and Source-Root Ambiguity Audit](341-pr0-import-graph-identity-source-root-and-duplicate-module-audit-batch336.md).
+- Defines module identity as source path + candidate module name + package context + search-root assumption; prevents merging src.ai_engine and ai_engine or src.engines.* and engines.* without evidence.
+- Confirms src/__init__.py and tests/__init__.py; records src.engines, api and scripts as namespace-package candidates due exact __init__.py paths not found.
+- Inspects the runtime dependency audit script's sys.path insertion and application imports; explicitly excludes it from the static parser.
+- Separates Render api.index and Vercel api/index.py entrypoint contexts; defines import graph SCC reporting separately from proof-DAG cycle failure.
+- Known-path closure expands to 90 paths / 69 Python / 21 non-Python; full tree and EX18 remain PARTIAL.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 337 — PR0 import graph cycle, duplicate-name and unresolved-edge reconciliation across the known source closure.
