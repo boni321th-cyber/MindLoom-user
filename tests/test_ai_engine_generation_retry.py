@@ -72,14 +72,44 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
     assert any(item["status"] == "repaired" for item in result["_generation_attempts"])
 
 
+def test_truncated_output_does_not_repeat_the_large_prompt_or_raise_its_budget():
+    class TruncatedCompletions:
+        def __init__(self):
+            self.calls = []
+
+        def create(self, **kwargs):
+            self.calls.append(kwargs)
+            return SimpleNamespace(
+                choices=[SimpleNamespace(
+                    finish_reason="length",
+                    message=SimpleNamespace(content='{"title":"cut off"'),
+                )]
+            )
+
+    engine = AIEngine.__new__(AIEngine)
+    engine.client = SimpleNamespace(chat=SimpleNamespace(completions=TruncatedCompletions()))
+    engine.models = ["test-model"]
+
+    result = engine.generate_lesson(
+        "math", "x = 1", voice_lang="Bengali", level="beginner",
+        reference="", include_diagnostics=True,
+        model_token_budgets={"test-model": 700},
+    )
+
+    assert result["ok"] is False
+    assert result["generation_attempts"][0]["reason"] == "output_truncated"
+    assert len(engine.client.chat.completions.calls) == 1
+    assert engine.client.chat.completions.calls[0]["max_completion_tokens"] <= 700
+
+
 def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_reading():
     engine = AIEngine.__new__(AIEngine)
     system, prompt = engine._build_prompt("math", "x^2", "Bengali", "beginner")
     assert "natural, expressive teacher speech" in system
     assert "raw formulas" in system
     assert "caret powers" in system
-    assert "2-3 short spoken sentences" in prompt
-    assert "connect this step to the previous result" in prompt
+    assert "1-2 complete, natural teacher sentences" in prompt
+    assert "Connect to the previous step" in prompt
 
 
 def test_lesson_normalizer_rejects_raw_equations_in_spoken_fields():
