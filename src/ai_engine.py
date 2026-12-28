@@ -330,15 +330,15 @@ class AIEngine:
             "beginner": (
                 "STUDENT LEVEL: complete beginner with no prior knowledge. Define every term in plain words the first "
                 "time it appears. Start with a simple everyday example or comparison before the formal method. "
-                f"One small idea per step. Use {lo} to {hi} steps. Put a one-line recap just before the practice question."
+                f"One small idea per step. Use exactly {lo} steps. Put a one-line recap just before the practice question."
             ),
             "intermediate": (
                 "STUDENT LEVEL: intermediate, knows the basics. Skip basic definitions. Explain the reasoning behind "
-                f"each key step in one sentence and point out one common mistake students make. Use {lo} to {hi} steps."
+                f"each key step in one sentence and point out one common mistake students make. Use exactly {lo} steps."
             ),
             "advanced": (
                 "STUDENT LEVEL: advanced, strong background. Be concise. Focus on the underlying principle, why the "
-                f"method works, an alternative method, and edge cases. Use {lo} to {hi} steps. End with a challenge question."
+                f"method works, an alternative method, and edge cases. Use exactly {lo} steps. End with a challenge question."
             ),
         }
         return common + levels.get(level, levels["beginner"])
@@ -456,9 +456,9 @@ LESSON ARC
 OUTPUT CONTRACT
 1. Return {self._level_rules(level)}.
 2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
-3. say: 1-2 complete, natural teacher sentences (about 12-28 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
-4. draw: a text or math object with concise board content, at most 3 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: 1-4 ordered board units. Each has exactly write, pronounce and explain. Joining all "write" values with spaces must reproduce draw.content after whitespace normalization. Each write is a short consecutive piece of board content. pronounce verbalizes that unit naturally. explain is one concise sentence giving its meaning or why it is valid.
+3. say: 1 concise, complete teacher sentence (about 8-20 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
+4. draw: a text or math object with concise board content, at most 2 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
+5. sequence: 1-3 ordered board units. Each has exactly write, pronounce and explain. Joining all "write" values with spaces must reproduce draw.content after whitespace normalization. Keep pronounce brief and explain to one concise sentence. pronounce verbalizes that unit naturally. explain is one concise sentence giving its meaning or why it is valid.
 6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
 7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
@@ -748,8 +748,8 @@ Return only valid JSON matching this structure:
                             retry_prompt = (
                                 prompt
                                 + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
-                                "Use 3 or more steps; each step needs say, draw and 1-4 sequence units. "
-                                "Keep say to 1-2 natural sentences and explain to one concise sentence. "
+                                "Use the exact level step count; each step needs say, draw and 1-3 sequence units. "
+                                "Keep say to one natural sentence and explain to one concise sentence. "
                                 "Every write unit must join to reproduce draw.content exactly. "
                                 "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
                             )
@@ -841,9 +841,9 @@ Return only valid JSON matching this structure:
             )
         elif "output_truncated" in failure_reasons:
             message = (
-                "AI-এর উত্তর অসম্পূর্ণ এসেছে। প্রশ্নটি একটু সংক্ষিপ্ত করে আবার চেষ্টা করো।"
+                "AI-এর তৈরি পাঠটি সম্পূর্ণ হয়নি। আবার চেষ্টা করো।"
                 if bn else
-                "The AI response was incomplete. Try again with a shorter question."
+                "The generated lesson was cut off. Please try again."
             )
         elif failure_reasons.intersection({"invalid_json", "invalid_lesson_or_sequence_contract"}):
             message = (
