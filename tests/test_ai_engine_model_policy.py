@@ -93,6 +93,18 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual(result["_model"], "model-b")
         self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-a", "model-b"])
 
+    def test_minute_rate_limit_returns_an_actionable_bengali_message(self):
+        engine = configured_engine(
+            ["model-a"],
+            failures={"model-a": FakeError("tokens per minute quota exceeded")},
+        )
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", voice_lang="Bengali",
+            include_diagnostics=True,
+        )
+        self.assertFalse(result["ok"])
+        self.assertIn("৩০–৬০ সেকেন্ড", result["error"])
+        self.assertEqual(result["generation_attempts"][0]["reason"], "minute_token_limit")
     def test_invalid_token_budget_is_rejected_before_provider_call(self):
         engine = configured_engine(["model-a"])
         result = engine.generate_lesson(
