@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–334 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–335 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2499,3 +2499,13 @@ A document may carry more than one status for different claims, but never collap
 - Known closure is 86 paths / 68 Python / 18 non-Python; repository tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
 - Next: Batch 335 — PR0 import-target resolution audit, package-root assumptions and known-path closure reconciliation.
+
+
+## Batch 335 — PR0 Import-Target Resolution and Dependency Manifest Audit
+
+- [340 — PR0 Import-Target Resolution Audit, Package-Root Assumptions and Known-Path Closure Reconciliation](340-pr0-import-target-resolution-package-root-and-known-path-closure-batch335.md) reconciles local import edges, namespace-package candidates and conditional import fallbacks.
+- Defines a bounded 25-target static proof for GlobalCore's dynamic engine factory import.
+- Fetches and maps the three optional manifests; flags CI-only pypdf/python-docx installation and Python 3.12/3.13 test-matrix divergence.
+- Known closure is 89 paths / 68 Python / 21 non-Python, not the complete repository tree; EX18 remains PARTIAL.
+- No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
+- Next: Batch 336 — PR0 import graph integrity, duplicate module identity and source-root ambiguity audit.
