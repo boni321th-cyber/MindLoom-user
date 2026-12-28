@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.93  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 346; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.94  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 347; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4263,3 +4263,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Distinguishes Python 3.12 main test workflow from Python 3.13 dependency-audit workflow; no pytest execution or full migration-sequence claim.
 - No test execution, test/source/workflow edits, fixtures, dependencies, database, merge or deployment changes.
 - **Next:** Batch 347 — PR0 historical CI result-count anomaly and test collection semantics deep audit.
+
+
+## Batch 347 — PR0 Historical CI Result-Count Reconciliation and Test Collection Semantics
+
+- **Document:** [352 — PR0 Historical CI Result-Count Reconciliation and Test Collection Semantics](352-pr0-historical-ci-result-count-reconciliation-and-test-collection-semantics-batch347.md).
+- Resolves Batch 346's apparent 655-versus-654 discrepancy: one successful test's `... ok` output was split across physical log lines by an ONNX Runtime warning emitted between unittest's separate start/status writes.
+- Confirms 655 module-qualified test starts and 655 successful outcomes; 654 same-line status records plus one separate `ok` line.
+- Independently reconciles source count: 455 static TestCase methods + eight `range(25)` regression templates = 655 test cases.
+- Confirms successful subTests are not separate default test cases; no custom `load_tests`, TestSuite, FunctionTestCase, custom runner or result hook found in the 64 test-prefixed files.
+- Keeps the five module-level functions in `test_ai_engine_generation_retry.py` as a separate uncollected test gap.
+- References Python 3.12 unittest documentation and CPython 3.12 runner/result source; no tests were executed.
+- No source, test, fixture, workflow, dependency, database, migration, merge or deployment changes.
+- **Next:** Batch 348 — PR0 test inventory oracle, collection-receipt schema and CI manifest completeness contract.
