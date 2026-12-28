@@ -415,33 +415,56 @@ class AIEngine:
             "create": "Create the requested artifact or example and make its purpose and important choices clear.",
             "other": "Address the student's actual request directly; do not force it into an unrelated subject template.",
         }.get(intent, "Address the student's actual request directly.")
+        intent_guidance = {
+            "explain": "Explain the requested idea from first principles, with a concrete example and a clear recap.",
+            "solve": "Solve the exact problem the student submitted. Show each justified step and verify the result when possible.",
+            "calculate": "Perform the requested calculation. Show the formula, substitutions, units where relevant, and an independent check.",
+            "prove": "Build a logically valid proof. State assumptions, justify each inference, and identify the conclusion.",
+            "compare": "Compare the requested items using meaningful shared criteria; state similarities, differences, and when each matters.",
+            "analyze": "Analyze the specific material or situation in the question. Separate observations, reasoning, and conclusions.",
+            "summarize": "Summarize only the supplied or reliably established material. Preserve the central points and avoid adding unsupported details.",
+            "translate": "Translate the requested text faithfully into the requested language. Preserve meaning, tone, names, numbers, and technical terms.",
+            "create": "Create the requested artifact or example and make its purpose and important choices clear.",
+            "other": "Address the student's actual request directly; do not force it into an unrelated subject template.",
+        }.get(intent, "Address the student's actual request directly.")
         user = f"""
 Create a clear, accurate lesson for the student's exact request.
 Subject: {subject}
 Topic or question: {topic}
 Task type: {intent}
+TASK-SPECIFIC OBJECTIVE: {intent_guidance}
 Output language: {voice_lang}
 Student level: {level}
 
+PROFESSIONAL WRITING AND EDITORIAL QUALITY
+- Write polished, publication-quality educational prose in the requested language.
+- In Bengali, use standard contemporary Bangladesh Bengali spelling and grammar, consistent চলিতভাষা register, natural word order, and correct spelling.
+- Prefer clear sentences, precise terms, natural spoken rhythm, varied transitions and concise explanations.
+- Avoid repeated openings, filler, robotic templates and repeating the same explanation in say, pronounce and explain.
+- Never add unsupported claims or sacrifice factual precision for style. Silently edit once for grammar, clarity and continuity.
+
 TEACHING APPROACH
-- Teach in a patient, natural teacher voice. Use standard contemporary Bangladesh Bengali when Bengali is requested.
-- Follow this arc when teaching: why it matters; a simple example; the idea or rule; the method; one common mistake; a short recap; one practice question.
-- For solve/calculate/prove/translate/summarize/compare/analyze/create tasks, fulfil that task directly rather than forcing an unrelated lesson arc.
+- Teach patiently and naturally, like a teacher explaining to one learner.
 - Explain WHY each important step is valid and how it follows from the previous result. Do not skip logical or calculation bridges.
 - Keep the board concise; the spoken explanation carries the reasoning. Preserve formulas, values and units accurately.
+- For non-teaching intents, fulfil the task-specific objective rather than forcing an unrelated lesson.
+
+LESSON ARC
+- When teaching: why it matters; a simple example; the idea or rule; the method; one common mistake; a short recap; one practice question.
+- For translate, summarize, compare, analyze, create, solve, calculate or prove, prioritize the exact requested task.
 
 OUTPUT CONTRACT
 1. Return {self._level_rules(level)}.
-2. Return strictly valid JSON with a title and steps array. Each step has exactly one say, one draw object, and one sequence array; include kind/source only when required by the source rules below.
+2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
 3. say: 1-2 complete, natural teacher sentences (about 12-28 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
-4. draw: text or math object with concise board content, at most 3 short lines. Graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: 1-4 ordered board units. Each has exactly write, pronounce and explain. Joining write values with spaces must reproduce draw.content after whitespace normalization. Each write is a short consecutive piece of board content. pronounce verbalizes that exact unit naturally. explain is one concise sentence giving its meaning or why it is valid. Do not repeat the same explanation.
-6. Use one main idea per step. Include the essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
-7. The final step gives one practice question answerable from the lesson and does not reveal its answer.
+4. draw: a text or math object with concise board content, at most 3 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
+5. sequence: 1-4 ordered board units. Each has exactly write, pronounce and explain. Joining all "write" values with spaces must reproduce draw.content after whitespace normalization. Each write is a short consecutive piece of board content. pronounce verbalizes that unit naturally. explain is one concise sentence giving its meaning or why it is valid.
+6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
+7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
-9. Before returning, check JSON validity, all required fields, sequence-to-board matching, spoken-language rules and factual consistency.
+9. Before returning, check JSON validity, required fields, sequence-to-board matching, spoken-language rules and factual consistency.
 
-SUBJECT GUIDANCE: {guide}
+SUBJECT GUIDANCE ({subject}): {guide}
 {ref_block}{engine_block}
 Return only valid JSON matching this structure:
 {{
