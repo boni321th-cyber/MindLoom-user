@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.83  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 336; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.84  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 337; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4144,3 +4144,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Known-path closure expands to 90 paths / 70 Python / 20 non-Python; full tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 337 — PR0 import graph cycle, duplicate-name and unresolved-edge reconciliation across the known source closure.
+
+
+## Batch 337 — PR0 Import Graph Cycle, Duplicate-Name and Unresolved-Edge Reconciliation
+
+- **Document:** [342 — PR0 Import Graph Cycle, Duplicate-Name and Unresolved-Edge Reconciliation Across the Known Source Closure](342-pr0-import-graph-cycle-duplicate-name-and-unresolved-edge-reconciliation-batch337.md).
+- Recovered 18 additional exact test-module paths from the earlier Batch 253 CI inventory and one new production dependency, src/engines/lesson_pipeline.py.
+- Corrected source-count omission: the 73-path evidence union contains 56 Python / 17 non-Python files because scripts/audit_engine_dependencies.py is Python.
+- Known-path closure expands to 109 paths / 89 Python / 20 non-Python; still not a complete Git tree.
+- Reconciles new test-to-production edges, test-local imports, source-string false positives and runtime audit-tool boundaries.
+- Manual review found no confirmed direct static production import cycle in the known edges; no automated SCC computation was run. Source import SCCs remain separate from proof-DAG acyclicity.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 338 — PR0 known-path test-tree expansion, remaining CI test modules and source-manifest completeness gate.
