@@ -116,6 +116,8 @@ The full node-type histogram is an environment diagnostic. It is not a claim tha
 
 A hint is not automatically a false positive or a record. It must be classified and either linked to a candidate or closed with an explicit reason.
 
+**Detector registry count clarification (Batch 329):** the defined IDs are CD001–CD011 (11), CD020–CD025 (6), CD030–CD036 (7), and CD040–CD048 (9), for **33 defined detector rules**. Gaps CD012–CD019, CD026–CD029 and CD037–CD039 are reserved, not implicit rules.
+
 ## 5. Scope tree and symbol binding
 
 ### 5.1 Scope nodes
