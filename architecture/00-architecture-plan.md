@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.81  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 334; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.82  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 335; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4119,3 +4119,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Known path closure expands to 86 paths / 68 Python files / 18 non-Python paths; full tree and EX18 remain PARTIAL.
 - Python 3.12.16 AST, tokenize, import-system and PEP 263 sources were consulted; no parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 335 — PR0 import-target resolution audit, package-root assumptions and known-path closure reconciliation.
+
+
+## Batch 335 — PR0 Import-Target Resolution and Optional Dependency Manifest Audit
+
+- **Document:** [340 — PR0 Import-Target Resolution Audit, Package-Root Assumptions and Known-Path Closure Reconciliation](340-pr0-import-target-resolution-package-root-and-known-path-closure-batch335.md).
+- Reconciles observed local imports against the known source paths and defines a bounded static target set for GlobalCore's lazy dynamic factory import: 25 possible modules under the exact EX01 proof.
+- Separates src.ai_engine's relative import from its sys.path-dependent absolute fallback; records src.engines and api as namespace-package candidates pending complete tree evidence.
+- Fetches three optional manifests: science-core, chemistry and language-nlp; compares their distributions to source import names and CI smoke groups.
+- Identifies pypdf/python-docx as source-imported and directly installed in CI, but not present in fetched base/optional manifests; target runtime readiness remains unverified.
+- Records Python 3.12 base/unit test versus Python 3.13 optional-adapter CI matrix divergence.
+- Known-path closure expands to 89 paths / 68 Python / 21 non-Python; this is not a complete repository manifest. EX18 remains PARTIAL.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 336 — PR0 import graph integrity, duplicate module identity and source-root ambiguity audit.
