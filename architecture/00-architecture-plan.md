@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.96  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 349; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.97  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 350; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4300,3 +4300,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines phased CI receipt adoption: source inventory → same-suite collection receipt → structured execution receipt → artifact/completeness gate → separate Node/Playwright/migration/benchmark receipts.
 - No test, fixture, workflow, dependency, harness, source, database, migration, merge or deployment changes.
 - **Next:** Batch 350 — PR0 test inventory drift, duplicate execution and cross-runner identity threat model.
+
+
+## Batch 350 — PR0 Test Inventory Drift, Duplicate Execution and Cross-Runner Identity Threat Model
+
+- **Document:** [355 — PR0 Test Inventory Drift, Duplicate Execution and Cross-Runner Identity Threat Model](355-pr0-test-inventory-drift-duplicate-execution-and-cross-runner-identity-threat-model-batch350.md).
+- Separates source identity, module identity, invocation identity and test execution identity.
+- Confirms a source-level alias collision candidate: `tests/subject_topic_benchmark.py` imported bare as `subject_topic_benchmark` and package-qualified as `tests.subject_topic_benchmark`; runtime module-object duplication remains unverified.
+- Defines cross-workflow repeats as separate receipts when jobs/Python versions/optional dependencies differ, not automatic duplicate failures.
+- Adds INVDRIFT001–015 and duplicate/module-alias findings, with full-tree completeness gates.
+- Keeps Python unittest, Node, Playwright, migration and benchmark evidence in separate count domains.
+- No runtime probes, tests, fixtures, parser, workflow, dependency, source, database, migration, merge or deployment changes.
+- **Next:** Batch 351 — PR0 module alias runtime-proof design and import-mode-safe test manifest.
