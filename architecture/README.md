@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–349 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–350 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2590,7 +2590,7 @@ A document may carry more than one status for different claims, but never collap
 - Separates source-import cycles, module aliases and proof-DAG cycles; no SCC computation was run.
 - 128/128 known Python blobs are fetched, but AST import extraction is 0/128 parser-extracted; known closure remains 149 paths / 128 Python / 21 non-Python.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
-- Next: Batch 350 — PR0 test inventory drift, duplicate execution and cross-runner identity threat model.
+- Next: Batch 351 — PR0 module alias runtime-proof design and import-mode-safe test manifest.
 
 
 ## Batch 345 — PR0 Full-Tree Import Edge Ledger
@@ -2640,3 +2640,13 @@ A document may carry more than one status for different claims, but never collap
 - Defines phased collection/execution receipt adoption with separate Python, Node, Playwright, migration and benchmark evidence.
 - No tests, workflows, dependencies, harness or source changed.
 - Next: Batch 350 — PR0 test inventory drift, duplicate execution and cross-runner identity threat model.
+
+
+## Batch 350 — PR0 Test Identity, Drift and Duplicate Execution
+
+- [355 — PR0 Test Inventory Drift, Duplicate Execution and Cross-Runner Identity Threat Model](355-pr0-test-inventory-drift-duplicate-execution-and-cross-runner-identity-threat-model-batch350.md) defines source/module/invocation/execution identities.
+- Identifies a static alias collision candidate for `tests/subject_topic_benchmark.py` imported under bare and package-qualified names; runtime duplication is not yet proven.
+- Defines test-file, method, dynamic-template, runner and dependency-profile drift findings.
+- Separates intentional cross-workflow executions from same-process duplicate module/test identity.
+- No tests, runtime probes, fixtures, workflow, dependencies or source changes.
+- Next: Batch 351 — PR0 module alias runtime-proof design and import-mode-safe test manifest.
