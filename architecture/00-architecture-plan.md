@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.76  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 329; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.77  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 330; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4057,3 +4057,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Sets zero FP/FN and zero silent omissions on the independently reviewed finite gold baseline; unresolved dynamic syntax remains visible and yields PARTIAL.
 - No tests, fixtures, parser, workflow, dependencies, source, database, merge or deployment changes.
 - **Next:** Batch 330 — PR0 gold fixture source-span register and manual review protocol.
+
+
+## Batch 330 — PR0 Gold Fixture Source-Span Register and Manual Review Protocol
+
+- **Document:** [335 — PR0 Gold Fixture Source-Span Register and Manual Review Protocol](335-pr0-gold-fixture-source-span-register-and-manual-review-protocol-batch330.md).
+- Fetches and SHA-binds source anchors for EX01–EX13, EX15 and EX17; EX18 remains partial pending complete manifest.
+- Locates all 27 direct CapabilitySpec declarations across 14 engine modules, 31 shared registration tuples and 11 shared subject constructor call sites.
+- Records exact source spans for GlobalCore factories/aliases, base engine classes, EngineRegistry, router/validator maps, API subject schema/persistence, direct matrix, shared helpers and optional adapter tests.
+- EX14 regression-template and EX16 metamorphic-test source locators remain pending; no guessed filenames accepted.
+- Confirms 33 defined candidate detector rules and maps real-source versus synthetic-positive requirements.
+- Defines independent Reviewer A/B gold-source review and dispute protocol.
+- No fixtures, tests, parser, workflow, dependencies, source, database, merge or deployment changes.
+- **Next:** Batch 331 — PR0 missing gold locator investigation and full test-tree discovery recovery.
