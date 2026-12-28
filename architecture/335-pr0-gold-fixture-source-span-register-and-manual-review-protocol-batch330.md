@@ -12,7 +12,7 @@
 
 ## 1. Executive result
 
-This batch fetched real source files from the pinned main commit and established line-bound source anchors for 16 of the 18 extractor families.
+This batch fetched real source files from the pinned main commit and established line-bound source anchors for EX01–EX13, EX15 and EX17. Batch 331 subsequently recovered exact source locators for EX14 and EX16 (see Document 336). EX18 remains PARTIAL because the complete source/test tree is not yet available.
 
 Confirmed:
 - all 27 direct CapabilitySpec declarations across 14 engine files;
@@ -25,11 +25,7 @@ Confirmed:
 - direct capability matrix and shared-handler test helpers;
 - optional chemistry adapter tests.
 
-Two extractor families remain without a confirmed source locator:
-- EX14 regression-template generator (8 templates / 200 represented cases);
-- EX16 metamorphic test references (8 references).
-
-No filename is guessed for either. They remain SOURCE_LOCATOR_PENDING until the full Git tree and exact source paths are available.
+At the time of Batch 330, EX14 and EX16 were marked SOURCE_LOCATOR_PENDING. Batch 331 resolved both from exact-commit source evidence: EX14 is tests/test_engine_regression_200.py (8 top-level templates, 200 represented methods), and EX16 is tests/test_engine_metamorphic_properties.py (8 method definitions). See Document 336 for blob SHAs and exact line spans. These recoveries do not close EX18 or the full test-tree manifest.
 
 All line ranges below are anchored to the exact blob SHA. They are evidence locators, not proof that the parser has passed those tests.
 
@@ -249,9 +245,7 @@ Positive fixtures: EX13-GOLD-001 and EX13-GOLD-002. Negative fixture: test name/
 
 ### EX14 — Regression template generator
 
-Expected population from Batch 275: 8 templates representing 200 generated test cases.
-
-**Status: SOURCE_LOCATOR_PENDING.** No exact source path/blob was proven in this batch. Several guessed filenames returned not found; they are not recorded as candidate paths. The full Git tree and test-file inventory are required before this fixture can be located. No 200 generated fake test cases may be created.
+**Status: LOCATED by Batch 331; see Document 336.** Exact source: tests/test_engine_regression_200.py, blob SHA 274753439b426dd227dc758f7b29ca58cb1c562c. Eight top-level for i in range(25) loops at lines 50–237 each contain one _register call, representing 200 dynamically installed unittest methods. The parser must report eight static templates and the literal expansion count only; it must not import the module, evaluate closures/f-strings or materialize the 200 methods.
 
 ### EX15 — Shared test helper methods
 
@@ -267,9 +261,7 @@ Expected population from Batch 275: 8 templates representing 200 generated test 
 
 ### EX16 — Metamorphic test references
 
-Expected population from Batch 275: 8 metamorphic references.
-
-**Status: SOURCE_LOCATOR_PENDING.** No exact test file/source span was established in the fetched test files. The complete test-tree inventory is required. Do not infer that ordinary edge-case tests are metamorphic tests merely because they exercise several inputs.
+**Status: LOCATED by Batch 331; see Document 336.** Exact source: tests/test_engine_metamorphic_properties.py, blob SHA 95dfd43934b27bc9063c3ad5cf85fdcba05f8caa. Eight named test methods occupy lines 25–145 and cover scale, symmetry, permutation, translation and duplication invariants. These are metamorphic checks, not independent absolute oracles.
 
 ### EX17 — Optional adapter tests
 
@@ -394,9 +386,8 @@ A fixture is GOLD_APPROVED only if:
 
 ## 7. Source locator gaps and blockers
 
-- EX14 regression-template source file is not identified.
-- EX16 metamorphic-test source file is not identified.
-- CD033 has no confirmed _register source locator because EX14 is unresolved.
+- EX14 and EX16 source locators are resolved in Batch 331 / Document 336.
+- CD033 now has an exact _register source locator in tests/test_engine_regression_200.py:38–46 and eight loop sites at lines 50–237.
 - CD035 has no real skip-marker positive in the inspected optional test file.
 - CD040–CD042 and CD044–CD046 have no real positive mutation/alias/control-flow examples in the inspected subset; synthetic positives are required.
 - EX18 full import inventory requires the full source tree.
@@ -407,9 +398,8 @@ These are explicit source-scope blockers. Do not invent filenames or fixture IDs
 ## 8. Current status
 
 - Pinned main commit/tree unchanged in this batch.
-- EX01–EX13, EX15 and EX17 have exact source anchors.
-- EX14 and EX16 remain SOURCE_LOCATOR_PENDING.
-- EX18 remains PARTIAL pending full tree.
+- EX01–EX17 have source locators (EX14 and EX16 recovered in Batch 331 / Document 336).
+- EX18 remains PARTIAL pending full tree and complete Python source/test manifest.
 - 27 direct CapabilitySpec source lines identified across 14 modules.
 - 31 shared registration tuples and 11 shared subject call sites located.
 - 33 detector rules remain defined; no new detector rule is added.
