@@ -99,7 +99,7 @@ class EngineLessonContextTests(unittest.TestCase):
         self.assertIn("linear_kinematics", kwargs["engine_context"])
         self.assertIn("final_velocity_m_s", kwargs["engine_context"])
         self.assertEqual(kwargs["model_token_budgets"]["qwen/qwen3.8-27b"], 2800)
-        self.assertEqual(kwargs["model_token_budgets"]["openai/gpt-oss-120b"], 2800)
+        self.assertEqual(kwargs["model_token_budgets"]["openai/gpt-oss-120b"], 3800)
 
 
 if __name__ == "__main__":
