@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.66  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 319; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.67  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 320; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3940,3 +3940,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Requires explicit function owner/security mode/search_path/EXECUTE ACL review for service-role RPCs and trusted admin metadata provisioning.
 - No database access, SQL, migration, tests, source, workflow, merge or deployment changes.
 - **Next:** Batch 320 — PR0 database evidence acquisition plan, read-only catalog queries and synthetic security test design.
+
+
+## Batch 320 — PR0 Database Evidence Acquisition and Synthetic Security Test Plan
+
+- **Document:** [325 — PR0 Database Evidence Acquisition Plan, Read-Only Catalog Queries and Synthetic Security Test Design](325-pr0-database-readonly-catalog-query-and-synthetic-security-test-plan-batch320.md).
+- Defines a least-privilege read-only database boundary and 15 PostgreSQL catalog query templates covering database identity, relations, columns, constraints, indexes, RLS policies, grants, functions, RPC ACLs, triggers, extensions, roles, default privileges and migration history.
+- Requires effective privilege checks in addition to grant listings; notes that role_table_grants omits PUBLIC-derived grants.
+- Defines evidence redaction/receipts and synthetic two-user, guest, admin and service-role tests.
+- Specifies concurrent transaction schedules for assessment replay, atomic rate limiting and voice-job lifecycle.
+- Recommends pgTAP plus app-level tests; no live DB connection, SQL, Supabase CLI, migration, test, source or CI operation was performed.
+- **Next:** Batch 321 — PR0 source manifest closure decision, database evidence blockers and safe handoff criteria.
