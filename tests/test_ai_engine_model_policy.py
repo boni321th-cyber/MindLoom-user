@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from src.ai_engine import AIEngine
-from src.ai_provider_policy import fit_completion_budget
+from src.ai_provider_policy import fit_completion_budget, model_token_budgets
 
 
 class FakeMessage:
@@ -146,6 +146,24 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         )
         self.assertIn("কিছুক্ষণ পরে", result["error"])
         self.assertNotIn("১২০ মিনিট", result["error"])
+    def test_default_model_budgets_give_each_fallback_room_for_a_lesson(self):
+        budgets = model_token_budgets("beginner")
+        self.assertEqual(budgets["openai/gpt-oss-120b"], 3800)
+        self.assertEqual(budgets["openai/gpt-oss-20b"], 3200)
+        self.assertEqual(budgets["qwen/qwen3.8-27b"], 2800)
+
+    def test_truncated_lesson_message_does_not_blame_student_question_length(self):
+        engine = configured_engine(["model-a"])
+        with patch.object(FakeChoice, "finish_reason", "length"):
+            result = engine.generate_lesson(
+                "mathematics", "short question", voice_lang="Bengali",
+                include_diagnostics=True, model_token_budgets={"model-a": 777},
+            )
+        self.assertFalse(result["ok"])
+        self.assertIn("পাঠটি সম্পূর্ণ হয়নি", result["error"])
+        self.assertNotIn("প্রশ্নটি একটু সংক্ষিপ্ত", result["error"])
+        self.assertEqual(result["generation_attempts"][0]["reason"], "output_truncated")
+
     def test_invalid_token_budget_is_rejected_before_provider_call(self):
         engine = configured_engine(["model-a"])
         result = engine.generate_lesson(
