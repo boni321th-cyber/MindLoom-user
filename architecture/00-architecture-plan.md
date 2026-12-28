@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.71  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 324; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.72  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 325; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3998,3 +3998,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds 20 schema-validation vectors and privacy/data-minimization constraints.
 - No parser, schema, report generator, tests, dependencies, source, database, CI, merge or deployment changes.
 - **Next:** Batch 325 — PR0 evidence ledger threat model, tamper detection and reproducible acquisition receipts.
+
+
+## Batch 325 — PR0 Evidence Ledger Threat Model, Tamper Detection and Reproducible Acquisition Receipts
+
+- **Document:** [330 — PR0 Evidence Ledger Threat Model, Tamper Detection and Reproducible Acquisition Receipts](330-pr0-evidence-ledger-threat-model-tamper-detection-and-reproducible-receipts-batch325.md).
+- Separates content integrity, source identity, acquisition provenance, authenticity and freshness.
+- Defines GitHub API, local checkout and read-only database acquisition receipt fields; preserves exact raw bytes and hashes.
+- Specifies stale-evidence invalidation across cross-file dependencies, branch movement, CI artifacts, submodules, symlinks and LFS pointers.
+- Adds 20 replay/tamper/reproducibility test vectors.
+- Confirms the compact GitHub commit action does not expose signature verification, parent list or tree fields; no cryptographic signer verification is claimed.
+- No parser, tests, signing infrastructure, CI, dependencies, source, database, merge or deployment changes.
+- **Next:** Batch 326 — PR0 source snapshot diff, dependency invalidation and incremental re-audit rules.
