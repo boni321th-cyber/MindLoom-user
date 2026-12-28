@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.92  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 345; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.93  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 346; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4251,3 +4251,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Supersedes the prior 149-path known-closure limitation for the pinned commit; exact historical 63-module CI versus 64 current test-file set reconciliation remains open.
 - No parser, tests, fixtures, workflows, dependencies, application source, database, migrations, merge or deployment changes.
 - **Next:** Batch 346 — PR0 full-tree test manifest reconciliation and Python/frontend discovery boundary.
+
+
+## Batch 346 — PR0 Full-Tree Test Manifest and Python/Frontend Discovery Boundary
+
+- **Document:** [351 — PR0 Full-Tree Test Manifest Reconciliation and Python/Frontend Discovery Boundary](351-pr0-full-tree-test-manifest-and-python-frontend-discovery-boundary-batch346.md).
+- Reconciles the complete pinned tree's 64 `tests/test*.py` files with the historical unit job's 63 result modules and 654 visible verbose outcomes.
+- Identifies `tests/test_ai_engine_generation_retry.py` as the sole unmatched module: it contains five module-level pytest-style functions but no unittest.TestCase; the workflow invokes unittest and has no pytest step. These five functions were not collected.
+- Preserves the independent `Ran 655 tests` versus 654 verbose result-line discrepancy as UNKNOWN; no 655th result was invented.
+- Reads historical run 51945077672 (push on main, 2026-12-26): unit-tests, migration-validation and web-build succeeded; topic-benchmark skipped. Node voice tests report 10/10 pass and Playwright E2E 2/2 pass; E2E uses fake Audio and stubbed API responses.
+- Distinguishes Python 3.12 main test workflow from Python 3.13 dependency-audit workflow; no pytest execution or full migration-sequence claim.
+- No test execution, test/source/workflow edits, fixtures, dependencies, database, merge or deployment changes.
+- **Next:** Batch 347 — PR0 historical CI result-count anomaly and test collection semantics deep audit.
