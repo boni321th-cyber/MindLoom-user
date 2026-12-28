@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.98  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 351; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.99  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 352; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4324,3 +4324,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Analyzes normalizing the benchmark helper import to package-qualified form as the smallest possible remediation, pending runtime proof and owner approval.
 - No runtime probe, tests, fixtures, parser, workflow, source, dependencies, database, migration, merge or deployment changes.
 - **Next:** Batch 352 — PR0 static-to-runtime import graph reconciliation, lazy import coverage and custom finder boundary.
+
+
+## Batch 352 — PR0 Static-to-Runtime Import Graph, Lazy Imports and Custom Finder Boundary
+
+- **Document:** [357 — PR0 Static-to-Runtime Import Graph Reconciliation, Lazy Import Coverage and Custom Finder Boundary](357-pr0-static-runtime-import-graph-lazy-import-and-custom-finder-boundary-batch352.md).
+- Line-screened all 134 Python source blobs for direct `sys.path`, `sys.modules`, importlib, dynamic import, ModuleSpec and custom finder/loader patterns.
+- Identifies two module-level `sys.path.insert(0, ROOT)` sites: `scripts/audit_engine_dependencies.py` and `tests/subject_topic_benchmark.py`.
+- Records one GlobalCore dynamic import site with 25 bounded engine targets, two SciPy `__import__` calls, test-only FastAPI/pathlib calls, and top-level `find_spec` checks.
+- Identifies temporary `sys.modules` patch contexts in learning analytics, PDF ingestion and voice-alignment tests.
+- No direct repository custom meta-path finder/path-hook/loader implementation or repository-level .pth/sitecustomize/conftest/pytest configuration found; external environment hooks remain out of scope.
+- Defines static/runtime edge statuses and warns that absent runtime module observations do not prove a lazy edge was never attempted.
+- No runtime probe, tests, fixtures, parser, workflow, source, dependencies, database, migration, merge or deployment changes.
+- **Next:** Batch 353 — PR0 runtime import receipt event model, lazy activation evidence and failure attribution.
