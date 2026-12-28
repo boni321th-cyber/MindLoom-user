@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.90  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 343; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.91  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 344; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4227,3 +4227,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Known closure remains 149 paths / 128 Python / 21 non-Python; full tree and repository-wide module identity remain PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 344 — PR0 import graph node/edge canonicalization, SCC computation contract and unresolved-edge report schema.
+
+
+## Batch 344 — PR0 Import Graph Canonicalization, SCC and Unresolved-Edge Contract
+
+- **Document:** [349 — PR0 Import Graph Node/Edge Canonicalization, SCC Computation Contract and Unresolved-Edge Report Schema](349-pr0-import-graph-canonicalization-scc-and-unresolved-edge-report-contract-batch344.md).
+- Separates source import graph, module-identity alias graph and parser proof-dependency graph.
+- Defines canonical node/edge schemas, graph projections, deterministic Tarjan/Kosaraju SCC inputs, cycle risk classes and unresolved-edge receipts.
+- Records coverage honestly: 128/128 known Python blobs fetched, but AST import extraction remains 0/128 parser-extracted; SCC computation remains 0 projections computed.
+- Known closure remains 149 paths / 128 Python / 21 non-Python; full Git tree and EX18 remain PARTIAL.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 345 — PR0 source-import graph edge ledger for the 149-path known closure.
