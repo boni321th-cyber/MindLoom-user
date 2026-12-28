@@ -26,7 +26,7 @@ New exact package-path findings:
 - api/__init__.py does not exist at the exact pinned path: namespace-package candidate.
 - scripts/__init__.py does not exist at the exact pinned path: namespace-package candidate.
 
-Adding tests/__init__.py expands the known-path closure to **90 paths: 69 Python files and 21 non-Python files**. This remains a known-path closure, not a complete repository tree.
+Adding tests/__init__.py expands the known-path closure to **90 paths: 70 Python files and 20 non-Python files**. This remains a known-path closure, not a complete repository tree.
 
 ## 2. Source acquisition receipt
 
@@ -234,7 +234,7 @@ This remains a known-path import closure. It is not the complete repository path
 - Same-file/multiple-module-name ambiguity is formalized; no runtime module aliases are silently merged.
 - Render and Vercel entrypoint spellings are separated.
 - Existing audit script sys.path mutation and runtime imports are recorded; it is not a safe parser.
-- Known closure is 90 paths / 69 Python / 21 non-Python.
+- Known closure is 90 paths / 70 Python / 20 non-Python.
 - Full Git tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - PR0 implementation remains NOT AUTHORIZED.
