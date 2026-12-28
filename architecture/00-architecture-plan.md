@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.68  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 321; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.69  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 322; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3963,3 +3963,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Preserves the verified 41-file historical set and 20 supplementary files without incorrectly adding overlapping Batch 317 paths.
 - No source, tests, dependencies, database, migrations, workflows, merge or deployment changes.
 - **Next:** Batch 322 — PR0 source manifest handoff packet and owner decision dependency map.
+
+
+## Batch 322 — PR0 Source Manifest Handoff Packet and Owner Decision Dependency Map
+
+- **Document:** [327 — PR0 Source Manifest Handoff Packet and Owner Decision Dependency Map](327-pr0-source-manifest-handoff-and-owner-decision-dependency-map-batch322.md).
+- Consolidates current source, frontend, migration, database, RLS/RPC, CI and deployment evidence for owner review.
+- Maps D-01–D-14 to raw static inventory needs and later runtime packages; identifies which decisions may be deferred only under an explicitly raw, local-only PR0 scope.
+- Requires raw source-bound identities if D-03 is pending and noncanonical hashes if D-06/JCS is pending; no silent normalization or canonical digest claim.
+- Defines exact read-only Git-tree, read-only database evidence and separate PR0 implementation approval packet requirements.
+- D-01–D-14 remain PENDING; source manifest PARTIAL; database evidence UNVERIFIED; PR0 remains NOT AUTHORIZED.
+- No source, tests, database, migrations, dependencies, CI, merge or deployment changes.
+- **Next:** Batch 323 — PR0 evidence ledger normalization and cross-document consistency audit.
