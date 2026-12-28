@@ -90,7 +90,8 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
     """Fit output tokens under a conservative prompt+completion TPM envelope.
 
     Character-based estimation deliberately errs high for mixed Bengali/English
-    prompts. Set MINDLOOM_GROQ_TPM_BUDGET and MINDLOOM_GROQ_TPM_RESERVE when the
+    prompts. The default request envelope leaves headroom for recent account usage
+    under the observed 8,000-token/minute ceiling. Set MINDLOOM_GROQ_TPM_BUDGET and MINDLOOM_GROQ_TPM_RESERVE when the
     provider account's published limits differ. Returns 0 when no safe request
     of at least 256 completion tokens fits.
     """
@@ -99,7 +100,7 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
     if configured_budget < 256 or configured_budget > 8192:
         return 0
     try:
-        limit = tpm_limit if tpm_limit is not None else int(os.getenv("MINDLOOM_GROQ_TPM_BUDGET", "7000"))
+        limit = tpm_limit if tpm_limit is not None else int(os.getenv("MINDLOOM_GROQ_TPM_BUDGET", "5500"))
         reserve = reserve_tokens if reserve_tokens is not None else int(os.getenv("MINDLOOM_GROQ_TPM_RESERVE", "700"))
     except (TypeError, ValueError):
         return 0
