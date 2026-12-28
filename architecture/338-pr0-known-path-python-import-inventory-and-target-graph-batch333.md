@@ -14,8 +14,8 @@
 
 A known-path import inventory was carried out from the 73-path evidence union in Batch 332.
 
-- 55 of the 73 known paths are Python files: 25 subject engines, 7 shared/global/API files, 6 supplementary engine/API runtime files and 17 test modules.
-- All 55 known Python files were fetched at the pinned commit and screened for import/import-from statements and dynamic-import indicators.
+- 56 of the 73 known paths are Python files: 25 subject engines, 7 shared/global/API files, 6 supplementary engine/API runtime files and 17 test modules.
+- All 56 known Python files were fetched at the pinned commit and screened for import/import-from statements and dynamic-import indicators.
 - The observed local import graph exposed 12 additional Python source targets outside the 73-path set. All 12 were fetched at the same pinned commit and their blob SHAs recorded below.
 - The known-path source/import closure therefore now contains **85 unique known paths**, including **67 known Python files** and the same 18 previously known non-Python paths.
 - This is a source-derived dependency closure from the inspected files, not a complete Git-tree manifest. EX18 remains PARTIAL because unenumerated files and dynamic import behavior cannot be ruled out.
@@ -225,9 +225,9 @@ No imported module is loaded to determine target identity.
 
 ## 11. Current status and authorization
 
-- 55 Python files from the 73-path evidence union were individually fetched and screened.
+- 55 Python files from the 73-path evidence union were screened in Batch 333; scripts/audit_engine_dependencies.py was fetched and inspected in Batch 336, bringing the known Python set to 56.
 - 12 additional local import targets were fetched and SHA-bound.
-- Known-path import closure now contains 85 paths / 67 Python files / 18 previously known non-Python paths.
+- Known-path import closure now contains 85 paths / 68 Python files / 17 previously known non-Python paths.
 - Two BOM-prefixed source files were identified.
 - Dynamic import, lazy import, test-code-string and optional-dependency distinctions were recorded.
 - This is manual source-text evidence, not a completed AST import parser.
