@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.75  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 328; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.76  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 329; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3452,7 +3452,7 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 
 - **Document:** [281 — PR0 Candidate Discovery Grammar and Broad AST Sweep: Preventing Silent Omission](281-pr0-candidate-discovery-broad-ast-sweep-and-silent-omission-controls-batch276.md).
 - Defines a two-pass pipeline: broad deterministic AST candidate sweep, then exact EX01–EX18 resolution.
-- Adds detector rules CD001–CD048 for declarations, router/validator/API, test execution, mutations, dynamic imports and conditional registration.
+- Defines 33 candidate detector rules across ID ranges CD001–CD011, CD020–CD025, CD030–CD036 and CD040–CD048; the intervening ID gaps are reserved.
 - Defines scope trees, tracked bindings, shadowing, instance receiver rules and control-flow ancestry.
 - Requires one terminal classification for every candidate, deterministic deduplication and per-file/per-extractor coverage matrix; no silent omission.
 - No parser, tests, fixtures, CI, dependency, source, API, database, migration, merge or deployment changes.
@@ -4045,3 +4045,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds parser/CI threat catalogue ISO001–ISO020 and acceptance gates.
 - No workflow, parser, source, tests, dependencies, secrets, permissions, OIDC, database, merge or deployment changes.
 - **Next:** Batch 329 — PR0 parser test strategy, adversarial corpus design and CI acceptance evidence.
+
+
+## Batch 329 — PR0 Parser Test Strategy, Adversarial Corpus Design and CI Acceptance Evidence
+
+- **Document:** [334 — PR0 Parser Test Strategy, Adversarial Corpus Design and CI Acceptance Evidence](334-pr0-parser-test-strategy-adversarial-corpus-and-ci-acceptance-evidence-batch329.md).
+- Defines T0–T10 test layers for source acquisition, AST, candidates, extractors, binding, reconciliation, ledger, determinism, isolation, resource bounds and CI evidence.
+- Separates pinned-source gold fixtures, synthetic one-mutation adversarial fixtures and resource/safety fixtures.
+- Reconciles the Batch 275 baseline populations without summing unlike record types.
+- Corrects detector-count ambiguity: 33 defined CD rules across four ranges; reserved ID gaps are not rules. Batch 276 document and master-plan summary corrected.
+- Sets zero FP/FN and zero silent omissions on the independently reviewed finite gold baseline; unresolved dynamic syntax remains visible and yields PARTIAL.
+- No tests, fixtures, parser, workflow, dependencies, source, database, merge or deployment changes.
+- **Next:** Batch 330 — PR0 gold fixture source-span register and manual review protocol.
