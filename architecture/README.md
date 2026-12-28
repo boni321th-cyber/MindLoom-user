@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–329 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–330 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 330 — PR0 gold fixture source-span register and manual review protocol**.
+- Next: **Batch 331 — PR0 missing gold locator investigation and full test-tree discovery recovery**.
 
 ## Reading order
 
@@ -2452,3 +2452,13 @@ A document may carry more than one status for different claims, but never collap
 - Requires independently reviewed source-span gold records, zero baseline FP/FN and no silent candidate omissions.
 - No parser, tests, fixtures, workflow, dependencies, source, database, merge or deployment changes.
 - Next: Batch 330 — PR0 gold fixture source-span register and manual review protocol.
+
+
+## Batch 330 — PR0 Gold Fixture Source Spans and Manual Review
+
+- [335 — PR0 Gold Fixture Source-Span Register and Manual Review Protocol](335-pr0-gold-fixture-source-span-register-and-manual-review-protocol-batch330.md) anchors real source spans for 15 extractor families and records the partial EX18 import scope.
+- Locates 27 direct CapabilitySpec declarations, 31 shared registration tuples and 11 shared subject constructor call sites with exact blob SHAs/line spans.
+- EX14 regression-template and EX16 metamorphic-test locators remain unresolved; no filenames are guessed.
+- Defines independent source-first Reviewer A/B sign-off and dispute handling.
+- No fixtures, tests, parser, source, workflow, dependencies, database, merge or deployment changes.
+- Next: Batch 331 — PR0 missing gold locator investigation and full test-tree discovery recovery.
