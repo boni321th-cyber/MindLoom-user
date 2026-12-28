@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.84  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 337; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.85  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 338; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4156,3 +4156,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Manual review found no confirmed direct static production import cycle in the known edges; no automated SCC computation was run. Source import SCCs remain separate from proof-DAG acyclicity.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 338 — PR0 known-path test-tree expansion, remaining CI test modules and source-manifest completeness gate.
+
+
+## Batch 338 — PR0 Known Test-Tree Expansion and CI Discovery Completeness Gate
+
+- **Document:** [343 — PR0 Known-Path Test-Tree Expansion, Remaining CI Test Modules and Source-Manifest Completeness Gate](343-pr0-known-test-tree-expansion-ci-discovery-and-completeness-gate-batch338.md).
+- Fetches tests/test_symbolic_math_executor.py, tests/subject_topic_benchmark.py and tests/benchmark_checkpoint.py at the pinned main commit.
+- Known-path closure expands to 112 paths / 92 Python / 20 non-Python; known test_*.py modules: 36, not proven exhaustive.
+- Reconciles main CI's unittest discover -s tests (default test*.py) with the narrower immediate test_*.py glob in scripts/audit_engine_dependencies.py.
+- Separates live provider benchmark and checkpoint helper from unittest discovery; records possible mismatch between benchmark docstring's -m invocation and its unqualified helper import.
+- Python 3.12 unittest discovery docs confirm test files are imported during discovery; static inventory must not run discovery.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 339 — PR0 test module import identity, discovery collision and dynamic test-registration audit.
