@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.67  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 320; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.68  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 321; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3951,3 +3951,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Specifies concurrent transaction schedules for assessment replay, atomic rate limiting and voice-job lifecycle.
 - Recommends pgTAP plus app-level tests; no live DB connection, SQL, Supabase CLI, migration, test, source or CI operation was performed.
 - **Next:** Batch 321 — PR0 source manifest closure decision, database evidence blockers and safe handoff criteria.
+
+
+## Batch 321 — PR0 Source Manifest Closure Decision and Safe Handoff Gates
+
+- **Document:** [326 — PR0 Source Manifest Closure Decision, Database Evidence Blockers and Safe Handoff Criteria](326-pr0-source-manifest-closure-decision-and-safe-handoff-gates-batch321.md).
+- Separates Git source manifest, frontend/API contract, checked-in migrations, remote migration history, live schema, RLS/grants, RPC behavior, deployment and owner approval evidence.
+- Defines COMPLETE/PARTIAL/FAILED criteria for source manifest and database evidence independently.
+- Consolidates G0–G13 gates: pinned tree, path classification, blob integrity, migration inventory, remote schema, RLS/ACL, RPC, transaction safety, frontend parity, lockfile, CI/deployment, owner decisions and implementation authorization.
+- Confirms source manifest remains PARTIAL, database assurance UNVERIFIED and PR0 implementation NO-GO.
+- Preserves the verified 41-file historical set and 20 supplementary files without incorrectly adding overlapping Batch 317 paths.
+- No source, tests, dependencies, database, migrations, workflows, merge or deployment changes.
+- **Next:** Batch 322 — PR0 source manifest handoff packet and owner decision dependency map.
