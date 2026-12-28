@@ -813,11 +813,15 @@ Return only valid JSON matching this structure:
             ]
             if retry_values:
                 retry_seconds = math.ceil(max(retry_values))
+                def display_number(value: int) -> str:
+                    digits = str(value)
+                    return digits.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")) if bn else digits
+
                 if retry_seconds <= 60:
-                    wait_text = f"{retry_seconds} সেকেন্ড" if bn else f"{retry_seconds} seconds"
+                    wait_text = f"{display_number(retry_seconds)} সেকেন্ড" if bn else f"{display_number(retry_seconds)} seconds"
                 else:
                     retry_minutes = math.ceil(retry_seconds / 60)
-                    wait_text = f"প্রায় {retry_minutes} মিনিট" if bn else f"about {retry_minutes} minutes"
+                    wait_text = f"প্রায় {display_number(retry_minutes)} মিনিট" if bn else f"about {display_number(retry_minutes)} minutes"
                 message = (
                     f"AI সেবার অনুরোধ-সীমা পূর্ণ। {wait_text} অপেক্ষা করে আবার চেষ্টা করো।"
                     if bn else
