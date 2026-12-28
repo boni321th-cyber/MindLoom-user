@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.91  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 344; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.92  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 345; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4238,3 +4238,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Known closure remains 149 paths / 128 Python / 21 non-Python; full Git tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 345 — PR0 source-import graph edge ledger for the 149-path known closure.
+
+
+## Batch 345 — PR0 Source-Import Graph Edge Ledger and Full-Tree Reconciliation
+
+- **Document:** [350 — PR0 Source-Import Graph Edge Ledger and Full-Tree Reconciliation](350-pr0-source-import-edge-ledger-and-full-tree-reconciliation-batch345.md).
+- Recovered the complete, non-truncated recursive Git tree for pinned main commit `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; commit metadata confirms root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`.
+- Full tree: 226 entries, 208 blobs, 134 Python files and 74 non-Python files; 64 Python test-prefixed files and 25 GlobalCore subject-engine targets.
+- All 134 Python blobs were individually fetched at the pinned commit and SHA-matched to the tree; a line-oriented import screen was completed, while AST import extraction remains 0/134.
+- Documents core production/test/tooling import edges, 25 bounded lazy GlobalCore factory targets, namespace/package identities and benchmark alias risks.
+- Identifies a confirmed missing local import target: `src/engines/graph_topic.py:7` imports absent `src.engines.equation_lesson`; no repair was made.
+- Supersedes the prior 149-path known-closure limitation for the pinned commit; exact historical 63-module CI versus 64 current test-file set reconciliation remains open.
+- No parser, tests, fixtures, workflows, dependencies, application source, database, migrations, merge or deployment changes.
+- **Next:** Batch 346 — PR0 full-tree test manifest reconciliation and Python/frontend discovery boundary.
