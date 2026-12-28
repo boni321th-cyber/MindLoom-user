@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–344 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–345 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2590,4 +2590,15 @@ A document may carry more than one status for different claims, but never collap
 - Separates source-import cycles, module aliases and proof-DAG cycles; no SCC computation was run.
 - 128/128 known Python blobs are fetched, but AST import extraction is 0/128 parser-extracted; known closure remains 149 paths / 128 Python / 21 non-Python.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
-- Next: Batch 345 — PR0 source-import graph edge ledger for the 149-path known closure.
+- Next: Batch 346 — PR0 full-tree test manifest reconciliation and Python/frontend discovery boundary.
+
+
+## Batch 345 — PR0 Full-Tree Import Edge Ledger
+
+- [350 — PR0 Source-Import Graph Edge Ledger and Full-Tree Reconciliation](350-pr0-source-import-edge-ledger-and-full-tree-reconciliation-batch345.md) recovers the complete non-truncated pinned Git tree.
+- Verified 226 tree entries, 208 blobs, 134 Python files, 74 non-Python files, 64 Python test-prefixed files and 25 GlobalCore subject engines.
+- All 134 Python blobs were individually fetched and SHA-matched; source import screening is line-oriented, not AST-complete.
+- Records the bounded 25-target GlobalCore dynamic import and a confirmed missing target from graph_topic.py to absent equation_lesson.py.
+- The old 149-path partial closure is superseded for this pinned commit; historical CI test-file reconciliation remains open.
+- No parser, tests, fixtures, workflow, dependencies, source, database, merge or deployment changes.
+- Next: Batch 346 — PR0 full-tree test manifest reconciliation and Python/frontend discovery boundary.
