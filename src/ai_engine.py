@@ -803,11 +803,32 @@ Return only valid JSON matching this structure:
         bn = "bengali" in voice_lang.lower() or "বাংলা" in voice_lang.lower()
         failure_reasons = {str(item.get("reason")) for item in attempts if item.get("reason")}
         if failure_reasons.intersection({"minute_token_limit", "rate_limit"}):
-            message = (
-                "AI সেবায় এই মুহূর্তে অনুরোধের সীমা পূর্ণ। ৩০–৬০ সেকেন্ড অপেক্ষা করে আবার চেষ্টা করো।"
-                if bn else
-                "The AI service has reached its current request limit. Wait 30–60 seconds, then try again."
-            )
+            retry_values = [
+                item.get("retry_after_seconds") for item in attempts
+                if item.get("reason") in {"minute_token_limit", "rate_limit"}
+                and isinstance(item.get("retry_after_seconds"), (int, float))
+                and not isinstance(item.get("retry_after_seconds"), bool)
+                and math.isfinite(item.get("retry_after_seconds"))
+                and 0 < item.get("retry_after_seconds") <= 3600
+            ]
+            if retry_values:
+                retry_seconds = math.ceil(max(retry_values))
+                if retry_seconds <= 60:
+                    wait_text = f"{retry_seconds} সেকেন্ড" if bn else f"{retry_seconds} seconds"
+                else:
+                    retry_minutes = math.ceil(retry_seconds / 60)
+                    wait_text = f"প্রায় {retry_minutes} মিনিট" if bn else f"about {retry_minutes} minutes"
+                message = (
+                    f"AI সেবার অনুরোধ-সীমা পূর্ণ। {wait_text} অপেক্ষা করে আবার চেষ্টা করো।"
+                    if bn else
+                    f"The AI service has reached its request limit. Wait {wait_text}, then try again."
+                )
+            else:
+                message = (
+                    "AI সেবার অনুরোধ-সীমা পূর্ণ। কিছুক্ষণ পরে আবার চেষ্টা করো।"
+                    if bn else
+                    "The AI service has reached its request limit. Please try again later."
+                )
         elif "daily_quota_exhausted" in failure_reasons:
             message = (
                 "AI মডেলের দৈনিক সীমা শেষ হয়েছে। সীমা পুনরায় চালু হলে আবার চেষ্টা করো।"
