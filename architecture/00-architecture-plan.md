@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.85  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 338; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.86  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 339; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4168,3 +4168,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Python 3.12 unittest discovery docs confirm test files are imported during discovery; static inventory must not run discovery.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 339 — PR0 test module import identity, discovery collision and dynamic test-registration audit.
+
+
+## Batch 339 — PR0 Test Module Identity, Discovery Collision and Dynamic Registration Audit
+
+- **Document:** [344 — PR0 Test Module Import Identity, Discovery Collision and Dynamic Test-Registration Audit](344-pr0-test-module-import-identity-discovery-and-dynamic-registration-audit-batch339.md).
+- Screens 36 known test_*.py modules for dynamic registration, load_tests hooks, test loader customization, subTest loops and source-like string payloads.
+- Confirms EX14's eight templates are the only known dynamic test method registrar (200 represented methods); EX16 has eight ordinary methods with subTest loops.
+- Distinguishes main unittest discovery module names from explicit tests.* module invocation contexts; no test modules were imported or executed.
+- Records the benchmark docstring's possible -m/helper import mismatch without running the benchmark.
+- Known closure remains 112 paths / 92 Python / 20 non-Python; full test tree and EX18 remain PARTIAL.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 340 — PR0 static test-discovery manifest schema, import-identity receipt and dynamic-template evidence contract.
