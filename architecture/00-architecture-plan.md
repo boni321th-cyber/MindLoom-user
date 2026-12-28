@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.95  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 348; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.96  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 349; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4289,3 +4289,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Records five free functions as NOT_COLLECTED under current unittest command; no framework decision made.
 - No tests, fixtures, harness, JSON artifact, workflow, dependencies, source, database, merge or deployment changes.
 - **Next:** Batch 349 — PR0 test collection gap decision packet and CI receipt adoption plan.
+
+
+## Batch 349 — PR0 Test Collection Gap Decision and CI Receipt Adoption
+
+- **Document:** [354 — PR0 Test Collection Gap Decision Packet and CI Receipt Adoption Plan](354-pr0-test-collection-gap-decision-and-ci-receipt-adoption-plan-batch349.md).
+- Compares four explicit remedies for the five uncollected module-level test functions: convert to unittest.TestCase (recommended), add load_tests + FunctionTestCase, add an isolated pytest job, or explicitly leave them uncollected.
+- Recommends TestCase conversion as the lowest-complexity fit with current standard-library CI; no owner decision or implementation was made.
+- Uses Python 3.12 unittest documentation and pytest discovery/subTest documentation to ground framework trade-offs; whole-suite pytest requires compatibility review (subTest support from pytest 9.0).
+- Defines phased CI receipt adoption: source inventory → same-suite collection receipt → structured execution receipt → artifact/completeness gate → separate Node/Playwright/migration/benchmark receipts.
+- No test, fixture, workflow, dependency, harness, source, database, migration, merge or deployment changes.
+- **Next:** Batch 350 — PR0 test inventory drift, duplicate execution and cross-runner identity threat model.
