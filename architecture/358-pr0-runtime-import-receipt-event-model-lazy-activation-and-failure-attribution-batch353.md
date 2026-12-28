@@ -30,7 +30,7 @@ The CPython 3.12 audit event table defines an `import` event with arguments:
 - `sys.meta_path`;
 - `sys.path_hooks`.
 
-The CPython 3.12 C import implementation raises this event before proceeding with import search/loading. The source call currently passes the absolute module name, `None` for filename, and the current path/finder/hook objects. Therefore the event is a request/search-state observation, not proof the module was resolved or executed.
+The CPython 3.12 C import implementation raises this event only after the requested module is absent (or set to `None`) in `sys.modules`, immediately before import search/loading. A normal cache hit returns from the cache path before this event. The source call passes the absolute module name, `None` for filename, and the current path/finder/hook objects. Therefore this event is a cache-miss/search-state observation, not a complete record of every import statement or proof the module was resolved or executed.
 
 Official references:
 - [Python 3.12 sys.addaudithook and sys.audit](https://docs.python.org/3.12/library/sys.html#sys.addaudithook)
@@ -51,7 +51,7 @@ Important constraints:
 
 | Stage | Evidence source | What it proves |
 |---|---|---|
-| IMPORT_REQUESTED | CPython `import` audit event | a named import request reached the audit point |
+| IMPORT_CACHE_MISS_AUDIT | CPython `import` audit event | a named request reached the cache-miss import path |
 | CACHE_ENTRY_PRESENT | read-only `sys.modules` check inside hook | a cache key existed at event time |
 | FINDER_SEARCH | not directly observable from audit event | do not claim from the audit event alone |
 | SPEC_RESOLVED | post-event module/spec snapshot or explicit loader receipt | a module spec was resolved |
@@ -162,7 +162,7 @@ Rules:
 
 ### 6.3 Dynamic SciPy metadata calls
 
-The two `__import__("scipy")` calls in `statistics_engine.py` are literal target requests. If SciPy is already cached, the audit event may still represent the request while the cache state is PRESENT. Do not count each request as a distinct module load.
+The two `__import__("scipy")` calls in `statistics_engine.py` are literal target call sites. If SciPy is already cached, the CPython C import path returns from `sys.modules` before `import_find_and_load`; no `import` audit event is emitted for that cache hit. The source callsite and cache snapshot still describe the possible dependency, but not the individual request. Do not count each call as a distinct module load.
 
 ### 6.4 Test-only imports and strings
 
@@ -281,3 +281,13 @@ A post-execution snapshot alone may miss the temporary state. Static source reco
 - Define a safe isolated subprocess experiment and acceptance vectors without running it.
 - Specify how runtime receipts are versioned and compared between Python 3.12 and 3.13.
 - Documentation-only; no audit hook, runtime probe, tests, fixtures, parser, workflow, source, dependencies, merge or deployment changes.
+
+
+## Correction recorded in Batch 354
+
+The CPython 3.12 C source shows that `PyImport_ImportModuleLevelObject` checks `sys.modules` first and calls `import_find_and_load` only when the cache lookup misses or finds a `None` sentinel. The audit event is emitted inside `import_find_and_load`. Therefore:
+- normal `import` / `__import__` cache hits do **not** emit the `import` audit event;
+- cache-miss attempts can emit the event before finder search;
+- the event is not a complete import-call log.
+
+The same control flow was verified in CPython 3.13. Batch 354 refines the audit-hook coverage model accordingly. This correction supersedes any broader interpretation of IMPORT_REQUESTED in this batch.
