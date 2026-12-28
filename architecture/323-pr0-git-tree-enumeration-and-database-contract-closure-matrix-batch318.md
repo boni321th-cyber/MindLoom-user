@@ -353,7 +353,18 @@ If the repo intentionally relies on an externally provisioned baseline, that bas
 - DB007 — RLS and grants must be tested separately for each exposed table and role.
 - DB008 — no remote database query, migration, repair, push, SQL mutation or deployment action was performed.
 
-## 13. Next batch
+## 13. External technical references
+
+- GitHub REST Git Trees API: https://docs.github.com/en/rest/git/trees — recursive tree retrieval, entry modes, 100,000-entry/7 MB limit and truncated-response handling.
+- GitHub REST Repository Contents API: https://docs.github.com/en/rest/repos/contents — directory listing is limited to 1,000 entries; recursive tree enumeration is the documented alternative.
+- Supabase CLI reference: https://supabase.com/docs/reference/cli/introduction — migration list, db pull/dump and remote database commands.
+- Supabase migration deployment guide: https://supabase.com/docs/guides/deployment/database-migrations — checked-in migration history and avoiding out-of-band schema changes.
+- Supabase local migration guide: https://supabase.com/docs/guides/local-development/database-migrations — schema diff, migration replay and remote deployment workflow.
+- Supabase RLS guide: https://supabase.com/docs/guides/database/postgres/row-level-security — auth.uid(), policies, grants and SECURITY DEFINER considerations.
+- Supabase API key guide: https://supabase.com/docs/guides/getting-started/api-keys — publishable/secret key privilege model and service_role bypass of RLS.
+- Supabase secure-data guide: https://supabase.com/docs/guides/database/secure-data — frontend publishable-key and RLS requirements.
+
+## 14. Next batch
 
 **Batch 319 — PR0 Database Threat Model, RLS Policy Matrix and RPC Transactional Invariant Review.**
 
