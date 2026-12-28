@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.94  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 347; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.95  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 348; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4276,3 +4276,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - References Python 3.12 unittest documentation and CPython 3.12 runner/result source; no tests were executed.
 - No source, test, fixture, workflow, dependency, database, migration, merge or deployment changes.
 - **Next:** Batch 348 — PR0 test inventory oracle, collection-receipt schema and CI manifest completeness contract.
+
+
+## Batch 348 — PR0 Test Inventory Oracle and Collection-Receipt Contract
+
+- **Document:** [353 — PR0 Test Inventory Oracle, Collection-Receipt Schema and CI Manifest Completeness Contract](353-pr0-test-inventory-oracle-and-collection-receipt-contract-batch348.md).
+- Separates source-declared intent, discovered/collected test IDs, executed cases and recorded outcomes.
+- Defines TestInventoryRecord, TestModuleIdentityRecord, TestCollectionReceipt and TestExecutionReceipt schemas.
+- Specifies state transitions for static methods, dynamic EX14 templates, module-level free functions, subTest families, Node tests and Playwright E2E.
+- Defines count invariants: one terminal outcome per started TestCase, subTests separate, exact 8 × 25 dynamic method mapping, and no silent uncollected source test.
+- Binds receipts to commit/tree/workflow/job/runtime/search-root/loader and exact test IDs; console logs are supporting evidence, not the canonical count.
+- Records five free functions as NOT_COLLECTED under current unittest command; no framework decision made.
+- No tests, fixtures, harness, JSON artifact, workflow, dependencies, source, database, merge or deployment changes.
+- **Next:** Batch 349 — PR0 test collection gap decision packet and CI receipt adoption plan.
