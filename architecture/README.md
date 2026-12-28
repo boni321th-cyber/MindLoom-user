@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–341 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–342 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2563,3 +2563,12 @@ A document may carry more than one status for different claims, but never collap
 - Records a same-source benchmark module alias risk and preserves the unresolved 655 summary / 654 named-result discrepancy.
 - No CI/tests/benchmarks/parser/source/dependency/database/merge/deployment changes.
 - Next: Batch 342 — PR0 known import graph expansion, namespace/package alias collision and test benchmark module de-duplication policy.
+
+
+## Batch 342 — PR0 Known Import Graph and Benchmark Alias Audit
+
+- [347 — PR0 Known Import Graph Expansion, Namespace/Package Alias Collision and Test Benchmark Module De-duplication Policy](347-pr0-known-import-graph-expansion-and-benchmark-module-alias-audit-batch342.md) adds the learning-science optional manifest and maps its lazy imports.
+- Flags mocked dependency tests as distinct from real dependency readiness and records the benchmark module's package/bare alias collision.
+- Known closure is 149 paths / 128 Python / 21 non-Python; all 63 historical CI-named test modules mapped, full tree remains PARTIAL.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- Next: Batch 343 — PR0 module identity collision register, alias canonicalization and runtime-load risk classification.
