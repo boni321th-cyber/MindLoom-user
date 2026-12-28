@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–335 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–336 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2509,3 +2509,13 @@ A document may carry more than one status for different claims, but never collap
 - Known closure is 89 paths / 68 Python / 21 non-Python, not the complete repository tree; EX18 remains PARTIAL.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
 - Next: Batch 336 — PR0 import graph integrity, duplicate module identity and source-root ambiguity audit.
+
+
+## Batch 336 — PR0 Import Graph Identity and Source-Root Audit
+
+- [341 — PR0 Import Graph Integrity, Duplicate Module Identity and Source-Root Ambiguity Audit](341-pr0-import-graph-identity-source-root-and-duplicate-module-audit-batch336.md) defines path/module identity and search-root ambiguity controls.
+- Records package initializers and namespace-package candidates; separates Render and Vercel entrypoint contexts.
+- Audits the runtime dependency script's sys.path mutation and forbids reusing it as the static parser.
+- Known closure is 90 paths / 69 Python / 21 non-Python; full tree and EX18 remain PARTIAL.
+- No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
+- Next: Batch 337 — PR0 import graph cycle, duplicate-name and unresolved-edge reconciliation across the known source closure.
