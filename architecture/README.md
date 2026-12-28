@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–352 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–353 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2590,7 +2590,7 @@ A document may carry more than one status for different claims, but never collap
 - Separates source-import cycles, module aliases and proof-DAG cycles; no SCC computation was run.
 - 128/128 known Python blobs are fetched, but AST import extraction is 0/128 parser-extracted; known closure remains 149 paths / 128 Python / 21 non-Python.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
-- Next: Batch 353 — PR0 runtime import receipt event model, lazy activation evidence and failure attribution.
+- Next: Batch 354 — PR0 import telemetry strategy selection, audit-hook completeness and runtime probe acceptance plan.
 
 
 ## Batch 345 — PR0 Full-Tree Import Edge Ledger
@@ -2669,3 +2669,12 @@ A document may carry more than one status for different claims, but never collap
 - Defines source/runtime edge states and lazy import observation limits.
 - No runtime probes, tests or source changes.
 - Next: Batch 353 — PR0 runtime import receipt event model, lazy activation evidence and failure attribution.
+
+
+## Batch 353 — PR0 Runtime Import Receipt Event Model
+
+- [358 — PR0 Runtime Import Receipt Event Model, Lazy Activation Evidence and Failure Attribution](358-pr0-runtime-import-receipt-event-model-lazy-activation-and-failure-attribution-batch353.md) defines import request, cache, execution and failure states.
+- Specifies a non-blocking CPython audit-hook receipt in an isolated subprocess, with sentinel installation proof and pre/post module snapshots.
+- Distinguishes lazy imports, find_spec checks, test sys.modules mocks and failed imports.
+- No audit hook, runtime probe or code changes made.
+- Next: Batch 354 — PR0 import telemetry strategy selection, audit-hook completeness and runtime probe acceptance plan.
