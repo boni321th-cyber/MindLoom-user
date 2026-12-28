@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from src.ai_engine import AIEngine
 from src.ai_provider_policy import fit_completion_budget
@@ -115,6 +116,12 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual(result["reason"], "generation_failed")
         self.assertEqual(result["generation_attempts"][0]["reason"], "invalid_model_token_budget")
 
+
+    def test_generation_budget_counts_system_and_user_prompt_tokens(self):
+        engine = configured_engine(["model-a"])
+        with patch("src.ai_engine.fit_completion_budget", wraps=fit_completion_budget) as fit:
+            engine.generate_lesson("mathematics", "runtime input")
+        fit.assert_called_once_with("system\\nprompt", 4096)
 
     def test_prompt_aware_budget_reserves_tpm_headroom(self):
         budget = fit_completion_budget("x" * 2500, 1800, tpm_limit=3000, reserve_tokens=500)
