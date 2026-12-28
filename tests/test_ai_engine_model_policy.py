@@ -148,9 +148,9 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertNotIn("১২০ মিনিট", result["error"])
     def test_default_model_budgets_give_each_fallback_room_for_a_lesson(self):
         budgets = model_token_budgets("beginner")
-        self.assertEqual(budgets["openai/gpt-oss-120b"], 3800)
-        self.assertEqual(budgets["openai/gpt-oss-20b"], 3200)
-        self.assertEqual(budgets["qwen/qwen3.8-27b"], 2800)
+        self.assertEqual(budgets["openai/gpt-oss-120b"], 1800)
+        self.assertEqual(budgets["openai/gpt-oss-20b"], 1500)
+        self.assertEqual(budgets["qwen/qwen3.8-27b"], 1000)
 
     def test_truncated_lesson_message_does_not_blame_student_question_length(self):
         engine = configured_engine(["model-a"])
