@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.80  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 333; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.81  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 334; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4107,3 +4107,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - This is manual source-text inspection, not a completed AST import parser; full Git tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 334 — PR0 import AST grammar, encoding-safe source decoding and local-target resolution rules.
+
+
+## Batch 334 — PR0 Import AST Grammar, Encoding-Safe Decoding and Local-Target Resolution
+
+- **Document:** [339 — PR0 Import AST Grammar, Encoding-Safe Source Decoding and Local-Target Resolution Rules](339-pr0-import-ast-grammar-encoding-safe-decoding-and-local-target-resolution-batch334.md).
+- Defines exact AST Import/ImportFrom/alias records, lexical/control-flow placement and dynamic-import Call candidates as separate categories.
+- Specifies raw-byte acquisition, tokenize.detect_encoding, UTF-8 BOM/cookie conflict handling and AST UTF-8 byte-column mapping.
+- Defines bounded absolute/relative local-target resolution, namespace-package candidate status, imported-symbol separation and standard-library/third-party classification.
+- Adds exact path checks: src/__init__.py exists; src/engines/__init__.py, api/__init__.py and root ai_provider_policy.py are absent at their exact pinned paths. These results do not prove full-tree absence beyond the exact paths.
+- Known path closure expands to 86 paths / 68 Python files / 18 non-Python paths; full tree and EX18 remain PARTIAL.
+- Python 3.12.16 AST, tokenize, import-system and PEP 263 sources were consulted; no parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 335 — PR0 import-target resolution audit, package-root assumptions and known-path closure reconciliation.
