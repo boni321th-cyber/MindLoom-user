@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–321 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–322 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
 - Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. Branch HEAD is refreshed by each documentation commit; the last separately queried branch SHA before Batches 264–265 updates was `11979d57d13b0f7141d92c7828ecef208b99c1bc`.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–265.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 322 — PR0 source manifest handoff packet and owner decision dependency map**.
+- Next: **Batch 323 — PR0 evidence ledger normalization and cross-document consistency audit**.
 
 ## Reading order
 
@@ -2375,3 +2375,13 @@ A document may carry more than one status for different claims, but never collap
 - Source manifest remains PARTIAL; database assurance remains unverified; PR0 implementation remains NO-GO and unauthorized.
 - No source, tests, database, migrations, dependencies, CI, merge or deployment changes.
 - Next: Batch 322 — PR0 source manifest handoff packet and owner decision dependency map.
+
+
+## Batch 322 — PR0 Source Manifest Handoff and Owner Decision Map
+
+- [327 — PR0 Source Manifest Handoff Packet and Owner Decision Dependency Map](327-pr0-source-manifest-handoff-and-owner-decision-dependency-map-batch322.md) consolidates the current evidence and maps D-01–D-14 to PR0 and later packages.
+- Distinguishes raw source inventory from canonical identity/digest claims; explicitly identifies D-03/D-06 deferral limits.
+- Defines separate approval packets for read-only Git tree access, read-only database evidence and PR0 implementation.
+- No approval is inferred: D-01–D-14 remain pending; source manifest partial; database evidence unverified; PR0 unauthorized.
+- No source, tests, database, migrations, CI, merge or deployment changes.
+- Next: Batch 323 — PR0 evidence ledger normalization and cross-document consistency audit.
