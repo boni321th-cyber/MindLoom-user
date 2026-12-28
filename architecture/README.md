@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–331 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–332 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2472,3 +2472,12 @@ A document may carry more than one status for different claims, but never collap
 - Corrected Document 335; EX14/EX16 are now LOCATED. The complete Git tree, full test manifest and EX18 remain PARTIAL.
 - No parser, fixtures, tests, workflows, dependencies, source, database, merge or deployment changes.
 - Next: Batch 332 — PR0 complete test-tree manifest recovery, path-set reconciliation and EX18 import inventory closure.
+
+
+## Batch 332 — PR0 Test-Tree Manifest and Path-Set Reconciliation
+
+- [337 — PR0 Complete Test-Tree Manifest Recovery, Path-Set Reconciliation and EX18 Import Inventory Closure](337-pr0-complete-test-tree-manifest-path-set-reconciliation-and-ex18-import-inventory-batch332.md) reconciles the 41 critical, 20 supplementary and 22 Batch 317 evidence sets.
+- Ten exact overlaps yield 73 unique paths across those documented sets only; this is not a repository-wide file count.
+- Recursive tree acquisition remains blocked by current connector/network limitations; complete test manifest and EX18 remain PARTIAL.
+- No parser, fixtures, tests, workflow, dependencies, source, database, migrations, merge or deployment changes.
+- Next: Batch 333 — PR0 known-path Python import inventory, import-target graph and test-source role reconciliation.
