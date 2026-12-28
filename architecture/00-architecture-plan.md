@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.89  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 342; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.90  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 343; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4216,3 +4216,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Known closure expands to 149 paths / 128 Python / 21 non-Python; all 63 historical CI-named modules remain mapped; full tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 343 — PR0 module identity collision register, alias canonicalization and runtime-load risk classification.
+
+
+## Batch 343 — PR0 Module Identity Collision Register and Alias Canonicalization
+
+- **Document:** [348 — PR0 Module Identity Collision Register, Alias Canonicalization and Runtime-Load Risk Classification](348-pr0-module-identity-collision-register-and-alias-canonicalization-batch343.md).
+- Defines separate SourcePathIdentity, ModuleIdentity and InvocationContext records; alias relations never merge module identities.
+- Registers 18 known identity/alias relations, including the likely same-process duplicate load of tests/subject_topic_benchmark.py as tests.subject_topic_benchmark and subject_topic_benchmark.
+- Separates test invocation aliases, __main__ entrypoints, search-root-dependent aliases and package-submodule bindings.
+- Known closure remains 149 paths / 128 Python / 21 non-Python; full tree and repository-wide module identity remain PARTIAL.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 344 — PR0 import graph node/edge canonicalization, SCC computation contract and unresolved-edge report schema.
