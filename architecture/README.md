@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–346 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–347 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2590,7 +2590,7 @@ A document may carry more than one status for different claims, but never collap
 - Separates source-import cycles, module aliases and proof-DAG cycles; no SCC computation was run.
 - 128/128 known Python blobs are fetched, but AST import extraction is 0/128 parser-extracted; known closure remains 149 paths / 128 Python / 21 non-Python.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
-- Next: Batch 347 — PR0 historical CI result-count anomaly and test collection semantics deep audit.
+- Next: Batch 348 — PR0 test inventory oracle, collection-receipt schema and CI manifest completeness contract.
 
 
 ## Batch 345 — PR0 Full-Tree Import Edge Ledger
@@ -2612,3 +2612,13 @@ A document may carry more than one status for different claims, but never collap
 - Historical run 51945077672: Python unit, migration-validation and web-build jobs succeeded; topic benchmark skipped. Node tests 10/10 and Playwright E2E 2/2 passed with deterministic mocks.
 - No tests executed or source/workflow changes made.
 - Next: Batch 347 — PR0 historical CI result-count anomaly and test collection semantics deep audit.
+
+
+## Batch 347 — PR0 Historical CI Result Count Reconciliation
+
+- [352 — PR0 Historical CI Result-Count Reconciliation and Test Collection Semantics](352-pr0-historical-ci-result-count-reconciliation-and-test-collection-semantics-batch347.md) resolves the 655/654 apparent discrepancy.
+- One successful test's status was split across log lines by an ONNX Runtime warning; 655 test starts and 655 successful outcomes are confirmed.
+- Static source count independently reconciles: 455 TestCase methods + 200 dynamically generated regression methods.
+- The five free functions in `test_ai_engine_generation_retry.py` remain uncollected by unittest; no custom test loader or runner hooks were found.
+- No tests or source changes made.
+- Next: Batch 348 — PR0 test inventory oracle, collection-receipt schema and CI manifest completeness contract.
