@@ -64,10 +64,10 @@ def model_token_budgets(level: str) -> dict[str, int]:
     if level not in ("beginner", "intermediate", "advanced"):
         level = "beginner"
     defaults = {
-        "openai/gpt-oss-120b": {"beginner": 1800, "intermediate": 1600, "advanced": 1400},
-        "openai/gpt-oss-20b": {"beginner": 1600, "intermediate": 1400, "advanced": 1200},
+        "openai/gpt-oss-120b": {"beginner": 2800, "intermediate": 2400, "advanced": 2000},
+        "openai/gpt-oss-20b": {"beginner": 2400, "intermediate": 2000, "advanced": 1800},
         # Keep the smaller fallback output bounded; prompt-aware fitting applies below.
-        "qwen/qwen3.8-27b": {"beginner": 900, "intermediate": 800, "advanced": 700},
+        "qwen/qwen3.8-27b": {"beginner": 600, "intermediate": 560, "advanced": 520},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
     raw = os.getenv("MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS", "").strip()
