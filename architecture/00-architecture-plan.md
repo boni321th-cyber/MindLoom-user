@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.86  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 339; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.87  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 340; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4180,3 +4180,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Known closure remains 112 paths / 92 Python / 20 non-Python; full test tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 340 — PR0 static test-discovery manifest schema, import-identity receipt and dynamic-template evidence contract.
+
+
+## Batch 340 — PR0 Static Test-Discovery Manifest Schema and Import-Identity Receipt
+
+- **Document:** [345 — PR0 Static Test-Discovery Manifest Schema, Import-Identity Receipt and Dynamic-Template Evidence Contract](345-pr0-static-test-discovery-manifest-schema-and-import-identity-receipt-batch340.md).
+- Defines TestPathRecord, TestModuleIdentityRecord, TestMethodRecord, TestTemplateRecord, SubTestFamilyRecord and RuntimeOutcomeRecord.
+- Captures invocation-specific module identities for unittest discovery versus explicit tests.* module commands.
+- Separates dynamic EX14 templates, EX16 methods, subTest families, benchmark scripts and support modules.
+- Specifies static completeness gates, error states, deterministic IDs and validation fixtures; no test import or discovery run.
+- Known closure remains 112 paths / 92 Python / 20 non-Python; full tree and EX18 remain PARTIAL.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 341 — PR0 CI test-path reconciliation, historical run evidence and static manifest completeness decision.
