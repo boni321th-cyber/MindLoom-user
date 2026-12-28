@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.74  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 327; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.75  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 328; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4034,3 +4034,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds cache, replay and resource test vectors; no tests were created or run.
 - No cache, parser, source, dependencies, CI, database, merge or deployment changes.
 - **Next:** Batch 328 — PR0 static parser isolation boundary, threat model and CI execution policy.
+
+
+## Batch 328 — PR0 Static Parser Isolation Boundary, Threat Model and CI Execution Policy
+
+- **Document:** [333 — PR0 Static Parser Isolation Boundary, Threat Model and CI Execution Policy](333-pr0-static-parser-isolation-threat-model-and-ci-execution-policy-batch328.md).
+- Defines untrusted source inputs, language-level non-execution, OS process/filesystem/network isolation and import/runtime guards.
+- Inspected both current workflows: the main test workflow imports application modules, installs optional dependencies and has a manually dispatched Groq benchmark with a secret; the dependency workflow runs a runtime-backed audit and pip cache.
+- Defines a separate local-only first PR0 release; any future CI job requires separate approval, least-privilege token, no secrets/cache/OIDC, trusted refs, SHA-pinned actions and redacted artifacts.
+- Adds parser/CI threat catalogue ISO001–ISO020 and acceptance gates.
+- No workflow, parser, source, tests, dependencies, secrets, permissions, OIDC, database, merge or deployment changes.
+- **Next:** Batch 329 — PR0 parser test strategy, adversarial corpus design and CI acceptance evidence.
