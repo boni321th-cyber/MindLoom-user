@@ -2485,8 +2485,8 @@ A document may carry more than one status for different claims, but never collap
 
 ## Batch 333 — PR0 Known-Path Python Import Inventory
 
-- [338 — PR0 Known-Path Python Import Inventory, Import-Target Graph and Test-Source Role Reconciliation](338-pr0-known-path-python-import-inventory-and-target-graph-batch333.md) screens the 55 Python files in the 73-path known evidence set.
-- Twelve additional local import targets were fetched and SHA-bound; the known import closure now covers 85 paths / 67 Python files, not the whole repository.
+- [338 — PR0 Known-Path Python Import Inventory, Import-Target Graph and Test-Source Role Reconciliation](338-pr0-known-path-python-import-inventory-and-target-graph-batch333.md) screens 55 Python files in Batch 333; scripts/audit_engine_dependencies.py was separately fetched/inspected in Batch 336, correcting the 73-path set's Python count to 56.
+- Twelve additional local import targets were fetched and SHA-bound; the known import closure now covers 85 paths / 68 Python files / 17 non-Python, not the whole repository.
 - Records lazy/optional imports, dynamic imports, string-payload false-positive control and UTF-8 BOM decoding requirements.
 - Manual source-text inventory only; full tree and EX18 remain PARTIAL. No parser/tests/source/dependency/CI/database/merge/deployment changes.
 - Next: Batch 334 — PR0 import AST grammar, encoding-safe source decoding and local-target resolution rules.
@@ -2496,7 +2496,7 @@ A document may carry more than one status for different claims, but never collap
 
 - [339 — PR0 Import AST Grammar, Encoding-Safe Source Decoding and Local-Target Resolution Rules](339-pr0-import-ast-grammar-encoding-safe-decoding-and-local-target-resolution-batch334.md) defines import nodes, dynamic-import calls, scope/control-flow classification and local target resolution.
 - Specifies BOM/encoding-cookie handling and UTF-8 byte-offset preservation; adds namespace-package and import-fallback constraints.
-- Known closure is 86 paths / 68 Python / 18 non-Python; repository tree and EX18 remain PARTIAL.
+- Known closure is 86 paths / 69 Python / 17 non-Python; repository tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
 - Next: Batch 335 — PR0 import-target resolution audit, package-root assumptions and known-path closure reconciliation.
 
@@ -2506,7 +2506,7 @@ A document may carry more than one status for different claims, but never collap
 - [340 — PR0 Import-Target Resolution Audit, Package-Root Assumptions and Known-Path Closure Reconciliation](340-pr0-import-target-resolution-package-root-and-known-path-closure-batch335.md) reconciles local import edges, namespace-package candidates and conditional import fallbacks.
 - Defines a bounded 25-target static proof for GlobalCore's dynamic engine factory import.
 - Fetches and maps the three optional manifests; flags CI-only pypdf/python-docx installation and Python 3.12/3.13 test-matrix divergence.
-- Known closure is 89 paths / 68 Python / 21 non-Python, not the complete repository tree; EX18 remains PARTIAL.
+- Known closure is 89 paths / 69 Python / 20 non-Python, not the complete repository tree; EX18 remains PARTIAL.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
 - Next: Batch 336 — PR0 import graph integrity, duplicate module identity and source-root ambiguity audit.
 
@@ -2516,6 +2516,6 @@ A document may carry more than one status for different claims, but never collap
 - [341 — PR0 Import Graph Integrity, Duplicate Module Identity and Source-Root Ambiguity Audit](341-pr0-import-graph-identity-source-root-and-duplicate-module-audit-batch336.md) defines path/module identity and search-root ambiguity controls.
 - Records package initializers and namespace-package candidates; separates Render and Vercel entrypoint contexts.
 - Audits the runtime dependency script's sys.path mutation and forbids reusing it as the static parser.
-- Known closure is 90 paths / 69 Python / 21 non-Python; full tree and EX18 remain PARTIAL.
+- Known closure is 90 paths / 70 Python / 20 non-Python; full tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
 - Next: Batch 337 — PR0 import graph cycle, duplicate-name and unresolved-edge reconciliation across the known source closure.
