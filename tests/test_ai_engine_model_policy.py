@@ -1,6 +1,7 @@
 import unittest
 
 from src.ai_engine import AIEngine
+from src.ai_provider_policy import fit_completion_budget
 
 
 class FakeMessage:
@@ -101,6 +102,19 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual(engine.client.chat.completions.calls, [])
         self.assertEqual(result["reason"], "generation_failed")
         self.assertEqual(result["generation_attempts"][0]["reason"], "invalid_model_token_budget")
+
+
+    def test_prompt_aware_budget_reserves_tpm_headroom(self):
+        budget = fit_completion_budget("x" * 2500, 1800, tpm_limit=3000, reserve_tokens=500)
+        self.assertEqual(budget, 1500)
+
+    def test_prompt_aware_budget_skips_request_when_prompt_is_too_large(self):
+        budget = fit_completion_budget("x" * 7000, 1800, tpm_limit=3000, reserve_tokens=500)
+        self.assertEqual(budget, 0)
+
+    def test_prompt_aware_budget_never_exceeds_configured_model_cap(self):
+        budget = fit_completion_budget("short prompt", 777, tpm_limit=10000, reserve_tokens=500)
+        self.assertEqual(budget, 777)
 
 
 if __name__ == "__main__":
