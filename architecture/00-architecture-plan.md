@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.99  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 352; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.00  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 353; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4337,3 +4337,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines static/runtime edge statuses and warns that absent runtime module observations do not prove a lazy edge was never attempted.
 - No runtime probe, tests, fixtures, parser, workflow, source, dependencies, database, migration, merge or deployment changes.
 - **Next:** Batch 353 — PR0 runtime import receipt event model, lazy activation evidence and failure attribution.
+
+
+## Batch 353 — PR0 Runtime Import Receipt Event Model and Failure Attribution
+
+- **Document:** [358 — PR0 Runtime Import Receipt Event Model, Lazy Activation Evidence and Failure Attribution](358-pr0-runtime-import-receipt-event-model-lazy-activation-and-failure-attribution-batch353.md).
+- Defines runtime import event stages, RuntimeImportEvent schema and three-phase module snapshots.
+- Uses CPython 3.12 `import` audit event as request/search-state evidence only; distinguishes it from spec resolution, cache observation, execution success and failure.
+- Requires a sentinel to verify audit-hook installation and confines the non-removable hook to a dedicated CI subprocess.
+- Defines lazy activation receipts for the 25 GlobalCore engines and optional science/voice/knowledge libraries without forcing imports.
+- Defines failure attribution levels; `find_spec` results, cache absence and console logs cannot be mistaken for import success/failure.
+- No audit hook, runtime probe, tests, fixtures, parser, workflow, source, dependency, database, migration, merge or deployment changes.
+- **Next:** Batch 354 — PR0 import telemetry strategy selection, audit-hook completeness and runtime probe acceptance plan.
