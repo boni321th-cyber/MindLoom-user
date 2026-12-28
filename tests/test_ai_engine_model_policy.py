@@ -21,9 +21,10 @@ class FakeResponse:
 class FakeError(Exception):
     status_code = 429
 
-    def __init__(self, message):
+    def __init__(self, message, retry_after="9"):
         super().__init__(message)
-        self.response = type("Response", (), {"status_code": 429, "headers": {"retry-after": "9"}})()
+        headers = {} if retry_after is None else {"retry-after": str(retry_after)}
+        self.response = type("Response", (), {"status_code": 429, "headers": headers})()
 
 
 class FakeCompletions:
@@ -104,8 +105,35 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             include_diagnostics=True,
         )
         self.assertFalse(result["ok"])
-        self.assertIn("৩০–৬০ সেকেন্ড", result["error"])
+        self.assertIn("৯ সেকেন্ড", result["error"])
+        self.assertNotIn("৩০–৬০ সেকেন্ড", result["error"])
         self.assertEqual(result["generation_attempts"][0]["reason"], "minute_token_limit")
+
+    def test_rate_limit_without_retry_after_does_not_invent_a_wait_time(self):
+        engine = configured_engine(
+            ["model-a"],
+            failures={"model-a": FakeError("rate limit exceeded", retry_after=None)},
+        )
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", voice_lang="Bengali",
+            include_diagnostics=True,
+        )
+        self.assertFalse(result["ok"])
+        self.assertIn("কিছুক্ষণ পরে", result["error"])
+        self.assertNotIn("সেকেন্ড", result["error"])
+        self.assertEqual(result["generation_attempts"][0]["reason"], "rate_limit")
+
+    def test_rate_limit_retry_after_over_one_hour_uses_non_numeric_guidance(self):
+        engine = configured_engine(
+            ["model-a"],
+            failures={"model-a": FakeError("rate limit exceeded", retry_after=7200)},
+        )
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", voice_lang="Bengali",
+            include_diagnostics=True,
+        )
+        self.assertIn("কিছুক্ষণ পরে", result["error"])
+        self.assertNotIn("১২০ মিনিট", result["error"])
     def test_invalid_token_budget_is_rejected_before_provider_call(self):
         engine = configured_engine(["model-a"])
         result = engine.generate_lesson(
