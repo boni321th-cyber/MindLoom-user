@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.65  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 318; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.66  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 319; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3928,3 +3928,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines safe future Supabase evidence collection; no remote database access or migration/SQL operation performed.
 - No source, tests, dependencies, database, migration, workflow, merge or deployment changes.
 - **Next:** Batch 319 — PR0 database threat model, RLS policy matrix and RPC transactional invariant review.
+
+
+## Batch 319 — PR0 Database Threat Model, RLS Policy Matrix and RPC Transactional Invariants
+
+- **Document:** [324 — PR0 Database Threat Model, RLS Policy Matrix and RPC Transactional Invariant Review](324-pr0-database-threat-model-rls-policy-and-rpc-transactional-invariants-batch319.md).
+- Defines guest, anon, authenticated student, admin, API server, background worker and service-role trust boundaries.
+- Adds THR001–THR020 covering IDOR, forged ownership, guest escalation, RPC exposure, assessment replay, rate-limit races, service-key misuse, voice-job takeover and schema drift.
+- Defines target CRUD/RLS/grants matrix for all eight known tables; current live policy state remains unverified.
+- Specifies atomic assessment submission, rate-limit counter and voice-job state/ownership invariants; highlights that application pre-read checks alone cannot prevent concurrent duplicate submissions.
+- Requires explicit function owner/security mode/search_path/EXECUTE ACL review for service-role RPCs and trusted admin metadata provisioning.
+- No database access, SQL, migration, tests, source, workflow, merge or deployment changes.
+- **Next:** Batch 320 — PR0 database evidence acquisition plan, read-only catalog queries and synthetic security test design.
