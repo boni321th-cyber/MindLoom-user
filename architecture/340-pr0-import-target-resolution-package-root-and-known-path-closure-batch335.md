@@ -18,7 +18,7 @@ Three additional optional dependency manifests were located through the exact CI
 - requirements-optional/chemistry.txt;
 - requirements-optional/language-nlp.txt.
 
-Together with src/__init__.py discovered in Batch 334, the known source closure now contains **89 paths: 68 Python files and 21 non-Python files**. This is the currently evidenced path closure, not a complete repository tree.
+Together with src/__init__.py discovered in Batch 334, the known source closure now contains **89 paths: 69 Python files and 20 non-Python files**. This is the currently evidenced path closure, not a complete repository tree.
 
 Key conclusions:
 - Most observed local imports resolve to exact source paths within the 89-path known closure.
@@ -36,7 +36,7 @@ Key conclusions:
 | requirements-optional/chemistry.txt | f6f5c8fd9d564c80e13b65967891fa70a1153ffb | optional chemistry/native dependency group |
 | requirements-optional/language-nlp.txt | 6f8039cabafc071937e3dc891d97476b6da5eba6 | optional language/NLP dependency group |
 
-These four paths were not part of the 73-path union or the 12 additional import-target files from Batch 333. Adding them yields 89 known paths / 68 Python / 21 non-Python.
+These four paths were not part of the 73-path union or the 12 additional import-target files from Batch 333. Adding them yields 89 known paths / 69 Python / 20 non-Python.
 
 The three requirements-optional files were found because the pinned engine-dependency-audit workflow explicitly references the three matrix group names. This does not prove that the directory contains no other files.
 
@@ -269,7 +269,7 @@ This is a known-path closure from source imports and workflow references, not a 
 - GlobalCore's dynamic factory import has a bounded 25-target static proof design.
 - Relative and absolute fallback semantics are separated; sys.path-dependent behavior remains unresolved.
 - Three optional dependency manifests were fetched and reconciled against known imports and CI jobs.
-- 89 known paths / 68 Python / 21 non-Python are recorded; full tree remains unavailable.
+- 89 known paths / 69 Python / 20 non-Python are recorded; full tree remains unavailable.
 - EX18 remains PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - PR0 implementation remains NOT AUTHORIZED.
