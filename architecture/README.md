@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–326 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–327 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 327 — PR0 evidence cache safety, deterministic replay and resource-bounded incremental processing**.
+- Next: **Batch 328 — PR0 static parser isolation boundary, threat model and CI execution policy**.
 
 ## Reading order
 
@@ -2424,3 +2424,12 @@ A document may carry more than one status for different claims, but never collap
 - Requires a full path inventory on every commit; incremental extraction is allowed only after complete tree comparison.
 - No parser, cache, tests, source, database, CI, merge or deployment changes.
 - Next: Batch 327 — PR0 evidence cache safety, deterministic replay and resource-bounded incremental processing.
+
+
+## Batch 327 — PR0 Evidence Cache, Replay and Resource Bounds
+
+- [332 — PR0 Evidence Cache Safety, Deterministic Replay and Resource-Bounded Incremental Processing](332-pr0-evidence-cache-deterministic-replay-and-resource-bounds-batch327.md) defines stage-specific cache identities and cache isolation.
+- Specifies deterministic replay, source byte-offset handling, measured resource caps, process isolation and resumable checkpoints.
+- Numeric limits remain uncalibrated until the full source tree and CI runner are measured.
+- No cache, parser, tests, dependencies, source, CI, database, merge or deployment changes.
+- Next: Batch 328 — PR0 static parser isolation boundary, threat model and CI execution policy.
