@@ -109,6 +109,18 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertNotIn("৩০–৬০ সেকেন্ড", result["error"])
         self.assertEqual(result["generation_attempts"][0]["reason"], "minute_token_limit")
 
+    def test_long_retry_after_uses_bengali_minute_digits(self):
+        engine = configured_engine(
+            ["model-a"],
+            failures={"model-a": FakeError("rate limit exceeded", retry_after=90)},
+        )
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", voice_lang="Bengali",
+            include_diagnostics=True,
+        )
+        self.assertIn("প্রায় ২ মিনিট", result["error"])
+        self.assertNotIn("2 মিনিট", result["error"])
+
     def test_rate_limit_without_retry_after_does_not_invent_a_wait_time(self):
         engine = configured_engine(
             ["model-a"],
