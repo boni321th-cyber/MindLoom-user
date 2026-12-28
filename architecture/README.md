@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–332 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–333 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2481,3 +2481,12 @@ A document may carry more than one status for different claims, but never collap
 - Recursive tree acquisition remains blocked by current connector/network limitations; complete test manifest and EX18 remain PARTIAL.
 - No parser, fixtures, tests, workflow, dependencies, source, database, migrations, merge or deployment changes.
 - Next: Batch 333 — PR0 known-path Python import inventory, import-target graph and test-source role reconciliation.
+
+
+## Batch 333 — PR0 Known-Path Python Import Inventory
+
+- [338 — PR0 Known-Path Python Import Inventory, Import-Target Graph and Test-Source Role Reconciliation](338-pr0-known-path-python-import-inventory-and-target-graph-batch333.md) screens the 55 Python files in the 73-path known evidence set.
+- Twelve additional local import targets were fetched and SHA-bound; the known import closure now covers 85 paths / 67 Python files, not the whole repository.
+- Records lazy/optional imports, dynamic imports, string-payload false-positive control and UTF-8 BOM decoding requirements.
+- Manual source-text inventory only; full tree and EX18 remain PARTIAL. No parser/tests/source/dependency/CI/database/merge/deployment changes.
+- Next: Batch 334 — PR0 import AST grammar, encoding-safe source decoding and local-target resolution rules.
