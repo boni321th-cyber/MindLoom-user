@@ -4099,8 +4099,8 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 ## Batch 333 — PR0 Known-Path Python Import Inventory and Target Graph
 
 - **Document:** [338 — PR0 Known-Path Python Import Inventory, Import-Target Graph and Test-Source Role Reconciliation](338-pr0-known-path-python-import-inventory-and-target-graph-batch333.md).
-- Screened all 55 Python paths in the 73-path evidence union at pinned main commit 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443.
-- Followed observed local import edges and fetched 12 additional Python targets with exact blob SHAs; known import closure now contains 85 paths, including 67 known Python files and 18 previously known non-Python paths.
+- Screened 55 Python paths in Batch 333 and separately fetched/inspected scripts/audit_engine_dependencies.py in Batch 336, correcting the Python subset to 56 files in the 73-path evidence union at pinned main commit 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443.
+- Followed observed local import edges and fetched 12 additional Python targets with exact blob SHAs; known import closure now contains 85 paths, including 68 known Python files and 17 previously known non-Python paths.
 - Maps subject-engine, registry, router/validator, orchestrator, API, RAG, graph, AI-provider and test-to-production import edges.
 - Identifies dynamic __import__ in GlobalCore, literal __import__ version probes in Statistics, scope-local optional imports, and a string payload that resembles code but is not an AST import/call.
 - Detects UTF-8 BOM in graph_lesson.py and graph_spec.py; requires tokenize.detect_encoding and raw-byte offset preservation.
@@ -4116,7 +4116,7 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Specifies raw-byte acquisition, tokenize.detect_encoding, UTF-8 BOM/cookie conflict handling and AST UTF-8 byte-column mapping.
 - Defines bounded absolute/relative local-target resolution, namespace-package candidate status, imported-symbol separation and standard-library/third-party classification.
 - Adds exact path checks: src/__init__.py exists; src/engines/__init__.py, api/__init__.py and root ai_provider_policy.py are absent at their exact pinned paths. These results do not prove full-tree absence beyond the exact paths.
-- Known path closure expands to 86 paths / 68 Python files / 18 non-Python paths; full tree and EX18 remain PARTIAL.
+- Known path closure expands to 86 paths / 69 Python files / 17 non-Python paths; full tree and EX18 remain PARTIAL.
 - Python 3.12.16 AST, tokenize, import-system and PEP 263 sources were consulted; no parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 335 — PR0 import-target resolution audit, package-root assumptions and known-path closure reconciliation.
 
@@ -4129,7 +4129,7 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Fetches three optional manifests: science-core, chemistry and language-nlp; compares their distributions to source import names and CI smoke groups.
 - Identifies pypdf/python-docx as source-imported and directly installed in CI, but not present in fetched base/optional manifests; target runtime readiness remains unverified.
 - Records Python 3.12 base/unit test versus Python 3.13 optional-adapter CI matrix divergence.
-- Known-path closure expands to 89 paths / 68 Python / 21 non-Python; this is not a complete repository manifest. EX18 remains PARTIAL.
+- Known-path closure expands to 89 paths / 69 Python / 20 non-Python; this is not a complete repository manifest. EX18 remains PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 336 — PR0 import graph integrity, duplicate module identity and source-root ambiguity audit.
 
@@ -4141,6 +4141,6 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Confirms src/__init__.py and tests/__init__.py; records src.engines, api and scripts as namespace-package candidates due exact __init__.py paths not found.
 - Inspects the runtime dependency audit script's sys.path insertion and application imports; explicitly excludes it from the static parser.
 - Separates Render api.index and Vercel api/index.py entrypoint contexts; defines import graph SCC reporting separately from proof-DAG cycle failure.
-- Known-path closure expands to 90 paths / 69 Python / 21 non-Python; full tree and EX18 remain PARTIAL.
+- Known-path closure expands to 90 paths / 70 Python / 20 non-Python; full tree and EX18 remain PARTIAL.
 - No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 337 — PR0 import graph cycle, duplicate-name and unresolved-edge reconciliation across the known source closure.
