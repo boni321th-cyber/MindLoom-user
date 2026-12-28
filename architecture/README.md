@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–330 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–331 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2462,3 +2462,13 @@ A document may carry more than one status for different claims, but never collap
 - Defines independent source-first Reviewer A/B sign-off and dispute handling.
 - No fixtures, tests, parser, source, workflow, dependencies, database, merge or deployment changes.
 - Next: Batch 331 — PR0 missing gold locator investigation and full test-tree discovery recovery.
+
+
+## Batch 331 — PR0 Missing Gold Locator Investigation and Test-Tree Discovery
+
+- [336 — PR0 Missing Gold Locator Investigation and Full Test-Tree Discovery Recovery](336-pr0-missing-gold-locator-investigation-and-test-tree-discovery-recovery-batch331.md) recovers the two missing source locators from the pinned main commit.
+- EX14: tests/test_engine_regression_200.py, eight static loop templates representing 200 dynamically installed test methods.
+- EX16: tests/test_engine_metamorphic_properties.py, eight metamorphic method definitions.
+- Corrected Document 335; EX14/EX16 are now LOCATED. The complete Git tree, full test manifest and EX18 remain PARTIAL.
+- No parser, fixtures, tests, workflows, dependencies, source, database, merge or deployment changes.
+- Next: Batch 332 — PR0 complete test-tree manifest recovery, path-set reconciliation and EX18 import inventory closure.
