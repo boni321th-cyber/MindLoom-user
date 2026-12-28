@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.78  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 331; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.79  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 332; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4082,3 +4082,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Full recursive Git tree and complete test/Python manifest remain unavailable; EX18 remains PARTIAL. Directory fetch, known-symbol code search and public tree API routes did not yield a complete listing.
 - No parser, fixtures, tests, workflow, dependencies, source, database, merge or deployment changes.
 - **Next:** Batch 332 — PR0 complete test-tree manifest recovery, path-set reconciliation and EX18 import inventory closure.
+
+
+## Batch 332 — PR0 Complete Test-Tree Manifest Recovery and Path-Set Reconciliation
+
+- **Document:** [337 — PR0 Complete Test-Tree Manifest Recovery, Path-Set Reconciliation and EX18 Import Inventory Closure](337-pr0-complete-test-tree-manifest-path-set-reconciliation-and-ex18-import-inventory-batch332.md).
+- Reconciles Set A (41 critical files), Set B (20 supplementary files) and Set C (22 Batch 317 paths); identifies ten exact overlaps and a 73-path union across these documented sets only.
+- Explicitly does not claim 73 is the repository's total file count or a complete source/test manifest.
+- Re-tests acquisition boundaries: known-file fetch works, directory fetch fails, known-positive code searches return zero, commit/repo metadata lacks recursive tree entries, web Git Trees route is inaccessible and local Git transport fails DNS.
+- Defines exact Git Trees API/local object-database fallback, tree truncation handling, mode/type/blob inventory and manifest record schema.
+- EX18 remains PARTIAL because the full repository tree and complete tests/test_*.py set remain unavailable.
+- No parser, fixtures, tests, workflow, dependencies, source, database, migrations, merge or deployment changes.
+- **Next:** Batch 333 — PR0 known-path Python import inventory, import-target graph and test-source role reconciliation.
