@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–340 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–341 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2554,3 +2554,12 @@ A document may carry more than one status for different claims, but never collap
 - Separates unittest discovery and explicit module identities, dynamic EX14 templates, EX16 methods and benchmark/support scripts.
 - No parser, tests or discovery were run; known closure remains 112 paths / 92 Python / 20 non-Python and full tree is PARTIAL.
 - Next: Batch 341 — PR0 CI test-path reconciliation, historical run evidence and static manifest completeness decision.
+
+
+## Batch 341 — PR0 Historical CI Test-Path Reconciliation
+
+- [346 — PR0 CI Test-Path Reconciliation, Historical Run Evidence and Static Manifest Completeness Decision](346-pr0-ci-test-path-historical-evidence-and-manifest-completeness-batch341.md) verifies the remaining 27 historical CI test modules and nine local production import targets.
+- All 63 historical CI-named test modules now have exact paths/SHAs; known closure is 148 paths / 128 Python / 20 non-Python.
+- Records a same-source benchmark module alias risk and preserves the unresolved 655 summary / 654 named-result discrepancy.
+- No CI/tests/benchmarks/parser/source/dependency/database/merge/deployment changes.
+- Next: Batch 342 — PR0 known import graph expansion, namespace/package alias collision and test benchmark module de-duplication policy.
