@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 
@@ -63,10 +64,10 @@ def model_token_budgets(level: str) -> dict[str, int]:
     if level not in ("beginner", "intermediate", "advanced"):
         level = "beginner"
     defaults = {
-        "openai/gpt-oss-120b": {"beginner": 2800, "intermediate": 2400, "advanced": 2000},
-        "openai/gpt-oss-20b": {"beginner": 2800, "intermediate": 2400, "advanced": 2000},
-        # Observed account OTPM limit was 1,000; leave headroom for provider accounting.
-        "qwen/qwen3.8-27b": {"beginner": 600, "intermediate": 560, "advanced": 520},
+        "openai/gpt-oss-120b": {"beginner": 1800, "intermediate": 1600, "advanced": 1400},
+        "openai/gpt-oss-20b": {"beginner": 1600, "intermediate": 1400, "advanced": 1200},
+        # Keep the smaller fallback output bounded; prompt-aware fitting applies below.
+        "qwen/qwen3.8-27b": {"beginner": 900, "intermediate": 800, "advanced": 700},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
     raw = os.getenv("MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS", "").strip()
@@ -81,6 +82,34 @@ def model_token_budgets(level: str) -> dict[str, int]:
             pass
     return budgets
 
+
+
+def fit_completion_budget(prompt: str, configured_budget: int, *,
+                          tpm_limit: int | None = None,
+                          reserve_tokens: int | None = None) -> int:
+    """Fit output tokens under a conservative prompt+completion TPM envelope.
+
+    Character-based estimation deliberately errs high for mixed Bengali/English
+    prompts. Set MINDLOOM_GROQ_TPM_BUDGET and MINDLOOM_GROQ_TPM_RESERVE when the
+    provider account's published limits differ. Returns 0 when no safe request
+    of at least 256 completion tokens fits.
+    """
+    if not isinstance(configured_budget, int) or isinstance(configured_budget, bool):
+        return 0
+    if configured_budget < 256 or configured_budget > 8192:
+        return 0
+    try:
+        limit = tpm_limit if tpm_limit is not None else int(os.getenv("MINDLOOM_GROQ_TPM_BUDGET", "7000"))
+        reserve = reserve_tokens if reserve_tokens is not None else int(os.getenv("MINDLOOM_GROQ_TPM_RESERVE", "700"))
+    except (TypeError, ValueError):
+        return 0
+    if limit < 512 or reserve < 0 or reserve >= limit:
+        return 0
+    estimated_prompt_tokens = math.ceil(len(str(prompt or "")) / 2.5)
+    available_completion = limit - reserve - estimated_prompt_tokens
+    if available_completion < 256:
+        return 0
+    return min(configured_budget, available_completion)
 
 def model_request_options(model_name: str) -> dict:
     """Return only reasoning parameters supported by the selected Groq model."""
