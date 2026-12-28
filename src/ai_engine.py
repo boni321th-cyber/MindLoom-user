@@ -711,7 +711,7 @@ Return only valid JSON matching this structure:
                     attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_model_token_budget"})
                     continue
                 retry_prompt = prompt
-                retry_budget = fit_completion_budget(retry_prompt, configured_budget)
+                retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
                 if retry_budget < 256:
                     attempts.append({"model": model_name, "status": "skipped", "reason": "prompt_exceeds_safe_tpm_budget"})
                     continue
@@ -753,7 +753,7 @@ Return only valid JSON matching this structure:
                                 "Every write unit must join to reproduce draw.content exactly. "
                                 "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
                             )
-                            retry_budget = fit_completion_budget(retry_prompt, configured_budget)
+                            retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
                             if retry_budget < 256:
                                 break
                     if not lesson:
