@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.79  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 332; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.80  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 333; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4094,3 +4094,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - EX18 remains PARTIAL because the full repository tree and complete tests/test_*.py set remain unavailable.
 - No parser, fixtures, tests, workflow, dependencies, source, database, migrations, merge or deployment changes.
 - **Next:** Batch 333 — PR0 known-path Python import inventory, import-target graph and test-source role reconciliation.
+
+
+## Batch 333 — PR0 Known-Path Python Import Inventory and Target Graph
+
+- **Document:** [338 — PR0 Known-Path Python Import Inventory, Import-Target Graph and Test-Source Role Reconciliation](338-pr0-known-path-python-import-inventory-and-target-graph-batch333.md).
+- Screened all 55 Python paths in the 73-path evidence union at pinned main commit 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443.
+- Followed observed local import edges and fetched 12 additional Python targets with exact blob SHAs; known import closure now contains 85 paths, including 67 known Python files and 18 previously known non-Python paths.
+- Maps subject-engine, registry, router/validator, orchestrator, API, RAG, graph, AI-provider and test-to-production import edges.
+- Identifies dynamic __import__ in GlobalCore, literal __import__ version probes in Statistics, scope-local optional imports, and a string payload that resembles code but is not an AST import/call.
+- Detects UTF-8 BOM in graph_lesson.py and graph_spec.py; requires tokenize.detect_encoding and raw-byte offset preservation.
+- This is manual source-text inspection, not a completed AST import parser; full Git tree and EX18 remain PARTIAL.
+- No parser, tests, fixtures, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 334 — PR0 import AST grammar, encoding-safe source decoding and local-target resolution rules.
