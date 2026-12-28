@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.97  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 350; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.98  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 351; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4312,3 +4312,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Keeps Python unittest, Node, Playwright, migration and benchmark evidence in separate count domains.
 - No runtime probes, tests, fixtures, parser, workflow, dependency, source, database, migration, merge or deployment changes.
 - **Next:** Batch 351 — PR0 module alias runtime-proof design and import-mode-safe test manifest.
+
+
+## Batch 351 — PR0 Module Alias Runtime-Proof and Import-Mode-Safe Manifest
+
+- **Document:** [356 — PR0 Module Alias Runtime-Proof Design and Import-Mode-Safe Test Manifest](356-pr0-module-alias-runtime-proof-and-import-mode-safe-test-manifest-batch351.md).
+- Defines a read-only `sys.modules` snapshot schema to distinguish one module object under multiple keys from distinct module objects loaded from the same source.
+- Records `__name__`, `__package__`, `__file__`, `__spec__.name`, `__spec__.origin`, loader and package search locations; handles namespace packages, zip origins and `__main__`.
+- Prohibits imports, reload, sys.modules/sys.path mutation and `find_spec` on unloaded dotted names; Python 3.12 docs confirm that such find_spec can import the parent.
+- Defines MODR001–009 and same-process before/after discovery capture; no runtime probe was run.
+- Analyzes normalizing the benchmark helper import to package-qualified form as the smallest possible remediation, pending runtime proof and owner approval.
+- No runtime probe, tests, fixtures, parser, workflow, source, dependencies, database, migration, merge or deployment changes.
+- **Next:** Batch 352 — PR0 static-to-runtime import graph reconciliation, lazy import coverage and custom finder boundary.
