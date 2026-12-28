@@ -98,6 +98,7 @@ def test_truncated_output_does_not_repeat_the_large_prompt_or_raise_its_budget()
 
     assert result["ok"] is False
     assert result["generation_attempts"][0]["reason"] == "output_truncated"
+    assert "অসম্পূর্ণ" in result["error"]
     assert len(engine.client.chat.completions.calls) == 1
     assert engine.client.chat.completions.calls[0]["max_completion_tokens"] <= 700
 
