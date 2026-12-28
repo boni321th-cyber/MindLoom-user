@@ -121,7 +121,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         engine = configured_engine(["model-a"])
         with patch("src.ai_engine.fit_completion_budget", wraps=fit_completion_budget) as fit:
             engine.generate_lesson("mathematics", "runtime input")
-        fit.assert_called_once_with("system\\nprompt", 4096)
+        fit.assert_called_once_with("system\nprompt", 4096)
 
     def test_prompt_aware_budget_reserves_tpm_headroom(self):
         budget = fit_completion_budget("x" * 2500, 1800, tpm_limit=3000, reserve_tokens=500)
