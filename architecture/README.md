@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–347 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–348 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2590,7 +2590,7 @@ A document may carry more than one status for different claims, but never collap
 - Separates source-import cycles, module aliases and proof-DAG cycles; no SCC computation was run.
 - 128/128 known Python blobs are fetched, but AST import extraction is 0/128 parser-extracted; known closure remains 149 paths / 128 Python / 21 non-Python.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
-- Next: Batch 348 — PR0 test inventory oracle, collection-receipt schema and CI manifest completeness contract.
+- Next: Batch 349 — PR0 test collection gap decision packet and CI receipt adoption plan.
 
 
 ## Batch 345 — PR0 Full-Tree Import Edge Ledger
@@ -2622,3 +2622,12 @@ A document may carry more than one status for different claims, but never collap
 - The five free functions in `test_ai_engine_generation_retry.py` remain uncollected by unittest; no custom test loader or runner hooks were found.
 - No tests or source changes made.
 - Next: Batch 348 — PR0 test inventory oracle, collection-receipt schema and CI manifest completeness contract.
+
+
+## Batch 348 — PR0 Test Inventory and Collection Receipt Contract
+
+- [353 — PR0 Test Inventory Oracle, Collection-Receipt Schema and CI Manifest Completeness Contract](353-pr0-test-inventory-oracle-and-collection-receipt-contract-batch348.md) defines source inventory, collection receipt and execution receipt schemas.
+- Separates source declarations, collection, execution, terminal outcomes and subTest families.
+- Requires exact 8 × 25 dynamic template mapping and explicit NOT_COLLECTED status for five module-level functions under the current unittest workflow.
+- No tests, harness, fixtures, workflow or source changes.
+- Next: Batch 349 — PR0 test collection gap decision packet and CI receipt adoption plan.
