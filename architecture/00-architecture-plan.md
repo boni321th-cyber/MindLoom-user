@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.63  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 316; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.64  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 317; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3903,3 +3903,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Expanded minimum candidate source scope to at least 61 files; frontend, migrations/RPCs, further API/tests and deployment config still need review.
 - No parser, tests, schemas, workflows, dependencies, source, DB, merge or deployment changes.
 - **Next:** Batch 317 — PR0 frontend, migration and deployment scope audit: closing remaining 61-file manifest gaps.
+
+
+## Batch 317 — PR0 Frontend, Migration and Deployment Scope Audit
+
+- **Document:** [322 — PR0 Frontend, Migration and Deployment Scope Audit: Closing the Remaining 61-File Manifest Gaps](322-pr0-frontend-migration-and-deployment-scope-audit-batch317.md).
+- Inspected and SHA-bound the Next.js workspace, root layout/styles, audio timeline/test, Supabase browser client, package/config, Vercel/Render manifests, environment example, CI workflows, FastAPI API and GlobalCore.
+- Confirmed the UI picker exposes 14/25 canonical engine subjects; 11 canonical engines are absent from the picker. FastAPI separately accepts 25 canonical subjects plus general/science; GlobalCore defines general/science as global-AI subjects.
+- Mapped seven browser API calls to FastAPI routes; identified eight Supabase table references and two RPC names.
+- Inspected the voice-job ownership migration and CI's synthetic-baseline validation. The full Supabase schema, RLS/grants and RPC SQL definitions remain unresolved.
+- No conventional npm/yarn/pnpm/bun lockfile found among six probed root names; full-tree confirmation is still pending.
+- Full recursive repository tree remains unavailable through the connector path used; source manifest remains PARTIAL and no absence claims are made for unenumerated directories.
+- No source, tests, package, migrations, CI, deployment, merge or runtime changes.
+- **Next:** Batch 318 — PR0 full Git-tree enumeration strategy and database contract closure matrix.
