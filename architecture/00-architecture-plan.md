@@ -2,9 +2,9 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.69  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 322; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
-**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
+**Plan version:** 9.70  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 323; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
 ---
@@ -3975,3 +3975,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - D-01–D-14 remain PENDING; source manifest PARTIAL; database evidence UNVERIFIED; PR0 remains NOT AUTHORIZED.
 - No source, tests, database, migrations, dependencies, CI, merge or deployment changes.
 - **Next:** Batch 323 — PR0 evidence ledger normalization and cross-document consistency audit.
+
+
+## Batch 323 — PR0 Evidence Ledger Normalization and Cross-Document Consistency Audit
+
+- **Document:** [328 — PR0 Evidence Ledger Normalization and Cross-Document Consistency Audit](328-pr0-evidence-ledger-normalization-and-cross-document-consistency-audit-batch323.md).
+- Rechecked main HEAD and the master plan, README, latest six research documents and their exact links.
+- Corrected stale README statements about the main HEAD verification batch, exact CI workflow paths and the documentation-only research range.
+- Preserves the 41 critical, 20 supplementary and 22 Batch 317 path counts as overlapping sets; no unique source count is claimed before full-tree deduplication.
+- Defines normalized source snapshot/path/artifact/claim/finding/decision/gate ledger records and E0–E5 evidence levels.
+- Confirms source manifest PARTIAL, database evidence UNVERIFIED, D-01–D-14 PENDING and PR0 implementation NOT AUTHORIZED.
+- No application source, tests, dependencies, database, migrations, CI workflows, merge or deployment changes.
+- **Next:** Batch 324 — PR0 evidence ledger schema validation, provenance and status transition rules.
