@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.64  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 317; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.65  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 318; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -3916,3 +3916,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Full recursive repository tree remains unavailable through the connector path used; source manifest remains PARTIAL and no absence claims are made for unenumerated directories.
 - No source, tests, package, migrations, CI, deployment, merge or runtime changes.
 - **Next:** Batch 318 — PR0 full Git-tree enumeration strategy and database contract closure matrix.
+
+
+## Batch 318 — PR0 Full Git-Tree Enumeration Strategy and Database Contract Closure Matrix
+
+- **Document:** [323 — PR0 Full Git-Tree Enumeration Strategy and Database Contract Closure Matrix](323-pr0-git-tree-enumeration-and-database-contract-closure-matrix-batch318.md).
+- Defines exact pinned-commit Git Trees enumeration, recursive truncation handling, subtree traversal, mode/type/blob verification and source-set digest rules.
+- Confirms the current GitHub connector lacks a tree/directory listing action; recursive tree acquisition remains NOT EXECUTED and the source manifest remains PARTIAL.
+- Separates checked-in migrations, remote migration history, actual live schema, grants/RLS, RPC function security and behavior/concurrency proof.
+- Builds an eight-table and two-RPC closure matrix; highlights service-role RLS bypass, required per-call authorization, atomic rate limiting and atomic one-time assessment submission.
+- Defines safe future Supabase evidence collection; no remote database access or migration/SQL operation performed.
+- No source, tests, dependencies, database, migration, workflow, merge or deployment changes.
+- **Next:** Batch 319 — PR0 database threat model, RLS policy matrix and RPC transactional invariant review.
