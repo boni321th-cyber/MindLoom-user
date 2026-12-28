@@ -17,9 +17,6 @@ def classify_provider_error(exc: Exception) -> dict:
     except (TypeError, ValueError):
         retry_after = None
     message = str(exc).lower()
-    # Groq/OpenAI-compatible exceptions expose a structured error body. Keep only
-    # bounded diagnostic fields so production logs reveal the rejection cause
-    # without recording prompts, credentials, or arbitrary response payloads.
     error_body = getattr(exc, "body", None)
     if not isinstance(error_body, dict):
         try:
@@ -59,15 +56,24 @@ def classify_provider_error(exc: Exception) -> dict:
     }
 
 
+# These are hard per-request completion ceilings, not estimates of the account's
+# remaining minute quota. In particular, Groq rejected Qwen requests above 1,000
+# output tokens per minute, so no environment override may raise that ceiling.
+_MODEL_OUTPUT_CEILINGS = {
+    "openai/gpt-oss-120b": 1800,
+    "openai/gpt-oss-20b": 1500,
+    "qwen/qwen3.8-27b": 1000,
+}
+
+
 def model_token_budgets(level: str) -> dict[str, int]:
-    """Conservative per-model output caps with bounded, exact-ID overrides."""
+    """Return conservative per-model output caps with bounded, ceiling-safe overrides."""
     if level not in ("beginner", "intermediate", "advanced"):
         level = "beginner"
     defaults = {
-        "openai/gpt-oss-120b": {"beginner": 3800, "intermediate": 3400, "advanced": 3000},
-        "openai/gpt-oss-20b": {"beginner": 3200, "intermediate": 2900, "advanced": 2600},
-        # The Qwen fallback must have enough room for the same structured lesson contract.
-        "qwen/qwen3.8-27b": {"beginner": 2800, "intermediate": 2500, "advanced": 2200},
+        "openai/gpt-oss-120b": {"beginner": 1800, "intermediate": 1650, "advanced": 1450},
+        "openai/gpt-oss-20b": {"beginner": 1500, "intermediate": 1350, "advanced": 1200},
+        "qwen/qwen3.8-27b": {"beginner": 1000, "intermediate": 900, "advanced": 800},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
     raw = os.getenv("MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS", "").strip()
@@ -76,12 +82,12 @@ def model_token_budgets(level: str) -> dict[str, int]:
             overrides = json.loads(raw)
             if isinstance(overrides, dict):
                 for model, value in overrides.items():
-                    if model in budgets and isinstance(value, int) and 256 <= value <= 8192:
+                    ceiling = _MODEL_OUTPUT_CEILINGS.get(model)
+                    if ceiling and isinstance(value, int) and not isinstance(value, bool) and 256 <= value <= ceiling:
                         budgets[model] = value
         except (ValueError, TypeError):
             pass
     return budgets
-
 
 
 def fit_completion_budget(prompt: str, configured_budget: int, *,
@@ -91,9 +97,9 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
 
     Character-based estimation deliberately errs high for mixed Bengali/English
     prompts. The default request envelope leaves headroom for recent account usage
-    under the observed 8,000-token/minute ceiling. Set MINDLOOM_GROQ_TPM_BUDGET and MINDLOOM_GROQ_TPM_RESERVE when the
-    provider account's published limits differ. Returns 0 when no safe request
-    of at least 256 completion tokens fits.
+    under the observed 8,000-token/minute ceiling. Set MINDLOOM_GROQ_TPM_BUDGET and
+    MINDLOOM_GROQ_TPM_RESERVE when the provider account's published limits differ.
+    Returns 0 when no safe request of at least 256 completion tokens fits.
     """
     if not isinstance(configured_budget, int) or isinstance(configured_budget, bool):
         return 0
@@ -111,6 +117,7 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
     if available_completion < 256:
         return 0
     return min(configured_budget, available_completion)
+
 
 def model_request_options(model_name: str) -> dict:
     """Return only reasoning parameters supported by the selected Groq model."""
