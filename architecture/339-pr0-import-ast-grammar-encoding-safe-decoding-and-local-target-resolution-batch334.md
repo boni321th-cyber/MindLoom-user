@@ -344,7 +344,7 @@ Fixtures are specifications only. No fixture files or tests are created in this 
 
 - Import AST grammar and static target-resolution rules are defined.
 - Encoding-safe source acquisition is specified for the two known BOM-prefixed files.
-- src/__init__.py was fetched; known-path closure is now 86 paths / 68 Python files / 18 non-Python paths.
+- src/__init__.py was fetched; known-path closure is now 86 paths / 69 Python files / 17 non-Python paths.
 - src/engines/__init__.py, api/__init__.py and repository-root ai_provider_policy.py were not found at their exact pinned paths; package/runtime implications remain bounded and unresolved where required.
 - No parser, tests, fixtures, workflow, dependency, source, database, migration, merge or deployment changes.
 - PR0 implementation remains NOT AUTHORIZED.
