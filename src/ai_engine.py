@@ -801,11 +801,37 @@ Return only valid JSON matching this structure:
 
         # A model/provider failure is a failed generation, never a synthetic lesson.
         bn = "bengali" in voice_lang.lower() or "বাংলা" in voice_lang.lower()
-        message = (
-            "এই প্রশ্নের জন্য নির্ভরযোগ্য পাঠ তৈরি করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করো।"
-            if bn else
-            "A reliable lesson could not be generated for this question. Please try again later."
-        )
+        failure_reasons = {str(item.get("reason")) for item in attempts if item.get("reason")}
+        if failure_reasons.intersection({"minute_token_limit", "rate_limit"}):
+            message = (
+                "AI সেবায় এই মুহূর্তে অনুরোধের সীমা পূর্ণ। ৩০–৬০ সেকেন্ড অপেক্ষা করে আবার চেষ্টা করো।"
+                if bn else
+                "The AI service has reached its current request limit. Wait 30–60 seconds, then try again."
+            )
+        elif "daily_quota_exhausted" in failure_reasons:
+            message = (
+                "AI মডেলের দৈনিক সীমা শেষ হয়েছে। সীমা পুনরায় চালু হলে আবার চেষ্টা করো।"
+                if bn else
+                "The AI model's daily quota has been reached. Please try again after the quota resets."
+            )
+        elif "output_truncated" in failure_reasons:
+            message = (
+                "AI-এর উত্তর অসম্পূর্ণ এসেছে। প্রশ্নটি একটু সংক্ষিপ্ত করে আবার চেষ্টা করো।"
+                if bn else
+                "The AI response was incomplete. Try again with a shorter question."
+            )
+        elif failure_reasons.intersection({"invalid_json", "invalid_lesson_or_sequence_contract"}):
+            message = (
+                "AI-এর তৈরি পাঠ যাচাই করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করো।"
+                if bn else
+                "The generated lesson did not pass validation. Please try again shortly."
+            )
+        else:
+            message = (
+                "এই প্রশ্নের জন্য নির্ভরযোগ্য পাঠ তৈরি করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করো।"
+                if bn else
+                "A reliable lesson could not be generated for this question. Please try again later."
+            )
         failure = {"ok": False, "error": message, "reason": "generation_failed"}
         if include_diagnostics:
             failure["generation_attempts"] = attempts
