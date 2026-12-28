@@ -298,8 +298,8 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
                 key: item[key]
                 for key in (
                     "model", "status", "reason", "quota_scope", "http_status",
-                    "retry_after_seconds", "provider_code", "provider_type",
-                    "provider_param", "provider_message",
+                    "retry_after_seconds", "completion_budget", "estimated_prompt_tokens",
+                    "provider_code", "provider_type", "provider_param", "provider_message",
                 )
                 if item.get(key) is not None
             }
