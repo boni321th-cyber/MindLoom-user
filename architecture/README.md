@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–353 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–354 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2590,7 +2590,7 @@ A document may carry more than one status for different claims, but never collap
 - Separates source-import cycles, module aliases and proof-DAG cycles; no SCC computation was run.
 - 128/128 known Python blobs are fetched, but AST import extraction is 0/128 parser-extracted; known closure remains 149 paths / 128 Python / 21 non-Python.
 - No parser, tests, fixtures, workflows, dependencies, source, database, migration, merge or deployment changes.
-- Next: Batch 354 — PR0 import telemetry strategy selection, audit-hook completeness and runtime probe acceptance plan.
+- Next: Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity.
 
 
 ## Batch 345 — PR0 Full-Tree Import Edge Ledger
@@ -2678,3 +2678,13 @@ A document may carry more than one status for different claims, but never collap
 - Distinguishes lazy imports, find_spec checks, test sys.modules mocks and failed imports.
 - No audit hook, runtime probe or code changes made.
 - Next: Batch 354 — PR0 import telemetry strategy selection, audit-hook completeness and runtime probe acceptance plan.
+
+
+## Batch 354 — PR0 Import Audit-Hook Coverage
+
+- [359 — PR0 Import Telemetry Strategy Selection, Audit-Hook Completeness and Runtime Probe Acceptance Plan](359-pr0-import-audit-hook-coverage-and-runtime-probe-acceptance-plan-batch354.md) refines audit-hook coverage using CPython 3.12 and 3.13 source.
+- Confirms the import audit event is cache-miss-only; cache hits, `importlib.import_module`, find_spec and manual loader paths are not fully represented.
+- Separates static source, cache-miss audit events and module-cache snapshots; defines 10 acceptance vectors.
+- Corrects Batch 353's earlier cache-hit overstatement.
+- No audit hook or runtime probe installed.
+- Next: Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity.
