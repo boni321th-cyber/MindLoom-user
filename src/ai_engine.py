@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .ai_provider_policy import classify_provider_error, model_request_options
+    from .ai_provider_policy import classify_provider_error, fit_completion_budget, model_request_options
 except ImportError:  # direct-module compatibility
-    from ai_provider_policy import classify_provider_error, model_request_options
+    from ai_provider_policy import classify_provider_error, fit_completion_budget, model_request_options
 
 # Safe .env loader (Works with or without python-dotenv library)
 def _load_env_fallback():
@@ -41,8 +41,8 @@ except Exception:  # graph module unavailable: every graph step becomes a text s
 
 # How many steps a lesson of each level should have, and how many output tokens to allow.
 # Reasoning models spend part of the budget on thinking, so these are deliberately generous.
-_STEP_RANGE = {"beginner": (8, 11), "intermediate": (6, 8), "advanced": (5, 7)}
-_TOKEN_BUDGET = {"beginner": 8192, "intermediate": 7000, "advanced": 6000}
+_STEP_RANGE = {"beginner": (6, 8), "intermediate": (5, 7), "advanced": (4, 6)}
+_TOKEN_BUDGET = {"beginner": 4096, "intermediate": 3584, "advanced": 3072}
 _MIN_STEPS = 3
 _MAX_STEPS = 14
 
@@ -416,73 +416,42 @@ class AIEngine:
             "other": "Address the student's actual request directly; do not force it into an unrelated subject template.",
         }.get(intent, "Address the student's actual request directly.")
         user = f"""
-You are a cross-disciplinary expert educator. Work at the student's requested level; do not assume a national curriculum, school grade, or examination board. The student's requested task type is: {intent}.
-TASK-SPECIFIC OBJECTIVE: {intent_guidance}
-Create a response that fulfils the student's exact request. Do not replace it with a generic lesson about a guessed topic.
-
-LESSON ARC (follow this order when the task is explanation or teaching; for other intents, prioritize the task-specific objective above):
-  a. Why this matters, and what the student must already know.
-  b. The simplest everyday example.
-  c. The idea or rule in plain words.
-  d. The method broken into small layers. In every layer say what you do and why. When a layer is hard
-     (new term, sign rule, unit, easy-to-confuse pair), slow down and explain that spot again in its own step.
-  e. A warning about the most common mistake, with how to avoid it.
-  f. A one-line recap.
-  g. One practice question.
-
-PROFESSIONAL WRITING AND EDITORIAL QUALITY:
-- Write polished, publication-quality educational prose in the requested language. Prefer clear, natural sentences over ornate or overly formal wording.
-- Keep one main idea per sentence. Use precise verbs, concrete nouns, correct punctuation, and natural transitions.
-- Avoid repeated openings, filler, vague praise, robotic templates, redundant summaries, and repeating the same explanation in say, pronounce, and explain.
-- In Bengali, use standard contemporary Bangladesh Bengali spelling and grammar, consistent চলিতভাষা register, natural word order, and correct spelling. Do not transliterate English sentence structure into Bengali.
-- Use English technical terms only when standard or clearer; explain each necessary term once in Bengali before reusing it. Keep terminology consistent throughout the lesson.
-- Make spoken sentences easy to say aloud in one breath where practical. Use punctuation for meaningful pauses, not artificial dramatic pauses.
-- Never sacrifice factual precision, mathematical notation, or requested detail for stylistic polish. Never add unsupported claims to sound authoritative.
-- Before returning the lesson, silently edit it once for grammar, clarity, repetition, logical continuity, and natural spoken rhythm.
-STRICT RULES:
-1. Each step MUST contain exactly one "say", one "draw", and one "sequence" array.
-2. "say" is a natural spoken introduction to this step (2-3 complete sentences, usually 20-45 words). Explicitly connect it to the previous step, say what we are doing now, and explain why this step is needed. Do not merely announce the topic or repeat the board formula.
-3. "draw" MUST be an object. Normally "type": "text" with "content": "text to write on the board". It may use "type": "math" for a KaTeX-compatible formula in "content". The board content is the exact text to be written. Use at most 3 short lines; never put a paragraph, a full spoken explanation, or the "say" sentence on the board.
-   ONLY for a step that shows a graph of a function of x, use "type": "graph" with a validated Python expression, "xmin", "xmax", and a short "content" caption. Use at most 2 graph steps.
-4. "sequence" is an ordered array of 1-8 meaningful, SMALL board units. Every item MUST have exactly these fields: "write", "pronounce", and "explain". "write" is one short consecutive unit (usually a term, a few words, one symbol, or one compact formula fragment), never a paragraph; it must be an exact consecutive piece of draw.content. Joining all "write" values with one space MUST reproduce draw.content after whitespace normalization. "pronounce" must be a complete, natural spoken rendering of that exact written unit, not isolated letter/symbol reading; verbalize powers, operators, fractions, and units in the lesson language. Add a short conversational lead-in only where it helps the teaching flow. Never copy raw formula strings, caret notation, LaTeX commands, or punctuation names into spoken fields. "explain" must be 2-3 short spoken sentences (about 15-30 words total) that explain what the unit means, why this step is valid or needed, and how it connects to the previous result. Avoid generic repeated phrases. Each unit is taught in this order: write the unit, say its natural spoken form, explain its meaning and reasoning; only then move to the next unit. Do not add facts absent from the step or invent units merely to create animation. Graph steps sequence their caption text, not executable graph expressions.
-5. TEACHER PACING AND REASONING: sound like a patient, encouraging teacher explaining to one learner, not a narrator reading a worksheet. The step-level "say" introduction must be 2-4 natural spoken sentences (roughly 25-45 words): connect this step to the previous result, tell the learner what we are about to do, and explain why it helps. Do not repeat or copy the formula in board notation into the introduction; say its meaning in natural words instead. Use varied transitions and natural sentence rhythm; add punctuation for brief pauses, not excessive filler. For every transformation, explain what changed, why it is valid, what it tells us, and why the next step follows. Never skip an algebraic or logical bridge. The board remains concise; the voice supplies the full reasoning.
-6. Language of "say", "pronounce", and "explain": {voice_lang}.
-7. ACCURACY: state only facts, formulas, dates and numbers you are certain of at standard textbook level. Never
-   invent a date, name, value or example data to sound complete. If you are unsure of a detail, leave it out and
-   teach the idea without it. But a lesson that leaves out what the standard textbook treats as essential for this
-   topic (the key dates, names, places, terms, formulas) is incomplete, so include those. In calculations write each
-   arithmetic step so it can be checked, keep units, and make sure the final answer is correct.
-8. BOARD CONTENT: write real content on the board (dates, key terms, a formula, a worked line, a mini timeline or
-   table). Never write the name of a lesson part, such as "daily example", "main idea", "recap" or "practice
-   question", as board text.
-9. WORDS: use the standard Bengali textbook word for every term. If you do not know the standard Bengali term,
-   describe it in plain words. Never invent a word, and never write an English word in Bengali letters unless it is
-   the normal everyday word (like স্কুল or কম্পিউটার).
-10. WHY IT MATTERS: the first step must give the actual reason in one concrete sentence, not only announce that the
-   topic is important. The everyday example must be a situation the student can imagine happening to himself.
-11. PRACTICE QUESTION: it must be answerable using only what this lesson taught, and must not use any term the
-   lesson did not explain.
-{self._level_rules(level)}
-SUBJECT GUIDANCE ({subject}): {guide}
+Create a clear, accurate lesson for the student's exact request.
 Subject: {subject}
-Topic: {topic}
+Topic or question: {topic}
+Task type: {intent}
+Output language: {voice_lang}
+Student level: {level}
+
+TEACHING APPROACH
+- Teach in a patient, natural teacher voice. Use standard contemporary Bangladesh Bengali when Bengali is requested.
+- Follow this arc when teaching: why it matters; a simple example; the idea or rule; the method; one common mistake; a short recap; one practice question.
+- For solve/calculate/prove/translate/summarize/compare/analyze/create tasks, fulfil that task directly rather than forcing an unrelated lesson arc.
+- Explain WHY each important step is valid and how it follows from the previous result. Do not skip logical or calculation bridges.
+- Keep the board concise; the spoken explanation carries the reasoning. Preserve formulas, values and units accurately.
+
+OUTPUT CONTRACT
+1. Return {self._level_rules(level)}.
+2. Return strictly valid JSON with a title and steps array. Each step has exactly one say, one draw object, and one sequence array; include kind/source only when required by the source rules below.
+3. say: 1-2 complete, natural teacher sentences (about 12-28 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
+4. draw: text or math object with concise board content, at most 3 short lines. Graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
+5. sequence: 1-4 ordered board units. Each has exactly write, pronounce and explain. Joining write values with spaces must reproduce draw.content after whitespace normalization. Each write is a short consecutive piece of board content. pronounce verbalizes that exact unit naturally. explain is one concise sentence giving its meaning or why it is valid. Do not repeat the same explanation.
+6. Use one main idea per step. Include the essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
+7. The final step gives one practice question answerable from the lesson and does not reveal its answer.
+8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
+9. Before returning, check JSON validity, all required fields, sequence-to-board matching, spoken-language rules and factual consistency.
+
+SUBJECT GUIDANCE: {guide}
 {ref_block}{engine_block}
-Return strictly valid JSON matching this schema:
+Return only valid JSON matching this structure:
 {{
-  "title": "Lesson Title",
+  "title": "Lesson title",
   "steps": [
     {{
-      "say": "আগের ফলের সঙ্গে সংযোগ রেখে এই ধাপে কী করছি, কেন করছি এবং এতে কী বোঝা যাবে—এমন ২-৪টি স্বাভাবিক শিক্ষকসুলভ বাক্য।",
-      "draw": {{
-        "type": "text",
-        "content": "বোর্ডে যা লেখা হবে"
-      }},
+      "say": "A short natural teacher explanation in the requested language.",
+      "draw": {{"type": "text", "content": "Concise board content"}},
       "sequence": [
-        {{
-          "write": "বোর্ডের প্রথম অর্থপূর্ণ অংশ",
-          "pronounce": "অংশটির স্বাভাবিক উচ্চারণ",
-          "explain": "কেন লিখছি বা এর অর্থ কী"
-        }}
+        {{"write": "Exact board unit", "pronounce": "Natural spoken form", "explain": "Why this unit matters."}}
       ]{extra_fields}
     }}
   ]
@@ -554,7 +523,7 @@ Return strictly valid JSON matching this schema:
                 continue
 
             raw_sequence = raw_step.get("sequence")
-            if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 12:
+            if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 4:
                 continue
             sequence = []
             for unit in raw_sequence:
@@ -714,15 +683,18 @@ Return strictly valid JSON matching this schema:
                 if model_name in blocked_models:
                     attempts.append({"model": model_name, "status": "skipped", "reason": "model_quota_blocked"})
                     continue
-                budget = model_token_budgets.get(model_name, _TOKEN_BUDGET[level])
-                if not isinstance(budget, int) or budget < 256 or budget > 8192:
+                configured_budget = model_token_budgets.get(model_name, _TOKEN_BUDGET[level])
+                if not isinstance(configured_budget, int) or configured_budget < 256 or configured_budget > 8192:
                     attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_model_token_budget"})
+                    continue
+                retry_prompt = prompt
+                retry_budget = fit_completion_budget(retry_prompt, configured_budget)
+                if retry_budget < 256:
+                    attempts.append({"model": model_name, "status": "skipped", "reason": "prompt_exceeds_safe_tpm_budget"})
                     continue
                 try:
                     lesson = None
                     first_failure = None
-                    retry_prompt = prompt
-                    retry_budget = budget
                     for correction_round in range(2):
                         response_options = model_request_options(model_name)
                         response = self.client.chat.completions.create(
@@ -739,28 +711,28 @@ Return strictly valid JSON matching this schema:
                         )
                         choice = response.choices[0]
                         if getattr(choice, "finish_reason", None) == "length":
+                            # Repeating the same large prompt cannot repair a length-limited
+                            # response; continue to the next model without increasing TPM use.
                             first_failure = "output_truncated"
-                        else:
-                            parsed = self._parse_json(choice.message.content)
-                            lesson = self._normalize(parsed) if parsed is not None else None
-                            if lesson:
-                                break
-                            first_failure = "invalid_json" if parsed is None else "invalid_lesson_or_sequence_contract"
+                            break
+                        parsed = self._parse_json(choice.message.content)
+                        lesson = self._normalize(parsed) if parsed is not None else None
+                        if lesson:
+                            break
+                        first_failure = "invalid_json" if parsed is None else "invalid_lesson_or_sequence_contract"
 
                         if correction_round == 0:
-                            retry_budget = min(8192, max(budget, int(budget * 1.25)))
                             retry_prompt = (
                                 prompt
-                                + "\n\nCORRECTION REQUIRED: Your previous response did not pass MindLoom's lesson validator. "
-                                "Regenerate the complete lesson from scratch as valid JSON. Do not explain the error. "
-                                "Return at least 3 and no more than 14 steps. Every step must contain say, draw, and sequence. "
-                                "Each sequence item must contain non-empty write, pronounce, and explain strings. "
-                                "The say introduction must contain 2-4 natural teacher-style sentences and must never copy raw board formulas. "
-                                "Explain must contain 2-3 short spoken sentences with the reason and connection to the previous result. "
-                                "Pronounce and explain must verbalize mathematical notation naturally; never read raw formulas, caret notation, or LaTeX aloud. "
-                                "Joining sequence.write values with single spaces must reproduce draw.content exactly after whitespace normalization. "
-                                "Use one small teachable idea per step and explain why every transformation is valid."
+                                + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
+                                "Use 3 or more steps; each step needs say, draw and 1-4 sequence units. "
+                                "Keep say to 1-2 natural sentences and explain to one concise sentence. "
+                                "Every write unit must join to reproduce draw.content exactly. "
+                                "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
                             )
+                            retry_budget = fit_completion_budget(retry_prompt, configured_budget)
+                            if retry_budget < 256:
+                                break
                     if not lesson:
                         attempts.append({"model": model_name, "status": "rejected",
                                          "reason": first_failure or "invalid_lesson_or_sequence_contract"})
