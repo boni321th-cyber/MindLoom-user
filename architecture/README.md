@@ -10,20 +10,20 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–322 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–323 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
-- Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, source-bound PR0 inventory, parser grammar/fixtures, independent oracle evidence, fixture rights and offline snapshot security.
-- Current application `main` HEAD verified at Batch 263: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
+- Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
+- Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
 - Exact GitHub Actions push run `51945077672` for that commit succeeded: 655 Python unit tests, 2 browser playback tests, Next.js production build and disposable PostgreSQL migration validation passed; topic-benchmark was skipped. The Python job installed optional science-core packages, so the future PR0 static job should use a narrower standard-library-only environment.
 - Existing `scripts/audit_engine_dependencies.py` is runtime-backed: it imports capability_catalog, GlobalCore and library_readiness, modifies `sys.path`, constructs runtime registries and silently skips some parse/read errors. It is not suitable as a pure static parser.
-- PR0 proposal is a new static-only AST parser with pinned source hashes, explicit unresolved findings, strict byte/resource bounds, deterministic report and no application imports. The exact CI workflow YAML path remains unidentified and must not be guessed.
+- PR0 proposal is a new static-only AST parser with pinned source hashes, explicit unresolved findings, strict byte/resource bounds, deterministic report and no application imports. Batches 316–317 directly fetched `.github/workflows/mindloom-tests.yml` and `.github/workflows/engine-dependency-audit.yml`; the complete workflow path set still awaits full Git-tree enumeration.
 - All 58 capabilities have test references, but no complete A1 independent-oracle or A2 authoritative/human-review receipt has been established; resource budgets remain unmeasured.
 - No complete API → QuestionRouter → TaskPlanner → ExecutionOrchestrator → EngineOutputValidator → lesson → frontend end-to-end path has been established.
 - Owner decisions D-01–D-14 remain **PENDING**. Architecture is **not frozen**; PR0 implementation is **not authorized**.
-- Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. Branch HEAD is refreshed by each documentation commit; the last separately queried branch SHA before Batches 264–265 updates was `11979d57d13b0f7141d92c7828ecef208b99c1bc`.
-- Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–265.
+- Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
+- Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 323 — PR0 evidence ledger normalization and cross-document consistency audit**.
+- Next: **Batch 324 — PR0 evidence ledger schema validation, provenance and status transition rules**.
 
 ## Reading order
 
@@ -2385,3 +2385,14 @@ A document may carry more than one status for different claims, but never collap
 - No approval is inferred: D-01–D-14 remain pending; source manifest partial; database evidence unverified; PR0 unauthorized.
 - No source, tests, database, migrations, CI, merge or deployment changes.
 - Next: Batch 323 — PR0 evidence ledger normalization and cross-document consistency audit.
+
+
+## Batch 323 — PR0 Evidence Ledger Normalization and Cross-Document Consistency
+
+- [328 — PR0 Evidence Ledger Normalization and Cross-Document Consistency Audit](328-pr0-evidence-ledger-normalization-and-cross-document-consistency-audit-batch323.md) defines a normalized ledger for source snapshots, paths, artifacts, claims, findings, decisions and gates.
+- Introduces E0–E5 evidence levels and rules that prevent source hashes, tests, runtime observations and authoritative reviews from being conflated.
+- Corrects stale README status statements about main HEAD, exact workflow paths and the documentation-only research range.
+- Preserves overlapping path counts without claiming a unique full-tree manifest.
+- Source manifest remains partial; database evidence unverified; D-01–D-14 pending; PR0 unauthorized.
+- No application source, tests, dependencies, database, migrations, CI workflows, merge or deployment changes.
+- Next: Batch 324 — PR0 evidence ledger schema validation, provenance and status transition rules.
