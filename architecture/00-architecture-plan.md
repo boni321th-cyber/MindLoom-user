@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 9.77  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 330; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 9.78  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 331; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4070,3 +4070,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines independent Reviewer A/B gold-source review and dispute protocol.
 - No fixtures, tests, parser, workflow, dependencies, source, database, merge or deployment changes.
 - **Next:** Batch 331 — PR0 missing gold locator investigation and full test-tree discovery recovery.
+
+
+## Batch 331 — PR0 Missing Gold Locator Investigation and Full Test-Tree Discovery Recovery
+
+- **Document:** [336 — PR0 Missing Gold Locator Investigation and Full Test-Tree Discovery Recovery](336-pr0-missing-gold-locator-investigation-and-test-tree-discovery-recovery-batch331.md).
+- Recovered EX14 from tests/test_engine_regression_200.py (blob SHA 274753439b426dd227dc758f7b29ca58cb1c562c): eight literal top-level range(25) templates and 200 dynamically installed test methods.
+- Recovered EX16 from tests/test_engine_metamorphic_properties.py (blob SHA 95dfd43934b27bc9063c3ad5cf85fdcba05f8caa): eight named metamorphic test methods and their source spans.
+- Both files were fetched from pinned main commit 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443; blob SHAs match the earlier Batch 253 source evidence.
+- Corrected Document 335's EX14/EX16 pending status and refined EX14 grammar: extract eight templates only; never execute loops, closures, setattr or synthesize 200 runtime methods.
+- Full recursive Git tree and complete test/Python manifest remain unavailable; EX18 remains PARTIAL. Directory fetch, known-symbol code search and public tree API routes did not yield a complete listing.
+- No parser, fixtures, tests, workflow, dependencies, source, database, merge or deployment changes.
+- **Next:** Batch 332 — PR0 complete test-tree manifest recovery, path-set reconciliation and EX18 import inventory closure.
