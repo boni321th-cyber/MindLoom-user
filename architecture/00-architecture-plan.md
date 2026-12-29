@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.85  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 434; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.86  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 435; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5316,3 +5316,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Cites official SymPy documentation for approximate nroots behavior; no arbitrary-code execution claim is made.
 - No code, tests, dependencies, frontend, worker, CI, migration, PR, merge or deployment changed.
 - **Next:** Batch 435 — D-01 graph domain analysis, discontinuity segmentation and safe expression grammar.
+
+
+## Batch 435 — D-01 Graph Domain Analysis and Safe Expression Grammar
+
+- **Document:** [440 — D-01 Graph Domain Analysis, Discontinuity Segmentation and Safe Expression Grammar](440-d01-graph-domain-analysis-discontinuity-and-safe-expression-grammar-batch435.md).
+- Defines a dependency-independent bounded AST/Pratt parser, preserves the current 80-character, six-digit token and signed one-digit exponent limits, and requires explicit equation-left-side semantics.
+- Defines conservative interval/domain analysis for division, negative powers, tan poles, sqrt/log domains and exp output bounds.
+- Recommends strict continuous-domain GraphLesson v1: if continuity over the full requested interval cannot be proven, reject with a precise state; defer segmented curves to a later version.
+- Avoids raw learner text in parse_expr/lambdify and proposes AST-only numeric execution with explicit error states.
+- Corrects Batch 433 source interpretation: exponent syntax is already limited to -9 through 9; AST depth/operator budgets remain unspecified.
+- No parser, code, tests, dependencies, frontend, CI, worker, migration, PR, merge or deployment changed.
+- **Next:** Batch 436 — D-01 graph interval arithmetic soundness, domain proof cases and discontinuity false-negative audit.
