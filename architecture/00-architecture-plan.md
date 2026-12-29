@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.38  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 387; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.39  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 388; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4802,3 +4802,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds snapshot states/transitions, atomic activation, crash recovery, worker digest consistency, in-flight request pinning, stale-plan rejection and revocation behavior.
 - No canonicalizer, registry code, fixtures, tests, dependencies, source, API, database, migration, PR, merge or deployment changed.
 - **Next:** Batch 388 — D-01 registry static declaration format, model symbol resolution and lazy-import safety.
+
+
+## Batch 388 — D-01 Static Contract Declarations and Lazy-Import Safety
+
+- **Document:** [393 — D-01 Registry Static Declaration Format, Model Symbol Resolution and Lazy-Import Safety](393-d01-static-contract-declarations-model-symbol-resolution-and-lazy-import-safety-batch388.md).
+- Audits top-level imports across all 25 subject engines and core registry modules; confirms current declaration modules are lightweight and scientific dependencies are generally lazy.
+- Identifies graph_lesson/graph_spec and symbolic_math_executor as heavy top-level import modules that must remain behind handler execution.
+- Defines static code-owned model symbol mapping, no request-controlled import paths, schema package purity, declaration ownership across CapabilitySpec/shared registrations/EngineCapability, and build/runtime import safety checks.
+- No registry/model code, tests, dependencies, API, database, migration, PR, merge or deployment changed.
+- **Next:** Batch 389 — D-01 static declaration source-of-truth mapping and 111-identity build-time reconciliation algorithm.
