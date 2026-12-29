@@ -362,3 +362,10 @@ Do not globally freeze wall clock or seed all random sources unless a specific t
 - Identify cross-test shared-state leakage and test-order dependencies.
 - Specify per-test resource reset hooks without changing application semantics.
 - Documentation-only; no tests or source modifications.
+
+
+---
+
+## Current-main supersession notice (Batch 375)
+
+This document's counts and source observations are pinned to historical commit 58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443. Current main is now 9fc8cbb210a758fcd88481487e007f64ad81f6ac (tree a14be715cb0614d1564bf00812a373df8ab0809e), 36 commits ahead. The current test tree has 65 test modules. Ten top-level test functions in tests/test_ai_engine_generation_retry.py (six) and tests/test_model_output_budgets.py (four) are not collected by the current python -m unittest discover -s tests -v workflow. See Batch 375 document 380 for the delta audit. Historical counts in this document remain valid only for its pinned commit; do not use them as current-main inventory.
