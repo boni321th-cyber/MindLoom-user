@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–385 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–386 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3001,3 +3001,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Documents exact router/validator mismatches and proposes one immutable contract registry as the source of truth.
 - No code or models created.
 - Next: Batch 386 — D-01 contract registry canonical record schema, immutable snapshot and digest design.
+
+
+## Batch 386 — D-01 Canonical Registry Record and Snapshot
+
+- [391 — D-01 Canonical Contract Record Schema, Immutable Snapshot and Digest Design](391-d01-canonical-contract-record-immutable-snapshot-and-digest-design-batch386.md) defines the full 111-identity registry record and digest layers.
+- Separates legacy Python sorted-JSON hash from RFC 8785 JCS; D-06 remains pending.
+- Specifies immutable snapshot activation, request pinning, stale-plan rejection and generation-aware cache rules.
+- No code or registry implementation created.
+- Next: Batch 387 — D-01 canonicalization test vectors, digest compatibility and snapshot failure/recovery state machine.
