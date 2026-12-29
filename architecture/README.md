@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–366 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–367 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2764,7 +2764,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies requirements/render manifests, temporary-file/local-SQLite usage and import-time dotenv loading in src.ai_engine.py.
 - Recommends source-only snapshot without .git/.env, read-only source, bounded TMPDIR, no bytecode writes and minimal environment.
 - No tests or runtime probe executed.
-- Next: Batch 367 — PR0 parent supervisor lifecycle, source snapshot materialization and credential-separation protocol.
+- Next: Batch 368 — PR0 source snapshot adversarial integrity catalogue and materializer acceptance tests.
 
 
 ## Batch 362 — PR0 Transitive Test Import Closure and Import-Time Side Effects
@@ -2811,3 +2811,13 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates PostgreSQL migration, Groq live benchmark, frontend/Playwright and optional dependency smoke jobs.
 - No host probe or workflow changes; overall remains NO_GO / NOT_RUN.
 - Next: Batch 367 — PR0 parent supervisor lifecycle, source snapshot materialization and credential-separation protocol.
+
+
+## Batch 367 — PR0 Parent Supervisor and Source Snapshot Materialization
+
+- [372 — PR0 Parent Supervisor Lifecycle, Source Snapshot Materialization and Credential-Separation Protocol](372-pr0-parent-supervisor-lifecycle-source-snapshot-materialization-and-credential-separation-batch367.md) defines the parent-only source acquisition, child launch, telemetry, receipt, artifact and cleanup lifecycle.
+- Verifies the pinned Git tree inventory (226 entries, 208 blobs, 18 directories; no symlinks/submodules/path collisions) and specifies blob/mode/hash validation.
+- Clarifies the tracked .env.example handling: retain only after review; never create an active .env or pass credentials to child.
+- Separates GitHub token and checkout workspace from immutable read-only child source snapshot.
+- No snapshot, supervisor, runtime, workflow or test implementation created.
+- Next: Batch 368 — PR0 source snapshot adversarial integrity catalogue and materializer acceptance tests.
