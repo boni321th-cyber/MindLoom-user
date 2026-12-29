@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.04  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 453; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.05  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 454; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5536,3 +5536,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Remaining evidence gaps: CI test collection, pre-change baseline execution, runtime dependency-tier execution and production traffic baseline.
 - No source, tests, fixtures, dependencies, CI, frontend, migration, worker, PR, merge or deployment changes.
 - **Next:** Batch 454 — D-01 G1 CI workflow collection audit and test execution command verification.
+
+
+## Batch 454 — D-01 G1 CI Workflow Collection and Test Command Audit
+
+- **Document:** [459 — D-01 G1 CI Workflow Collection Audit and Test Execution Command Verification](459-d01-g1-ci-workflow-collection-and-command-audit-batch454.md).
+- Inspects both workflow files at pinned baseline: mindloom-tests.yml and engine-dependency-audit.yml.
+- Confirms core Python command is python -m unittest discover -s tests -v on Python 3.12; the proposed new test_api_graph_fail_closed.py will be collected if it uses unittest.TestCase and test_ methods.
+- Confirms root + optional science-core dependencies are installed in the core job, so G1 missing-import behavior requires the isolated subprocess test.
+- Distinguishes core unittest job, dependency contract job, optional adapter smoke matrix, frontend E2E/build and manual live topic benchmark.
+- No CI workflow change is required; no workflow run or test execution was performed.
+- **Next:** Batch 455 — D-01 G1 baseline test risk, optional-dependency environment matrix and CI gap closure plan.
