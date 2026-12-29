@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–445 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–446 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3494,3 +3494,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - No database migration or frontend change is required for G1; no visible status banner is claimed.
 - No source, frontend, tests, migration, dependencies, CI or deployment changes.
 - Next: Batch 446 — D-01 G1 full consumer/contract inventory and backward-compatibility test design.
+
+
+## Batch 446 — D-01 G1 Consumer Inventory and Backward Compatibility
+
+- [451 — D-01 G1 Full Consumer/Contract Inventory and Backward-Compatibility Test Design](451-d01-g1-full-consumer-inventory-and-backward-compatibility-test-design-batch446.md) maps the production browser consumer and all relevant in-repository API/test consumers.
+- Records the non-graph route object-identity constraint, the unchanged internal planner/graph-handler contracts, and BC-01–BC-20 compatibility tests.
+- No source, tests, frontend, schema, migration, CI or deployment changes.
+- Next: Batch 447 — D-01 G1 response-state machine, error precedence and status transition invariants.
