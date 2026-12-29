@@ -2701,3 +2701,11 @@ A document may carry more than one status for different claims, but never collap
 - Separates atomic replacement from durability and specifies concurrency, crash, retry and stale-artifact controls.
 - No parser, tests, workflows or artifacts created.
 - Next: Batch 281 — PR0 report schema, canonical projection and evidence/diagnostic separation.
+
+
+## Batch 281 — PR0 Report Schema and Canonical Projection
+
+- [286 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation](286-pr0-report-schema-canonical-projection-and-evidence-diagnostic-separation-batch281.md) defines the canonical report contract and separate diagnostic, execution receipt and manifest artifacts.
+- Specifies schema/projection versioning, typed evidence records, invariants, findings, completeness metrics, strict JSON/I-JSON behavior and JCS digest rules.
+- No schema, validator, parser or tests created.
+- Next: Batch 282 — PR0 schema adversarial validation, canonicalization test vectors and consumer compatibility matrix.
