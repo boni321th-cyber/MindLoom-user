@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.12  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 461; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.13  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 462; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5635,3 +5635,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Notes six module-level retry tests in tests/test_ai_engine_generation_retry.py are not collected by unittest discovery; new GEN tests must be class-based.
 - Corrects Batch 460 route-snapshot wording. No source, tests, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
 - **Next:** Batch 462 — D-01 G1 exact source diff design, status placement and assessment projection contract.
+
+
+## Batch 462 — D-01 G1 Exact Source Diff, Status Placement and Assessment Projection Contract
+
+- **Document:** [467 — D-01 G1 Exact Source Diff Design, Status Placement and Assessment Projection Contract](467-d01-g1-exact-source-diff-status-placement-and-assessment-projection-batch462.md).
+- Defines the exact internal normalizer signature and strict graph predicate: allow_graph_draw must be literal True, validator must be callable, exception-free and return a non-empty string; all other cases downgrade to text.
+- Confirms generate_lesson never exposes a graph authorization parameter and the public API always uses default false.
+- Specifies post-selected-subject route handling, one sanitized shallow copy, same-object planner/orchestrator use, and preservation of non-graph identity.
+- Pins graph diagnostic fields requested=true, executed=false, status=UNAVAILABLE, reason=graph_visual_pipeline_not_ready; lesson.visual_status=DEGRADED_TEXT_ONLY only after successful generation.
+- Defines failure precedence and preserves no_matching conversion, execution status, guest no-write and authenticated exact persistence.
+- Specifies assessment prompt projection to title/steps only, excluding visual_status, graph/execution metadata and provider diagnostics.
+- Preserves G1-A/B/C staged scope and exact source/test file boundary. No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
+- **Next:** Batch 463 — D-01 G1 adversarial source-diff review, error-precedence matrix and minimal regression blast radius.
