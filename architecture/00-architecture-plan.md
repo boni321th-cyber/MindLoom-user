@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.87  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 436; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.88  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 437; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5340,3 +5340,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Requires zero unsafe acceptance and a source-bound proof receipt; no implementation or tests created.
 - No parser, code, tests, dependencies, frontend, CI, worker, migration, PR, merge or deployment changed.
 - **Next:** Batch 437 — D-01 graph domain proof corpus, independent differential oracle and release evidence receipt.
+
+
+## Batch 437 — D-01 Graph Domain Proof Corpus and Release Evidence Receipt
+
+- **Document:** [442 — D-01 Graph Domain Proof Corpus, Independent Differential Oracle and Release Evidence Receipt](442-d01-graph-domain-proof-corpus-independent-oracle-and-release-evidence-batch437.md).
+- Defines five independent evidence layers: grammar gold, domain proof, scalar sample oracle, polynomial root/feature oracle and API/browser delivery.
+- Adds a finite 25-case mathematical/domain corpus, manually reviewed AST gold fixtures and exact rational/Sturm root completeness protocol.
+- Defines full 240-sample differential checks, cross-platform numeric tolerance receipt and graph release evidence receipt.
+- Requires zero unsafe domain acceptance; any missing proof leaves graph UNVERIFIED, not READY.
+- No code, tests, dependencies, frontend, CI, worker, migration, PR, merge or deployment changed.
+- **Next:** Batch 438 — D-01 graph runtime resource bounds, adaptive sampling decision and free-tier execution isolation.
