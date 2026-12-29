@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.07  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 456; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.08  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 457; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5569,3 +5569,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines API/persistence/assessment seams with no live provider, network or Supabase writes; recording state is per test instance.
 - No source, tests, fixtures, dependencies, CI, frontend, migration, PR, merge or deployment changes.
 - **Next:** Batch 457 — D-01 G1 test fixture contract validation, retry/failure semantics and API threadpool isolation.
+
+
+## Batch 457 — D-01 G1 Test Fixture Contract Validation, Retry/Failure Semantics and API Threadpool Isolation
+
+- **Document:** [462 — D-01 G1 Test Fixture Contract Validation, Retry/Failure Semantics and API Threadpool Isolation](462-d01-g1-test-fixture-contract-validation-retry-failure-and-threadpool-isolation-batch457.md).
+- Re-audits pinned application source baseline `9fc8cbb210a758fcd88481487e007f64ad81f6ac` and records exact blob SHAs/line locations for AIEngine, provider policy, API, planner, orchestrator and rate-limit helpers.
+- Confirms advanced prompt count is four steps; normalizer minimum/maximum is 3/14; sequence units are 1–4 in the base schema/normalizer but 1–3 in the correction prompt. Canonical retry fixture is narrowed to 1–3 units pending an owner decision to reconcile the prompt.
+- Defines 12 deterministic retry/failure cases, including the important distinction that finish_reason=`length` stops the same-model correction loop and advances to the next model.
+- Records process-local LRU singleton behavior for `_ai` and `_orchestrator`, explicit rate-limit/Supabase isolation, request-keyed thread-safe fake responses, worker-thread identity proof, concurrency controls and cancellation limitations.
+- Notes Batch 456's `allow_graph_draw` recording wrapper is post-G1-A only: the pinned baseline still exposes `_normalize(lesson)` without that parameter.
+- External runtime references: Starlette thread pool, AnyIO worker/cancellation semantics and FastAPI async testing; current upstream thread limit is not assumed to be the deployed project limit because dependencies are not pinned.
+- No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
+- **Next:** Batch 458 — D-01 G1 test-to-requirement traceability, exact case IDs and independent assertion oracles.
