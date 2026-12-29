@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.55  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 404; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.56  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 405; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4988,3 +4988,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Prioritizes semantic freeze, small deterministic oracles, mathematics/statistics, physical sciences, high-risk domains, global tools and retrieval evidence.
 - No oracle code, fixtures, tests, dependencies, API, database, migration, PR, merge, activation or deployment changed.
 - **Next:** Batch 405 — D-01 oracle implementation independence audit and golden-vector provenance workflow.
+
+
+## Batch 405 — D-01 Oracle Independence and Golden-Vector Provenance
+
+- **Document:** [410 — D-01 Oracle Implementation Independence Audit and Golden-Vector Provenance Workflow](410-d01-oracle-independence-and-golden-vector-provenance-workflow-batch405.md).
+- Defines separate oracle authorship, immutable golden-vector provenance, anti-leakage controls and independent reviewer checks.
+- Distinguishes golden vectors, properties, metamorphic relations, differential testing, fuzz/adversarial cases and resource profiles.
+- Specifies failure preservation and correction lifecycle; expected values must not be generated from production handler output.
+- Defines detailed first evidence-package coverage for ICT base conversion and MIDI pitch frequency without inventing expected outputs.
+- No oracle code, fixtures, tests, dependencies, API, database, migration, PR, merge, activation or deployment changed.
+- **Next:** Batch 406 — D-01 oracle work-package execution order, coverage exit criteria and evidence-debt burn-down.
