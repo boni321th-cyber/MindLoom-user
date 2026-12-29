@@ -299,3 +299,63 @@ If per-test file instrumentation is too expensive, the initial profile may repor
 - Define serial baseline and parallelization no-go conditions.
 - Specify deterministic test-ID grouping and suite sharding only after isolation evidence.
 - Documentation-only; no test execution or modification.
+
+
+## 13. Normative lifecycle references and precise implications
+
+This section pins the external behavior that informs the recommendations above. These references establish library semantics; they do not prove that MindLoom currently uses each behavior correctly.
+
+### 13.1 unittest cleanup semantics
+
+Python 3.12 documents that:
+- tearDown runs after the test method, including when the test method raises;
+- tearDown is not called when setUp fails;
+- addCleanup callbacks are executed in reverse registration order;
+- callbacks registered with addCleanup still run if setUp fails;
+- enterContext registers the context manager exit callback on the cleanup stack;
+- class/module cleanup has analogous failure-aware APIs.
+
+Consequently, the four setUp-owned TemporaryDirectory fixtures are genuine partial-setup leak candidates unless cleanup is registered immediately after allocation. A tearDown-only cleanup is not sufficient when later setUp work can fail. The recommendation is source-level; no test has been changed or run.
+
+### 13.2 patch.dict and import cache semantics
+
+Python 3.12 documents patch.dict as restoring the mapping to its prior state when the patch scope exits. Python's import reference documents that sys.modules is checked before import search and that deleting a key does not destroy module objects still referenced elsewhere. Reimport can therefore create a second module object while old references survive.
+
+The correct acceptance claim is limited: mapping restoration can be verified; complete process-state restoration cannot be inferred from it. The fixture receipt must also detect escaped references and singleton/cache retention. If this cannot be proven, process exit is the cleanup boundary.
+
+### 13.3 TemporaryDirectory semantics
+
+TemporaryDirectory removes its tree on context exit or cleanup, but cleanup can raise; ignore_cleanup_errors enables best-effort suppression. The PR0 acceptance profile must not suppress cleanup errors. It must inspect residual paths after cleanup. The Python documentation also warns about cleanup races and symlink-related behavior on platforms without symlink-attack-resistant rmtree.
+
+### 13.4 SQLite connection and WAL semantics
+
+Python 3.12 documents check_same_thread=True by default. If set to False, writes may need user serialization. That is not a substitute for independent connections or test isolation.
+
+SQLite's WAL documentation explains that the WAL is a separate file, may contain committed transactions not yet checkpointed into the main DB, and normally disappears when the last connection closes cleanly. Abrupt process exit can leave the WAL file. Thus the test harness must not delete a live database tree or treat the main .db file alone as the full database state.
+
+### 13.5 TestClient and Starlette thread pool
+
+FastAPI documents that TestClient communicates with the ASGI app without opening an actual HTTP/socket connection. Starlette separately documents that synchronous endpoints, dependencies and background tasks can use AnyIO's worker thread pool. Therefore:
+- TestClient itself is not evidence of external network use;
+- app execution may still create internal worker threads;
+- closing the client/lifespan and checking residual tasks/threads are separate controls;
+- external egress must still be denied at the sandbox boundary.
+
+### 13.6 Source references
+
+1. [Python 3.12 unittest](https://docs.python.org/3.12/library/unittest.html) — TestCase, addCleanup, enterContext, class/module cleanup.
+2. [Python 3.12 unittest.mock](https://docs.python.org/3.12/library/unittest.mock.html) — patch.dict restoration.
+3. [Python 3.12 sqlite3](https://docs.python.org/3.12/library/sqlite3.html) — connection thread affinity and transaction control.
+4. [Python 3.12 import system](https://docs.python.org/3.12/reference/import.html) — sys.modules cache and module object behavior.
+5. [SQLite WAL](https://www.sqlite.org/wal.html) and [WAL file format](https://www.sqlite.org/walformat.html) — sidecar lifecycle and committed data.
+6. [Python 3.12 tempfile](https://docs.python.org/3.12/library/tempfile.html) — TemporaryDirectory cleanup and cleanup-error behavior.
+7. [Starlette thread pool](https://starlette.dev/threadpool/) — AnyIO worker-thread behavior.
+8. [FastAPI TestClient](https://fastapi.tiangolo.com/reference/testclient/) — in-process ASGI client behavior.
+
+### 13.7 Evidence classification
+
+- The counts (13 TestClient, 23 TemporaryDirectory, four setUp-owned fixtures, seven addCleanup, zero cache_clear) are static source-inventory observations from Batch 372.
+- The Python/SQLite/Starlette statements above are external library-contract facts.
+- Whether a particular TestClient instance actually leaks, a particular SQLite connection remains open, or a fixture cleanup fails is NOT_EVALUATED until runtime telemetry is collected.
+- No runtime cleanup, isolation or test pass is claimed.
+
