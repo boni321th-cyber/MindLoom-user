@@ -2708,7 +2708,7 @@ A document may carry more than one status for different claims, but never collap
 - [286 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation](286-pr0-report-schema-canonical-projection-and-evidence-diagnostic-separation-batch281.md) defines the canonical report contract and separate diagnostic, execution receipt and manifest artifacts.
 - Specifies schema/projection versioning, typed evidence records, invariants, findings, completeness metrics, strict JSON/I-JSON behavior and JCS digest rules.
 - No schema, validator, parser or tests created.
-- Next: Batch 285 — PR0 reproducible execution, toolchain pinning and independent run equivalence.
+- Next: Batch 286 — PR0 source inventory manifest freeze, path set reconciliation and baseline evidence audit.
 
 
 ## Batch 282 — PR0 Schema and Canonicalization Conformance
@@ -2733,3 +2733,11 @@ A document may carry more than one status for different claims, but never collap
 - Requires measured resource budgets, Linux/Windows process isolation, filesystem/network/secret canaries, CI permission review and worker kill evidence.
 - No executable fixtures, parser, tests or infrastructure created.
 - Next: Batch 285 — PR0 reproducible execution, toolchain pinning and independent run equivalence.
+
+
+## Batch 285 — PR0 Reproducible Execution and Toolchain Pinning
+
+- [290 — PR0 Reproducible Execution, Toolchain Pinning and Independent Run Equivalence](290-pr0-reproducible-execution-toolchain-pinning-and-run-equivalence-batch285.md) defines the deterministic input envelope, runtime/dependency pinning and environment normalization.
+- Requires R0–R3 independent-run byte equivalence; initial PR0 disables persistent caching.
+- Separates canonical inventory from volatile execution receipts; no parser, lockfile or tests created.
+- Next: Batch 286 — PR0 source inventory manifest freeze, path set reconciliation and baseline evidence audit.
