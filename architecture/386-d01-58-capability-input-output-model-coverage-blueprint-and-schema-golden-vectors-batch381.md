@@ -256,7 +256,39 @@ No models, golden fixtures, tests, dependencies, source changes, migrations, PRs
 - Document 207 — 58 capability routing/schema/assurance register.
 - Document 384 — D-01 CapabilitySpec and Pydantic input/output coverage audit.
 
-## 13. Next batch
+
+## 14. Critical source-contract contradiction: ohms_law
+
+A targeted cross-check between the declaration and handler reveals a concrete incompatibility that must be treated as a blocker, not merely a missing schema.
+
+Source evidence:
+- src/engines/electronics_engine.py declares required_fields as (voltage_v, current_a, resistance_ohm) at the CapabilitySpec constructor.
+- The same module's _ohms_law handler computes the supplied non-null keys and rejects unless exactly two are present.
+- DemandDrivenSubjectEngine.execute checks every required_fields name is present before invoking the handler.
+
+Therefore:
+1. If the payload supplies only two values, the executor rejects it as missing the third before _ohms_law runs.
+2. If the payload supplies all three values, the handler rejects it because len(known) is three rather than two.
+3. Under the normal DemandDrivenSubjectEngine execution path, no payload can satisfy both contracts.
+
+This makes the declared capability unsatisfiable through its standard execution path in the pinned source. It is a static logical proof from the declaration, executor and handler; no test was executed.
+
+The future input contract should model exactly two known values. A clear schema design is a discriminated union of three variants:
+- voltage_v + current_a;
+- voltage_v + resistance_ohm;
+- current_a + resistance_ohm.
+
+Each variant should forbid the omitted third field, reject booleans/non-finite values, and enforce the relevant positive-resistance/zero-current rules. The handler may then derive the third value. Do not simply remove one field from required_fields without a reviewed model/handler contract and output-validator parity review.
+
+Additional parity issue: Document 207 already recorded ohms_law as router-exposed but missing from the EngineOutputValidator subject-specific allowlist. The declaration/handler contradiction and validator allowlist gap are independent blockers.
+
+Finding:
+- OHD001 — REQUIRED_FIELDS_CONTRADICT_HANDLER_XOR_CONTRACT.
+- OHD002 — OHMS_LAW_MISSING_FROM_OUTPUT_VALIDATOR_ALLOWLIST.
+
+This finding raises the priority of the electronics schema review. It does not authorize a source edit.
+
+## 15. Next batch
 
 **Batch 382 — D-05 JSON Schema 2020-12, OpenAPI Dialect and Pydantic Projection Compatibility Audit.**
 
