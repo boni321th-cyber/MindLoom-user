@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.77  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 426; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.78  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 427; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5225,3 +5225,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Confirms current voice tests use fake storage and do not prove live RLS/DB enforcement; no queue/worker authorization test exists because durable queue is not implemented.
 - No tests, credentials, source, database, API, worker, dependency, PR, merge, activation or deployment changed.
 - **Next:** Batch 427 — D-01 security evidence execution readiness, test ownership and release gate integration plan.
+
+
+## Batch 427 — D-01 Security Evidence Execution and CI Gate Integration
+
+- **Document:** [432 — D-01 Security Evidence Execution Readiness, Test Ownership and Release Gate Integration Plan](432-d01-security-evidence-execution-readiness-test-ownership-and-release-gate-integration-batch427.md).
+- Reconciles current workflows: deterministic unit suite, disposable PostgreSQL 17 ownership-migration validation, manual Groq benchmark, browser E2E, dependency audit and three optional adapter groups.
+- Defines T0–T7 test tiers, accountable owner/reviewer roles, CI sequencing and immutable evidence artifacts.
+- Confirms current migration CI validates owner FK/index/cascade/legacy NULL behavior but not RLS/grants/RPC/state-machine/queue fencing.
+- Defines S0–S9 release-blocking integration; UNKNOWN/FAIL/SKIP blocks activation.
+- No tests, workflows, dependencies, code, credentials, database, API, PR, merge, activation or deployment changed.
+- **Next:** Batch 428 — D-01 security gate coverage gap analysis and minimal test suite design.
