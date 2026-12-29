@@ -4418,3 +4418,14 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Grounds parser isolation in Python AST resource-exhaustion warnings and Git/OWASP/GitHub security documentation.
 - No parser, tests, workflow, container, infrastructure, dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 284 — PR0 threat-driven adversarial corpus, resource budgets and isolation verification plan.
+
+
+## Batch 284 — PR0 Threat-Driven Adversarial Corpus and Isolation Verification
+
+- **Document:** [289 — PR0 Threat-Driven Adversarial Corpus, Resource Budgets and Isolation Verification Plan](289-pr0-threat-driven-adversarial-corpus-resource-budgets-and-isolation-verification-batch284.md).
+- Defines bounded synthetic AST/source-shape, Git/path and artifact adversarial corpus families; no executable denial-of-service payloads.
+- Establishes measured resource-budget calibration from the actual pinned source/test baseline; no arbitrary numeric thresholds are approved.
+- Specifies Linux cgroup v2/seccomp and Windows Job Object isolation evidence, filesystem/network/process/secret canaries, CI permissions and worker kill/recovery behavior.
+- Adds ISO001–ISO014 isolation/resource findings and a pre-implementation evidence package.
+- No executable fixtures, parser, tests, workflow, container, infrastructure, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 285 — PR0 reproducible execution, toolchain pinning and independent run equivalence.
