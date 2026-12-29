@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.02  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 451; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.03  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 452; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5512,3 +5512,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - **Readiness:** READY FOR OWNER REVIEW, NOT AUTHORIZED FOR IMPLEMENTATION.
 - No source, tests, fixtures, dependencies, CI, frontend, migration, worker, PR, merge or deployment changes.
 - **Next:** Batch 452 — D-01 G1 remaining risk register, rollback contract and operational monitoring requirements.
+
+
+## Batch 452 — D-01 G1 Residual Risk, Rollback and Operational Monitoring
+
+- **Document:** [457 — D-01 G1 Remaining Risk Register, Rollback Contract and Operational Monitoring Requirements](457-d01-g1-risk-register-rollback-and-operational-monitoring-batch452.md).
+- Consolidates RSK-01–RSK-20 with qualitative likelihood/impact and mitigation gates.
+- Establishes the critical rollback invariant: never return to pre-G1 fail-open behavior; use a G1-safe rollback target or forward-fix/safe failure.
+- Defines component-level rollback, safe fixed-field event logging, privacy/retention rules, alert conditions and post-deployment verification.
+- Requires no new metrics service or dependency; numeric alert thresholds await measured baseline.
+- Post-deployment verification and rollback drill are documented only and have not been executed.
+- No source, tests, frontend, migration, CI, PR, merge or deployment changes.
+- **Next:** Batch 453 — D-01 G1 cross-document consistency audit and final decision ledger.
