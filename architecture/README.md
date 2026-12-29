@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–388 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–389 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3026,3 +3026,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Audits all 25 subject engine top-level imports and confirms the declaration path can remain lightweight; graph/SymPy/NumPy modules must stay behind lazy handler execution.
 - Specifies isolated interpreter, import-graph, dependency and resource checks; no code created.
 - Next: Batch 389 — D-01 static declaration source-of-truth mapping and 111-identity build-time reconciliation algorithm.
+
+
+## Batch 389 — D-01 Static Source Mapping and 111-Identity Reconciliation
+
+- [394 — D-01 Static Declaration Source Mapping and 111-Identity Build-Time Reconciliation Algorithm](394-d01-static-declaration-source-mapping-and-111-identity-build-reconciliation-batch389.md) defines how the 111 records derive from existing declaration owners.
+- Adds per-subject counts, REG001–REG018 findings, static extraction phases and a separate runtime manifest smoke test.
+- Avoids a fourth manually maintained identity list; no parser or registry code created.
+- Next: Batch 390 — D-01 registry record schema validation, cross-reference integrity and model reuse equivalence rules.
