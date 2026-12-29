@@ -220,12 +220,14 @@ Python unittest.TestCase.addCleanup executes registered callbacks in reverse ord
 ### 6.2 ExitStack order
 
 Recommended per-test setup:
-- create ExitStack;
-- register ExitStack.close as a cleanup immediately;
-- register original cache_clear callbacks so they execute after patch restoration;
+- create ExitStack and retain references to the original decorated factory functions;
 - clear original caches before installing replacements;
-- enter each patch through ExitStack.enter_context;
+- register the original cache_clear callbacks first;
+- register ExitStack.close after those callbacks, so LIFO cleanup restores patches first and clears the original caches second;
+- only then enter patches through ExitStack.enter_context;
 - keep every patch scoped to one test instance.
+
+The ExitStack cleanup is registered before the first patch is entered, so even a later setUp failure restores every patch already installed. Because unittest cleanups run in reverse registration order, the stack must be registered after the cache-clear callbacks to obtain the required restore-then-clear sequence.
 
 Do not patch api.index globals at module import time or in setUpModule. Do not depend on alphabetic test order or a previous test's cleanup.
 
