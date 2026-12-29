@@ -209,7 +209,7 @@ The implementation must use:
 The new API test file must use unittest.TestCase/IsolatedAsyncioTestCase methods collected by:
 python -m unittest discover -s tests -v
 
-The existing module-level retry functions are not CI evidence under the unittest-only workflow.
+The ten module-level functions in tests/test_ai_engine_generation_retry.py and tests/test_model_output_budgets.py are not CI evidence under the unittest-only workflow.
 
 Every future execution receipt must record source SHA, test IDs, exact command, Python/dependency versions, dependency tier, collection/pass/fail/skip/error counts, network/provider/database access flags and log digest.
 
