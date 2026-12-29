@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–430 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–431 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3356,3 +3356,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines base-only import/HTTP health smoke, optional adapter, voice/model and production readiness evidence lanes.
 - No source, tests, workflows, dependencies, credentials, database, API, worker, merge or deployment changes.
 - Next: Batch 431 — D-01 graph capability dependency contract, fail-closed validation and worker readiness evidence.
+
+
+## Batch 431 — D-01 Graph Capability Dependency and Fail-Closed Readiness
+
+- [436 — D-01 Graph Capability Dependency Contract, Fail-Closed Validation and Worker Readiness Evidence](436-d01-graph-capability-dependency-fail-closed-and-worker-readiness-batch431.md) traces graph execution through API, validation and the current Next.js renderer.
+- Identifies the missing-validator fail-open condition, API continuation after graph failure, and structured graph payload disconnect from the active UI.
+- Defines a single versioned graph contract, readiness states, strict output checks, independent correctness evidence and worker boundary.
+- No source, frontend, tests, dependencies, CI, worker or deployment changes.
+- Next: Batch 432 — D-01 graph payload canonicalization, API lesson schema integration and browser renderer contract.
