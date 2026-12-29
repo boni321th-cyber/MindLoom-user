@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–382 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–383 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -2974,3 +2974,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Highlights discriminated unions needed for probability_distribution, hypothesis_test, English NLP fallback and Chemistry backend outputs.
 - D-01 remains PENDING; no model/schema/test code created.
 - Next: Batch 383 — D-01 distribution/hypothesis branch contracts and global graph input/output boundary audit.
+
+
+## Batch 383 — D-01 Statistical Branch Contracts and Graph Boundary Audit
+
+- [388 — D-01 Distribution/Hypothesis Branch Contracts and Global Graph Input/Output Boundary Audit](388-d01-distribution-hypothesis-branch-contracts-and-global-graph-boundary-audit-batch383.md) enumerates the 16 distribution families × 10 operations and all 12 hypothesis-test branches.
+- Audits graph_spec/graph_lesson and identifies the SymPy parse_expr/lambdify eval/exec boundary as a security blocker for learner-controlled expressions.
+- Defines graph input/output shape, sample bounds and missing resource caps; no parser/model/test changes.
+- D-01 remains PENDING.
+- Next: Batch 384 — D-01 schema compatibility, legacy coercion migration and runtime enforcement boundary.
