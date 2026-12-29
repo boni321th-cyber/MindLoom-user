@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.09  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 361; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.10  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 362; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4464,3 +4464,19 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Separates unit tests from PostgreSQL migration validation and the live Groq topic-benchmark job.
 - No tests, runtime probe, parser, workflow, source, dependency, database, migration, merge or deployment changes.
 - **Next:** Batch 362 — PR0 transitive test import closure, import-time side effects and environment-loading audit.
+
+
+## Batch 362 — PR0 Transitive Test Import Closure and Import-Time Side Effects
+
+- **Document:** [367 — PR0 Transitive Test Import Closure, Import-Time Side Effects and Environment-Loading Audit](367-pr0-transitive-test-import-closure-import-time-side-effects-and-environment-audit-batch362.md).
+- Reconciles the 64 default-discovery test modules and three support modules against the pinned recursive tree; separates test-discovery imports from test-execution and separate benchmark/service closures.
+- Traces the shared API/AI/orchestrator/router/registry/GlobalCore path and all 25 lazy GlobalCore factory targets, distinguishing module import from factory invocation and handler execution.
+- Confirms import-time dotenv loading in src.ai_engine.py; python-dotenv or fallback .env discovery can mutate the process environment. Requires file isolation and pre-start environment allowlisting.
+- Confirms src.ai_engine.py attempts graph_spec import at module import; graph_spec imports NumPy/SymPy at top level, while AIEngine catches failures and silently disables graph cleaning. Optional scientific test coverage must explicitly choose the dependency-present or dependency-absent mode.
+- Confirms GlobalCore factory closures are lazy; API app construction does not itself instantiate AI/voice/provider clients or make HTTP requests. API CORS origins are read at import.
+- Confirms RAG DB path is captured in module-level DEFAULT_DB and RAGKnowledgeBase construction creates directories/SQLite schema; VoiceEngine construction creates audio cache directories. Both paths must be redirected before process start.
+- Identifies sys.path mutation in tests.subject_topic_benchmark and scripts.audit_engine_dependencies; requires path-order capture and pinned source precedence.
+- Classifies RDKit/ChemPy/Cantera/SciPy/spaCy, pypdf/python-docx, pyBKT/River, Edge-TTS/Piper/Gemini and Groq as lazy execution dependencies, not blanket import-time requirements.
+- Adds IMP001–IMP012 findings and a fresh-child runtime import/filesystem/network/process/environment probe design.
+- No tests, parser, runtime probe, workflow, dependency, source, database, migration, PR, merge or deployment changes.
+- **Next:** Batch 363 — PR0 runtime probe instrumentation design: import, filesystem, network, process and environment evidence.
