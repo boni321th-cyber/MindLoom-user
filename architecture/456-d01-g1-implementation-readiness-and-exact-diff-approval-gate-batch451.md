@@ -130,7 +130,7 @@ Exit:
 Files:
 - api/index.py
 - tests/test_api_graph_fail_closed.py
-- narrowly relevant assertion in tests/test_engine_lesson_context.py
+- tests/test_assessment_generation_limits.py
 
 Exit:
 - G1-11–19 pass;
