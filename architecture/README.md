@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–387 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–388 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3018,3 +3018,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Specifies build/validate/stage/activate/supersede/revoke states, atomic promotion, worker digest consistency, stale-plan rejection and in-flight retention.
 - No canonicalizer or tests created.
 - Next: Batch 388 — D-01 registry static declaration format, model symbol resolution and lazy-import safety.
+
+
+## Batch 388 — D-01 Static Declarations and Lazy-Import Safety
+
+- [393 — D-01 Registry Static Declaration Format, Model Symbol Resolution and Lazy-Import Safety](393-d01-static-contract-declarations-model-symbol-resolution-and-lazy-import-safety-batch388.md) defines static model symbol resolution and schema package purity.
+- Audits all 25 subject engine top-level imports and confirms the declaration path can remain lightweight; graph/SymPy/NumPy modules must stay behind lazy handler execution.
+- Specifies isolated interpreter, import-graph, dependency and resource checks; no code created.
+- Next: Batch 389 — D-01 static declaration source-of-truth mapping and 111-identity build-time reconciliation algorithm.
