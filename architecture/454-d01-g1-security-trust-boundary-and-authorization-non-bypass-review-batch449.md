@@ -209,7 +209,7 @@ Observed in the pinned source:
 - `api/index.py` calls `ai.generate_lesson(...)` in the public lesson path.
 - `src/ai_engine.py` defines `generate_lesson` and calls `self._normalize(parsed)`.
 - `src/engines/lesson_pipeline.py` and `src/engines/lesson_player.py` contain no generate_lesson or graph authorization call.
-- `src/engines/global_core.py` declares shared tools including graph_engine-related naming in its tool list, but it is not the same EngineRegistry graph handler path; this distinction must be preserved.
+- `src/engines/global_core.py` reports `graph_engine` in its `health().shared_global_capabilities` metadata list; this is a health declaration, not evidence that GlobalCore routes to the separate EngineRegistry graph handler. Keep these namespaces distinct.
 - `EngineRegistry.build_default_registry` contains a direct graph handler whose import is lazy and which remains available for internal direct calls.
 
 This was a targeted source inspection, not a complete repository-wide call-graph proof. The exact full caller/alternate-route inventory remains a mandatory pre-implementation check. Do not state that the API is the only possible call path until the complete source tree has been searched and each graph_engine/AIEngine call site classified.
