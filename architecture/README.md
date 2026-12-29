@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–361 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–362 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2764,4 +2764,13 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies requirements/render manifests, temporary-file/local-SQLite usage and import-time dotenv loading in src.ai_engine.py.
 - Recommends source-only snapshot without .git/.env, read-only source, bounded TMPDIR, no bytecode writes and minimal environment.
 - No tests or runtime probe executed.
-- Next: Batch 362 — PR0 transitive test import closure, import-time side effects and environment-loading audit.
+- Next: Batch 363 — PR0 runtime probe instrumentation design: import, filesystem, network, process and environment evidence.
+
+
+## Batch 362 — PR0 Transitive Test Import Closure and Import-Time Side Effects
+
+- [367 — PR0 Transitive Test Import Closure, Import-Time Side Effects and Environment-Loading Audit](367-pr0-transitive-test-import-closure-import-time-side-effects-and-environment-audit-batch362.md) traces the pinned test import closure and separates import-time, test-execution and benchmark/service behavior.
+- Documents dotenv loading, eager NumPy/SymPy import attempt, API CORS configuration, sys.path mutations, lazy GlobalCore factories, RAG DB and voice-cache writes.
+- Defines pre-start environment requirements for MINDLOOM_RAG_DB and MINDLOOM_AUDIO_CACHE_DIR, plus no-.env and network-denied worker controls.
+- No runtime probe, tests, parser, workflow or application changes.
+- Next: Batch 363 — PR0 runtime probe instrumentation design: import, filesystem, network, process and environment evidence.
