@@ -15,10 +15,10 @@ This batch reconciles the model blueprint with actual handler payload reads, dec
 
 ### Reconciliation result
 
-- 58/58 subject capability IDs were located in source declarations.
+- 58/58 custom subject capability IDs (27 direct + 31 shared) were located in source declarations; 50 inherited base capability identities are separately declared by SourceGroundedSubjectEngine for every subject engine.
 - 3/3 global EngineCapability records were located.
-- 61/61 handler input contracts were inspected at source level.
-- 61/61 success/error output shapes were inspected at source level.
+- 61 custom/global handler contracts were inspected at source level; the 50 inherited base identities share two source handlers and are documented in Batch 384.
+- 61 custom/global success/error output shapes were inspected at source level; inherited query output variants are documented in Batch 384.
 - The source has no capability-level Pydantic input/output model refs (Batch 379).
 - No schema classes or fixtures were created.
 
@@ -287,3 +287,8 @@ D-01 remains PENDING. This is a source reconciliation document, not approved mod
 - Inspect graph_spec.py and graph builder limits to freeze graph_engine input/output shape and resource envelope.
 - Convert every unresolved branch into explicit schema decision rows; do not author model classes until owner review.
 - Documentation-only; no models, schemas, fixtures, tests or runtime changes.
+
+
+## Scope correction — Batch 384
+
+The earlier 61-row subtotal covered only 58 custom subject capabilities plus three global tools. Every one of the 25 subject engines also inherits domain_query and knowledge_search from SourceGroundedSubjectEngine, adding 50 subject-scoped identities. The complete D-01 inventory is therefore 111 identities (108 subject-scoped + 3 global), requiring 111 input and 111 output model references. See [389 — D-01 Contract Scope Correction, Legacy-Coercion Migration and Runtime Enforcement Boundary](389-d01-contract-scope-correction-compatibility-migration-and-runtime-enforcement-boundary-batch384.md).
