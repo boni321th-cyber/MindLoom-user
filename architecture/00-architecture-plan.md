@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.08  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 457; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.09  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 458; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5582,3 +5582,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - External runtime references: Starlette thread pool, AnyIO worker/cancellation semantics and FastAPI async testing; current upstream thread limit is not assumed to be the deployed project limit because dependencies are not pinned.
 - No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
 - **Next:** Batch 458 — D-01 G1 test-to-requirement traceability, exact case IDs and independent assertion oracles.
+
+
+## Batch 458 — D-01 G1 Test-to-Requirement Traceability and Independent Assertion Oracles
+
+- **Document:** [463 — D-01 G1 Test-to-Requirement Traceability, Exact Case IDs and Independent Assertion Oracles](463-d01-g1-test-to-requirement-traceability-and-independent-oracles-batch458.md).
+- Reconciles G1-01–20, I-01–20, FI-01–20, SEC-01–18/SEC-T01–20, BC-01–20 and SM-01–15 into canonical executable case IDs.
+- Defines independent oracle tiers O0–O9 and anti-circular assertion rules for route immutability, planner/orchestrator validation, normalizer output, graph-handler non-invocation, persistence equality and threadpool dispatch.
+- Establishes canonical NRM-001–010, GEN-001–012, API-001–021, PERSIST-001–008, CONC-001–006 and COMPAT-001–007 case families.
+- Preserves the exact G1 diff boundary and distinguishes unchanged regression evidence from approved future test edit targets.
+- Adds test collection/status semantics and zero-tolerance gates; static collection is not a passing test result.
+- No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
+- **Next:** Batch 459 — D-01 G1 test fixture inventory, deterministic payload goldens and test-data/oracle separation.
