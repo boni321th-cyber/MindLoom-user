@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.76  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 425; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.77  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 426; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5215,3 +5215,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines active-job/worker/cache revocation propagation; routine rotation is distinguished from compromise response.
 - No credential, source, role, policy, workflow, environment, database, API, worker, test, PR, merge, activation or deployment changed.
 - **Next:** Batch 426 — D-01 end-to-end credential and authorization test matrix across API, admin, queue and frontend.
+
+
+## Batch 426 — D-01 End-to-End Credential and Authorization Test Matrix
+
+- **Document:** [431 — D-01 End-to-End Credential and Authorization Test Matrix Across API, Admin, Queue and Frontend](431-d01-end-to-end-credential-and-authorization-test-matrix-api-admin-queue-frontend-batch426.md).
+- Maps existing tests and gaps across user JWT, Supabase key headers, admin app_metadata, voice job ownership, rate-limit RPC, DB RLS/grants, queue workers, frontend bundles and rotation.
+- Defines AUTH426, KEY426 and ROT426 scenarios plus S0–S9 release-blocking security evidence gates.
+- Confirms current voice tests use fake storage and do not prove live RLS/DB enforcement; no queue/worker authorization test exists because durable queue is not implemented.
+- No tests, credentials, source, database, API, worker, dependency, PR, merge, activation or deployment changed.
+- **Next:** Batch 427 — D-01 security evidence execution readiness, test ownership and release gate integration plan.
