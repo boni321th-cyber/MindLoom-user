@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.07  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 359; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.08  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 360; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4376,7 +4376,7 @@ The following documents deepen existing PR0 design areas without changing the hi
 - [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md): bounded adversarial corpus, measurement-first resource limits and Linux/Windows isolation evidence.
 - [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md): deterministic input envelope, runtime/toolchain pinning and independent-run equivalence.
 
-These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–359 are complete; the next sequential research batch is **Batch 360 — PR0 runtime probe read-only source snapshot, credential separation and sandbox architecture**.
+These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–360 are complete; the next sequential research batch is **Batch 361 — PR0 test-suite filesystem, Git-metadata, environment and network dependency audit**.
 
 
 ## Batch 355 — PR0 Import Event Caller Attribution, Test Discovery Path Mutations and Runtime Receipt Integrity
@@ -4439,3 +4439,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Records a formal NO-GO for the first runtime probe until exact runtime, .git credential isolation, no-network sandbox, resource bounds, hook/wrapper/parent-verifier checks and explicit owner authorization are satisfied.
 - No workflow, runtime probe, tests, parser, source, dependency, database, migration, merge or deployment changes.
 - **Next:** Batch 360 — PR0 runtime probe read-only source snapshot, credential separation and sandbox architecture.
+
+
+## Batch 360 — PR0 Runtime Probe Read-Only Source Snapshot, Credential Separation and Sandbox Architecture
+
+- **Document:** [365 — PR0 Runtime Probe Read-Only Source Snapshot, Credential Separation and Sandbox Architecture](365-pr0-runtime-probe-read-only-source-snapshot-credential-separation-and-sandbox-architecture-batch360.md).
+- Defines the parent/child trust boundary: parent retains Git metadata/credentials; child receives only verified read-only source bytes, preinstalled dependencies and bounded output.
+- Compares checkout with persist-credentials disabled against parent materialization from immutable Git blobs; selects source-only materialization without .git as preferred.
+- Specifies digest-pinned container, network=none, read-only root/source, non-root UID, dropped capabilities, no-new-privileges, cgroup CPU/memory/PIDs, output limits and parent verification.
+- Requires static audit of tests for .git/Git CLI, writable-source, environment, network and local-service dependencies before selecting source-only snapshot.
+- Adds SBOX001–SBOX012 findings and explicit stop/acceptance gates.
+- No workflow, container, Dockerfile, source snapshot, runtime probe, tests, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 361 — PR0 test-suite filesystem, Git-metadata, environment and network dependency audit.
