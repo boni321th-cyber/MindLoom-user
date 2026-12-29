@@ -290,3 +290,16 @@ D-01 remains PENDING. The current source import audit confirms a lightweight dec
 - Define duplicate/missing/extra identity findings and model-ref ownership checks.
 - Separate static declaration proof from runtime manifest smoke checks.
 - Documentation-only; no parser or registry implementation created.
+
+
+## Correction — full API import path (discovered in Batch 398)
+
+The Batch 388 audit correctly found lightweight top-level imports in all 25 subject engine modules and the core declaration modules, but it missed the API-to-AIEngine import edge.
+
+- api/index.py imports AIEngine at module load.
+- src/ai_engine.py imports src.engines.graph_spec._clean at module load.
+- src/engines/graph_spec.py imports NumPy and SymPy at module load.
+
+Therefore the full API process may import NumPy and SymPy during cold startup, before a graph capability executes. The earlier conclusion that graph_spec is behind handler execution applies only to the EngineRegistry graph handler path, not the full API import graph. The required correction is to move graph sanitization to a lightweight parser module or lazy-load it only for graph steps, then verify in an isolated cold-start process.
+
+This does not invalidate the source audit showing that the 25 subject engine modules and core registry declaration modules have lightweight top-level imports.
