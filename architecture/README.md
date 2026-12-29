@@ -2872,8 +2872,9 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 ## Batch 373 — PR0 Test Order-Dependence and State-Leak Protocol
 
 - [378 — PR0 Test Order-Dependence, State-Leak Detection and Serial-to-Parallel Readiness Protocol](378-pr0-test-order-dependence-state-leak-detection-and-parallel-readiness-protocol-batch373.md) defines fresh-process order permutations and per-test state snapshots.
-- Requires identical TestCase outcomes across canonical/reverse/shuffled orders and isolated RAG/audio/TMP paths.
-- Keeps in-process parallelism NO-GO; process-level sharding requires independent worker state and serial parity.
+- Performs line-level source review of the main order/state hotspots and records exact blob SHAs; verifies RAG DEFAULT_DB import-time capture, WAL mode and connection-finally close, API global app/cached factories, environment/sys.modules patch scopes, TestClient construction patterns and support-module sys.path mutations.
+- Distinguishes unordered subtest order from true state leakage; defines ORD001–ORD020 experiments and a strict serial-to-parallel gate.
+- Keeps parallel execution NO-GO; source observations are not runtime leak claims.
 - No tests or runtime execution.
 - Next: Batch 374 — PR0 runtime test result schema, flaky-test triage and failure attribution protocol.
 
