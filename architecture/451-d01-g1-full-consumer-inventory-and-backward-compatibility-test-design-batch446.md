@@ -92,7 +92,7 @@ The app page is therefore the production response consumer found in this source 
 
 | File | Blob SHA | Relationship to /api/lesson | G1 treatment |
 |---|---|---|---|
-| `tests/test_engine_lesson_context.py` | `006e342b3d978d949a06b9df7b1af80b76f9b986` | Calls `_create_lesson` directly; checks engine context and exact orchestrator call with original route | Preserve non-graph route identity; add graph-specific route-copy assertions |
+| `tests/test_engine_lesson_context.py` | `006e342b3d978d949a06b9df7b1af80b76f9b986` | Calls `_create_lesson` directly; checks engine context and exact orchestrator call with original route | Keep unchanged as the non-graph route-identity regression; graph-copy assertions belong in the new focused API test module. |
 | `tests/test_student_access_boundaries.py` | `aee43e8af986283c507297df9f1c99e3d4c9d2e2` | HTTP guest/auth access boundary; stubs `_create_lesson` and checks exact return payload | Existing equality tests unchanged; add graph behavior only in real _create_lesson tests |
 | `tests/test_lesson_voice_failure_isolation.py` | `09c812bb8c6454ffab970a2167b7731de830bb95` | HTTP lesson response plus separate voice failure; checks lesson remains readable | Additive nested metadata must not change lesson steps or voice isolation |
 | `tests/test_vercel_api.py` | `b998a84850a28334ef4d3602b19860d061382d97` | HTTP health, empty question and max-length smoke tests | No current response-shape assertion; retain |
