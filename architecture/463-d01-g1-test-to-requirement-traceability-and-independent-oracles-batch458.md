@@ -82,7 +82,7 @@ Target: tests/test_lesson_graph_normalization_safety.py. Real AIEngine._normaliz
 | NRM-001 | G1-01 / FI-04 / SEC-T09 / I-02 | allow_graph_draw=True; _clean_expr=None; graph draw | O3 | Graph draw becomes text; no graph keys survive |
 | NRM-002 | G1-02 / FI-05 | allow_graph_draw=True; validator callable returns None | O3 | Graph draw becomes text |
 | NRM-003 | G1-03 / FI-06 / SEC-T10 | allow_graph_draw=True; validator raises controlled exception | O3 | No exception escapes; graph becomes text |
-| NRM-004 | G1-04 / I-01 / I-19 / SEC-08 / SEC-13 | omit allow_graph_draw | O0 + O3 | Default is deny even when validator accepts |
+| NRM-004 | G1-04 / I-01 / SEC-08 | omit allow_graph_draw | O0 + O3 | Default is deny even when validator accepts |
 | NRM-005 | G1-05 / SEC-08 | allow_graph_draw=False explicitly | O3 | Graph becomes text |
 | NRM-006 | G1-06 / I-03 / SEC-11 | math draw with false authorization | O3 | Math type/content/sequence preserved |
 | NRM-007 | G1-07 / I-03 / SEC-11 | text draw with false authorization | O3 | Text type/content/sequence preserved |
@@ -282,7 +282,7 @@ No test should assert a hard-coded AnyIO thread token count. Runtime capacity is
 | I-16 persistence failure cannot claim saved | PERSIST-004 | O0/O4 |
 | I-17 selected subject survives | API-015 | O1/O2 |
 | I-18 model graph on non-graph route denied | API-016 | O3 |
-| I-19 no environment override | SEC-013 below | O0/O3 |
+| I-19 no environment override | API-017 | O0/O3 |
 | I-20 request cannot expose authorization | API-017 | O0 |
 
 ### 4.4 Failure injections FI-01 to FI-20
@@ -304,7 +304,7 @@ No test should assert a hard-coded AnyIO thread token count. Runtime capacity is
 | FI-13 Supabase returns no session | PERSIST-003 | saved=false |
 | FI-14 Supabase raises | PERSIST-004 | safe error; no false save |
 | FI-15 guest persistence attempt | PERSIST-002 | zero writes |
-| FI-16 graph-like environment flag | SEC-013 | no change to deny |
+| FI-16 graph-like environment flag | API-017 | O0 | no change to deny |
 | FI-17 route mutation attempt | API-011 | original deep snapshot unchanged |
 | FI-18 mixed graph + arithmetic | API-005 | arithmetic retained |
 | FI-19 selected subject override | API-015 | selected subject/payload preserved |
@@ -326,7 +326,7 @@ No test should assert a hard-coded AnyIO thread token count. Runtime capacity is
 | SEC-10 model graph always downgraded | API-003/016 | O3 |
 | SEC-11 non-graph draw intact | NRM-006–008 | O3 |
 | SEC-12 authorization per-call | NRM-004/005 + CONC-003 | O3/O8 |
-| SEC-13 environment cannot enable | SEC-013 | O0/O3 |
+| SEC-13 environment cannot enable | API-017 | O0/O3 |
 | SEC-14 status model-owned output ignored | API-003/017 | O0 |
 | SEC-15 diagnostic metadata not auth | API-017 | O0 |
 | SEC-16 safe non-graph execution retained | API-005/015 | O2 |
@@ -355,7 +355,7 @@ Security-negative mapping (every ID is explicit):
 - SEC-T19 → COMPAT-006;
 - SEC-T20 → API-012.
 
-SEC-013 must set multiple plausible graph-enable-like environment names only inside a scoped environment patch and prove no authorization input is read from them. Do not invent a production environment variable; use names listed in the security threat catalogue or arbitrary test-only names that the implementation is required to ignore.
+API-017 must set multiple plausible graph-enable-like environment names only inside a scoped environment patch and prove no authorization input is read from them. Do not invent a production environment variable; use names listed in the security threat catalogue or arbitrary test-only names that the implementation is required to ignore.
 
 ### 4.6 Backward compatibility BC-01 to BC-20
 
