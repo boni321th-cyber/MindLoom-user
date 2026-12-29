@@ -144,7 +144,7 @@ The original route remains the authoritative record of router output and selecte
 
 ### 5.2 Sanitized execution route
 
-Create a distinct top-level copy after the selected-subject override and level assignment.
+When `graph_requested` is true, create a distinct top-level copy after the selected-subject override and level assignment. When `graph_requested` is false, preserve the existing route object and call wiring unchanged; do not introduce an unnecessary copy for non-graph requests.
 
 Required preservation:
 - `ok`;
@@ -162,7 +162,7 @@ Required preservation:
 Required removal:
 - `graph_expression`.
 
-The same exact sanitized copy must be supplied to:
+For graph requests, the same exact sanitized copy must be supplied to:
 1. `TaskPlanner.plan(execution_route)`;
 2. `ExecutionOrchestrator.execute(execution_route, plan=plan)`.
 
@@ -172,15 +172,19 @@ Do not independently rebuild two copies; that invites drift. Do not mutate the o
 
 The selected subject override occurs before planning. G1 must sanitize only after the override so the selected subject and its `domain_query` capability/payload survive.
 
-For a selected subject supported by GlobalCore:
+For a graph request with a selected subject supported by GlobalCore:
 - preserve the selected subject;
 - preserve `engine_capability = "domain_query"`;
 - preserve the original query payload;
 - remove only `graph_expression`.
 
-For a selected subject not in GlobalCore:
+For a graph request with a selected subject not in GlobalCore:
 - preserve the current empty engine capability/payload behavior;
 - remove only `graph_expression`.
+
+### 5.4 Non-graph object-identity compatibility
+
+The current `tests/test_engine_lesson_context.py` asserts that a non-graph route object returned by QuestionRouter is passed unchanged to the orchestrator. G1 must preserve this behavior by creating the sanitized copy only when the original route actually contains a graph expression. Add an explicit regression assertion for non-graph object identity and a separate graph-request assertion that the original object remains unmodified while the sanitized copy is passed to both planner and orchestrator.
 
 ## 6. Persistence contract and database compatibility
 
