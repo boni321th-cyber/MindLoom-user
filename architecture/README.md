@@ -2911,7 +2911,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies the scope expansion from original report-only PR0-CCM to later sandbox/runtime PR0-VERIFY research; recommends separate workstreams and separate implementation approvals.
 - Defines safe raw-inventory deferrals without canonical ID normalization, API changes or runtime activation.
 - No owner decisions or implementation approvals recorded.
-- Next: Batch 378 — D-04 SubjectRegistry canonicalization, alias resolution and Unicode/case boundary proofs.
+- Next: Batch 379 — D-01 CapabilitySpec and Pydantic input/output contract coverage audit.
 
 
 ## Batch 377 — D-03 Capability Identity Grammar Compatibility
@@ -2921,3 +2921,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines collision vectors, structured identity, additive migration and rollback gates; D-03 remains PENDING.
 - No ID migration, schema/API/TypeScript changes or tests.
 - Next: Batch 378 — D-04 SubjectRegistry canonicalization, alias resolution and Unicode/case boundary proofs.
+
+
+## Batch 378 — D-04 SubjectRegistry and Alias Boundary Audit
+
+- [383 — D-04 SubjectRegistry Canonicalization, Alias Resolution and Unicode/Case Boundary Proofs](383-d04-subject-registry-canonicalization-alias-resolution-and-unicode-boundary-proofs-batch378.md) audits the 25 canonical IDs, two global-AI values and 19 aliases.
+- Identifies GlobalCore/QuestionRouter/API/frontend parity gaps, including the unreachable geo alias branch and 11 engine subjects absent from the inspected picker.
+- Defines exact alias, case, whitespace, Unicode and persistence policies for owner review; D-04 remains PENDING.
+- No registry, API, UI, database or test changes.
+- Next: Batch 379 — D-01 CapabilitySpec and Pydantic input/output contract coverage audit.
