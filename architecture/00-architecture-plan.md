@@ -2,9 +2,9 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.25  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 374; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
-**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
+**Plan version:** 10.26  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 375; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
 ---
@@ -4646,3 +4646,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines G0–G7 gates from documentation review through production integration; implementation and runtime execution remain unauthorized.
 - Specifies a bounded PR0 tooling handoff that does not modify MindLoom product engines, tests, dependencies or workflows until separately approved.
 - **Next:** Batch 376 — PR0 owner decision register reconciliation and architecture approval readiness audit.
+
+
+## Batch 375 — Current-Main Delta and Unittest Collection Gap
+
+- **Document:** [380 — PR0 Current-Main 36-Commit Delta Audit and Unittest Collection Gap](380-pr0-current-main-36-commit-delta-audit-and-unittest-collection-gap-batch375.md).
+- Re-pins current main to 9fc8cbb210a758fcd88481487e007f64ad81f6ac and tree a14be715cb0614d1564bf00812a373df8ab0809e; the previous 58b2f5a baseline remains historical.
+- Compares 36 commits / 11 changed paths and updates the current source tree to 227 entries, 209 blobs, 18 directories and 65 test modules.
+- Finds ten top-level test functions across test_ai_engine_generation_retry.py (six) and test_model_output_budgets.py (four) that are not collected by the current python -m unittest discover workflow.
+- Audits new AI lesson prompt/validator mismatch, duplicated intent guidance, character-based token estimation, non-finite Retry-After handling and provider-message redaction.
+- Clarifies that previous 64-module inventories and 58b2f tree counts remain correct only for their historical pinned commit.
+- No tests, source, workflow, dependency, runtime, database, migration, merge or deployment changes.
+- **Next:** Batch 376 — PR0 current-main test collection reconciliation and source-baseline documentation refresh.
