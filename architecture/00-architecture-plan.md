@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.52  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 401; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.53  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 402; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4955,3 +4955,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Numerical canary thresholds remain unset until baseline traffic/resource measurements exist.
 - No source, tests, dependencies, flags, API, database, migration, PR, merge, activation or deployment changed.
 - **Next:** Batch 402 — D-01 per-identity evidence ledger schema, gate state machine and expiry/revocation propagation.
+
+
+## Batch 402 — D-01 Per-Identity Evidence Ledger and Gate Lifecycle
+
+- **Document:** [407 — D-01 Per-Identity Evidence Ledger Schema, Gate State Machine and Expiry/Revocation Propagation](407-d01-per-identity-evidence-ledger-gate-state-machine-and-revocation-propagation-batch402.md).
+- Defines immutable evidence records for exact contract/schema/handler/runtime/dependency/oracle versions and maps G0–G9 to authoritative evidence producers and reviewers.
+- Defines UNKNOWN/PENDING/PASS/FAIL/INDETERMINATE/EXPIRED/REVOKED/NOT_APPLICABLE states and disallows PASS by manual toggle or clock manipulation.
+- Adds event-based freshness invalidation, append-only supersession, dependency-graph revocation propagation, cache/display invalidation and a separate owner activation-decision receipt.
+- Aligns software build provenance with SLSA/in-toto concepts while explicitly separating provenance from mathematical/domain correctness.
+- No source, schema, tests, dependencies, API, database, migration, PR, merge, capability activation or deployment changed.
+- **Next:** Batch 403 — D-01 evidence independence, reviewer separation and contradictory-result adjudication protocol.
