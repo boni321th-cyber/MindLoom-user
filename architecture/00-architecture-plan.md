@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.11  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 460; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.12  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 461; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5621,3 +5621,17 @@ These addenda are supplementary research only. They do not replace or renumber B
 - External references: Python functools/unittest, FastAPI async tests, Starlette threadpool and AnyIO threads.
 - No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
 - **Next:** Batch 461 — D-01 G1 source-to-test call graph, patch interaction audit and hidden bypass closure.
+
+
+## Batch 461 — D-01 G1 Source-to-Test Call Graph, Patch Interaction Audit and Hidden Bypass Closure
+
+- **Document:** [466 — D-01 G1 Source-to-Test Call Graph, Patch Interaction Audit and Hidden Bypass Closure](466-d01-g1-source-to-test-call-graph-patch-interaction-and-bypass-closure-batch461.md).
+- Re-traces the pinned public route: API auth/rate limit → _create_lesson → QuestionRouter → selected-subject override → TaskPlanner → ExecutionOrchestrator → AIEngine.generate_lesson → _normalize → persistence.
+- Confirms the public AIEngine.generate_lesson call site at api/index.py:276 and exact router/planner/orchestrator/registry/output-validator source locations.
+- Confirms a baseline fail-open defect: when graph_spec import fails, _clean_expr=None is treated as valid by the current normalizer. G1 must explicitly default-deny missing validators.
+- Clarifies route snapshot timing: the G1 original route is post-selected-subject override and post-level assignment; the sanitized copy is created immediately before planning.
+- Finds downstream metadata exposure: /api/assessment/generate serializes full lesson_content at api/index.py:647. Requires title/steps projection so visual_status and operational metadata are not sent to assessment generation.
+- Confirms the browser currently renders graph draws through the generic preformatted-text branch; no graph plot renderer is present in the pinned frontend.
+- Notes six module-level retry tests in tests/test_ai_engine_generation_retry.py are not collected by unittest discovery; new GEN tests must be class-based.
+- Corrects Batch 460 route-snapshot wording. No source, tests, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
+- **Next:** Batch 462 — D-01 G1 exact source diff design, status placement and assessment projection contract.
