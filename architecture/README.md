@@ -2708,4 +2708,12 @@ A document may carry more than one status for different claims, but never collap
 - [286 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation](286-pr0-report-schema-canonical-projection-and-evidence-diagnostic-separation-batch281.md) defines the canonical report contract and separate diagnostic, execution receipt and manifest artifacts.
 - Specifies schema/projection versioning, typed evidence records, invariants, findings, completeness metrics, strict JSON/I-JSON behavior and JCS digest rules.
 - No schema, validator, parser or tests created.
-- Next: Batch 282 — PR0 schema adversarial validation, canonicalization test vectors and consumer compatibility matrix.
+- Next: Batch 283 — PR0 threat model, trust boundaries and untrusted repository-source handling.
+
+
+## Batch 282 — PR0 Schema and Canonicalization Conformance
+
+- [287 — PR0 Schema Adversarial Validation, Canonicalization Test Vectors and Consumer Compatibility Matrix](287-pr0-schema-adversarial-validation-and-canonicalization-compatibility-batch282.md) defines schema, canonical-byte and semantic-authority gates.
+- Includes adversarial payload/digest cases, official JSON Schema/JCS conformance requirements, consumer compatibility and status downgrade controls.
+- No schema, validator, parser or tests created.
+- Next: Batch 283 — PR0 threat model, trust boundaries and untrusted repository-source handling.
