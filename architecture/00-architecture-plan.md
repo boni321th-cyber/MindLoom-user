@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.03  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 355; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.04  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 356; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4390,3 +4390,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds CALL001–CALL004, PATH001–PATH007 and RINT001–RINT006 findings plus 24 future acceptance vectors.
 - No audit hook, runtime probe, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 356 — PR0 runtime import receipt end-to-end verification and test-discovery parity plan.
+
+
+## Batch 356 — PR0 Runtime Import Receipt End-to-End Verification and Test-Discovery Parity Plan
+
+- **Document:** [361 — PR0 Runtime Import Receipt End-to-End Verification and Test-Discovery Parity Plan](361-pr0-runtime-import-receipt-end-to-end-verification-and-test-discovery-parity-batch356.md).
+- Defines two runner options and selects a TestProgram-compatible launcher as the preferred parity candidate, preserving one TestLoader.discover call and one suite execution.
+- Specifies exact current workflow arguments: start_dir=tests, default test*.py pattern, implicit top-level directory, repository-root cwd and verbosity 2.
+- Defines receipt phases from hook installation through discovery, execution and child exit; records bootstrap perturbation and limits event coverage to the confirmed hook boundary.
+- Specifies bounded suite enumeration, stable test identity, loader-error handling, TestResult lifecycle counters and result reconciliation.
+- Defines same-process module alias verification for bare/package-qualified benchmark imports and path transition classification without over-attributing source lines.
+- Adds parent-side verification, Q0–Q4 receipt integrity levels, baseline parity matrix and failure states.
+- No runtime experiment, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 357 — PR0 runtime probe harness bootstrap, audit-hook self-import control and non-invasive receipt capture.
