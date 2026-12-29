@@ -2911,7 +2911,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies the scope expansion from original report-only PR0-CCM to later sandbox/runtime PR0-VERIFY research; recommends separate workstreams and separate implementation approvals.
 - Defines safe raw-inventory deferrals without canonical ID normalization, API changes or runtime activation.
 - No owner decisions or implementation approvals recorded.
-- Next: Batch 381 — D-01 58-capability input/output model coverage blueprint and schema golden-vector strategy.
+- Next: Batch 382 — D-05 JSON Schema 2020-12, OpenAPI dialect and Pydantic projection compatibility audit.
 
 
 ## Batch 377 — D-03 Capability Identity Grammar Compatibility
@@ -2948,3 +2948,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Maps schema families across all 58 declarations and three shared tools; no models or tests created.
 - D-01 remains PENDING.
 - Next: Batch 381 — D-01 58-capability input/output model coverage blueprint and schema golden-vector strategy.
+
+
+## Batch 381 — D-01 58-Capability Model Coverage Blueprint
+
+- [386 — D-01 58-Capability Input/Output Model Coverage Blueprint and Schema Golden-Vector Strategy](386-d01-58-capability-input-output-model-coverage-blueprint-and-schema-golden-vectors-batch381.md) maps all 58 subject declarations and three shared tools.
+- Defines required/optional/default semantics, typed input/output families, semantic validation boundaries, golden-vector requirements and cross-layer parity.
+- No model code, test fixtures or dependencies created; D-01 remains PENDING.
+- Next: Batch 382 — D-05 JSON Schema 2020-12, OpenAPI dialect and Pydantic projection compatibility audit.
