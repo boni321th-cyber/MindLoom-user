@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–421 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–422 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3128,7 +3128,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - [406 — D-01 Initial Shadow/Canary Candidate Selection, Risk Ordering and Rollback Drill Protocol](406-d01-initial-shadow-canary-candidate-selection-and-rollback-drill-protocol-batch401.md) separates static shadow, isolated synthetic execution and production canary.
 - Shortlists base conversion and MIDI pitch frequency for future isolated testing only; no candidate has passed gates. Defines feature-flag constraints, observability, stop conditions and ten rollback drills.
 - Canary thresholds remain unset pending measured baselines; no code, flags, activation or deployment.
-- Next: Batch 422 — D-01 Supabase secret-key compatibility, admin script safety and credential rotation test plan.
+- Next: Batch 423 — D-01 secret-scanning coverage, Git-history/artifact exposure audit and runtime redaction verification plan.
 
 
 ## Batch 402 — D-01 Evidence Ledger and Gate Lifecycle
@@ -3288,3 +3288,10 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies the modern Supabase secret-key Bearer-header mismatch in grant_admin.py and the frontend publishable-key name mismatch in .env.example.
 - Defines scoped secret scanning and runtime redaction; no secret values accessed.
 - Next: Batch 422 — D-01 Supabase secret-key compatibility, admin script safety and credential rotation test plan.
+
+
+## Batch 422 — D-01 Supabase Key Compatibility and Admin Script Safety
+
+- [427 — D-01 Supabase Secret-Key Compatibility, Admin Script Safety and Credential Rotation Test Plan](427-d01-supabase-secret-key-compatibility-admin-script-safety-and-rotation-test-plan-batch422.md) defines legacy/new key header tests, admin script dry-run/confirmation, frontend bundle checks and rotation.
+- Existing API header tests do not cover grant_admin.py; no credentials or code changed.
+- Next: Batch 423 — D-01 secret-scanning coverage, Git-history/artifact exposure audit and runtime redaction verification plan.
