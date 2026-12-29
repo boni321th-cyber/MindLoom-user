@@ -72,11 +72,9 @@ Therefore a reliable advanced fixture should contain exactly four valid steps. D
 
 ### 3.2 Correction prompt inconsistency
 
-The base prompt's JSON example says 1–4 sequence units. The correction prompt says 1–3 sequence units.
+The actual base prompt's OUTPUT CONTRACT says exactly 1 ordered board unit per step. The correction prompt instead says 1–3 sequence units, while the normalizer accepts 1–4. This is a three-way source-level contract mismatch, not merely a difference between the correction prompt and normalizer.
 
-This is a source-level prompt-contract inconsistency, not an ambiguity in the normalizer. The harness should not make a fixture that requires the model to exploit the wider first-pass range.
-
-**Retry-safe fixture rule:** use 1–3 units in every step. A separate boundary test may prove that the normalizer accepts four units, but it must not be the canonical correction-retry fixture.
+**Canonical fixture rule:** use exactly 1 sequence unit per step. This matches the base prompt and remains valid under the correction prompt and normalizer. Separate boundary cases may prove that the normalizer accepts 2, 3 and 4 units, but they must not be used as the canonical generation/retry fixture.
 
 Future source work may reconcile the prompt text, but that change is outside this research permission and must be independently approved.
 
