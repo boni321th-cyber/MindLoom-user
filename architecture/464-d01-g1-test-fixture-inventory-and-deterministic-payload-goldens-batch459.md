@@ -178,9 +178,9 @@ The digest covers the lesson JSON only, not the request context, expected normal
 
 | Step | Kind | say words | pronounce words | explain words | Board type |
 |---:|---|---:|---:|---:|---|
-| 1 | why | 10 | 4 | 10 | graph |
+| 1 | why | 10 | 4 | 9 | graph |
 | 2 | idea | 9 | 7 | 7 | math |
-| 3 | example | 10 | 5 | 8 | text |
+| 3 | example | 9 | 5 | 8 | text |
 | 4 | practice | 9 | 6 | 9 | text |
 
 The speech fields contain no raw equation operators or LaTeX. The board write fields retain the exact board notation. The test should still call the actual _contains_raw_math_notation and _normalize paths; the word counts above are a manual fixture review, not an independent NLP metric.
