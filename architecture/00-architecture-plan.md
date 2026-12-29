@@ -4376,7 +4376,7 @@ The following documents deepen existing PR0 design areas without changing the hi
 - [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md): bounded adversarial corpus, measurement-first resource limits and Linux/Windows isolation evidence.
 - [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md): deterministic input envelope, runtime/toolchain pinning and independent-run equivalence.
 
-These addenda are supplementary research only. They do not replace or renumber Batches 279–354. The next sequential research batch remains **Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity**.
+These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batch 355 is now complete; the next sequential research batch is **Batch 356 — PR0 runtime import receipt end-to-end verification and test-discovery parity plan**.
 
 
 ## Batch 355 — PR0 Import Event Caller Attribution, Test Discovery Path Mutations and Runtime Receipt Integrity
@@ -4387,6 +4387,6 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Reconciles CPython 3.12.16 TestLoader.discover path insertion with the current workflow command; the tests directory is inserted at sys.path[0] when absent and remains for ordinary directory discovery.
 - Corrects Batch 352: tests/subject_topic_benchmark.py line 20 inserts the repository root unconditionally; scripts/audit_engine_dependencies.py remains conditional. Maps bare and package-qualified imports to a runtime alias candidate, not a confirmed duplicate.
 - Defines phase-boundary sys.path/sys.modules snapshots, path transition states, event buffer/sequence/overflow rules, parent-side receipt verification and explicit non-attestation limitations.
-- Adds CA001–CA004, PATH001–PATH007 and RINT001–RINT006 findings plus 24 future acceptance vectors.
+- Adds CALL001–CALL004, PATH001–PATH007 and RINT001–RINT006 findings plus 24 future acceptance vectors.
 - No audit hook, runtime probe, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 356 — PR0 runtime import receipt end-to-end verification and test-discovery parity plan.
