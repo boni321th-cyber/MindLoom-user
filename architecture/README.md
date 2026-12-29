@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–425 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–426 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3128,7 +3128,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - [406 — D-01 Initial Shadow/Canary Candidate Selection, Risk Ordering and Rollback Drill Protocol](406-d01-initial-shadow-canary-candidate-selection-and-rollback-drill-protocol-batch401.md) separates static shadow, isolated synthetic execution and production canary.
 - Shortlists base conversion and MIDI pitch frequency for future isolated testing only; no candidate has passed gates. Defines feature-flag constraints, observability, stop conditions and ten rollback drills.
 - Canary thresholds remain unset pending measured baselines; no code, flags, activation or deployment.
-- Next: Batch 426 — D-01 end-to-end credential and authorization test matrix across API, admin, queue and frontend.
+- Next: Batch 427 — D-01 security evidence execution readiness, test ownership and release gate integration plan.
 
 
 ## Batch 402 — D-01 Evidence Ledger and Gate Lifecycle
@@ -3318,3 +3318,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - [430 — D-01 Credential Boundary Threat Model, Compromise Blast Radius and Least-Privilege Migration Prioritization](430-d01-credential-boundary-threat-model-compromise-blast-radius-and-least-privilege-prioritization-batch425.md) maps credential compromise and prioritizes least-privilege remediation.
 - Defines revocation propagation to active jobs, workers and caches; no credentials or policies changed.
 - Next: Batch 426 — D-01 end-to-end credential and authorization test matrix across API, admin, queue and frontend.
+
+
+## Batch 426 — D-01 End-to-End Credential and Authorization Matrix
+
+- [431 — D-01 End-to-End Credential and Authorization Test Matrix Across API, Admin, Queue and Frontend](431-d01-end-to-end-credential-and-authorization-test-matrix-api-admin-queue-frontend-batch426.md) maps existing tests and defines AUTH426/KEY426/ROT426 release-blocking cases.
+- Confirms fake-store voice tests do not prove live RLS/DB enforcement; admin script, worker and frontend bundle coverage remain incomplete.
+- No tests or runtime changes.
+- Next: Batch 427 — D-01 security evidence execution readiness, test ownership and release gate integration plan.
