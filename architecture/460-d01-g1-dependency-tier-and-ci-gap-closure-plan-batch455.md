@@ -118,7 +118,7 @@ Create a clean isolated environment. On Linux/macOS:
 ```bash
 python -m venv .venv-g1-root-only
 PY=.venv-g1-root-only/bin/python
-$PY -m pip install -r requirements.txt
+$PY -m pip install -r requirements.txt httpx
 $PY -m unittest tests.test_lesson_graph_normalization_safety -v
 $PY -m unittest tests.test_api_graph_fail_closed -v
 $PY -m unittest tests.test_assessment_generation_limits -v
@@ -133,7 +133,7 @@ On Windows PowerShell:
 ```powershell
 py -3.12 -m venv .venv-g1-root-only
 $py = '.venv-g1-root-only\Scripts\python.exe'
-& $py -m pip install -r requirements.txt
+& $py -m pip install -r requirements.txt httpx
 & $py -m unittest tests.test_lesson_graph_normalization_safety -v
 & $py -m unittest tests.test_api_graph_fail_closed -v
 & $py -m unittest tests.test_assessment_generation_limits -v
