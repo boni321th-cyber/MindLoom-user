@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.81  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 430; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.82  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 431; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5269,3 +5269,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines P0–P8 parity, API liveness, dependency inventory, optional adapter, voice/model and production-readiness evidence lanes.
 - No source, tests, CI, dependencies, credentials, database, API, worker, PR, merge, activation or deployment changed.
 - **Next:** Batch 431 — D-01 graph capability dependency contract, fail-closed validation and worker readiness evidence.
+
+
+## Batch 431 — D-01 Graph Capability Dependency Contract and Fail-Closed Readiness
+
+- **Document:** [436 — D-01 Graph Capability Dependency Contract, Fail-Closed Validation and Worker Readiness Evidence](436-d01-graph-capability-dependency-fail-closed-and-worker-readiness-batch431.md).
+- Traces graph expression routing → TaskPlanner → shared graph_engine → graph_lesson → output validator → API lesson generation → Next.js board.
+- Confirms missing `_clean_expr` is treated as graph-expression acceptance, while graph execution still requires NumPy/SymPy; API continues AI generation after graph execution failure.
+- Confirms graph-engine `step.graph` geometry is not preserved in AI lesson `draw` schema; current Next.js board renders graph content as text, while a separate JSXGraph Python renderer is not wired to the API/Next path.
+- Defines GraphCapabilityContract v1, fail-closed readiness states, strict graph output bounds, independent mathematical verification, API/UI payload integration and separate worker ownership.
+- References official SymPy warnings that `parse_expr` uses eval and `lambdify` uses exec; no exploitability claim is made.
+- No source, frontend, tests, dependencies, CI, worker, credentials, database, PR, merge, activation or deployment changed.
+- **Next:** Batch 432 — D-01 graph payload canonicalization, API lesson schema integration and browser renderer contract.
