@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–432 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–433 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3375,3 +3375,13 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines the 262,144-byte JSONB persistence limit, size checks, timeline alignment and legacy compatibility.
 - No source, frontend, tests, dependencies, CI, worker, database or deployment changes.
 - Next: Batch 433 — D-01 graph schema field-level limits, JSONB size budget and deterministic serialization.
+
+
+## Batch 433 — D-01 Graph Field Limits and Deterministic Serialization
+
+- [438 — D-01 Graph Schema Field-Level Limits, JSONB Size Budget and Deterministic Serialization](438-d01-graph-schema-field-limits-jsonb-size-budget-and-deterministic-serialization-batch433.md) consolidates graph expression, sample, feature and state limits from source.
+- Identifies missing sample-count/exponent/depth bounds, silent axis fallback and permissive numeric type checks.
+- Defines strict graph payload validation, canonical hash boundaries and measured size checks under the 262,144-byte JSONB constraint.
+- Separates Python-local deterministic hashing from cross-language RFC 8785 canonicalization.
+- No code, tests, dependencies, migrations, frontend, CI or deployment changes.
+- Next: Batch 434 — D-01 graph correctness oracle, property-based boundary matrix and numerical tolerance protocol.
