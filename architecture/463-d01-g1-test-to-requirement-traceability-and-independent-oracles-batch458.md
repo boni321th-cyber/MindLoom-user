@@ -198,14 +198,16 @@ COMPAT-006/007 are not new frontend guarantees. If existing browser tests do not
 
 ### 3.5 Concurrency and threadpool cases — CONC-001 to CONC-006
 
+For CONC-003/004, distinguish a warm cache hit from concurrent cold misses. Python functools.lru_cache keeps its cache data structure coherent across threads, but the wrapped factory may run more than once if another thread arrives before the first result is cached. The test harness must not assert a single constructor call under cold concurrency.
+
 Target: tests/test_api_graph_fail_closed.py; use bounded synchronization and no live provider.
 
 | Canonical case | Requirement | Oracle | Required assertion |
 |---|---|---|---|
 | CONC-001 | API threadpool boundary | O7 | _create_lesson executes on worker thread, distinct from run_in_threadpool caller/event-loop thread |
 | CONC-002 | request-specific fake responses | O8 | concurrent requests receive their own keyed lesson responses |
-| CONC-003 | shared _ai LRU object | O8 | no FIFO response cross-consumption or mutable authorization leakage |
-| CONC-004 | shared _orchestrator LRU object | synchronized spy | concurrent request records are isolated; no unsynchronized mutable spy state |
+| CONC-003 | prewarmed shared _ai LRU object | O8 | no FIFO response cross-consumption or mutable authorization leakage; cold concurrent misses are not assumed single-flight |
+| CONC-004 | prewarmed shared _orchestrator LRU object | synchronized spy | concurrent request records are isolated; no unsynchronized mutable spy state; cold factory duplication is not asserted away |
 | CONC-005 | global patch/cache cleanup | O0 | original functions/caches restored after success and assertion failure |
 | CONC-006 | worker timeout/cancellation cleanup | O7 | blocked test worker is always released; test does not claim awaiter cancellation kills worker |
 
