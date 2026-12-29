@@ -121,7 +121,7 @@ Target: tests/test_api_graph_fail_closed.py for the integrated API generation ha
 
 Required fixture constraints:
 - advanced prompt exactly four steps;
-- canonical response/retry fixture uses 1–3 sequence units per step;
+- canonical response/retry fixture uses exactly 1 sequence unit per step, matching the base prompt;
 - the separate NRM-B01 case tests the normalizer's four-unit boundary;
 - fake completion responses include the exact finish_reason and message.content shape;
 - use a supported model name and assert model_request_options;
