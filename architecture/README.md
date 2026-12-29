@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–407 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–408 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3128,7 +3128,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - [406 — D-01 Initial Shadow/Canary Candidate Selection, Risk Ordering and Rollback Drill Protocol](406-d01-initial-shadow-canary-candidate-selection-and-rollback-drill-protocol-batch401.md) separates static shadow, isolated synthetic execution and production canary.
 - Shortlists base conversion and MIDI pitch frequency for future isolated testing only; no candidate has passed gates. Defines feature-flag constraints, observability, stop conditions and ten rollback drills.
 - Canary thresholds remain unset pending measured baselines; no code, flags, activation or deployment.
-- Next: Batch 408 — D-01 runtime dependency graph closure, native/model artifact provenance and cold-start boundary audit.
+- Next: Batch 409 — D-01 dependency lock/constraints strategy, reproducible build provenance and worker environment separation.
 
 
 ## Batch 402 — D-01 Evidence Ledger and Gate Lifecycle
@@ -3176,3 +3176,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates schema primitive reuse from semantic contract/oracle receipt reuse; highlights shared registration/retrieval and API cold-start dependencies.
 - No dependency or code changes.
 - Next: Batch 408 — D-01 runtime dependency graph closure, native/model artifact provenance and cold-start boundary audit.
+
+
+## Batch 408 — D-01 Runtime Dependencies and Cold-Start Boundary
+
+- [413 — D-01 Runtime Dependency Graph Closure, Native/Model Artifact Provenance and Cold-Start Boundary Audit](413-d01-runtime-dependency-graph-native-artifact-provenance-and-cold-start-boundary-audit-batch408.md) inspects base/optional requirements, Render, CI, API imports, lazy loaders and library_readiness.
+- Finds Render/base vs CI dependency mismatch, API startup graph_spec NumPy/SymPy import attempt, only three optional CI smoke groups, and inventory-only package readiness.
+- Maps native/system/model artifact provenance and three distinct runtime profiles.
+- No dependency, code, test, CI or deployment changes.
+- Next: Batch 409 — D-01 dependency lock/constraints strategy, reproducible build provenance and worker environment separation.
