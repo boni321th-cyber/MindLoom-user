@@ -76,7 +76,13 @@ The type does not declare `engine_execution` or `lesson.visual_status`. This is 
 
 G1 must not change the existing non-graph E2E fixture or its playback expectations. A separate graph-status response fixture can be added only if frontend test scope is approved; no UI change is required to validate the API contract.
 
-### 3.3 No separate shared API client identified
+### 3.3 Persisted lesson consumer — /api/assessment/generate
+
+The assessment-generation endpoint is a second consumer of the persisted lesson object (not a direct /api/lesson response consumer). It loads `learning_sessions.lesson_content`, checks for steps, serializes the entire object and includes it in the assessment-model prompt. If G1 adds `lesson.visual_status`, the operational metadata would otherwise be included in the model input. Require a content-only projection (title and steps) before prompt serialization and add a test that the status/graph diagnostic metadata is excluded while lesson content remains present.
+
+Relevant test: `tests/test_assessment_generation_limits.py` (blob SHA `b93917f6f500b6ac7bb8df122c1c7ee75c473fbc`) stubs a persisted lesson and calls `/api/assessment/generate`; extend its test design to cover metadata exclusion.
+
+### 3.4 No separate shared API client identified
 
 The audited TypeScript/JavaScript source tree contains `app/page.tsx`, `app/lesson-audio.mjs`, `app/lesson-audio.d.mts`, `lib/supabase.ts`, Next configuration and test files. No separate generated MindLoom API response client or schema module was identified in this tree.
 
@@ -97,6 +103,7 @@ The app page is therefore the production response consumer found in this source 
 | `tests/test_execution_plan_binding.py` | `819248f95906ab3df9ad45ef254e1936bda227ca` | Tests planner/orchestrator plan binding and exact route candidates | Keep unchanged; add sanitized-route integration separately |
 | `tests/test_engine_registry.py` | `db273ee684a81c5242cf63791b7d714dc388df89` | Direct graph engine execution test | Keep as internal handler diagnostic; not public API readiness evidence |
 | `tests/test_lesson_generation_diagnostics.py` | `595d6766f6218d7610d28abd22145d49ead588df` | Tests AI lesson generation diagnostics, not API response consumption | Retain; ensure optional new generate_lesson argument is backward-compatible |
+| `tests/test_assessment_generation_limits.py` | `b93917f6f500b6ac7bb8df122c1c7ee75c473fbc` | Consumes persisted lesson_content through /api/assessment/generate | Add prompt projection assertion: keep title/steps, exclude visual_status/operational metadata |
 | `tests/test_lesson_generation_failure.py` | `b7851665849af938073b9d77ee2e70fee9cdc3a4` | Tests AI generation failure/no placeholder lesson | Retain; failure response remains lesson-less |
 | `tests/test_vercel_api.py` and `tests/test_student_access_boundaries.py` | above | API endpoint wrappers and authentication boundaries | Keep guest/auth behavior unchanged |
 
@@ -152,7 +159,11 @@ The status object is additive and bounded. It must not include raw errors, graph
 - Future UI may map only known status enum values; unknown status values should be treated as unavailable metadata, not as permission to render graph content.
 - Do not infer graph readiness from missing `graph_capability`, a non-empty `graph_expression`, or a successful direct engine test.
 
-### 6.4 Invalid combinations
+### 6.4 Persisted metadata is not assessment content
+
+The assessment endpoint must not treat visual_status or graph_capability metadata as lesson facts. The assessment prompt should contain only the title and steps projection. This does not require a database migration or a frontend change.
+
+### 6.5 Invalid combinations
 
 The API contract test must reject these internally inconsistent states:
 - `visual_status = DEGRADED_TEXT_ONLY` with any `draw.type = graph`;
