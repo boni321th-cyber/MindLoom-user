@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.94  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 443; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.95  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 444; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5417,3 +5417,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines G1-01–G1-20 real regression/integration cases, exact source boundary (ai_engine.py, api/index.py and focused tests) and explicit status/persistence behavior.
 - No source, tests, dependencies, frontend, CI, migration, worker, PR, merge or deployment changed.
 - **Next:** Batch 444 — D-01 G1 fail-closed test dependency graph, isolation matrix and regression impact audit.
+
+
+## Batch 444 — D-01 G1 Test Dependency, Isolation and Regression Impact Audit
+
+- **Document:** [449 — D-01 G1 Fail-Closed Test Dependency Graph, Isolation Matrix and Regression Impact Audit](449-d01-g1-test-dependency-isolation-and-regression-impact-audit-batch444.md).
+- Audits the exact normalizer, optional graph dependency, planner, orchestrator, API and persistence test paths.
+- Confirms root requirements.txt does not declare NumPy or SymPy while graph_spec imports both; optional import failure sets _clean_expr=None, and the current normalizer accepts graph when that validator is missing.
+- Identifies four existing graph normalization tests that expect graph retention and must be deliberately refactored under default-deny; preserves axis-bound test coverage through an explicitly authorized internal test path.
+- Defines T0–T7 dependency tiers, G1 test dependency matrix, subprocess isolation for optional-import failure, cache/environment/monkeypatch cleanup, real planner/orchestrator consistency proof, API test seams and regression matrix.
+- Requires no live provider/Supabase/network, no new NumPy/SymPy dependency, and CI collection verification.
+- No source, tests, dependencies, CI, frontend, migration, worker, PR, merge or deployment changed.
+- **Next:** Batch 445 — D-01 G1 route-copy contract, API response compatibility and persistence schema review.
