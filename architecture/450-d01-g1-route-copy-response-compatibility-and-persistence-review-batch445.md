@@ -184,7 +184,7 @@ For a graph request with a selected subject not in GlobalCore:
 
 ### 5.4 Non-graph object-identity compatibility
 
-The current `tests/test_engine_lesson_context.py` asserts that a non-graph route object returned by QuestionRouter is passed unchanged to the orchestrator. G1 must preserve this behavior by creating the sanitized copy only when the original route actually contains a graph expression. Add an explicit regression assertion for non-graph object identity and a separate graph-request assertion that the original object remains unmodified while the sanitized copy is passed to both planner and orchestrator.
+The current `tests/test_engine_lesson_context.py` already asserts that a non-graph route object returned by QuestionRouter is passed unchanged to the orchestrator. Keep that test unchanged as the non-graph identity regression. G1 must create the sanitized copy only when the original route actually contains a graph expression. Put the graph-request assertion (original unchanged; same sanitized copy passed to planner and orchestrator) in the new focused API graph test module.
 
 ## 6. Persistence contract and database compatibility
 
