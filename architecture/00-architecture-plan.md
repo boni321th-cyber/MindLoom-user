@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.66  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 415; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.67  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 416; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5109,3 +5109,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Aligns Postgres SKIP LOCKED queue use with its documented concurrency benefit and inconsistent-view caveat.
 - No fault injection, tests, queue, worker, schema, source, dependency, API, database, migration, PR, merge, activation or deployment changed.
 - **Next:** Batch 416 — D-01 worker/queue security boundary, database RPC authorization and job state mutation audit.
+
+
+## Batch 416 — D-01 Worker/Queue Database Security and State Mutation Audit
+
+- **Document:** [421 — D-01 Worker/Queue Security Boundary, Database RPC Authorization and Job State Mutation Audit](421-d01-worker-queue-security-boundary-database-rpc-authorization-and-job-state-mutation-audit-batch416.md).
+- Inspects five actual Supabase migrations covering RLS hardening, rate-limit RPC, voice job table, private rate-limit RPC and voice-job ownership.
+- Confirms voice_generation_jobs has four states, JSON result/error, ten-minute expiry and owner_id migration, but no payload ref, attempts, lease/heartbeat, cancellation, fencing or DB transition enforcement.
+- Finds polling owner filter and Python owner-immutability guard, but service-role worker update filters only by job ID; this is not sufficient for a future multi-worker queue.
+- Audits service_role grants and the public→private rate-limit table/function migration history; flags public counter table for live-catalog verification before any cleanup.
+- Defines narrow future DB mutation RPCs, grants, search_path and SECURITY DEFINER/INVOKER controls.
+- No SQL, RLS, RPC, source, tests, database, queue, worker, API, migration, PR, merge, activation or deployment changed.
+- **Next:** Batch 417 — D-01 database queue transaction semantics, atomic claim RPC and lease-fencing contract.
