@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–396 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–397 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3090,3 +3090,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Quantifies crosstab/Statistics/DNA/RAG/Python/graph output risks and specifies sparse/paginated/chunked/streaming options.
 - All numeric budgets remain unmeasured; no code or endpoint created.
 - Next: Batch 397 — D-01 output verification receipt, evidence provenance and display-gate contract.
+
+
+## Batch 397 — D-01 Verification Receipts and Display Gates
+
+- [402 — D-01 Output Verification Receipt, Evidence Provenance and Display-Gate Contract](402-d01-output-verification-receipt-evidence-provenance-and-display-gate-contract-batch397.md) defines immutable verification receipts, provenance and display decisions.
+- Separates A0–A3 assurance and I0–I5 independence; maps verification policy across all 111 identities.
+- Confirms current validator never establishes independent truth; no verifier/UI code created.
+- Next: Batch 398 — D-01 end-to-end contract enforcement placement, request/response sequence and bypass analysis.
