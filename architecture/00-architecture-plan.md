@@ -4393,3 +4393,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Recommends JSON Schema Draft 2020-12 with pinned validator and explicit required/additional/unevaluated-property semantics.
 - No schema file, validator, parser, tests, workflow, artifact, dependency, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 282 — PR0 schema adversarial validation, canonicalization test vectors and consumer compatibility matrix.
+
+
+## Batch 282 — PR0 Schema Adversarial Validation and Canonicalization Compatibility
+
+- **Document:** [287 — PR0 Schema Adversarial Validation, Canonicalization Test Vectors and Consumer Compatibility Matrix](287-pr0-schema-adversarial-validation-and-canonicalization-compatibility-batch282.md).
+- Defines three independent acceptance gates: schema structure, canonical bytes/digest and semantic authority.
+- Requires the pinned official JSON Schema Draft 2020-12 Test Suite, RFC 8785 number/property-order vectors and independent cross-language byte-for-byte JCS comparison.
+- Defines 30 adversarial JSON cases, 15 digest/tamper cases, consumer compatibility rules, status truth table and failure/downgrade tests.
+- Adds SCH001–SCH007, CAN001–CAN009 and SEM001–SEM005 finding codes.
+- Emphasizes that schema-valid and digest-valid data can still be semantically false; consumers must recompute completeness/status from exact evidence.
+- No schema, parser, tests, workflow, artifacts, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 283 — PR0 threat model, trust boundaries and untrusted repository-source handling.
