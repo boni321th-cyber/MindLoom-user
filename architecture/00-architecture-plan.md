@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.10  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 362; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.11  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 363; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4480,3 +4480,17 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds IMP001–IMP012 findings and a fresh-child runtime import/filesystem/network/process/environment probe design.
 - No tests, parser, runtime probe, workflow, dependency, source, database, migration, PR, merge or deployment changes.
 - **Next:** Batch 363 — PR0 runtime probe instrumentation design: import, filesystem, network, process and environment evidence.
+
+
+## Batch 363 — PR0 Runtime Probe Instrumentation Design
+
+- **Document:** [368 — PR0 Runtime Probe Instrumentation Design: Import, Filesystem, Network, Process and Environment Evidence](368-pr0-runtime-probe-instrumentation-import-filesystem-network-process-environment-batch363.md).
+- Defines a three-layer model: parent-controlled kernel/container enforcement, parent-side OS telemetry and Python audit-hook context.
+- Explicitly rejects Python audit hooks or seccomp as standalone sandbox guarantees; requires mount/network/PID namespaces, read-only root/source, dropped capabilities, no-new-privileges and tested seccomp policy.
+- Defines Python audit-event groups for import, file operations, network/DNS, process/thread, SQLite and dynamic/native loading; records event-version and argument-schema limitations.
+- Defines parent-owned event schema, redaction, hash-chained receipt, overflow/integrity failure behavior and bounded output.
+- Defines negative controls for source writes, outside-root access, network/DNS, exec/fork, allowed threads, RAG SQLite and audio cache.
+- Establishes separate P0–P5 probe modes and instrumentation-overhead/fidelity comparison.
+- Cites Python 3.12 audit-event documentation, PEP 578, OCI Runtime Specification, Linux seccomp and cgroup v2.
+- No instrumentation, runtime probe, tests, workflow, source, dependencies, database, migration, merge or deployment changes.
+- **Next:** Batch 364 — PR0 runtime probe policy matrix, OCI profile and negative-control acceptance specification.
