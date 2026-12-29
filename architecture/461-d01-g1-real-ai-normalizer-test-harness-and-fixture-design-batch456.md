@@ -219,7 +219,9 @@ Subclass the real TaskPlanner:
 
 ```python
 class RecordingPlanner(TaskPlanner):
-    seen_route = None
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.seen_route = None
 
     def plan(self, route):
         self.seen_route = route
@@ -234,7 +236,9 @@ Subclass the real ExecutionOrchestrator:
 
 ```python
 class RecordingOrchestrator(ExecutionOrchestrator):
-    seen_route = None
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.seen_route = None
 
     def execute(self, route, plan=None):
         self.seen_route = route
