@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.14  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 463; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.15  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 464; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5661,3 +5661,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Reconciles route-copy and validator-test recommendations across documents 450, 452, 456, 458, 461 and 462.
 - No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
 - **Next:** Batch 464 — D-01 G1 source patch pseudocode, exact function-level change order and review checklist.
+
+
+## Batch 464 — D-01 G1 Source Patch Pseudocode and Function-Level Change Order
+
+- **Document:** [469 — D-01 G1 Source Patch Pseudocode, Exact Function-Level Change Order and Review Checklist](469-d01-g1-source-patch-pseudocode-and-function-change-order-batch464.md).
+- Defines function-level pseudocode for AIEngine._normalize, _create_lesson and generate_assessment; no executable patch was applied.
+- Pins normalizer validation to literal allow_graph_draw=True plus callable validator returning a non-empty string; missing/None/False/empty/non-string/raising outcomes deny.
+- Specifies graph-route copy.deepcopy after selected-subject override/level, removal of only graph_expression, and identical copy object to planner/orchestrator.
+- Defines diagnostic placement after no_matching conversion and success-only lesson.visual_status; preserves failure, execution, persistence and guest semantics.
+- Defines assessment title/steps projection without mutating stored lesson and exact test order for G1-A/B/C.
+- No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
+- **Next:** Batch 465 — D-01 G1 code-review threat model, mutation matrix and negative-control completeness.
