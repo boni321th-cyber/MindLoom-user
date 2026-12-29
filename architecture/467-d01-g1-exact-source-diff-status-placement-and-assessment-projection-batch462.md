@@ -174,9 +174,9 @@ If graph_requested is false:
 - preserve the existing non-graph object identity behavior.
 
 If graph_requested is true:
-- create exactly one shallow dict copy of original_route;
+- create exactly one deep copy of the JSON-compatible original_route;
 - remove only graph_expression;
-- preserve all other keys and nested payload objects;
+- preserve all other keys and nested payload values without sharing mutable nested objects;
 - do not mutate original_route;
 - pass the exact same execution_route object to TaskPlanner.plan and ExecutionOrchestrator.execute.
 
@@ -429,7 +429,7 @@ No frontend change, migration or CI workflow change is part of these sub-batches
 
 - Challenge the exact G1-A/B/C order against adversarial inputs and exceptions.
 - Define precedence when route, planner, orchestrator, generation, persistence and assessment failures overlap.
-- Review shallow-copy safety for nested engine_payload and non-graph route identity.
+- Review deep-copy safety for nested engine_payload and non-graph route identity.
 - Define how to avoid partial status mutation when lesson generation or persistence fails.
 - Reconcile all 20 FI cases with exact implementation stage and expected API response.
 - Documentation-only; no source, tests, fixtures, dependencies, CI or deployment changes.
