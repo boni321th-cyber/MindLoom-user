@@ -2911,4 +2911,13 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies the scope expansion from original report-only PR0-CCM to later sandbox/runtime PR0-VERIFY research; recommends separate workstreams and separate implementation approvals.
 - Defines safe raw-inventory deferrals without canonical ID normalization, API changes or runtime activation.
 - No owner decisions or implementation approvals recorded.
-- Next: Batch 377 — D-03 capability identity grammar: cross-layer compatibility, collision and migration proofs.
+- Next: Batch 378 — D-04 SubjectRegistry canonicalization, alias resolution and Unicode/case boundary proofs.
+
+
+## Batch 377 — D-03 Capability Identity Grammar Compatibility
+
+- [382 — D-03 Capability Identity Grammar: Cross-Layer Compatibility, Collision and Migration Proofs](382-d03-capability-identity-grammar-cross-layer-compatibility-collision-and-migration-proof-batch377.md) compares the three unresolved grammar options with current catalog, router, validator, API and frontend source.
+- Confirms the catalog emits Document 226's two-segment form, but the execution path does not yet propagate a canonical CapabilityRef end-to-end.
+- Defines collision vectors, structured identity, additive migration and rollback gates; D-03 remains PENDING.
+- No ID migration, schema/API/TypeScript changes or tests.
+- Next: Batch 378 — D-04 SubjectRegistry canonicalization, alias resolution and Unicode/case boundary proofs.
