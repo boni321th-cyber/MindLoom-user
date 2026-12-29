@@ -14,7 +14,7 @@
 The preferred probe harness must install telemetry after the standard unittest runtime has been imported but before TestProgram begins discovery. The audit callback itself must not import modules, perform I/O, inspect arbitrary object representations or mutate the import system.
 
 The minimal design is:
-1. start a dedicated CPython 3.12.16 subprocess using the same repository-root working directory as the existing workflow;
+1. start a dedicated subprocess using the exact Python patch/build resolved by the workflow, with the same repository-root working directory; CPython v3.12.16 is the source-reference implementation, not a patch version pinned by the current workflow;
 2. import the same standard unittest entry modules that the CLI needs;
 3. import only the small telemetry primitives required before hook installation;
 4. capture and hash a bootstrap receipt;
@@ -62,7 +62,7 @@ CPython 3.12.16 unittest main/loader/runner imports include:
 - traceback, types, functools, fnmatch;
 - signal, weakref.
 
-These are part of the ordinary unittest CLI bootstrap and are expected before discovery. The harness must record its actual bootstrap module snapshot rather than assume this list is complete across patch versions.
+These are part of the ordinary unittest CLI bootstrap in the inspected CPython v3.12.16 source and are expected before discovery. The current workflow selects python-version 3.12 rather than an exact patch, so the actual CI runtime must be captured from the probe process; the harness must record its actual bootstrap module snapshot rather than assume this list is complete across patch versions.
 
 ### 3.2 Telemetry-specific imports
 
@@ -303,7 +303,7 @@ These are future acceptance requirements; no hook, runner, test, probe or workfl
 ## 13. Open decisions
 
 - Whether the wrapper should instantiate TestProgram directly or call the unittest.main alias.
-- Exact pre-hook module inventory for the chosen Python 3.12.16 build.
+- Exact pre-hook module inventory for the actual Python 3.12 patch/build resolved by CI.
 - Whether _thread/threading primitives are already loaded or require explicit bootstrap import.
 - Whether frame attribution is enabled in the first probe or deferred.
 - Whether sys.modules snapshot should record only repository/test modules or all modules with a bounded external-origin summary.
