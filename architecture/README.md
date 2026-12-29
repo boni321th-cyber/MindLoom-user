@@ -2902,3 +2902,13 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Previous 64-module inventories and the 58b2f tree remain historical facts, not current-main counts.
 - No tests or implementation changes.
 - Next: Batch 376 — PR0 current-main test collection reconciliation and source-baseline documentation refresh.
+
+
+## Batch 376 — PR0 Owner Decision and Scope Reconciliation
+
+- [381 — PR0 Owner Decision Register Reconciliation and Architecture Approval Readiness Audit](381-pr0-owner-decision-register-reconciliation-and-approval-readiness-audit-batch376.md) revalidates Documents 226, 238, 266, 306, 319, 320 and 327.
+- Confirms D-01–D-14 remain pending and records the unresolved D-03 ID grammar conflict.
+- Identifies the scope expansion from original report-only PR0-CCM to later sandbox/runtime PR0-VERIFY research; recommends separate workstreams and separate implementation approvals.
+- Defines safe raw-inventory deferrals without canonical ID normalization, API changes or runtime activation.
+- No owner decisions or implementation approvals recorded.
+- Next: Batch 377 — D-03 capability identity grammar: cross-layer compatibility, collision and migration proofs.
