@@ -497,7 +497,7 @@ Critical zero-tolerance gates:
 
 ## 9. Unresolved decisions
 
-- Whether the correction prompt should accept 1–4 sequence units or the base prompt/normalizer should be narrowed to 1–3.
+- How to reconcile the three distinct contracts: base prompt exactly 1 unit, correction prompt 1–3, normalizer 1–4. G1 fixture remains exactly 1; product prompt alignment is separate.
 - Whether explicit graph authorization remains available only for isolated normalizer tests or a future internal production path needs a separately authorized gate.
 - Whether browser compatibility cases BC-01/06/07 need new E2E assertions; frontend tests are outside the approved G1 diff.
 - Whether to include GEN-001–012 in the focused API module or a separate test file; separate file would require scope approval.
