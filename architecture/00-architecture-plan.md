@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.59  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 408; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.60  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 409; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5034,3 +5034,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Clarifies library_readiness is find_spec/inventory-only and declared worker locations are unverified; maps native/model/system artifact provenance needs.
 - No dependency, lockfile, code, test, CI, API, database, migration, PR, merge, activation or deployment changed.
 - **Next:** Batch 409 — D-01 dependency lock/constraints strategy, reproducible build provenance and worker environment separation.
+
+
+## Batch 409 — D-01 Dependency Lock and Reproducible Build Strategy
+
+- **Document:** [414 — D-01 Dependency Lock/Constraints Strategy, Reproducible Build Provenance and Worker Environment Separation](414-d01-dependency-lock-constraints-reproducible-build-and-worker-environment-separation-batch409.md).
+- Recommends a low-friction pip-tools lock-generation approach compatible with existing pip/Render deployment, subject to owner approval.
+- Separates API base lock from only those optional worker locks that correspond to real deployed/owned services.
+- Distinguishes requirements inputs, constraints, resolved locks, SBOMs, build provenance and native/model artifact manifests.
+- Defines hash-checking, binary/source-build policy, Python/OS/ABI-specific lock targets, CI drift checks and staged migration.
+- No dependency installation, lockfile, code, tests, CI, API, database, migration, PR, merge or deployment changed.
+- **Next:** Batch 410 — D-01 runtime dependency readiness states, worker deployment truth and capability availability contract.
