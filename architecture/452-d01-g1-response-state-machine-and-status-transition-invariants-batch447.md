@@ -145,7 +145,7 @@ If false:
 
 If true:
 - preserve original route;
-- create exactly one sanitized shallow copy;
+- create exactly one sanitized deep copy of the JSON-compatible route; this avoids sharing nested engine_payload references with the original route;
 - remove graph_expression from that copy;
 - pass the same copy to planner and orchestrator;
 - record G_REQUESTED_DENIED.
