@@ -2911,7 +2911,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies the scope expansion from original report-only PR0-CCM to later sandbox/runtime PR0-VERIFY research; recommends separate workstreams and separate implementation approvals.
 - Defines safe raw-inventory deferrals without canonical ID normalization, API changes or runtime activation.
 - No owner decisions or implementation approvals recorded.
-- Next: Batch 380 — D-01 input/output schema design patterns and domain-specific validation boundaries.
+- Next: Batch 381 — D-01 58-capability input/output model coverage blueprint and schema golden-vector strategy.
 
 
 ## Batch 377 — D-03 Capability Identity Grammar Compatibility
@@ -2939,3 +2939,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates transport-level API models from capability contracts; defines strict model, schema projection and versioning gates.
 - D-01 remains PENDING; no model, schema, test or dependency change.
 - Next: Batch 380 — D-01 input/output schema design patterns and domain-specific validation boundaries.
+
+
+## Batch 380 — D-01 Schema Patterns and Validation Boundaries
+
+- [385 — D-01 Input/Output Schema Design Patterns and Domain-Specific Validation Boundaries](385-d01-input-output-schema-patterns-and-domain-validation-boundaries-batch380.md) defines the full validation pipeline and domain schema patterns.
+- Separates structural Pydantic validation from semantic validators, runtime admission, independent oracle verification and display policy.
+- Maps schema families across all 58 declarations and three shared tools; no models or tests created.
+- D-01 remains PENDING.
+- Next: Batch 381 — D-01 58-capability input/output model coverage blueprint and schema golden-vector strategy.
