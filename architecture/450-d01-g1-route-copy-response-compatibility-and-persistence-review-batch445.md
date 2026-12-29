@@ -34,10 +34,8 @@ The diagnostic object and persisted visual status are related but have distinct 
 | `app/tests/e2e/lesson-playback.spec.ts` | `2d1bf54d8587320f20d7eae4827344d5a7574610` | Browser tests use a stubbed /api/lesson response and assert lesson step/board/voice behavior |
 | `tests/test_student_access_boundaries.py` | `aee43e8af986283c507297df9f1c99e3d4c9d2e2` | Guest and authenticated lesson access boundaries are tested independently |
 | `supabase/migrations/20261216043500_mindloom_persist_lesson_content.sql` | `dba42dc535c5634fda7f8316b573882dfc491f65` | lesson_content is JSONB object, NOT NULL, default empty object, max 262,144 bytes |
-| `requirements-optional/science-core.txt` | `eb0fa? ` | Optional science dependencies include SymPy and NumPy; file says install only in a worker/service that needs them, not Render base API |
+| `requirements-optional/science-core.txt` | `eb0fa00b4464e7396b50a297c024a1ab163f02bc` | Optional science dependencies include SymPy and NumPy; file says install only in a worker/service that needs them, not Render base API |
 | `requirements-optional/visualization.txt` | `ac3b099bb368eeea465895824bb26c7d566febcf` | Optional plotting/diagram packages; does not supply graph_spec's SymPy/NumPy dependency pair |
-
-The optional science-core file's exact blob SHA is `eb0fa00b4464e7396b50a297c024a1ab163f02bc`. The abbreviated value in the table above is superseded by this full value.
 
 ## 3. Existing API response contract
 
