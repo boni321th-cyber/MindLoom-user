@@ -5299,7 +5299,7 @@ These addenda are supplementary research only. They do not replace or renumber B
 
 - **Document:** [438 — D-01 Graph Schema Field-Level Limits, JSONB Size Budget and Deterministic Serialization](438-d01-graph-schema-field-limits-jsonb-size-budget-and-deterministic-serialization-batch433.md).
 - Consolidates source-derived bounds: 80-character expression, six-digit numeric tokens, 240 default samples, y magnitude 1,000,000, four-decimal sample rounding, up to six feature records and 5–11 graph lesson states.
-- Identifies unbounded caller-supplied sample count, missing exponent/depth budgets, silent x-axis fallback, permissive numeric type checks and absent graph-array limits.
+- Identifies unbounded caller-supplied sample count, a signed one-digit exponent restriction but no AST depth/operator budget, silent x-axis fallback, permissive numeric type checks and absent graph-array limits.
 - Defines strict numeric types, finite values, monotonic x samples, feature/state reference checks, stable digest boundaries and measured JSONB size budget under 262,144 bytes.
 - Distinguishes the existing Python sorted-key manifest hash from cross-language RFC 8785 canonicalization; no JCS implementation is claimed.
 - No code, tests, dependencies, migrations, frontend, CI, worker, PR, merge or deployment changed.
