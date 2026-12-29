@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.56  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 405; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.57  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 406; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4999,3 +4999,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines detailed first evidence-package coverage for ICT base conversion and MIDI pitch frequency without inventing expected outputs.
 - No oracle code, fixtures, tests, dependencies, API, database, migration, PR, merge, activation or deployment changed.
 - **Next:** Batch 406 — D-01 oracle work-package execution order, coverage exit criteria and evidence-debt burn-down.
+
+
+## Batch 406 — D-01 Oracle Work-Package Order and Evidence Debt
+
+- **Document:** [411 — D-01 Oracle Work-Package Execution Order, Coverage Exit Criteria and Evidence-Debt Burn-Down](411-d01-oracle-work-package-order-coverage-exit-criteria-and-evidence-debt-burn-down-batch406.md).
+- Defines WP00–WP14 from source/identity freeze through contract closure, deterministic oracle packages, domain families, retrieval evidence, integrated route/display and per-identity release.
+- Establishes family-specific completeness criteria; partial operation/family coverage cannot promote an entire capability to verified.
+- Adds per-contract/per-gate evidence-debt accounting and explicit stop/escalation rules.
+- Confirms 61 oracle strategies remain unexecuted, 50 retrieval evidence plans remain unapproved and no work package is complete from this research alone.
+- No oracle, fixture, tests, dependencies, API, database, migration, PR, merge, activation or deployment changed.
+- **Next:** Batch 407 — D-01 cross-capability shared dependency, oracle reuse and evidence scope isolation audit.
