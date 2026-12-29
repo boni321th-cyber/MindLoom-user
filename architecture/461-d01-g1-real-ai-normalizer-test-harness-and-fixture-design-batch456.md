@@ -120,7 +120,7 @@ For an advanced-level fixture:
 - four steps satisfy the prompt's requested lower-bound count and the normalizer's minimum of three;
 - each step has a non-empty natural-language `say`;
 - each step has a draw dict with a supported type;
-- each step has one to four sequence units;
+- each step has exactly one sequence unit in the canonical fixture, matching the actual base prompt's OUTPUT CONTRACT; the normalizer permits 1–4 but the prompt does not request that wider range;
 - every unit has non-empty `write`, `pronounce` and `explain`;
 - pronounce/explain fields contain no raw math notation;
 - joined sequence.write values exactly equal draw.content after whitespace normalization;
