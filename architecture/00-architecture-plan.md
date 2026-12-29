@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.80  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 429; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.81  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 430; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5257,3 +5257,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines runner-minute/provider/artifact accounting and free-tier optimization without inventing cost/runtime targets.
 - No CI, tests, source, dependencies, credentials, database, API, PR, merge, activation or deployment changed.
 - **Next:** Batch 430 — D-01 API base-only runtime verification and CI/Render environment parity test design.
+
+
+## Batch 430 — D-01 API Base-Only Runtime Verification and CI/Render Parity
+
+- **Document:** [435 — D-01 API Base-Only Runtime Verification and CI/Render Environment Parity](435-d01-api-base-only-runtime-verification-and-ci-render-parity-batch430.md).
+- Audits the exact Render base build command and compares it with the main API unit job, which currently installs science-core plus pypdf/httpx before importing the API.
+- Confirms the separate dependency-contract job already installs base requirements only and inventories all 25 subject manifests, but does not import the FastAPI entrypoint or call its HTTP health route.
+- Identifies Python patch drift: Render declares 3.12.0 while `.python-version` and CI select only 3.12.
+- Finds graph validation fail-open behavior when optional NumPy/SymPy imports fail: `_clean_expr=None` is treated as permission to accept graph expressions, while graph execution still requires those libraries.
+- Defines P0–P8 parity, API liveness, dependency inventory, optional adapter, voice/model and production-readiness evidence lanes.
+- No source, tests, CI, dependencies, credentials, database, API, worker, PR, merge, activation or deployment changed.
+- **Next:** Batch 431 — D-01 graph capability dependency contract, fail-closed validation and worker readiness evidence.
