@@ -2954,5 +2954,6 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 
 - [386 — D-01 58-Capability Input/Output Model Coverage Blueprint and Schema Golden-Vector Strategy](386-d01-58-capability-input-output-model-coverage-blueprint-and-schema-golden-vectors-batch381.md) maps all 58 subject declarations and three shared tools.
 - Defines required/optional/default semantics, typed input/output families, semantic validation boundaries, golden-vector requirements and cross-layer parity.
+- Adds critical OHD001: ohms_law declares all three V/I/R fields required while its handler rejects any payload other than exactly two; the executor rejects two-field payloads before the handler. Also retains the known validator allowlist gap.
 - No model code, test fixtures or dependencies created; D-01 remains PENDING.
 - Next: Batch 382 — D-05 JSON Schema 2020-12, OpenAPI dialect and Pydantic projection compatibility audit.
