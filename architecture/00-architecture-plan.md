@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.12  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 364; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.13  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 365; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4508,3 +4508,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Explicitly states unsupported host must return NOT_RUN / UNSUPPORTED_HOST, never fall back to unsandboxed Python.
 - No OCI profile, runtime, test, dependency lock, source, workflow, database, migration, merge or deployment changes.
 - **Next:** Batch 365 — PR0 host capability preflight, runtime compatibility and unsupported-environment decision matrix.
+
+
+## Batch 365 — PR0 Host Capability Preflight and Runtime Compatibility
+
+- **Document:** [370 — PR0 Host Capability Preflight, Runtime Compatibility and Unsupported-Environment Decision Matrix](370-pr0-host-capability-preflight-runtime-compatibility-and-unsupported-environment-decision-matrix-batch365.md).
+- Defines a pre-child host preflight covering Linux/kernel/architecture, OCI runtime, user/mount/PID/network/IPC/cgroup namespaces, cgroup v2 controllers/delegation, seccomp, no-new-privileges, capability drop, read-only mounts and independent telemetry.
+- Distinguishes unsupported host features from configuration failures; any mandatory UNSUPPORTED/NOT_EVALUATED result prevents test-child launch.
+- Prefers rootless runtime but does not assume rootless implies complete isolation; checks subordinate UID/GID mapping, network egress and delegated controllers.
+- Documents rootless cgroup v2 limitation: memory/PID controllers are commonly delegated by default, while CPU/IO may require explicit delegation; controller availability must be checked in the effective subtree.
+- Defines Linux-only support boundary; Windows/macOS clients require a separately verified Linux VM/runner, and WSL/remote runtimes are not accepted without the same evidence.
+- Adds HST001–HST018 findings and a parent-owned preflight report schema.
+- No host probe, container launch, runtime, tests, source, workflow, dependencies, database, migration, merge or deployment changes.
+- **Next:** Batch 366 — PR0 Host Preflight Evidence Collection, Rootless/Rootful Runtime Decision and CI Runner Suitability Audit.
