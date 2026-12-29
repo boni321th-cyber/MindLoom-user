@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.09  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 458; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.10  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 459; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5594,3 +5594,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds test collection/status semantics and zero-tolerance gates; static collection is not a passing test result.
 - No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
 - **Next:** Batch 459 — D-01 G1 test fixture inventory, deterministic payload goldens and test-data/oracle separation.
+
+
+## Batch 459 — D-01 G1 Test Fixture Inventory and Deterministic Payload Golden
+
+- **Document:** [464 — D-01 G1 Test Fixture Inventory, Deterministic Payload Goldens and Test-Data/Oracle Separation](464-d01-g1-test-fixture-inventory-and-deterministic-payload-goldens-batch459.md).
+- Pins the actual advanced lesson fixture to four steps and exactly one sequence unit per step, matching the base prompt at src/ai_engine.py:461.
+- Corrects the earlier mistaken summary: base prompt requires exactly one unit; correction prompt permits 1–3; normalizer accepts 1–4. Batch 456/457 documents and Batch 458 traceability were updated accordingly.
+- Adds the G1-ADV-GRAPH-01 canonical lesson fixture with graph/math/text draws, no graph coordinates and no real learner/source data.
+- Records canonical compact JSON length 1,313 bytes and SHA-256 `7bc9f963fd23cd3f531aed157835a244163911b8f4f176395bf5a8b048a66475`; digest algorithm is explicitly Python JSON serialization, not JCS.
+- Defines invalid JSON/sequence/truncation/metadata/expression variants and separates input goldens from expected normalization, provider-call and persistence oracles.
+- Confirms graph_spec imports NumPy/SymPy at module import and _clean is a syntax filter, not a graph correctness oracle.
+- No fixture file, source, tests, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
+- **Next:** Batch 460 — D-01 G1 test harness architecture, patch topology and fixture execution order.
