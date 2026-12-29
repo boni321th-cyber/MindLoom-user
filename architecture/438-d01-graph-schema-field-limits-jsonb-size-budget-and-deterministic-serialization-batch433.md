@@ -16,7 +16,7 @@ The current graph implementation has useful implicit bounds, but they are spread
 
 Source-derived baseline facts:
 - graph expression length is capped at 80 characters;
-- numeric tokens are capped at six digits, but exponent magnitude is not separately capped;
+- numeric tokens are capped at six digits, and the exponent syntax is separately restricted to a signed one-digit integer (including a parenthesized form);
 - x-axis range wider than 200 is silently reset to [-5, 5];
 - graph sampling defaults to 240 points, but the function accepts an n argument without validating it;
 - sampled y values must be finite and have absolute magnitude no greater than 1,000,000;
@@ -58,7 +58,7 @@ The current cleaner:
 - allows only ASCII letters, digits, plus, minus, multiply, divide, exponent, parentheses, dot and whitespace;
 - rejects identifiers not in x, sin, cos, tan, sqrt, exp, log, abs, pi and e;
 - rejects numeric tokens longer than six digits;
-- rejects one specific chained exponent form;
+- rejects chained exponent syntax and limits each exponent literal to -9 through 9;
 - checks that exponent syntax begins with a one-digit integer or a parenthesized one-digit integer.
 
 Important omissions:
@@ -67,7 +67,7 @@ Important omissions:
 - there is no explicit AST node count;
 - there is no explicit nesting/parenthesis depth limit;
 - there is no explicit operation count;
-- the maximum six-digit token permits a very large exponent literal;
+- the maximum six-digit token permits a maximum exponent magnitude of 9, but no explicit AST depth or operation-count budget;
 - a wide x-domain is silently reset instead of returning an explicit invalid-bounds result.
 
 Target GraphLesson v1 must validate the input type before normalization. A request value must be a string, not a list/object converted to a string.
