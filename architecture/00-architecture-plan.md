@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.70  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 419; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.71  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 420; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5152,3 +5152,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Flags public.api_rate_limits for live dependency verification before cleanup.
 - No live query, SQL, migration, backfill, RLS, grants, API, source, tests, PR, merge, activation or deployment changed.
 - **Next:** Batch 420 — D-01 API/worker service identity, secret rotation and credential boundary audit.
+
+
+## Batch 420 — D-01 API/Worker Identity and Credential Boundary
+
+- **Document:** [425 — D-01 API/Worker Service Identity, Secret Rotation and Credential Boundary Audit](425-d01-api-worker-service-identity-secret-rotation-and-credential-boundary-audit-batch420.md).
+- Audits Render, .env.example, .gitignore, API Supabase request helper, rate-limit policy and GitHub Actions secret use without reading any secret values.
+- Confirms user-scoped calls use publishable key + user JWT; privileged calls use server-side service_role/secret via apikey only; API already supports SUPABASE_SECRET_KEY fallback.
+- Confirms Render still declares legacy SUPABASE_SERVICE_ROLE_KEY; documents Supabase early-2027 legacy-key deprecation and staged migration/rotation plan.
+- Defines dedicated worker identity, least-privilege access, credential inventory, safe validation and leakage response.
+- No credential, source, workflow, environment, database, API, worker, test, dependency, PR, merge, activation or deployment changed.
+- **Next:** Batch 421 — D-01 credential usage call-site closure, secret leakage scan scope and environment parity verification.
