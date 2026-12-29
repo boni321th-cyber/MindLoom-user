@@ -215,7 +215,11 @@ Guest graph-request lesson:
 Non-graph authenticated lesson:
 - existing lesson_content shape remains unchanged; no visual_status field added.
 
-### 6.3 No migration
+### 6.3 Assessment-prompt metadata isolation
+
+The current `POST /api/assessment/generate` route reads the full `lesson_content` JSONB object and serializes the entire object into the assessment model prompt. If G1 persists `lesson.visual_status`, that operational status will also be sent to the assessment model. G1 should keep the status in persisted lesson content but project assessment input to learner content fields (at minimum title and steps), excluding visual_status and graph/execution metadata. Add a focused test that the prompt retains title/steps but does not contain the status value. This is a small `api/index.py` change within the existing G1 API file boundary; it requires explicit implementation approval.
+
+### 6.4 No migration
 
 G1 does not:
 - add a visual_status database column;
