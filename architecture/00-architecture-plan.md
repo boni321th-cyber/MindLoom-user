@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.13  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 462; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.14  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 463; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5648,3 +5648,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Specifies assessment prompt projection to title/steps only, excluding visual_status, graph/execution metadata and provider diagnostics.
 - Preserves G1-A/B/C staged scope and exact source/test file boundary. No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
 - **Next:** Batch 463 — D-01 G1 adversarial source-diff review, error-precedence matrix and minimal regression blast radius.
+
+
+## Batch 463 — D-01 G1 Adversarial Source-Diff Review and Error Precedence
+
+- **Document:** [468 — D-01 G1 Adversarial Source-Diff Review, Error-Precedence Matrix and Minimal Regression Blast Radius](468-d01-g1-adversarial-source-diff-error-precedence-and-regression-blast-radius-batch463.md).
+- Corrects graph-request route sanitization from shallow to deep copy: ExecutionOrchestrator passes nested engine_payload through GlobalCore to subject handlers by reference, so a shallow copy cannot guarantee original-route immutability.
+- Preserves non-graph route object identity; graph route uses copy.deepcopy after selected-subject override and level assignment, then removes only graph_expression.
+- Clarifies validator tests G1-01–03 must explicitly set allow_graph_draw=True to exercise missing/None/raising validator behavior; default-false tests are separate.
+- Defines request-to-assessment failure precedence and all FI-01–20 stage outcomes, including router, planner, execution, generation, persistence and later assessment.
+- Records that planner/orchestrator failures preserve their status, graph diagnostic remains separate, visual_status is success-only, guest no-write and persistence exceptions cannot claim saved=true.
+- Reconciles route-copy and validator-test recommendations across documents 450, 452, 456, 458, 461 and 462.
+- No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
+- **Next:** Batch 464 — D-01 G1 source patch pseudocode, exact function-level change order and review checklist.
