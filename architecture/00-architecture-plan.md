@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.05  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 357; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.06  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 358; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4376,7 +4376,7 @@ The following documents deepen existing PR0 design areas without changing the hi
 - [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md): bounded adversarial corpus, measurement-first resource limits and Linux/Windows isolation evidence.
 - [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md): deterministic input envelope, runtime/toolchain pinning and independent-run equivalence.
 
-These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–356 are complete; the next sequential research batch is **Batch 357 — PR0 runtime probe harness bootstrap, audit-hook self-import control and non-invasive receipt capture**.
+These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–358 are complete; the next sequential research batch is **Batch 359 — PR0 runtime probe acceptance gate, evidence review checklist and stop/go decision**.
 
 
 ## Batch 355 — PR0 Import Event Caller Attribution, Test Discovery Path Mutations and Runtime Receipt Integrity
@@ -4415,3 +4415,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines harness self-import attribution, no-network/no-secret subprocess contract and future acceptance vectors.
 - No runtime probe, hook, runner, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 358 — PR0 runtime probe result schema, event-to-module join and alias confirmation decision rules.
+
+
+## Batch 358 — PR0 Runtime Probe Result Schema, Event-to-Module Join and Alias Confirmation Decision Rules
+
+- **Document:** [363 — PR0 Runtime Probe Result Schema, Event-to-Module Join and Alias Confirmation Decision Rules](363-pr0-runtime-probe-result-schema-event-to-module-join-and-alias-confirmation-batch358.md).
+- Defines normalized import-event and module-observation records, exact-key joins, process/phase binding and event-to-origin verification.
+- Distinguishes ModuleSpec.name, ModuleSpec.origin and module.__file__; records that origin/file values are not synchronized and must be compared.
+- Defines alias decision rules: same object under two keys is an alias; distinct objects with the same verified source origin confirm duplicate module identities, not exact execution count.
+- Handles namespace, built-in, frozen, extension, custom-origin, failed import, cache-hit, importlib API and transient sys.modules patch cases.
+- Adds JOIN001–JOIN007, ALIAS001–ALIAS006 and PATH008–PATH009 findings with 15 consistency/acceptance controls.
+- No runtime probe, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 359 — PR0 runtime probe acceptance gate, evidence review checklist and stop/go decision.
