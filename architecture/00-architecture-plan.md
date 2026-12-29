@@ -4381,3 +4381,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Aligns canonical digest/provenance with RFC 8785, in-toto and SLSA concepts without claiming a compliance level.
 - No parser, tests, fixtures, workflow, artifact, dependency, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 281 — PR0 report schema, canonical projection and evidence/diagnostic separation.
+
+
+## Batch 281 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation
+
+- **Document:** [286 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation](286-pr0-report-schema-canonical-projection-and-evidence-diagnostic-separation-batch281.md).
+- Defines versioned report contract identity, immutable schema digest, projection/grammar/detector/proof versions and major/minor/patch compatibility rules.
+- Separates canonical inventory, diagnostic projection, execution receipt and artifact manifest; volatile timing/runner metadata is excluded from the canonical digest.
+- Defines source manifest, typed records/locators, relationships, invariants, findings, completeness metrics and report status fields.
+- Specifies I-JSON/JCS constraints: duplicate-key rejection, UTF-8, Unicode preservation, exact integer handling, deterministic array ordering and schema-bound canonicalization.
+- Recommends JSON Schema Draft 2020-12 with pinned validator and explicit required/additional/unevaluated-property semantics.
+- No schema file, validator, parser, tests, workflow, artifact, dependency, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 282 — PR0 schema adversarial validation, canonicalization test vectors and consumer compatibility matrix.
