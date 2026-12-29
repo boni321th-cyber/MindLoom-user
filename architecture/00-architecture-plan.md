@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.11  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 363; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.12  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 364; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4494,3 +4494,17 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Cites Python 3.12 audit-event documentation, PEP 578, OCI Runtime Specification, Linux seccomp and cgroup v2.
 - No instrumentation, runtime probe, tests, workflow, source, dependencies, database, migration, merge or deployment changes.
 - **Next:** Batch 364 — PR0 runtime probe policy matrix, OCI profile and negative-control acceptance specification.
+
+
+## Batch 364 — PR0 Runtime Probe Policy Matrix and OCI Profile
+
+- **Document:** [369 — PR0 Runtime Probe Policy Matrix, OCI Profile and Negative-Control Acceptance Specification](369-pr0-runtime-probe-policy-matrix-oci-profile-and-negative-control-acceptance-batch364.md).
+- Converts the test import/filesystem findings into a concrete mount, environment, network, process, dependency and resource policy matrix.
+- Confirms full tracked source snapshot is required, excluding .git/.env/untracked files; source/rootfs read-only; TMPDIR only writable; no child output mount for initial probe.
+- Pins pre-start RAG DB and audio cache paths; confirms default suite graph execution requires NumPy/SymPy and statistics paths require SciPy, while other scientific/voice/document packages remain separate optional groups.
+- Specifies Python 3.12 isolated launch (-I -B) with an explicit verified source-root bootstrap; no inherited PYTHON* configuration or PYTHONPATH.
+- Defines external network/DNS denial, host socket absence, exec/fork/clone policy constraints, cgroup resource placeholders and policy-to-event cross-checks.
+- Adds NC01–NC12 negative-control acceptance, host preflight and POL001–POL016 findings.
+- Explicitly states unsupported host must return NOT_RUN / UNSUPPORTED_HOST, never fall back to unsandboxed Python.
+- No OCI profile, runtime, test, dependency lock, source, workflow, database, migration, merge or deployment changes.
+- **Next:** Batch 365 — PR0 host capability preflight, runtime compatibility and unsupported-environment decision matrix.
