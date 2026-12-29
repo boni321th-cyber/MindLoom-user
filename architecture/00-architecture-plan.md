@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.04  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 356; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.05  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 357; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4376,7 +4376,7 @@ The following documents deepen existing PR0 design areas without changing the hi
 - [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md): bounded adversarial corpus, measurement-first resource limits and Linux/Windows isolation evidence.
 - [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md): deterministic input envelope, runtime/toolchain pinning and independent-run equivalence.
 
-These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batch 355 is now complete; the next sequential research batch is **Batch 356 — PR0 runtime import receipt end-to-end verification and test-discovery parity plan**.
+These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–356 are complete; the next sequential research batch is **Batch 357 — PR0 runtime probe harness bootstrap, audit-hook self-import control and non-invasive receipt capture**.
 
 
 ## Batch 355 — PR0 Import Event Caller Attribution, Test Discovery Path Mutations and Runtime Receipt Integrity
@@ -4403,3 +4403,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds parent-side verification, Q0–Q4 receipt integrity levels, baseline parity matrix and failure states.
 - No runtime experiment, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 357 — PR0 runtime probe harness bootstrap, audit-hook self-import control and non-invasive receipt capture.
+
+
+## Batch 357 — PR0 Runtime Probe Harness Bootstrap, Audit-Hook Self-Import Control and Non-Invasive Receipt Capture
+
+- **Document:** [362 — PR0 Runtime Probe Harness Bootstrap, Audit-Hook Self-Import Control and Non-Invasive Receipt Capture](362-pr0-runtime-probe-harness-bootstrap-self-import-control-and-non-invasive-receipt-capture-batch357.md).
+- Defines the minimal bootstrap boundary after standard unittest imports and before TestProgram discovery.
+- Specifies hook installation/sentinel verification, no-import/no-I/O callback rules, reentrancy guard for sys._getframe and deferred serialization after capture closes.
+- Defines bounded event buffering, thread-safe sequence assignment, event-argument normalization, ordered path/finder snapshots and safe sys.modules snapshots.
+- Specifies one-call TestLoader subclass and TestResult/TextTestRunner integration while preserving current CLI arguments and TestProgram exit semantics.
+- Defines harness self-import attribution, no-network/no-secret subprocess contract and future acceptance vectors.
+- No runtime probe, hook, runner, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 358 — PR0 runtime probe result schema, event-to-module join and alias confirmation decision rules.
