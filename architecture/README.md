@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–359 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–360 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2746,3 +2746,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Records NO-GO for runtime execution until the credential/sandbox boundary, receipt verifier and owner authorization are in place.
 - No workflow, runtime probe, test, parser or source changes.
 - Next: Batch 360 — PR0 runtime probe read-only source snapshot, credential separation and sandbox architecture.
+
+
+## Batch 360 — PR0 Read-Only Source Snapshot and Sandbox Architecture
+
+- [365 — PR0 Runtime Probe Read-Only Source Snapshot, Credential Separation and Sandbox Architecture](365-pr0-runtime-probe-read-only-source-snapshot-credential-separation-and-sandbox-architecture-batch360.md) defines parent/child credential separation and a source-only immutable snapshot.
+- Prefers parent materialization from verified Git blobs without .git; specifies a no-network, read-only, resource-bounded worker container and independent parent verification.
+- Requires a test-suite dependency audit before selecting source-only materialization.
+- No workflow, container, runtime probe or source changes.
+- Next: Batch 361 — PR0 test-suite filesystem, Git-metadata, environment and network dependency audit.
