@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.26  
+**Plan version:** 10.27  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 375; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -4669,4 +4669,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Identifies PR0 scope expansion: original PR0 is report-only CCM/static inventory and import/determinism tests; later Documents 360–380 add materializer, supervisor, OCI sandbox and runtime test probe.
 - Recommends separating original PR0-CCM from additional PR0-VERIFY infrastructure; both remain unauthorized pending explicit scope approval.
 - Defines what can be reported as raw source facts while decisions remain pending; canonical IDs/digests and product behavior must not be guessed.
-- **Next:** Batch 377 — D-03 capability identity grammar: cross-layer compatibility, collision and migration proofs.
+- **Next:** Batch 378 — D-04 SubjectRegistry canonicalization, alias resolution and Unicode/case boundary proofs.
+
+
+## Batch 377 — D-03 Capability Identity Grammar Cross-Layer Compatibility
+
+- **Document:** [382 — D-03 Capability Identity Grammar: Cross-Layer Compatibility, Collision and Migration Proofs](382-d03-capability-identity-grammar-cross-layer-compatibility-collision-and-migration-proof-batch377.md).
+- Reconciles Options A/B/C against current source: capability_catalog.py emits two-segment subject:capability and shared:capability IDs, while GlobalCore, QuestionRouter, Validator, API and frontend still use structured subject plus bare capability or subject-only requests.
+- Confirms D-03 remains PENDING; current catalogue output is not owner approval and must not be treated as end-to-end canonical identity.
+- Defines semantic tuple (scope, subject_id|null, capability_id, contract_version), namespace collision cases, aliases, malformed identity vectors and additive migration/rollback requirements.
+- Records D-02 retrieval alias, D-04 subject alias and D-06 JCS dependencies; no ID migration or cross-layer code change.
+- **Next:** Batch 378 — D-04 SubjectRegistry canonicalization, alias resolution and Unicode/case boundary proofs.
