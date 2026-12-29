@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.06  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 358; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.07  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 359; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4376,7 +4376,7 @@ The following documents deepen existing PR0 design areas without changing the hi
 - [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md): bounded adversarial corpus, measurement-first resource limits and Linux/Windows isolation evidence.
 - [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md): deterministic input envelope, runtime/toolchain pinning and independent-run equivalence.
 
-These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–358 are complete; the next sequential research batch is **Batch 359 — PR0 runtime probe acceptance gate, evidence review checklist and stop/go decision**.
+These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–359 are complete; the next sequential research batch is **Batch 360 — PR0 runtime probe read-only source snapshot, credential separation and sandbox architecture**.
 
 
 ## Batch 355 — PR0 Import Event Caller Attribution, Test Discovery Path Mutations and Runtime Receipt Integrity
@@ -4412,7 +4412,7 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Specifies hook installation/sentinel verification, no-import/no-I/O callback rules, reentrancy guard for sys._getframe and deferred serialization after capture closes.
 - Defines bounded event buffering, thread-safe sequence assignment, event-argument normalization, ordered path/finder snapshots and safe sys.modules snapshots.
 - Specifies one-call TestLoader subclass and TestResult/TextTestRunner integration while preserving current CLI arguments and TestProgram exit semantics.
-- Defines harness self-import attribution, no-network/no-secret subprocess contract and future acceptance vectors.
+- Defines harness self-import attribution and no-network/no-secret subprocess contract. A later workflow review found actions/checkout@v4 persists the read-only GITHUB_TOKEN in local Git config by default; the worker must not see .git or credentials.
 - No runtime probe, hook, runner, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 358 — PR0 runtime probe result schema, event-to-module join and alias confirmation decision rules.
 
@@ -4427,3 +4427,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds JOIN001–JOIN007, ALIAS001–ALIAS006 and PATH008–PATH009 findings with 15 consistency/acceptance controls.
 - No runtime probe, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 359 — PR0 runtime probe acceptance gate, evidence review checklist and stop/go decision.
+
+
+## Batch 359 — PR0 Runtime Probe Acceptance Gate, Evidence Review Checklist and Stop/Go Decision
+
+- **Document:** [364 — PR0 Runtime Probe Acceptance Gate, Evidence Review Checklist and Stop/Go Decision](364-pr0-runtime-probe-acceptance-gate-evidence-review-and-stop-go-decision-batch359.md).
+- Re-fetches the pinned Git tree: 226 entries, 208 blobs, 64 test Python files, 64 src Python files, 60 engine Python files, no symlink/gitlink entries, and no recursive-tree truncation.
+- Audits the current mindloom-tests workflow: unit-tests uses Python selector 3.12, contents/actions read permissions, no GROQ key in that job, separate API import process, and separate migration/live-benchmark jobs.
+- Identifies a material credential boundary: actions/checkout@v4 persists GITHUB_TOKEN in local Git config by default unless persist-credentials is disabled. The token is read-only but still a credential visible to a worker that can read .git/config.
+- Confirms current unit-test workflow has no explicit network sandbox or unit-tests timeout; dependencies are installed before the test process.
+- Records a formal NO-GO for the first runtime probe until exact runtime, .git credential isolation, no-network sandbox, resource bounds, hook/wrapper/parent-verifier checks and explicit owner authorization are satisfied.
+- No workflow, runtime probe, tests, parser, source, dependency, database, migration, merge or deployment changes.
+- **Next:** Batch 360 — PR0 runtime probe read-only source snapshot, credential separation and sandbox architecture.
