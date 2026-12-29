@@ -268,7 +268,7 @@ Imports before HOOK_CONFIRMED are outside the event stream. Imports after CAPTUR
 The future probe subprocess must:
 - use the pinned main commit/tree;
 - run only the standard-library unit-test job scope;
-- have no GROQ_API_KEY or other provider secrets;
+- have no GROQ_API_KEY or other provider secrets;\n- have no readable .git/config checkout credential; actions/checkout@v4 currently persists GITHUB_TOKEN in local Git config by default unless persist-credentials is disabled;
 - have no database credentials or production URLs;
 - have network disabled at OS/container boundary;
 - have read-only source and a per-run writable output directory;
@@ -277,7 +277,7 @@ The future probe subprocess must:
 - not install dependencies during the probe;
 - not alter the repository or upload an artifact without separate approval.
 
-This is a design contract only. No command was executed in this batch.
+The current unit-tests job has no GROQ_API_KEY environment binding, but actions/checkout@v4 defaults persist-credentials to true and stores the read-only workflow token in the local Git config. Therefore the child must not receive the .git directory, or a separately approved checkout must set persist-credentials: false. The current workflow also has no explicit network sandbox or unit-tests timeout. These are blockers for claiming a no-secret/no-network isolated probe. This is a design contract only; no command was executed in this batch.
 
 ## 12. Acceptance vectors
 
