@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.19  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 371; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.20  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 372; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4598,3 +4598,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines deterministic profile requirements: pinned image/dependencies, UTC/locale, fixed hash seed, serial unittest, per-run RAG/audio paths, test ID inventory, provider mocks and no-network enforcement.
 - No tests, source, dependencies, runtime, workflow, database, migration, merge or deployment changes.
 - **Next:** Batch 372 — PR0 hermetic test fixture and shared-state isolation matrix.
+
+
+## Batch 372 — PR0 Hermetic Test Fixture and Shared-State Isolation Matrix
+
+- **Document:** [377 — PR0 Hermetic Test Fixture and Shared-State Isolation Matrix](377-pr0-hermetic-test-fixture-and-shared-state-isolation-matrix-batch372.md).
+- Audits fixture lifecycle across all 64 test modules: 13 TestClient constructions in seven modules, 23 TemporaryDirectory constructions in ten modules, four setUp-owned temp fixtures with tearDown, and seven addCleanup calls.
+- Identifies setUp-failure cleanup risk for TemporaryDirectory fixtures; recommends registering cleanup immediately after allocation.
+- Defines lifecycle verification for TestClient portals/threads, environment patches, sys.modules fakes, sys.path changes and API cached factories.
+- Reconciles explicit RAG DB fixtures with subject-engine routes that use the shared default DB; requires unique MINDLOOM_RAG_DB per run and post-run SQLite/WAL/SHM cleanup.
+- Specifies audio cache cleanup, per-test fixture ownership, serial execution and no parallelization until process-global state is isolated.
+- Adds FIX001–FIX015 fixture/state-leak findings.
+- No tests, source, runtime, workflow, dependencies, database, migration, merge or deployment changes.
+- **Next:** Batch 373 — PR0 test order-dependence, state-leak detection and serial-to-parallel readiness protocol.
