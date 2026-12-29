@@ -230,7 +230,7 @@ The environment allowlist itself is versioned and included in the receipt digest
 
 The earlier filesystem audit identified only direct test-file writes and temporary fixtures. A deeper transitive import/handler review found that several subject-engine tests call domain_query/knowledge_search without patching the shared RAG store. SourceGroundedSubjectEngine._search_knowledge constructs RAGKnowledgeBase(), whose default database path is data/knowledge/mindloom_rag.sqlite3. Its constructor creates the parent directory and opens the SQLite database.
 
-This is a transitive source-tree write that the direct test-file scan did not capture. The source-only worker remains viable only if MINDLOOM_RAG_DB is injected into the child environment before Python starts, so the module-level DEFAULT_DB constant is bound to a fresh file under bounded TMPDIR. The same environment should redirect MINDLOOM_AUDIO_CACHE_DIR. This correction supersedes any implication that the default test run performs no source-tree writes.
+This is a transitive source-tree write that the direct test-file scan did not capture. The source-only worker remains viable only if MINDLOOM_RAG_DB is injected into the child environment before Python starts, so the module-level DEFAULT_DB constant is bound to a fresh file under bounded TMPDIR. The same environment should redirect MINDLOOM_AUDIO_CACHE_DIR. This must be a process-start environment setting because rag_knowledge_base.DEFAULT_DB is computed at module import; setting it inside the runner after imports is too late. This correction supersedes any implication that the default test run performs no source-tree writes.
 
 ## 10. Residual limitations
 
