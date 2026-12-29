@@ -10,9 +10,9 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–383 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–384 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
-- Latest research focus: 25 Subject Engines, 58 capability declarations plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
+- Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
 - Historical GitHub Actions push run `51945077672` for the 58b2f5a commit succeeded: 655 Python unit tests, 2 browser playback tests, Next.js production build and disposable PostgreSQL migration validation passed; topic-benchmark was skipped. This is not validation of current main 9fc8cbb. The Python job installed optional science-core packages, so the future PR0 static job should use a narrower pinned environment.
 - Existing `scripts/audit_engine_dependencies.py` is runtime-backed: it imports capability_catalog, GlobalCore and library_readiness, modifies `sys.path`, constructs runtime registries and silently skips some parse/read errors. It is not suitable as a pure static parser.
@@ -2983,3 +2983,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines graph input/output shape, sample bounds and missing resource caps; no parser/model/test changes.
 - D-01 remains PENDING.
 - Next: Batch 384 — D-01 schema compatibility, legacy coercion migration and runtime enforcement boundary.
+
+
+## Batch 384 — D-01 Scope Correction and Runtime Enforcement Boundary
+
+- [389 — D-01 Contract Scope Correction, Legacy-Coercion Migration and Runtime Enforcement Boundary](389-d01-contract-scope-correction-compatibility-migration-and-runtime-enforcement-boundary-batch384.md) corrects the complete contract universe to 111 identities (108 subject-scoped + 3 global), requiring 222 input/output model references.
+- Audits the actual route → planner → orchestrator → GlobalCore/EngineRegistry → handler → OutputValidator path and identifies missing typed input/output enforcement.
+- Records router/validator parity gaps, the unroutable Ohm's law payload, 36 custom identities absent from the static router map, and all 31 shared handlers absent from output validation.
+- Defines V0/V1/V2 compatibility migration and a shadow-to-canary enforcement sequence. No source/model/test changes.
+- Next: Batch 385 — D-01 full 111-identity contract inventory, shared-model reuse proof and router/validator parity closure plan.
