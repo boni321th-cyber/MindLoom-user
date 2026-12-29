@@ -118,7 +118,7 @@ A separate internal-only positive test may call allow_graph_draw=True with the r
 The change must not modify:
 - math/equation/formula draw normalization;
 - text draw normalization;
-- say/pro nounce/explain constraints;
+- say/pronounce/explain constraints;
 - sequence count and field-length bounds;
 - write-to-board equality;
 - minimum three surviving steps;
