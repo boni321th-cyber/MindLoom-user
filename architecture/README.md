@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–428 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–430 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3341,3 +3341,18 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - [433 — D-01 Security Gate Coverage Gap Analysis and Minimal Test Suite Design](433-d01-security-gate-coverage-gap-analysis-and-minimal-test-suite-design-batch428.md) maps S0–S9 and defines minimal focused test additions/extensions.
 - Defers queue tests until real schema/RPC exists; no dummy fixtures or tests created.
 - Next: Batch 429 — D-01 security test dependency graph, environment cost and CI runtime budget.
+
+
+## Batch 429 — D-01 Security Test Dependency Graph and CI Runtime Budget
+
+- [434 — D-01 Security Test Dependency Graph, Environment Cost and CI Runtime Budget](434-d01-security-test-dependency-graph-environment-cost-and-ci-runtime-budget-batch429.md) maps T0–T7 prerequisites, environment isolation and CI resource accounting.
+- Notes the core unit job's extended dependency set versus Render's base requirements and the need to measure runtime rather than invent cost.
+- No CI, test, source or deployment changes.
+
+## Batch 430 — D-01 API Base-Only Runtime Verification and CI/Render Parity
+
+- [435 — D-01 API Base-Only Runtime Verification and CI/Render Environment Parity](435-d01-api-base-only-runtime-verification-and-ci-render-parity-batch430.md) compares Render's exact base requirements with CI's extended API import environment.
+- Identifies Python patch mismatch and graph validation fail-open behavior when optional NumPy/SymPy are unavailable.
+- Defines base-only import/HTTP health smoke, optional adapter, voice/model and production readiness evidence lanes.
+- No source, tests, workflows, dependencies, credentials, database, API, worker, merge or deployment changes.
+- Next: Batch 431 — D-01 graph capability dependency contract, fail-closed validation and worker readiness evidence.
