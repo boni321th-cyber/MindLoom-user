@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.33  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 382; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.34  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 383; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4745,3 +4745,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Records exact source blob evidence and 31 shared-handler contracts; confirms that required_fields is not a full typed schema.
 - D-01 remains PENDING. No models, schemas, fixtures, tests, dependencies, source, API, database, migration, PR, merge or deployment changed.
 - **Next:** Batch 383 — D-01 distribution/hypothesis branch contracts and global graph input/output boundary audit.
+
+
+## Batch 383 — D-01 Distribution/Hypothesis Branch Contracts and Global Graph Boundary
+
+- **Document:** [388 — D-01 Distribution/Hypothesis Branch Contracts and Global Graph Input/Output Boundary Audit](388-d01-distribution-hypothesis-branch-contracts-and-global-graph-boundary-audit-batch383.md).
+- Enumerates all 16 SciPy distribution families, 10 allowed operations, family-specific parameters/bounds, operation compatibility and scalar/vector/moment/interval output unions.
+- Enumerates all 12 hypothesis-test branches, exact branch fields, optional defaults, statistic output keys, CI branches and handler-level coercion gaps.
+- Audits graph_spec, graph_lesson and EngineRegistry: graph expressions are filtered to a constrained language but pass through SymPy parse_expr and lambdify.
+- Records BLOCKER findings because official SymPy documentation states parse_expr uses eval and lambdify uses exec; graph path cannot be represented as a non-executing parser until replaced or separately isolated/reviewed.
+- D-01 remains PENDING. No models, schemas, fixtures, tests, source, dependencies, database, migration, PR, merge or deployment changed.
+- **Next:** Batch 384 — D-01 schema compatibility, legacy coercion migration and runtime enforcement boundary.
