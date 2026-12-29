@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.18  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 370; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.19  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 371; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4586,3 +4586,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Cites RFC 8785 JCS, Python 3.12 unittest, GitHub Actions concurrency, subprocess, cgroup v2 and Linux filesystem durability.
 - No supervisor, workflow, runtime, test, source, dependency, database, migration, merge or deployment changes.
 - **Next:** Batch 371 — PR0 test nondeterminism inventory, hermetic fixture boundaries and deterministic execution contract.
+
+
+## Batch 371 — PR0 Test Nondeterminism and Hermetic Fixture Audit
+
+- **Document:** [376 — PR0 Test Nondeterminism Inventory, Hermetic Fixture Boundaries and Deterministic Execution Contract](376-pr0-test-nondeterminism-inventory-hermetic-fixtures-and-deterministic-execution-contract-batch371.md).
+- Performs a lexical sweep across all 64 test modules and targeted source inspection of clock, set iteration, dynamic tests, optional adapters, temp files, SQLite, voice caches, environment patches and TestClient threading.
+- Finds no direct random/UUID/secrets/OS entropy, sleep, subprocess launch or direct socket/network client calls in test modules; this is a static lexical result, not a runtime guarantee.
+- Identifies the 30-second UTC expiry timestamp assertion, two set-iteration sources, 200 deterministic dynamically generated regression methods, environment-dependent chemistry/library readiness paths and symlink-test skip behavior.
+- Confirms FastAPI TestClient may create internal worker threads; seccomp must not blindly deny clone/clone3 without measured compatibility.
+- Defines deterministic profile requirements: pinned image/dependencies, UTC/locale, fixed hash seed, serial unittest, per-run RAG/audio paths, test ID inventory, provider mocks and no-network enforcement.
+- No tests, source, dependencies, runtime, workflow, database, migration, merge or deployment changes.
+- **Next:** Batch 372 — PR0 hermetic test fixture and shared-state isolation matrix.
