@@ -4361,3 +4361,23 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Defines 10 acceptance vectors across Python 3.12/3.13, including cache hits, importlib calls, find_spec, failed imports, sys.modules fakes and manual loader execution.
 - No audit hook, runtime probe, tests, fixtures, parser, workflow, source, dependencies, database, migration, merge or deployment changes.
 - **Next:** Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity.
+
+
+## Batch 279 — PR0 Source-to-Report Proof Graph and Incremental Revalidation
+
+- **Document:** [284 — PR0 Source-to-Report Proof Graph, Dependency Ordering and Incremental Revalidation](284-pr0-source-to-report-proof-graph-and-incremental-revalidation-batch279.md).
+- Defines typed source-to-report evidence nodes/edges, topological stage order, dependency graph cycle checks and per-file invalidation rules.
+- Establishes content-addressed cache keys and forbids incremental skipping in the first implementation; full scans remain the baseline.
+- Defines clean-full-run equivalence as a prerequisite before incremental reuse.
+- No parser, tests, cache or implementation changes.
+
+## Batch 280 — PR0 Error Recovery, Partial Reports and Failure-Atomic Publication
+
+- **Document:** [285 — PR0 Error Recovery, Partial Reports and Failure-Atomic Artifact Publication](285-pr0-error-recovery-partial-reports-and-atomic-artifact-publication-batch280.md).
+- Defines report states COMPLETE/PARTIAL/FAILED/CANCELLED/TIMED_OUT/INTERRUPTED, 24 recovery codes and stage transition rules.
+- Specifies diagnostic-only partial artifacts, last-known-good preservation, bounded retries, cancellation checkpoints and resource limits.
+- Defines immutable generation publication with a single CURRENT pointer, staged verification, post-rename validation, read-back reconciliation, stale-writer protection and orphan handling.
+- Separates atomic namespace replacement from crash durability; calls out POSIX, Windows, network filesystem and CI artifact limitations.
+- Aligns canonical digest/provenance with RFC 8785, in-toto and SLSA concepts without claiming a compliance level.
+- No parser, tests, fixtures, workflow, artifact, dependency, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 281 — PR0 report schema, canonical projection and evidence/diagnostic separation.
