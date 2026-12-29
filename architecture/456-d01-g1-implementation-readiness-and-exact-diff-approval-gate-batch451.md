@@ -45,7 +45,7 @@ No source code, tests, fixtures, dependencies, CI, frontend, migrations, PR, mer
 | `tests/test_lesson_graph_normalization_safety.py` | refactor four current graph-retention tests; add G1-01–10 while retaining axis-bound assertions on an explicit internal authorized branch |
 | `tests/test_api_graph_fail_closed.py` | new focused API tests for G1-11–20, real planner/orchestrator route consistency, graph-handler non-invocation, mixed capability and persistence |
 | `tests/test_assessment_generation_limits.py` | assert assessment prompt uses title/steps projection and excludes visual_status/operational metadata |
-| `tests/test_engine_lesson_context.py` | add/adjust only if needed to assert non-graph route object identity remains unchanged and graph route uses a separate sanitized copy |
+| `tests/test_engine_lesson_context.py` | existing unchanged regression only; do not modify unless a separately approved defect is found |
 
 No other file is approved by this readiness document. If implementation discovers a necessary additional file, stop and obtain separate scope approval rather than expanding the diff silently.
 
