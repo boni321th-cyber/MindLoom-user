@@ -3,7 +3,7 @@
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
 **Plan version:** 10.02  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 360; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 354; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4364,48 +4364,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 
 
 
-## Batch 355 — PR0 Error Recovery and Failure-Atomic Publication Deepening
 
-- **Document:** [355 — PR0 Error Recovery, Partial Reports and Failure-Atomic Publication Deepening](355-pr0-error-recovery-and-atomic-publication-deepening-batch355.md).
-- Expands the earlier recovery contract with explicit report terminal states, 24 recovery codes, stage transitions, diagnostic-only partial artifacts, last-known-good semantics and bounded retry/cancellation policy.
-- Defines immutable report generations and a single CURRENT pointer to prevent mixed multi-file publication; distinguishes atomic replacement from crash durability and specifies stale-writer/read-back reconciliation.
-- No parser, tests, workflow, artifact, source or deployment changes.
+## Supplementary PR0 Research Addenda (Non-Batch)
 
-## Batch 356 — PR0 Report Schema and Canonical Projection Deepening
+The following documents deepen existing PR0 design areas without changing the historical batch sequence. They are not implementation evidence and do not advance the next batch number.
 
-- **Document:** [356 — PR0 Report Schema and Canonical Projection Deepening](356-pr0-report-schema-and-canonical-projection-deepening-batch356.md).
-- Defines the canonical inventory contract separately from diagnostic projection, execution receipt and bundle manifest.
-- Specifies schema/projection versioning, typed records/locators/relationships/invariants/findings, exact completeness metrics and compatibility negotiation.
-- Specifies strict JSON/I-JSON/JCS handling, Unicode preservation, duplicate-key rejection and schema-bound digest projection.
-- No schema, validator, parser or tests created.
+- [Addendum 001 — Error Recovery and Failure-Atomic Publication](addenda/001-pr0-error-recovery-and-atomic-publication.md): report terminal states, recovery codes, diagnostic-only partial outputs, immutable generations and last-known-good preservation.
+- [Addendum 002 — Report Schema and Canonical Projection](addenda/002-pr0-report-schema-and-canonical-projection.md): canonical inventory versus diagnostic/receipt/manifest separation, typed records, schema versioning and I-JSON/JCS rules.
+- [Addendum 003 — Schema Adversarial Validation and Canonicalization](addenda/003-pr0-schema-adversarial-validation-and-canonicalization.md): three independent validation gates, malformed payload/tamper cases and consumer status-forgery protection.
+- [Addendum 004 — Untrusted Source Threat Model and Trust Boundaries](addenda/004-pr0-untrusted-source-threat-model-and-trust-boundaries.md): trust zones, Git object/path policy, parser isolation, CI privilege and artifact trust.
+- [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md): bounded adversarial corpus, measurement-first resource limits and Linux/Windows isolation evidence.
+- [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md): deterministic input envelope, runtime/toolchain pinning and independent-run equivalence.
 
-## Batch 357 — PR0 Schema Adversarial Validation and Canonicalization Deepening
-
-- **Document:** [357 — PR0 Schema Adversarial Validation and Canonicalization Deepening](357-pr0-schema-adversarial-validation-and-canonicalization-deepening-batch357.md).
-- Defines independent schema, canonical-byte and semantic-authority gates.
-- Requires pinned JSON Schema Draft 2020-12 conformance tests, RFC 8785 vectors, cross-implementation byte comparisons, 30 malformed JSON cases and 15 digest/tamper cases.
-- Defines consumer compatibility and COMPLETE-status forgery/downgrade checks.
-- No schema, validator, parser or tests created.
-
-## Batch 358 — PR0 Untrusted Source Threat Model and Trust Boundaries Deepening
-
-- **Document:** [358 — PR0 Untrusted Source Threat Model and Trust Boundaries Deepening](358-pr0-untrusted-source-threat-model-and-trust-boundaries-batch358.md).
-- Defines T0–T6 trust zones and threats from malicious source, Git metadata, dependencies, artifacts, runners and CI workflows.
-- Specifies Git mode validation, symlink/gitlink/LFS/submodule policy, path containment, archive restrictions, isolated parser worker, least-privilege CI and diagnostic redaction.
-- No parser, tests, workflow or infrastructure changes.
-
-## Batch 359 — PR0 Resource Budget and Isolation Verification Deepening
-
-- **Document:** [359 — PR0 Resource Budget and Isolation Verification Deepening](359-pr0-resource-budget-and-isolation-verification-deepening-batch359.md).
-- Defines bounded synthetic AST/Git/path/artifact corpus families and a measurement-first resource-budget calibration process.
-- Specifies Linux cgroup/seccomp and Windows Job Object verification, filesystem/network/process/secret canaries, CI permissions and worker kill/recovery evidence.
-- No executable fixtures, parser, tests or infrastructure created.
-
-## Batch 360 — PR0 Reproducibility and Independent Run Equivalence Deepening
-
-- **Document:** [360 — PR0 Reproducibility and Independent Run Equivalence Deepening](360-pr0-reproducibility-and-independent-run-equivalence-deepening-batch360.md).
-- Defines the reproducibility envelope across immutable Git inputs, exact Python/parser/toolchain, extractor/proof rules, schema/canonicalizer and deterministic configuration.
-- Requires deterministic ordering, environment allowlisting and R0–R3 independent-run byte equivalence; initial PR0 disables persistent cache.
-- Separates canonical inventory bytes from volatile execution receipts and avoids unsupported SLSA compliance claims.
-- No lockfile, parser, tests, CI, cache or source changes.
-- **Next:** Batch 361 — PR0 full Git-tree source inventory reconciliation and manifest closure.
+These addenda are supplementary research only. They do not replace or renumber Batches 279–354. The next sequential research batch remains **Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity**.
