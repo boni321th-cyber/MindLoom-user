@@ -10,11 +10,11 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–374 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–375 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
-- Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
-- Exact GitHub Actions push run `51945077672` for that commit succeeded: 655 Python unit tests, 2 browser playback tests, Next.js production build and disposable PostgreSQL migration validation passed; topic-benchmark was skipped. The Python job installed optional science-core packages, so the future PR0 static job should use a narrower standard-library-only environment.
+- Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
+- Historical GitHub Actions push run `51945077672` for the 58b2f5a commit succeeded: 655 Python unit tests, 2 browser playback tests, Next.js production build and disposable PostgreSQL migration validation passed; topic-benchmark was skipped. This is not validation of current main 9fc8cbb. The Python job installed optional science-core packages, so the future PR0 static job should use a narrower pinned environment.
 - Existing `scripts/audit_engine_dependencies.py` is runtime-backed: it imports capability_catalog, GlobalCore and library_readiness, modifies `sys.path`, constructs runtime registries and silently skips some parse/read errors. It is not suitable as a pure static parser.
 - PR0 proposal is a new static-only AST parser with pinned source hashes, explicit unresolved findings, strict byte/resource bounds, deterministic report and no application imports. Batches 316–317 directly fetched `.github/workflows/mindloom-tests.yml` and `.github/workflows/engine-dependency-audit.yml`; the complete workflow path set still awaits full Git-tree enumeration.
 - All 58 capabilities have test references, but no complete A1 independent-oracle or A2 authoritative/human-review receipt has been established; resource budgets remain unmeasured.
@@ -2893,3 +2893,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates architecture review, implementation approval, runtime execution authorization and production integration approval.
 - Records the outstanding PR0 blockers and G0–G7 gates; current state remains NO_GO / NOT_RUN, with implementation, runtime test execution, merge and deployment unauthorized.
 - Next: Batch 376 — PR0 owner decision register reconciliation and architecture approval readiness audit.
+
+
+## Batch 375 — Current-Main Delta and Test Collection Gap
+
+- [380 — PR0 Current-Main 36-Commit Delta Audit and Unittest Collection Gap](380-pr0-current-main-36-commit-delta-audit-and-unittest-collection-gap-batch375.md) re-pins current main and records the 36-commit delta.
+- Current main has 65 test modules, but ten module-level test functions across two modules are not collected by the current unittest-only workflow.
+- Previous 64-module inventories and the 58b2f tree remain historical facts, not current-main counts.
+- No tests or implementation changes.
+- Next: Batch 376 — PR0 current-main test collection reconciliation and source-baseline documentation refresh.
