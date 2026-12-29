@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–454 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–455 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3573,3 +3573,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Confirms python -m unittest discover -s tests -v collects the proposed unittest module; G1-09 must simulate missing graph imports in a subprocess because the core job installs optional science-core.
 - No workflow change, test run or source modification was made.
 - Next: Batch 455 — D-01 G1 baseline test risk, optional-dependency environment matrix and CI gap closure plan.
+
+
+## Batch 455 — D-01 G1 Dependency-Tier and CI Gap Closure
+
+- [460 — D-01 G1 Baseline Test Risk, Optional-Dependency Environment Matrix and CI Gap Closure Plan](460-d01-g1-dependency-tier-and-ci-gap-closure-plan-batch455.md) defines root-only, partial dependency, science-core and validator failure tiers.
+- Separates API fail-closed tests from direct internal graph-handler diagnostics and defines isolated root-only verification commands.
+- No workflow change, test execution, source or dependency change was made.
+- Next: Batch 456 — D-01 G1 test fixture design, real AIEngine normalization integration and safe API test harness.
