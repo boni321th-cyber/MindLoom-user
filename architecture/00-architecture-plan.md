@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.71  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 420; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.72  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 421; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5163,3 +5163,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines dedicated worker identity, least-privilege access, credential inventory, safe validation and leakage response.
 - No credential, source, workflow, environment, database, API, worker, test, dependency, PR, merge, activation or deployment changed.
 - **Next:** Batch 421 — D-01 credential usage call-site closure, secret leakage scan scope and environment parity verification.
+
+
+## Batch 421 — D-01 Credential Call-Site Closure and Environment Parity
+
+- **Document:** [426 — D-01 Credential Usage Call-Site Closure, Secret Leakage Scan Scope and Environment Parity Verification](426-d01-credential-usage-callsite-closure-secret-leakage-scan-and-environment-parity-batch421.md).
+- Audits frontend, API, admin page, scripts, voice/RAG, Render and GitHub workflow credential/config call sites without accessing values.
+- Finds scripts/grant_admin.py sends SUPABASE_SECRET_KEY as a Bearer token, incompatible with the API helper's modern secret-key handling (apikey only).
+- Finds .env.example uses NEXT_SUPABASE_PUBLISHABLE_KEY while lib/supabase.ts reads NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY; also corrects service-secret purpose documentation.
+- Defines environment parity, secret-scan scope and runtime redaction checks; full git-history/Render/Vercel scan remains outstanding.
+- No credential, source, config, workflow, environment, database, API, worker, test, dependency, PR, merge, activation or deployment changed.
+- **Next:** Batch 422 — D-01 Supabase secret-key compatibility, admin script safety and credential rotation test plan.
