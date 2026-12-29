@@ -72,7 +72,7 @@ The authorization parameter is an internal programming contract, not a cryptogra
 - [ ] Apply selected-subject override first.
 - [ ] Derive graph_requested from the original successful route's graph_expression truthiness.
 - [ ] If false, pass the exact original route object to planner/orchestrator, preserving current object identity.
-- [ ] If true, preserve original route and create one shallow sanitized copy with graph_expression removed.
+- [ ] If true, preserve original route and create one deep sanitized copy of the JSON-compatible route with graph_expression removed, so nested engine_payload values cannot alias the original route.
 - [ ] Pass the same sanitized copy object to TaskPlanner and ExecutionOrchestrator.
 - [ ] Do not edit the plan after creation.
 - [ ] Do not retry with original route.
