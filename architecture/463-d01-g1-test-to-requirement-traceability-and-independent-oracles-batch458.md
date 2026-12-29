@@ -146,7 +146,7 @@ Target: new tests/test_api_graph_fail_closed.py. Use real TaskPlanner and Execut
 | API-005 | G1-15 / I-09 / SM-03 | O2 + graph registry spy | safe_arithmetic remains planned/executed; graph is absent |
 | API-006 | G1-16 / FI-04 | O6 + O0 | graph dependency absence cannot create graph-ready status |
 | API-007 | G1-17 / FI-08 | O0 | execution error remains distinct from graph unavailable diagnostic |
-| API-008 | G1-18 / FI-10 | O2 + O0 | invalid graph output cannot be released; public API still denies graph |
+| API-008 | G1-18 | O2 + O0 | validator rejects an invalid graph result in a direct defensive test; public API still denies graph |
 | API-009 | G1-19 / BC-10/11 / I-05 | O1 | non-graph route object identity and response shape remain unchanged |
 | API-010 | G1-20 / BC-16 / I-15 | O4 | authenticated persisted lesson_content equals returned lesson and contains no graph geometry |
 | API-011 | I-04 / SEC-T06 / FI-17 | O1 | original route deep snapshot is unchanged |
@@ -157,7 +157,7 @@ Target: new tests/test_api_graph_fail_closed.py. Use real TaskPlanner and Execut
 | API-016 | I-18 / SM-15 / SEC-T08 | O3 + O0 | model graph on non-graph route is downgraded; no false route-request diagnostic |
 | API-017 | I-20 / SEC-T01/02/16 | O0 | request cannot supply graph authorization/readiness/diagnostic as control input |
 | API-018 | FI-01 | O0 | router failure prevents planner, execution, lesson generation and persistence |
-| API-019 | FI-02 / SEC-T01 | O5 | invalid supplied token returns 401; no guest fallback |
+| API-019 | FI-02 | O5 | invalid supplied token returns 401; no guest fallback |
 | API-020 | FI-03 | O5 | rate limit returns 429/Retry-After before any provider call |
 | API-021 | FI-07 / SM-07 / SEC-T06 | O2 | unsuccessful planner result cannot restore the original graph route or execute graph |
 
@@ -179,6 +179,22 @@ Target: tests/test_api_graph_fail_closed.py. Capture the actual _sb_request boun
 | PERSIST-008 | FI-20 / BC-15 | O0 | generation failure does not write a partial lesson |
 
 PERSIST cases may be implemented as API-010 subassertions where they share the same request fixture, but each case ID must remain visible in the traceability report.
+
+### 3.5 Consumer compatibility cases — COMPAT-001 to COMPAT-007
+
+Target: existing API/browser consumer contracts. Do not change frontend files under the current G1 diff boundary.
+
+| Canonical case | Requirement | Primary oracle | Evidence boundary |
+|---|---|---|---|
+| COMPAT-001 | BC-01 | O9 | Existing lesson-playback/browser regression accepts a legacy lesson without visual_status |
+| COMPAT-002 | BC-02 | O0/O9 | API response contains text-only lesson and recognized DEGRADED_TEXT_ONLY status |
+| COMPAT-003 | BC-03 | O0/O9 | Extra graph_capability diagnostic does not alter lesson step payload |
+| COMPAT-004 | BC-04 | O0 | Unknown additive top-level response field does not break server/client contract |
+| COMPAT-005 | BC-05 | O3 | Unknown model lesson field is discarded/ignored by the normalizer without changing valid required fields |
+| COMPAT-006 | BC-06/SEC-T19 | O9 | Unknown future visual_status is not interpreted as graph authorization; existing E2E only unless frontend test scope is separately approved |
+| COMPAT-007 | BC-07 | O9 | Unknown graph_capability status cannot trigger graph rendering/execution; existing consumer behavior only |
+
+COMPAT-006/007 are not new frontend guarantees. If existing browser tests do not exercise these unknown-enum cases, mark them PARTIALLY_EVIDENCED and require separate frontend-test approval before claiming full compatibility.
 
 ### 3.5 Concurrency and threadpool cases — CONC-001 to CONC-006
 
