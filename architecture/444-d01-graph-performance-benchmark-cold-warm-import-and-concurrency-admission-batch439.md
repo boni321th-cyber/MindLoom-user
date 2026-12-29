@@ -252,11 +252,7 @@ Let:
 - C_cpu = maximum concurrency meeting the approved CPU/latency target;
 - C_mem = floor((M_limit - M_base - M_reserve) / M_job).
 
-Then:
-
-[
-C_{max} = max(1, min(C_{mem}, C_{cpu}, C_{policy}))
-]
+Then: C_max = max(1, min(C_mem, C_cpu, C_policy)).
 
 This is a planning equation, not an already measured value. If the numerator is <=0 or one graph job cannot fit with reserve, graph execution is unavailable in that environment.
 
