@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.14  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 366; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.15  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 367; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4535,3 +4535,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - GitHub standard hosted runners are a viable parent-host candidate; ubuntu-slim is rejected for low-level host isolation; no actual host capability has been tested.
 - Overall status remains NO_GO / NOT_RUN. No host probe, workflow, container, runtime, source, dependency, database, migration, merge or deployment changes.
 - **Next:** Batch 367 — PR0 parent supervisor lifecycle, source snapshot materialization and credential-separation protocol.
+
+
+## Batch 367 — PR0 Parent Supervisor, Source Snapshot Materialization and Credential Separation
+
+- **Document:** [372 — PR0 Parent Supervisor Lifecycle, Source Snapshot Materialization and Credential-Separation Protocol](372-pr0-parent-supervisor-lifecycle-source-snapshot-materialization-and-credential-separation-batch367.md).
+- Defines the parent supervisor state machine from authorization/source acquisition through child execution, receipt verification, artifact publication and cleanup.
+- Inspects the pinned recursive Git tree: truncated=false; 226 entries, 208 blobs, 18 directories; no symlinks, submodules, case-fold collisions or unsafe paths; only regular 100644 blobs.
+- Records .gitattributes/.gitmodules absence and scans the tracked .env.example template; exact .env is absent and .env.example has blank credential slots plus a public project URL. Refines Batch 364's overly broad "exclude every .env variant" wording: include reviewed tracked .env.example as a template, never activate it.
+- Specifies GitHub tree/blob API materialization, raw-byte preservation, Git blob ID + SHA-256 verification, LFS detection, path/mode validation, staging/fsync/atomic rename and read-only mount sealing.
+- Defines parent-only contents:read GitHub credential use; child receives no .git, token, credential file, host socket or inherited environment.
+- Specifies failure/cancellation/timeout/parent-crash/cleanup behavior and parent-only artifact publication.
+- No source snapshot, supervisor, runtime, workflow, tests, dependency lock, database, migration, merge or deployment changes.
+- **Next:** Batch 368 — PR0 source snapshot adversarial integrity catalogue and materializer acceptance tests.
