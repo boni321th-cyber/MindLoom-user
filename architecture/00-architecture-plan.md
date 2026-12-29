@@ -4405,3 +4405,16 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Emphasizes that schema-valid and digest-valid data can still be semantically false; consumers must recompute completeness/status from exact evidence.
 - No schema, parser, tests, workflow, artifacts, dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 283 — PR0 threat model, trust boundaries and untrusted repository-source handling.
+
+
+## Batch 283 — PR0 Threat Model, Trust Boundaries and Untrusted Source Handling
+
+- **Document:** [288 — PR0 Threat Model, Trust Boundaries and Untrusted Repository-Source Handling](288-pr0-threat-model-trust-boundaries-and-untrusted-source-handling-batch283.md).
+- Establishes T0–T6 trust zones, protected assets, attacker scenarios and no-execution objectives.
+- Defines immutable Git tree/blob acquisition and explicit policies for regular/executable blobs, symlinks, gitlinks, LFS pointers and submodules.
+- Adds path containment, archive extraction, parser process isolation, OS resource controls, no-network/no-secret boundaries and trusted dependency requirements.
+- Hardens CI for untrusted PRs: read-only permissions, no privileged pull_request_target checkout/execution, no untrusted artifact promotion.
+- Adds THR001–THR016 security findings and implementation approval gates.
+- Grounds parser isolation in Python AST resource-exhaustion warnings and Git/OWASP/GitHub security documentation.
+- No parser, tests, workflow, container, infrastructure, dependencies, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 284 — PR0 threat-driven adversarial corpus, resource budgets and isolation verification plan.
