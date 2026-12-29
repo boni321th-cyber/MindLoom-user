@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.24  
+**Plan version:** 10.25  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 374; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -4635,3 +4635,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines skip/expected-failure policy and RES001–RES010 / FLK001–FLK007 findings.
 - No tests, source, runtime, workflow, dependencies, database, migration, merge or deployment changes.
 - **Next:** Batch 375 — PR0 final evidence report, consolidated Go/No-Go gate and research-to-implementation handoff.
+
+
+## Batch 375 — PR0 Final Evidence Report and Consolidated Go/No-Go Handoff
+
+- **Document:** [380 — PR0 Final Evidence Report, Consolidated Go/No-Go Gate and Research-to-Implementation Handoff](380-pr0-final-evidence-report-consolidated-go-no-go-gate-and-research-to-implementation-handoff-batch375.md).
+- Consolidates the PR0 source snapshot, materializer, sandbox, host preflight, supervisor, test determinism, fixture isolation, order-dependence and result-schema evidence across Documents 365–379.
+- Separates four independent approvals: architecture review, implementation approval, runtime execution authorization and production integration approval.
+- Records 17 open blockers, including missing materializer/supervisor implementation, unpinned OCI/runtime/dependencies, no host preflight, no conformance child, no runtime discovery/test receipt and no reproducibility evidence.
+- Defines G0–G7 gates from documentation review through production integration; implementation and runtime execution remain unauthorized.
+- Specifies a bounded PR0 tooling handoff that does not modify MindLoom product engines, tests, dependencies or workflows until separately approved.
+- **Next:** Batch 376 — PR0 owner decision register reconciliation and architecture approval readiness audit.
