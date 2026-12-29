@@ -222,13 +222,14 @@ POST /api/lesson is async. It calls run_in_threadpool for:
 
 The main _create_lesson body is synchronous. It creates a QuestionRouter per call and a TaskPlanner per call, but obtains the AIEngine through _ai() and the ExecutionOrchestrator through _orchestrator().
 
-Both _ai and _orchestrator are decorated with lru_cache(maxsize=1). They are shared process-local instances, not request-scoped dependencies.
+Both _ai and _orchestrator are decorated with lru_cache(maxsize=1). After a cache entry is populated, callers normally reuse that process-local object; they are not request-scoped dependencies. However, functools.lru_cache is thread-safe for cache coherence, not single-flight initialization: concurrent first misses may call the wrapped factory more than once before a result is cached. Therefore, do not claim exactly one constructor call during a cold concurrent start.
 
 ### 6.2 Implications for tests
 
-- Never assume a new AIEngine or orchestrator is constructed for every request.
+- Never assume a new AIEngine or orchestrator is constructed for every request after the cache is warm.
+- Do not assume a cold concurrent cache miss constructs exactly one object; the Python lru_cache contract permits duplicate underlying calls before the first result is cached.
 - A mutable list-backed response queue shared by concurrent requests is unsafe: calls can consume each other's responses.
-- A fake client used in concurrent tests must be keyed by request correlation data and protect its call log/response map with a lock.
+- A fake client used in concurrent tests must be keyed by request correlation data and protect its call log/response map with a lock. Prewarm the intended shared object when testing shared-instance behavior; treat cold-factory duplication as a separate lifecycle concern.
 - A fresh orchestrator per test request is acceptable through a patched factory; otherwise any recording state must be synchronized and reset.
 - Test patches to module globals are process-wide. Do not run tests that patch api.index._ai, _orchestrator, QuestionRouter or run_in_threadpool in parallel with other tests.
 - Clear the original LRU caches before and after patched tests, using references to the original decorated functions. Do not call cache_clear on a MagicMock replacement.
