@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.34  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 383; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.35  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 384; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4756,3 +4756,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Records BLOCKER findings because official SymPy documentation states parse_expr uses eval and lambdify uses exec; graph path cannot be represented as a non-executing parser until replaced or separately isolated/reviewed.
 - D-01 remains PENDING. No models, schemas, fixtures, tests, source, dependencies, database, migration, PR, merge or deployment changed.
 - **Next:** Batch 384 — D-01 schema compatibility, legacy coercion migration and runtime enforcement boundary.
+
+
+## Batch 384 — D-01 Contract Scope Correction and Runtime Enforcement Migration
+
+- **Document:** [389 — D-01 Contract Scope Correction, Legacy-Coercion Migration and Runtime Enforcement Boundary](389-d01-contract-scope-correction-compatibility-migration-and-runtime-enforcement-boundary-batch384.md).
+- Corrects the D-01 contract universe from the earlier 61-row subtotal to 111 identities: 50 inherited base capabilities (25 × domain_query/knowledge_search), 58 custom subject capabilities and 3 global tools.
+- Establishes 222 contract-to-model references (111 input + 111 output); model classes may be reused only when exact schema equivalence is proven.
+- Audits the runtime path: required-key presence checks, incomplete QuestionRouter map, declaration-only catalogue, plan hash check without payload schema validation, and incomplete OutputValidator parity.
+- Finds 36/58 custom subject capability identities absent from QuestionRouter's static map; all 31 shared-handler capabilities are absent from OutputValidator's allowlist; knowledge_search is mapped for 22 subjects but absent from output validation.
+- Identifies ohms_law as currently unroutable through the LLM path because all three keys must be present, exactly two must be non-null, and router grounding rejects null.
+- Defines per-field legacy coercion classes, V0/V1/V2 contract migration, shadow validation, compatibility adapters, typed enforcement sequence and release gates CMP01–CMP18.
+- No source code, models, schemas, fixtures, tests, dependencies, API, database, migration, PR, merge or deployment changed.
+- **Next:** Batch 385 — D-01 full 111-identity contract inventory, shared-model reuse proof and router/validator parity closure plan.
