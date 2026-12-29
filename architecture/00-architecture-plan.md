@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.75  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 424; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.76  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 425; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5205,3 +5205,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Confirms rotation remains NOT_READY until grant_admin.py compatibility, Render variable mapping and staging verification are completed.
 - No credential, source, environment, test, workflow, database, API, PR, merge, activation or deployment changed.
 - **Next:** Batch 425 — D-01 credential boundary threat model, compromise blast radius and least-privilege migration prioritization.
+
+
+## Batch 425 — D-01 Credential Threat Model and Least-Privilege Priorities
+
+- **Document:** [430 — D-01 Credential Boundary Threat Model, Compromise Blast Radius and Least-Privilege Migration Prioritization](430-d01-credential-boundary-threat-model-compromise-blast-radius-and-least-privilege-prioritization-batch425.md).
+- Maps compromise capabilities/blast radius for Supabase service/secret and publishable keys, user JWT, Groq, Google service account, GitHub Actions/repository access and Render access.
+- Prioritizes broad service_role reduction, worker credential isolation, early-2027 Supabase key migration, admin script hardening, full secret scanning and provider-specific scopes.
+- Defines active-job/worker/cache revocation propagation; routine rotation is distinguished from compromise response.
+- No credential, source, role, policy, workflow, environment, database, API, worker, test, PR, merge, activation or deployment changed.
+- **Next:** Batch 426 — D-01 end-to-end credential and authorization test matrix across API, admin, queue and frontend.
