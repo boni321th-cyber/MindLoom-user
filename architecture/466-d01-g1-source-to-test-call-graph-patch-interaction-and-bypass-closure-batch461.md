@@ -242,6 +242,7 @@ The current E2E lesson-playback fixture is non-graph. It remains an unchanged re
 | tests/test_lesson_graph_normalization_safety.py | direct normalizer/graph axis tests; current baseline allows graph without authorization | refactor default-deny cases |
 | tests/test_teaching_sequence_contract.py | sequence/write-to-board parity and required fields | unchanged math/text regression |
 | tests/test_ai_engine_generation_retry.py | six module-level test functions for retry/truncation/speech normalization | not collected by unittest discover because functions are not inside TestCase; do not count as CI evidence |
+| tests/test_model_output_budgets.py | four module-level test functions for provider token-budget policy | not collected by unittest discover because functions are not inside TestCase; do not count as CI evidence |
 | tests/test_ai_engine_model_policy.py | class-based model budget/retry policy tests | collected; retain |
 | tests/test_question_router.py | graph_expression extraction and route normalization | unchanged; proves routing signal only |
 | tests/test_task_planner.py | graph_expression plans graph_engine | unchanged internal planner behavior |
@@ -253,7 +254,7 @@ The current E2E lesson-playback fixture is non-graph. It remains an unchanged re
 | tests/test_assessment_generation_limits.py | real assessment route with mocked auth/storage/provider boundaries | add prompt-projection assertion |
 | app/tests/e2e/lesson-playback.spec.ts | non-graph board/voice playback | unchanged regression |
 
-The new GEN cases must be class-based unittest methods in tests/test_api_graph_fail_closed.py; do not rely on the uncollected module-level retry functions.
+The new GEN cases must be class-based unittest methods in tests/test_api_graph_fail_closed.py; do not rely on the ten uncollected module-level functions across tests/test_ai_engine_generation_retry.py and tests/test_model_output_budgets.py.
 
 ## 9. Cross-document corrections and unresolved items
 
@@ -262,7 +263,7 @@ The new GEN cases must be class-based unittest methods in tests/test_api_graph_f
 3. Batch 451 already requires assessment title/steps projection. This batch confirms the exact current leak at api/index.py line 647 and binds it to the existing assessment test.
 4. The frontend has no graph renderer. No frontend graph support should be claimed.
 5. The normalizer's _clean_expr=None branch is fail-open in the pinned baseline. G1 default-deny must explicitly fix it.
-6. Existing module-level retry tests are not collected by the unittest-only workflow; new G1 generation cases must be class-based.
+6. Ten module-level tests across tests/test_ai_engine_generation_retry.py (six) and tests/test_model_output_budgets.py (four) are not collected by the unittest-only workflow; new G1 generation cases must be class-based.
 7. No source, test, dependency, CI, frontend, migration, PR, merge or deployment changes were made; no tests were executed.
 
 ## 10. Next research batch
