@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–360 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–354 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2691,30 +2691,16 @@ A document may carry more than one status for different claims, but never collap
 
 
 
-## Batch 355 — PR0 Error Recovery and Atomic Publication Deepening
 
-- [355 — PR0 Error Recovery and Failure-Atomic Publication Deepening](355-pr0-error-recovery-and-atomic-publication-deepening-batch355.md) expands report states, recovery codes, diagnostic-only partial outputs and immutable generation publication.
-- Preserves last-known-good output and distinguishes atomic replacement from crash durability.
+## Supplementary PR0 Research Addenda (Non-Batch)
 
-## Batch 356 — PR0 Report Schema and Canonical Projection Deepening
+These six documents deepen earlier PR0 design topics without changing the sequential research history or claiming implementation.
 
-- [356 — PR0 Report Schema and Canonical Projection Deepening](356-pr0-report-schema-and-canonical-projection-deepening-batch356.md) specifies canonical inventory versus diagnostic, execution receipt and manifest artifacts.
-- Defines typed evidence records, schema/projection versioning, I-JSON/JCS and compatibility rules.
+- [Addendum 001 — Error Recovery and Failure-Atomic Publication](addenda/001-pr0-error-recovery-and-atomic-publication.md)
+- [Addendum 002 — Report Schema and Canonical Projection](addenda/002-pr0-report-schema-and-canonical-projection.md)
+- [Addendum 003 — Schema Adversarial Validation and Canonicalization](addenda/003-pr0-schema-adversarial-validation-and-canonicalization.md)
+- [Addendum 004 — Untrusted Source Threat Model and Trust Boundaries](addenda/004-pr0-untrusted-source-threat-model-and-trust-boundaries.md)
+- [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md)
+- [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md)
 
-## Batch 357 — PR0 Schema Adversarial Validation and Canonicalization Deepening
-
-- [357 — PR0 Schema Adversarial Validation and Canonicalization Deepening](357-pr0-schema-adversarial-validation-and-canonicalization-deepening-batch357.md) defines schema, canonical-byte and semantic-authority gates plus adversarial/tamper tests.
-- Requires official JSON Schema and RFC 8785 conformance evidence.
-
-## Batch 358 — PR0 Untrusted Source Threat Model and Trust Boundaries Deepening
-
-- [358 — PR0 Untrusted Source Threat Model and Trust Boundaries Deepening](358-pr0-untrusted-source-threat-model-and-trust-boundaries-batch358.md) specifies trust zones, Git/path/LFS/submodule policy, parser isolation and CI least privilege.
-
-## Batch 359 — PR0 Resource Budget and Isolation Verification Deepening
-
-- [359 — PR0 Resource Budget and Isolation Verification Deepening](359-pr0-resource-budget-and-isolation-verification-deepening-batch359.md) defines bounded adversarial corpus families and measured resource-budget/isolation verification.
-
-## Batch 360 — PR0 Reproducibility and Independent Run Equivalence Deepening
-
-- [360 — PR0 Reproducibility and Independent Run Equivalence Deepening](360-pr0-reproducibility-and-independent-run-equivalence-deepening-batch360.md) defines deterministic input/toolchain envelope and R0–R3 independent-run equivalence.
-- Next: Batch 361 — PR0 full Git-tree source inventory reconciliation and manifest closure.
+The next sequential batch remains **Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity**.
