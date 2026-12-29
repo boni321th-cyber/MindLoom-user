@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.20  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 372; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.21  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 373; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4611,3 +4611,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds FIX001–FIX015 fixture/state-leak findings.
 - No tests, source, runtime, workflow, dependencies, database, migration, merge or deployment changes.
 - **Next:** Batch 373 — PR0 test order-dependence, state-leak detection and serial-to-parallel readiness protocol.
+
+
+## Batch 373 — PR0 Test Order-Dependence and State-Leak Protocol
+
+- **Document:** [378 — PR0 Test Order-Dependence, State-Leak Detection and Serial-to-Parallel Readiness Protocol](378-pr0-test-order-dependence-state-leak-detection-and-parallel-readiness-protocol-batch373.md).
+- Defines module/method order permutations in fresh child processes and per-test state snapshots for environment, sys.modules, sys.path, API caches, file descriptors, threads, SQLite and temp paths.
+- Identifies stateful hotspots: shared RAG DB, module-level FastAPI app, cached API factories, environment/sys.modules patches, sys.path mutation and optional dependency branches.
+- Requires canonical, reverse and deterministic shuffled runs with per-TestCase outcome comparison; raw event timestamps/PIDs/order are not compared byte-for-byte.
+- Keeps in-process parallelism NO-GO; process-level sharding requires per-worker DB/audio/TMP paths, cgroups, telemetry and identical serial outcomes.
+- Adds ORD001–ORD016 order/state/parallel findings.
+- No tests, source, runtime, workflow, dependencies, database, migration, merge or deployment changes.
+- **Next:** Batch 374 — PR0 runtime test result schema, flaky-test triage and failure attribution protocol.
