@@ -4429,3 +4429,15 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - Adds ISO001–ISO014 isolation/resource findings and a pre-implementation evidence package.
 - No executable fixtures, parser, tests, workflow, container, infrastructure, dependencies, source, API, database, migration, merge or deployment changes.
 - **Next:** Batch 285 — PR0 reproducible execution, toolchain pinning and independent run equivalence.
+
+
+## Batch 285 — PR0 Reproducible Execution and Toolchain Pinning
+
+- **Document:** [290 — PR0 Reproducible Execution, Toolchain Pinning and Independent Run Equivalence](290-pr0-reproducible-execution-toolchain-pinning-and-run-equivalence-batch285.md).
+- Defines the reproducibility envelope across immutable Git source, Python runtime/AST, parser build, detector/extractor/proof rules, schema/canonicalizer and resource config.
+- Specifies exact runtime/dependency pinning, environment allowlisting, deterministic ordering, source coordinate policy and controlled parallelism.
+- Defines R0–R5 equivalence levels and requires fresh-process/independent-runner R0–R3 byte-identical canonical projections.
+- Disables persistent cache in initial PR0; any future cache must match clean full-run output.
+- Separates deterministic inventory bytes from volatile execution receipts and adopts provenance concepts without claiming SLSA compliance.
+- No lockfile, parser, tests, CI, cache, dependency, source, API, database, migration, merge or deployment changes.
+- **Next:** Batch 286 — PR0 source inventory manifest freeze, path set reconciliation and baseline evidence audit.
