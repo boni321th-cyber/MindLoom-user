@@ -10,9 +10,9 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–456 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–457 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
-- Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
+- Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
 - Historical GitHub Actions push run `51945077672` for the 58b2f5a commit succeeded: 655 Python unit tests, 2 browser playback tests, Next.js production build and disposable PostgreSQL migration validation passed; topic-benchmark was skipped. This is not validation of current main 9fc8cbb. The Python job installed optional science-core packages, so the future PR0 static job should use a narrower pinned environment.
 - Existing `scripts/audit_engine_dependencies.py` is runtime-backed: it imports capability_catalog, GlobalCore and library_readiness, modifies `sys.path`, constructs runtime registries and silently skips some parse/read errors. It is not suitable as a pure static parser.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 402 — D-01 per-identity evidence ledger schema, gate state machine and expiry/revocation propagation**.
+- Next: **Batch 458 — D-01 G1 test-to-requirement traceability, exact case IDs and independent assertion oracles**.
 
 ## Reading order
 
@@ -3589,3 +3589,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines real planner/orchestrator spies, a graph-handler non-invocation proof, deterministic retry fixtures and isolated persistence/assessment seams.
 - No source, tests, fixtures, dependencies, CI, frontend, migration or deployment changes.
 - Next: Batch 457 — D-01 G1 test fixture contract validation, retry/failure semantics and API threadpool isolation.
+
+
+## Batch 457 — D-01 G1 Fixture, Retry and Threadpool Audit
+
+- [462 — D-01 G1 Test Fixture Contract Validation, Retry/Failure Semantics and API Threadpool Isolation](462-d01-g1-test-fixture-contract-validation-retry-failure-and-threadpool-isolation-batch457.md) verifies the proposed test harness against pinned source.
+- Corrects the prompt/normalizer mismatch (base schema 1–4 sequence units vs correction prompt 1–3), defines 12 retry/failure cases, and records truncation behavior.
+- Documents cached singleton and rate-limit isolation, worker-thread identity, concurrent fake-response mapping and cancellation limitations.
+- No source, tests, fixtures, dependencies, CI, database or deployment changes; no tests were run.
+- Next: Batch 458 — D-01 G1 test-to-requirement traceability, exact case IDs and independent assertion oracles.
