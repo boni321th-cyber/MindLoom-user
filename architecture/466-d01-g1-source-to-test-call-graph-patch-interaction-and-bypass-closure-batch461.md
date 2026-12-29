@@ -86,7 +86,7 @@ Let:
 - router_route = QuestionRouter result before API-selected subject override;
 - original_route = existing route after selected-subject override and level assignment;
 - graph_requested = bool(original_route.get("graph_expression"));
-- execution_route = original_route when no graph was requested, otherwise one shallow copy with graph_expression removed.
+- execution_route = original_route when no graph was requested, otherwise one deep copy with graph_expression removed; this protects nested engine_payload values from handler-side mutation.
 
 G1 requirements:
 - preserve original_route in the API response route field;
