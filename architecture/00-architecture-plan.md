@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.21  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 373; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.22  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 374; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4623,3 +4623,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds ORD001–ORD016 order/state/parallel findings.
 - No tests, source, runtime, workflow, dependencies, database, migration, merge or deployment changes.
 - **Next:** Batch 374 — PR0 runtime test result schema, flaky-test triage and failure attribution protocol.
+
+
+## Batch 374 — PR0 Runtime Test Results, Flaky Triage and Failure Attribution
+
+- **Document:** [379 — PR0 Runtime Test Result Schema, Flaky-Test Triage and Failure Attribution Protocol](379-pr0-runtime-test-result-schema-flaky-triage-and-failure-attribution-protocol-batch374.md).
+- Defines per-TestCase and suite result schemas based on Python 3.12 TestResult callbacks, including subTest, setup/teardown/cleanup and duration.
+- Establishes terminal outcomes and strict failure precedence: integrity/policy, infrastructure, timeout/OOM/cancellation, environment, test regression, then PASS.
+- Defines stable failure fingerprints with run-specific noise and secrets excluded.
+- Specifies flaky-test diagnosis across independent same-input runs; no automatic retries, no overwriting the first failure, and quarantine cannot convert a required test into PASS.
+- Defines skip/expected-failure policy and RES001–RES010 / FLK001–FLK007 findings.
+- No tests, source, runtime, workflow, dependencies, database, migration, merge or deployment changes.
+- **Next:** Batch 375 — PR0 final evidence report, consolidated Go/No-Go gate and research-to-implementation handoff.
