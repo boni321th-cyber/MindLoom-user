@@ -3633,7 +3633,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - [466 — D-01 G1 Source-to-Test Call Graph, Patch Interaction Audit and Hidden Bypass Closure](466-d01-g1-source-to-test-call-graph-patch-interaction-and-bypass-closure-batch461.md) traces the real API, router, planner, orchestrator, normalizer, persistence and assessment paths.
 - Confirms the baseline missing-validator fail-open behavior and specifies the required default-deny fix.
 - Clarifies post-selected-subject route snapshot timing and identifies assessment-prompt leakage of lesson metadata.
-- Confirms frontend graph draws are currently rendered as text, not plotted graphs; records unittest collection gap for module-level retry functions.
+- Confirms frontend graph draws are currently rendered as text, not plotted graphs; records ten module-level tests across two files that are not collected by the unittest-only workflow.
 - No source, tests, dependencies, CI, frontend, database or deployment changes; no tests were run.
 - Next: Batch 462 — D-01 G1 exact source diff design, status placement and assessment projection contract.
 
