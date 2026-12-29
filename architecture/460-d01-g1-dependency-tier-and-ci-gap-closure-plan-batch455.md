@@ -113,33 +113,37 @@ Test placement:
 
 This is a future manual procedure, not executed now.
 
-Create a clean isolated environment using:
+Create a clean isolated environment. On Linux/macOS:
+
 ```bash
 python -m venv .venv-g1-root-only
-.venv-g1-root-only/bin/python -m pip install -r requirements.txt
+PY=.venv-g1-root-only/bin/python
+$PY -m pip install -r requirements.txt
+$PY -m unittest tests.test_lesson_graph_normalization_safety -v
+$PY -m unittest tests.test_api_graph_fail_closed -v
+$PY -m unittest tests.test_assessment_generation_limits -v
+$PY -m unittest tests.test_teaching_sequence_contract -v
+$PY -m unittest tests.test_engine_lesson_context -v
+$PY -m unittest tests.test_student_access_boundaries tests.test_lesson_voice_failure_isolation -v
+$PY -m unittest tests.test_vercel_api tests.test_vercel_entrypoint -v
 ```
 
-On Windows PowerShell, use the environment's Scripts/python.exe path.
+On Windows PowerShell:
 
-Then run only the G1-compatible focused subset:
-```bash
-python -m unittest tests.test_lesson_graph_normalization_safety -v
-python -m unittest tests.test_api_graph_fail_closed -v
-python -m unittest tests.test_assessment_generation_limits -v
-python -m unittest tests.test_teaching_sequence_contract -v
-python -m unittest tests.test_engine_lesson_context -v
-python -m unittest tests.test_student_access_boundaries tests.test_lesson_voice_failure_isolation -v
-python -m unittest tests.test_vercel_api tests.test_vercel_entrypoint -v
+```powershell
+py -3.12 -m venv .venv-g1-root-only
+$py = '.venv-g1-root-only\Scripts\python.exe'
+& $py -m pip install -r requirements.txt
+& $py -m unittest tests.test_lesson_graph_normalization_safety -v
+& $py -m unittest tests.test_api_graph_fail_closed -v
+& $py -m unittest tests.test_assessment_generation_limits -v
+& $py -m unittest tests.test_teaching_sequence_contract -v
+& $py -m unittest tests.test_engine_lesson_context -v
+& $py -m unittest tests.test_student_access_boundaries tests.test_lesson_voice_failure_isolation -v
+& $py -m unittest tests.test_vercel_api tests.test_vercel_entrypoint -v
 ```
 
-Before running:
-- confirm NumPy and SymPy are not installed in the isolated environment;
-- confirm API import succeeds without graph_spec;
-- do not install science-core into this environment;
-- do not run the direct graph handler test;
-- do not run any live model/provider benchmark.
-
-The actual venv path above is illustrative. No environment was created in this batch.
+Use the isolated interpreter for every command; do not fall back to the globally activated Python environment. The commands are planned only; no environment was created or tests run in this batch.
 
 ## 7. CI gap closure plan without workflow changes
 
