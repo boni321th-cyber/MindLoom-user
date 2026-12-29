@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.08  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 360; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.09  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 361; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4376,7 +4376,7 @@ The following documents deepen existing PR0 design areas without changing the hi
 - [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md): bounded adversarial corpus, measurement-first resource limits and Linux/Windows isolation evidence.
 - [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md): deterministic input envelope, runtime/toolchain pinning and independent-run equivalence.
 
-These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–360 are complete; the next sequential research batch is **Batch 361 — PR0 test-suite filesystem, Git-metadata, environment and network dependency audit**.
+These addenda are supplementary research only. They do not replace or renumber Batches 279–354. Batches 355–361 are complete; the next sequential research batch is **Batch 362 — PR0 transitive test import closure, import-time side effects and environment-loading audit**.
 
 
 ## Batch 355 — PR0 Import Event Caller Attribution, Test Discovery Path Mutations and Runtime Receipt Integrity
@@ -4451,3 +4451,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds SBOX001–SBOX012 findings and explicit stop/acceptance gates.
 - No workflow, container, Dockerfile, source snapshot, runtime probe, tests, dependencies, source, database, migration, merge or deployment changes.
 - **Next:** Batch 361 — PR0 test-suite filesystem, Git-metadata, environment and network dependency audit.
+
+
+## Batch 361 — PR0 Test-Suite Filesystem, Git-Metadata, Environment and Network Dependency Audit
+
+- **Document:** [366 — PR0 Test-Suite Filesystem, Git-Metadata, Environment and Network Dependency Audit](366-pr0-test-suite-filesystem-git-metadata-environment-and-network-dependency-audit-batch361.md).
+- Audits all 67 Python files under tests/: 64 default-pattern test modules and three support modules.
+- Finds no direct .git/Git CLI dependency, actual subprocess launch, direct socket/network client or PostgreSQL driver usage in the test Python files; API TestClient use is in-process and external request paths are patched or gated.
+- Identifies tracked root inputs required by tests: requirements.txt, render.yaml and optional dependency manifests; recommends full tracked source snapshot without .git.
+- Identifies temporary-file/local-SQLite tests and requires bounded TMPDIR, separate output mount and disabled bytecode writes for read-only source.
+- Finds transitive import-time dotenv behavior in src/ai_engine.py: load_dotenv() or a fallback .env reader can populate os.environ. The child must have no .env/parent/home credential files and an allowlisted environment.
+- Separates unit tests from PostgreSQL migration validation and the live Groq topic-benchmark job.
+- No tests, runtime probe, parser, workflow, source, dependency, database, migration, merge or deployment changes.
+- **Next:** Batch 362 — PR0 transitive test import closure, import-time side effects and environment-loading audit.
