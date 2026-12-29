@@ -79,9 +79,9 @@ Target: tests/test_lesson_graph_normalization_safety.py. Real AIEngine._normaliz
 
 | Canonical case | Primary requirement | Fixture | Primary oracle | Required assertion |
 |---|---|---|---|---|
-| NRM-001 | G1-01 / FI-04 / SEC-T09 / I-02 | _clean_expr=None; graph draw | O3 | Graph draw becomes text; no graph keys survive |
-| NRM-002 | G1-02 / FI-05 | validator callable returns None | O3 | Graph draw becomes text |
-| NRM-003 | G1-03 / FI-06 / SEC-T10 | validator raises controlled exception | O3 | No exception escapes; graph becomes text |
+| NRM-001 | G1-01 / FI-04 / SEC-T09 / I-02 | allow_graph_draw=True; _clean_expr=None; graph draw | O3 | Graph draw becomes text; no graph keys survive |
+| NRM-002 | G1-02 / FI-05 | allow_graph_draw=True; validator callable returns None | O3 | Graph draw becomes text |
+| NRM-003 | G1-03 / FI-06 / SEC-T10 | allow_graph_draw=True; validator raises controlled exception | O3 | No exception escapes; graph becomes text |
 | NRM-004 | G1-04 / I-01 / I-19 / SEC-08 / SEC-13 | omit allow_graph_draw | O0 + O3 | Default is deny even when validator accepts |
 | NRM-005 | G1-05 / SEC-08 | allow_graph_draw=False explicitly | O3 | Graph becomes text |
 | NRM-006 | G1-06 / I-03 / SEC-11 | math draw with false authorization | O3 | Math type/content/sequence preserved |
