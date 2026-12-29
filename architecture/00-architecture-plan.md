@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.60  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 409; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.61  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 410; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5045,3 +5045,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines hash-checking, binary/source-build policy, Python/OS/ABI-specific lock targets, CI drift checks and staged migration.
 - No dependency installation, lockfile, code, tests, CI, API, database, migration, PR, merge or deployment changed.
 - **Next:** Batch 410 — D-01 runtime dependency readiness states, worker deployment truth and capability availability contract.
+
+
+## Batch 410 — D-01 Runtime Dependency Readiness and Capability Availability
+
+- **Document:** [415 — D-01 Runtime Dependency Readiness States, Worker Deployment Truth and Capability Availability Contract](415-d01-runtime-dependency-readiness-worker-deployment-truth-and-capability-availability-contract-batch410.md).
+- Defines separate package declaration/presence/import, native/model asset, adapter integration, contract, worker, resource, verification, display and owner-approval states.
+- Confirms current library_readiness is discoverability-only; GlobalCore health reports registration/instance state; /api/health configuration flags do not prove provider/database connectivity.
+- Inspected Render config declares one API web service and no separate worker service; worker execution locations remain unverified.
+- Defines liveness/startup/readiness vs per-capability health and typed unavailability propagation; optional package failure must not make the whole API dead.
+- No source, health endpoint, worker, dependency, test, API, database, migration, PR, merge, activation or deployment changed.
+- **Next:** Batch 411 — D-01 worker lifecycle, job admission, heartbeat expiry and safe shutdown contract.
