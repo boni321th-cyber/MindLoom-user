@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 331 — PR0 missing gold locator investigation and full test-tree discovery recovery**.
+- Next: **Batch 373 — PR0 test order-dependence, state-leak detection and serial-to-parallel readiness protocol**.
 
 ## Reading order
 
@@ -2864,6 +2864,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - [377 — PR0 Hermetic Test Fixture and Shared-State Isolation Matrix](377-pr0-hermetic-test-fixture-and-shared-state-isolation-matrix-batch372.md) audits temporary files, TestClient instances, environment/sys.modules patches, API caches, SQLite and voice caches.
 - Records 13 TestClient constructions, 23 TemporaryDirectory constructions, four setUp-owned temporary fixtures and seven addCleanup calls.
 - Defines immediate cleanup registration, per-run RAG/audio paths, serial execution and state-leak checks.
+- Adds normative Python 3.12 unittest/mock/tempfile/sqlite3/import semantics and SQLite WAL / Starlette thread-pool evidence; clearly separates source observations from runtime facts.
 - No tests or source modifications.
 - Next: Batch 373 — PR0 test order-dependence, state-leak detection and serial-to-parallel readiness protocol.
 
