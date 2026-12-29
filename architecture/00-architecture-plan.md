@@ -4658,3 +4658,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Clarifies that previous 64-module inventories and 58b2f tree counts remain correct only for their historical pinned commit.
 - No tests, source, workflow, dependency, runtime, database, migration, merge or deployment changes.
 - **Next:** Batch 376 — PR0 current-main test collection reconciliation and source-baseline documentation refresh.
+
+
+## Batch 376 — PR0 Owner Decision Register Reconciliation and Approval Readiness
+
+- **Document:** [381 — PR0 Owner Decision Register Reconciliation and Architecture Approval Readiness Audit](381-pr0-owner-decision-register-reconciliation-and-approval-readiness-audit-batch376.md).
+- Re-fetches canonical Document 238, final decision pack 266, detailed identity specification 226, D-03 conflict audit 306, D-14 approval audit 319, handoff checklist 320 and raw inventory decision map 327.
+- Confirms D-01–D-14 remain PENDING; architecture remains NOT FROZEN; no owner approval is inferred from continued research.
+- Reconciles the D-03 contradiction: Document 226 examples use physics:linear_kinematics / shared:safe_arithmetic, while Documents 238/266/305 recommend subject:physics:linear_kinematics / shared:shared:safe_arithmetic. Options A/B/C remain unselected.
+- Identifies PR0 scope expansion: original PR0 is report-only CCM/static inventory and import/determinism tests; later Documents 360–380 add materializer, supervisor, OCI sandbox and runtime test probe.
+- Recommends separating original PR0-CCM from additional PR0-VERIFY infrastructure; both remain unauthorized pending explicit scope approval.
+- Defines what can be reported as raw source facts while decisions remain pending; canonical IDs/digests and product behavior must not be guessed.
+- **Next:** Batch 377 — D-03 capability identity grammar: cross-layer compatibility, collision and migration proofs.
