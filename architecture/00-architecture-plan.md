@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.69  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 418; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.70  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 419; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5141,3 +5141,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Requires direct job-table mutation to move to narrow transition RPCs, with immutable fields, append-only transition events and stale-lease fencing.
 - No SQL, grants, RLS, RPC, source, test, dependency, API, database, migration, PR, merge, activation or deployment changed.
 - **Next:** Batch 419 — D-01 Supabase live catalog verification checklist and safe migration/backfill plan.
+
+
+## Batch 419 — D-01 Supabase Live Catalog Verification and Safe Migration Plan
+
+- **Document:** [424 — D-01 Supabase Live Catalog Verification Checklist and Safe Migration/Backfill Plan](424-d01-supabase-live-catalog-verification-and-safe-migration-backfill-plan-batch419.md).
+- Provides read-only SQL to verify applied migrations, voice-job columns/constraints/indexes, RLS/policies/grants, roles/memberships, function owners/security/search_path/ACL and aggregate job/result state.
+- Explicitly separates repository migration definitions from live Supabase catalog; no live DB connector/query was used.
+- Prohibits inferring owners for legacy NULL user_id rows; defines additive schema, shadow validation, staged worker cutover, delayed direct-DML revocation and forward-safe rollback.
+- Flags public.api_rate_limits for live dependency verification before cleanup.
+- No live query, SQL, migration, backfill, RLS, grants, API, source, tests, PR, merge, activation or deployment changed.
+- **Next:** Batch 420 — D-01 API/worker service identity, secret rotation and credential boundary audit.
