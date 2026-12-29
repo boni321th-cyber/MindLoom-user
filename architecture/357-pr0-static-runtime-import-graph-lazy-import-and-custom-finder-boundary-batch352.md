@@ -18,7 +18,7 @@ A bounded source-text sweep of all 134 Python blobs in the complete pinned tree 
 
 Results:
 - no direct custom meta-path finder, path-hook or loader implementation was found in the 134 Python source files;
-- two source files conditionally mutate `sys.path`;
+- two source files contain module-level `sys.path` mutations: one conditional and one unconditional;
 - one production helper uses `find_spec` to check optional package discoverability;
 - one test file uses `find_spec` for four top-level optional packages;
 - five executable `__import__` call sites were found (one bounded 25-target GlobalCore factory, two SciPy metadata calls, one FastAPI test call and one pathlib test call);
@@ -34,9 +34,9 @@ The source sweep does not prove that the runtime environment has no import hooks
 | Source | Line(s) | Operation | Scope and effect |
 |---|---:|---|---|
 | `scripts/audit_engine_dependencies.py` | 15–17 | `ROOT = Path(__file__).resolve().parents[1]`; conditional `sys.path.insert(0, str(ROOT))` | module-level; runs when imported by the dependency-audit test or executed as script |
-| `tests/subject_topic_benchmark.py` | 18–20 | conditional `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))` | module-level; runs when benchmark module is imported by tests or executed as script |
+| `tests/subject_topic_benchmark.py` | 20 | unconditional `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))` | module-level; executes on every import of this module or when run as a script |
 
-These are not custom import hooks, but they mutate global import search order.
+These are not custom import hooks, but they mutate global import search order. The exact runtime path sequence and number of repeated insertions remain unobserved until a phase-boundary receipt is captured.
 
 In the main unittest discovery process:
 - `tests/test_engine_dependency_audit.py` imports `scripts.audit_engine_dependencies`;
@@ -209,6 +209,13 @@ Neither projection replaces the other.
 - **IMP032:** no repository .pth/sitecustomize/usercustomize/conftest/pytest.ini/pyproject/tox import-hook config found in the complete tree.
 - **IMP033:** absence from a runtime snapshot is not evidence of an unattempted or failed lazy import.
 - **MOD038:** benchmark alias candidate is amplified by test/tooling import-time `sys.path` mutation; runtime proof remains outstanding.
+
+
+## Correction recorded during Batch 355
+
+A fresh fetch of the pinned source blob confirms that the earlier description of the benchmark module's path mutation as conditional was incorrect: line 20 calls list.insert unconditionally. The dependency-audit script's insertion remains conditional. Python 3.12.16's unittest loader also inserts the absolute top-level directory into sys.path when it is not already present; for the current workflow's directory-based discovery, this is the tests directory and the insertion is not removed in the ordinary directory-start branch. See the Batch 355 caller-attribution and path-state analysis for the corrected runtime receipt contract.
+
+This correction changes the static risk classification, not the historical claim of runtime observation: no runtime module snapshot or path-transition probe has been executed.
 
 ## 8. Current status and authorization
 
