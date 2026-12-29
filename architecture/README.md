@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–354 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–360 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2690,54 +2690,31 @@ A document may carry more than one status for different claims, but never collap
 - Next: Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity.
 
 
-## Batch 279 — PR0 Source-to-Report Proof Graph
 
-- [284 — PR0 Source-to-Report Proof Graph, Dependency Ordering and Incremental Revalidation](284-pr0-source-to-report-proof-graph-and-incremental-revalidation-batch279.md) defines provenance edges, topological proof stages, invalidation and cache rules.
-- First implementation remains full-scan only; incremental reuse requires clean-run equivalence.
+## Batch 355 — PR0 Error Recovery and Atomic Publication Deepening
 
-## Batch 280 — PR0 Failure Recovery and Atomic Publication
+- [355 — PR0 Error Recovery and Failure-Atomic Publication Deepening](355-pr0-error-recovery-and-atomic-publication-deepening-batch355.md) expands report states, recovery codes, diagnostic-only partial outputs and immutable generation publication.
+- Preserves last-known-good output and distinguishes atomic replacement from crash durability.
 
-- [285 — PR0 Error Recovery, Partial Reports and Failure-Atomic Artifact Publication](285-pr0-error-recovery-partial-reports-and-atomic-artifact-publication-batch280.md) defines failure states/codes, diagnostic-only partial artifacts, immutable generation publication and last-known-good preservation.
-- Separates atomic replacement from durability and specifies concurrency, crash, retry and stale-artifact controls.
-- No parser, tests, workflows or artifacts created.
-- Next: Batch 281 — PR0 report schema, canonical projection and evidence/diagnostic separation.
+## Batch 356 — PR0 Report Schema and Canonical Projection Deepening
 
+- [356 — PR0 Report Schema and Canonical Projection Deepening](356-pr0-report-schema-and-canonical-projection-deepening-batch356.md) specifies canonical inventory versus diagnostic, execution receipt and manifest artifacts.
+- Defines typed evidence records, schema/projection versioning, I-JSON/JCS and compatibility rules.
 
-## Batch 281 — PR0 Report Schema and Canonical Projection
+## Batch 357 — PR0 Schema Adversarial Validation and Canonicalization Deepening
 
-- [286 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation](286-pr0-report-schema-canonical-projection-and-evidence-diagnostic-separation-batch281.md) defines the canonical report contract and separate diagnostic, execution receipt and manifest artifacts.
-- Specifies schema/projection versioning, typed evidence records, invariants, findings, completeness metrics, strict JSON/I-JSON behavior and JCS digest rules.
-- No schema, validator, parser or tests created.
-- Next: Batch 286 — PR0 source inventory manifest freeze, path set reconciliation and baseline evidence audit.
+- [357 — PR0 Schema Adversarial Validation and Canonicalization Deepening](357-pr0-schema-adversarial-validation-and-canonicalization-deepening-batch357.md) defines schema, canonical-byte and semantic-authority gates plus adversarial/tamper tests.
+- Requires official JSON Schema and RFC 8785 conformance evidence.
 
+## Batch 358 — PR0 Untrusted Source Threat Model and Trust Boundaries Deepening
 
-## Batch 282 — PR0 Schema and Canonicalization Conformance
+- [358 — PR0 Untrusted Source Threat Model and Trust Boundaries Deepening](358-pr0-untrusted-source-threat-model-and-trust-boundaries-batch358.md) specifies trust zones, Git/path/LFS/submodule policy, parser isolation and CI least privilege.
 
-- [287 — PR0 Schema Adversarial Validation, Canonicalization Test Vectors and Consumer Compatibility Matrix](287-pr0-schema-adversarial-validation-and-canonicalization-compatibility-batch282.md) defines schema, canonical-byte and semantic-authority gates.
-- Includes adversarial payload/digest cases, official JSON Schema/JCS conformance requirements, consumer compatibility and status downgrade controls.
-- No schema, validator, parser or tests created.
-- Next: Batch 283 — PR0 threat model, trust boundaries and untrusted repository-source handling.
+## Batch 359 — PR0 Resource Budget and Isolation Verification Deepening
 
+- [359 — PR0 Resource Budget and Isolation Verification Deepening](359-pr0-resource-budget-and-isolation-verification-deepening-batch359.md) defines bounded adversarial corpus families and measured resource-budget/isolation verification.
 
-## Batch 283 — PR0 Threat Model and Untrusted Source Handling
+## Batch 360 — PR0 Reproducibility and Independent Run Equivalence Deepening
 
-- [288 — PR0 Threat Model, Trust Boundaries and Untrusted Repository-Source Handling](288-pr0-threat-model-trust-boundaries-and-untrusted-source-handling-batch283.md) defines threat actors, trust zones and protected assets.
-- Covers Git modes, symlink/gitlink/LFS/submodule policy, path traversal, archive handling, parser isolation, resource bounds, CI privilege and artifact trust.
-- Adds THR001–THR016 security findings. No parser, tests, workflows or infrastructure created.
-- Next: Batch 284 — PR0 threat-driven adversarial corpus, resource budgets and isolation verification plan.
-
-
-## Batch 284 — PR0 Adversarial Corpus and Isolation Verification
-
-- [289 — PR0 Threat-Driven Adversarial Corpus, Resource Budgets and Isolation Verification Plan](289-pr0-threat-driven-adversarial-corpus-resource-budgets-and-isolation-verification-batch284.md) translates the threat model into bounded source, Git/path and artifact test families.
-- Requires measured resource budgets, Linux/Windows process isolation, filesystem/network/secret canaries, CI permission review and worker kill evidence.
-- No executable fixtures, parser, tests or infrastructure created.
-- Next: Batch 285 — PR0 reproducible execution, toolchain pinning and independent run equivalence.
-
-
-## Batch 285 — PR0 Reproducible Execution and Toolchain Pinning
-
-- [290 — PR0 Reproducible Execution, Toolchain Pinning and Independent Run Equivalence](290-pr0-reproducible-execution-toolchain-pinning-and-run-equivalence-batch285.md) defines the deterministic input envelope, runtime/dependency pinning and environment normalization.
-- Requires R0–R3 independent-run byte equivalence; initial PR0 disables persistent caching.
-- Separates canonical inventory from volatile execution receipts; no parser, lockfile or tests created.
-- Next: Batch 286 — PR0 source inventory manifest freeze, path set reconciliation and baseline evidence audit.
+- [360 — PR0 Reproducibility and Independent Run Equivalence Deepening](360-pr0-reproducibility-and-independent-run-equivalence-deepening-batch360.md) defines deterministic input/toolchain envelope and R0–R3 independent-run equivalence.
+- Next: Batch 361 — PR0 full Git-tree source inventory reconciliation and manifest closure.
