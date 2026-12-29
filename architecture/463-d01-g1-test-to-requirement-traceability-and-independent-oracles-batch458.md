@@ -141,7 +141,7 @@ Target: new tests/test_api_graph_fail_closed.py. Use real TaskPlanner and Execut
 |---|---|---|---|
 | API-001 | G1-11 / I-08 / SEC-T03 | O1 + plan snapshot | graph_expression absent from sanitized execution route and graph_engine absent from plan |
 | API-002 | G1-12 / I-06 / I-07 / SEC-T05 | O1 + O2 | planner and orchestrator receive the same sanitized object; real plan validation succeeds |
-| API-003 | G1-13 / I-12 / SEC-T07 | O3 + O0 | adversarial model graph draw is downgraded; lesson status is server-owned |
+| API-003 | G1-13 / I-12 / SEC-T07/15 | O3 + O0 | adversarial model graph draw is downgraded; lesson status is server-owned |
 | API-004 | G1-14 / SM-02 | O0 + graph registry spy | graph-only request produces text-only/unavailable behavior; graph handler never called |
 | API-005 | G1-15 / I-09 / SM-03 | O2 + graph registry spy | safe_arithmetic remains planned/executed; graph is absent |
 | API-006 | G1-16 / FI-04 | O6 + O0 | graph dependency absence cannot create graph-ready status |
@@ -155,7 +155,7 @@ Target: new tests/test_api_graph_fail_closed.py. Use real TaskPlanner and Execut
 | API-014 | I-13 / SM-08 / BC-15 | O0 | generation failure has no lesson.visual_status |
 | API-015 | I-17 / BC-13 / FI-19 / SEC-T04 | O1 + O2 | selected subject and domain_query payload survive sanitization |
 | API-016 | I-18 / SM-15 / SEC-T08 | O3 + O0 | model graph on non-graph route is downgraded; no false route-request diagnostic |
-| API-017 | I-19–20 / FI-16 / SEC-13 / SEC-T01/02/13/15/16 | O0 | request and environment cannot supply graph authorization/readiness/diagnostic as control input |
+| API-017 | I-19–20 / FI-16 / SEC-13 / SEC-T01/02/13/16 | O0 | request and environment cannot supply graph authorization/readiness/diagnostic as control input |
 | API-018 | FI-01 | O0 | router failure prevents planner, execution, lesson generation and persistence |
 | API-019 | FI-02 | O5 | invalid supplied token returns 401; no guest fallback |
 | API-020 | FI-03 | O5 | rate limit returns 429/Retry-After before any provider call |
@@ -348,7 +348,7 @@ Security-negative mapping (every ID is explicit):
 - SEC-T12 → NRM-009;
 - SEC-T13 → API-017;
 - SEC-T14 → CONC-003;
-- SEC-T15 → API-017;
+- SEC-T15 → API-003;
 - SEC-T16 → API-017;
 - SEC-T17 → API-005;
 - SEC-T18 → REG-ENGINE-001;
