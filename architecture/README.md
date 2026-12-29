@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–355 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–356 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2703,7 +2703,7 @@ These six documents deepen earlier PR0 design topics without changing the sequen
 - [Addendum 005 — Resource Budget and Isolation Verification](addenda/005-pr0-resource-budget-and-isolation-verification.md)
 - [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md)
 
-The next sequential batch is **Batch 356 — PR0 runtime import receipt end-to-end verification and test-discovery parity plan**.
+The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap, audit-hook self-import control and non-invasive receipt capture**.
 
 
 ## Batch 355 — PR0 Import Event Caller Attribution and Runtime Receipt Integrity
@@ -2712,3 +2712,11 @@ The next sequential batch is **Batch 356 — PR0 runtime import receipt end-to-e
 - Corrects the benchmark support module's unconditional sys.path insertion and distinguishes it from the conditional dependency-audit insertion.
 - Defines 24 future runtime acceptance vectors; no audit hook or runtime probe executed.
 - Next: Batch 356 — PR0 runtime import receipt end-to-end verification and test-discovery parity plan.
+
+
+## Batch 356 — PR0 Runtime Import Receipt and Test-Discovery Parity
+
+- [361 — PR0 Runtime Import Receipt End-to-End Verification and Test-Discovery Parity Plan](361-pr0-runtime-import-receipt-end-to-end-verification-and-test-discovery-parity-batch356.md) defines a TestProgram-compatible launcher, one-pass discovery, one suite execution and baseline parity requirements.
+- Specifies phase snapshots, test/module identity, result reconciliation, parent-side receipt verification and explicit diagnostic-only trust limits.
+- No runtime probe, test, parser or workflow was executed or created.
+- Next: Batch 357 — PR0 runtime probe harness bootstrap, audit-hook self-import control and non-invasive receipt capture.
