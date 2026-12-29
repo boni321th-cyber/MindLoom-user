@@ -166,7 +166,7 @@ For graph requests, the same exact sanitized copy must be supplied to:
 1. `TaskPlanner.plan(execution_route)`;
 2. `ExecutionOrchestrator.execute(execution_route, plan=plan)`.
 
-Do not independently rebuild two copies; that invites drift. Do not mutate the original route. A shallow copy is sufficient for the graph-key removal if no nested value is modified; do not deep-copy arbitrary router objects without a demonstrated need.
+Do not independently rebuild two copies; that invites drift. Do not mutate the original route. This original recommendation is superseded by the later source-to-test audit. ExecutionOrchestrator passes route.engine_payload to GlobalCore.route, and DemandDrivenSubjectEngine.execute passes that same payload object to the capability handler. A shallow route copy would therefore retain nested aliases. Batch 463 requires a deep copy of the JSON-compatible route for graph requests only; non-graph route identity remains unchanged.
 
 ### 5.3 Selected-subject override
 
