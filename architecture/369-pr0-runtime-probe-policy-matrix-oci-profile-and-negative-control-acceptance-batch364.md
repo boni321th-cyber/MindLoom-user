@@ -36,7 +36,7 @@ The 64 tests and three support modules read source modules and root-level manife
 
 Exclude:
 - `.git/`;
-- every `.env` variant;
+- the exact `.env` file and any secret-bearing `.env.*` files; the pinned baseline's tracked `.env.example` is included only after its blank credential fields/public URL are reviewed and approved;
 - untracked local build artifacts, caches, virtual environments and generated reports;
 - user home, credentials, SSH, cloud configuration and host sockets.
 
