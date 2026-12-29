@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.57  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 406; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.58  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 407; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5010,3 +5010,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Confirms 61 oracle strategies remain unexecuted, 50 retrieval evidence plans remain unapproved and no work package is complete from this research alone.
 - No oracle, fixture, tests, dependencies, API, database, migration, PR, merge, activation or deployment changed.
 - **Next:** Batch 407 — D-01 cross-capability shared dependency, oracle reuse and evidence scope isolation audit.
+
+
+## Batch 407 — D-01 Cross-Capability Dependencies and Oracle Reuse
+
+- **Document:** [412 — D-01 Cross-Capability Shared Dependency, Oracle Reuse and Evidence Scope Isolation Audit](412-d01-cross-capability-shared-dependency-oracle-reuse-and-evidence-scope-isolation-batch407.md).
+- Separates source-call, package, schema-primitive, oracle, reference-data, policy, infrastructure and build-environment dependency edges.
+- Maps common contract infrastructure, 50 inherited retrieval and 31 shared-registration blast-radius groups, plus scientific/optional package families.
+- Defines safe primitive reuse versus unsafe correctness-receipt reuse; an oracle must be independently assessed against every production handler it verifies.
+- Adds dependency-change evidence invalidation matrix and scoped failure containment.
+- Corrects the lazy-import boundary: API cold-start NumPy/SymPy imports via AIEngine → graph_spec must be profiled separately from handler-level lazy dependencies.
+- No dependency, oracle, fixture, test, source, API, database, migration, PR, merge, activation or deployment changed.
+- **Next:** Batch 408 — D-01 runtime dependency graph closure, native/model artifact provenance and cold-start boundary audit.
