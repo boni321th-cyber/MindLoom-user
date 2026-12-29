@@ -155,7 +155,7 @@ Target: new tests/test_api_graph_fail_closed.py. Use real TaskPlanner and Execut
 | API-014 | I-13 / SM-08 / BC-15 | O0 | generation failure has no lesson.visual_status |
 | API-015 | I-17 / BC-13 / FI-19 / SEC-T04 | O1 + O2 | selected subject and domain_query payload survive sanitization |
 | API-016 | I-18 / SM-15 / SEC-T08 | O3 + O0 | model graph on non-graph route is downgraded; no false route-request diagnostic |
-| API-017 | I-20 / SEC-T01/02/16 | O0 | request cannot supply graph authorization/readiness/diagnostic as control input |
+| API-017 | I-19–20 / FI-16 / SEC-13 / SEC-T01/02/13/15/16 | O0 | request and environment cannot supply graph authorization/readiness/diagnostic as control input |
 | API-018 | FI-01 | O0 | router failure prevents planner, execution, lesson generation and persistence |
 | API-019 | FI-02 | O5 | invalid supplied token returns 401; no guest fallback |
 | API-020 | FI-03 | O5 | rate limit returns 429/Retry-After before any provider call |
@@ -333,14 +333,23 @@ No test should assert a hard-coded AnyIO thread token count. Runtime capacity is
 | SEC-17 internal direct handler out of G1 public scope | REG-ENGINE-001 | unchanged internal registry test |
 | SEC-18 no graph geometry returned/persisted | API-003/010 + PERSIST-007 | O3/O4 |
 
-Security-negative mapping:
-- SEC-T01–02, SEC-T15–16 → API-017;
-- SEC-T03–06 → API-001/002/011/015;
-- SEC-T07–08 → API-003/016;
-- SEC-T09–10 → NRM-001/003;
-- SEC-T11–12 → NRM-009;
-- SEC-T13 → SEC-013;
+Security-negative mapping (every ID is explicit):
+- SEC-T01 → API-017;
+- SEC-T02 → API-017;
+- SEC-T03 → API-001;
+- SEC-T04 → API-015;
+- SEC-T05 → API-002;
+- SEC-T06 → API-011;
+- SEC-T07 → API-003;
+- SEC-T08 → API-016;
+- SEC-T09 → NRM-001;
+- SEC-T10 → NRM-003;
+- SEC-T11 → NRM-009;
+- SEC-T12 → NRM-009;
+- SEC-T13 → API-017;
 - SEC-T14 → CONC-003;
+- SEC-T15 → API-017;
+- SEC-T16 → API-017;
 - SEC-T17 → API-005;
 - SEC-T18 → REG-ENGINE-001;
 - SEC-T19 → COMPAT-006;
