@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.98  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 447; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.99  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 448; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5464,3 +5464,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Explicitly preserves non-graph route identity and the no_matching_capability compatibility conversion; graph diagnostics never overwrite overall non-graph execution status.
 - No source, tests, dependencies, CI, frontend, migration, worker, PR, merge or deployment changes.
 - **Next:** Batch 448 — D-01 G1 state-machine invariant coverage, test oracle and failure-injection matrix.
+
+
+## Batch 448 — D-01 G1 State-Invariant Coverage, Independent Test Oracle and Failure Injection
+
+- **Document:** [453 — D-01 G1 State-Machine Invariant Coverage, Test Oracle and Failure-Injection Matrix](453-d01-g1-state-invariant-coverage-oracle-and-failure-injection-batch448.md).
+- Maps I-01–I-20 invariants to normalizer, AI generation, planner/orchestrator, API, persistence and adjacent regression tests.
+- Defines independent O0–O5 test-oracle tiers; expected statuses/route states must be test-owned literals and cannot be computed by production helpers.
+- Defines FI-01–FI-20 fault injections across auth, rate limits, router, optional imports, validator, planner, orchestrator, graph handler, AI generation and persistence.
+- Adds bounded state-combination property tests and explicit CI collection evidence requirements; forbids synthetic graph geometry or fake graph success.
+- No source, tests, fixtures, dependencies, CI, frontend, migration, worker, PR, merge or deployment changes.
+- **Next:** Batch 449 — D-01 G1 security/trust boundary review and graph authorization non-bypass analysis.
