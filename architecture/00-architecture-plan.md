@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.99  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 448; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.00  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 449; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5475,3 +5475,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds bounded state-combination property tests and explicit CI collection evidence requirements; forbids synthetic graph geometry or fake graph success.
 - No source, tests, fixtures, dependencies, CI, frontend, migration, worker, PR, merge or deployment changes.
 - **Next:** Batch 449 — D-01 G1 security/trust boundary review and graph authorization non-bypass analysis.
+
+
+## Batch 449 — D-01 G1 Security/Trust Boundary and Authorization Non-Bypass Review
+
+- **Document:** [454 — D-01 G1 Security/Trust Boundary Review and Graph Authorization Non-Bypass Analysis](454-d01-g1-security-trust-boundary-and-authorization-non-bypass-review-batch449.md).
+- Separates execution denial (sanitized route) from output denial (default-deny AI normalizer); both are required.
+- Enumerates request-field injection, router prompt influence, selected-subject override, planner/orchestrator split-brain, direct handler calls, model-generated graph draws, optional dependency failure, cached-instance concurrency, environment override and status spoofing.
+- Defines SEC-01–SEC-18 invariants and SEC-T01–SEC-T20 negative tests.
+- Confirms current API LessonRequest has no graph authorization field; AIEngine instance is cached, so authorization must be per-call and never mutable shared state.
+- Clarifies GlobalCore health metadata naming is not the same as the EngineRegistry graph handler; complete call-site/alternate-route closure remains pending Batch 450.
+- No source, tests, dependencies, CI, frontend, migration, worker, PR, merge or deployment changes.
+- **Next:** Batch 450 — D-01 G1 complete graph call-site inventory, API route enumeration and scope closure.
