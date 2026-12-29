@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–460 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–461 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 461 — D-01 G1 source-to-test call graph, patch interaction audit and hidden bypass closure**.
+- Next: **Batch 462 — D-01 G1 exact source diff design, status placement and assessment projection contract**.
 
 ## Reading order
 
@@ -3626,3 +3626,13 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Documents LRU cold-miss duplication, warm-cache concurrency and correct LIFO cleanup order.
 - No source, tests, fixtures, dependencies, CI or deployment changes; no tests were run.
 - Next: Batch 461 — D-01 G1 source-to-test call graph, patch interaction audit and hidden bypass closure.
+
+
+## Batch 461 — D-01 G1 Source-to-Test Call Graph and Bypass Closure
+
+- [466 — D-01 G1 Source-to-Test Call Graph, Patch Interaction Audit and Hidden Bypass Closure](466-d01-g1-source-to-test-call-graph-patch-interaction-and-bypass-closure-batch461.md) traces the real API, router, planner, orchestrator, normalizer, persistence and assessment paths.
+- Confirms the baseline missing-validator fail-open behavior and specifies the required default-deny fix.
+- Clarifies post-selected-subject route snapshot timing and identifies assessment-prompt leakage of lesson metadata.
+- Confirms frontend graph draws are currently rendered as text, not plotted graphs; records unittest collection gap for module-level retry functions.
+- No source, tests, dependencies, CI, frontend, database or deployment changes; no tests were run.
+- Next: Batch 462 — D-01 G1 exact source diff design, status placement and assessment projection contract.
