@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–371 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–372 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2764,7 +2764,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies requirements/render manifests, temporary-file/local-SQLite usage and import-time dotenv loading in src.ai_engine.py.
 - Recommends source-only snapshot without .git/.env, read-only source, bounded TMPDIR, no bytecode writes and minimal environment.
 - No tests or runtime probe executed.
-- Next: Batch 372 — PR0 hermetic test fixture and shared-state isolation matrix.
+- Next: Batch 373 — PR0 test order-dependence, state-leak detection and serial-to-parallel readiness protocol.
 
 
 ## Batch 362 — PR0 Transitive Test Import Closure and Import-Time Side Effects
@@ -2857,3 +2857,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines deterministic runtime profile and exact controls for env, time, package inventory, TestClient threads and test discovery.
 - No tests or source changes.
 - Next: Batch 372 — PR0 hermetic test fixture and shared-state isolation matrix.
+
+
+## Batch 372 — PR0 Hermetic Test Fixture and Shared-State Isolation
+
+- [377 — PR0 Hermetic Test Fixture and Shared-State Isolation Matrix](377-pr0-hermetic-test-fixture-and-shared-state-isolation-matrix-batch372.md) audits temporary files, TestClient instances, environment/sys.modules patches, API caches, SQLite and voice caches.
+- Records 13 TestClient constructions, 23 TemporaryDirectory constructions, four setUp-owned temporary fixtures and seven addCleanup calls.
+- Defines immediate cleanup registration, per-run RAG/audio paths, serial execution and state-leak checks.
+- No tests or source modifications.
+- Next: Batch 373 — PR0 test order-dependence, state-leak detection and serial-to-parallel readiness protocol.
