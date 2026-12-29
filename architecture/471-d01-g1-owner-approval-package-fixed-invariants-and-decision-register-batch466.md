@@ -290,7 +290,32 @@ It is not a request to approve merge, deployment, frontend changes, database mig
 
 **Current state: PENDING OWNER APPROVAL.** The user has authorized continued research/documentation, not code implementation.
 
-## 10. Next research batch
+## 10. Branch alignment and implementation safety
+
+The documentation branch is not a clean implementation branch based on the current main snapshot.
+
+Verified refs:
+- current main: 9fc8cbb210a758fcd88481487e007f64ad81f6ac;
+- current docs/mindloom-architecture-plan: c9696cd9fc5107d7c5d75e87e6c8a206b5a88b05.
+
+A recursive Git-tree comparison found 32 non-architecture blob paths differ between the documentation branch and current main. This includes:
+- api/index.py: main blob 418c4da1f63e35c30fdbff17db2b27f409cc2ca1; docs-branch blob 808cb69f474dcd10e5d2ab587dcc5e01ec721833;
+- src/ai_engine.py: main blob 70a6e7adb727831abadb1bfc74843815a259e15f; docs-branch blob 3a77db24a5e464266b0c238ceb90d012ef24f27c;
+- frontend, workflow, test, dependency-audit, documentation and migration paths also differ.
+
+The research documents in this series were written against current main 9fc8cbb and the GitHub file reads used that pinned main baseline. The documentation commits made in this work targeted architecture/ files only; the other differences are inherited branch divergence and must not be attributed to the current documentation edits.
+
+Required release control:
+- do not implement G1 directly on docs/mindloom-architecture-plan;
+- do not merge or rebase this branch without explicit approval;
+- after G1 approval, create a fresh implementation branch from the then-current main;
+- re-fetch src/ai_engine.py, api/index.py and all approved test files from that branch;
+- compare source blob SHAs with the pinned evidence and re-run the source audit if main has advanced;
+- keep documentation history separate from implementation commits.
+
+This branch alignment issue is a no-go for code implementation on the current documentation branch, not a reason to discard the research.
+
+## 11. Next research batch
 
 **Next Batch 467 — D-01 G1 Approval-Package Consistency Audit, Source/Document Version Lock and Final Evidence Index.**
 
