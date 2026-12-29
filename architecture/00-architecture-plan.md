@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.01  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 354; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.02  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 360; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4363,81 +4363,49 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 - **Next:** Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity.
 
 
-## Batch 279 — PR0 Source-to-Report Proof Graph and Incremental Revalidation
 
-- **Document:** [284 — PR0 Source-to-Report Proof Graph, Dependency Ordering and Incremental Revalidation](284-pr0-source-to-report-proof-graph-and-incremental-revalidation-batch279.md).
-- Defines typed source-to-report evidence nodes/edges, topological stage order, dependency graph cycle checks and per-file invalidation rules.
-- Establishes content-addressed cache keys and forbids incremental skipping in the first implementation; full scans remain the baseline.
-- Defines clean-full-run equivalence as a prerequisite before incremental reuse.
-- No parser, tests, cache or implementation changes.
+## Batch 355 — PR0 Error Recovery and Failure-Atomic Publication Deepening
 
-## Batch 280 — PR0 Error Recovery, Partial Reports and Failure-Atomic Publication
+- **Document:** [355 — PR0 Error Recovery, Partial Reports and Failure-Atomic Publication Deepening](355-pr0-error-recovery-and-atomic-publication-deepening-batch355.md).
+- Expands the earlier recovery contract with explicit report terminal states, 24 recovery codes, stage transitions, diagnostic-only partial artifacts, last-known-good semantics and bounded retry/cancellation policy.
+- Defines immutable report generations and a single CURRENT pointer to prevent mixed multi-file publication; distinguishes atomic replacement from crash durability and specifies stale-writer/read-back reconciliation.
+- No parser, tests, workflow, artifact, source or deployment changes.
 
-- **Document:** [285 — PR0 Error Recovery, Partial Reports and Failure-Atomic Artifact Publication](285-pr0-error-recovery-partial-reports-and-atomic-artifact-publication-batch280.md).
-- Defines report states COMPLETE/PARTIAL/FAILED/CANCELLED/TIMED_OUT/INTERRUPTED, 24 recovery codes and stage transition rules.
-- Specifies diagnostic-only partial artifacts, last-known-good preservation, bounded retries, cancellation checkpoints and resource limits.
-- Defines immutable generation publication with a single CURRENT pointer, staged verification, post-rename validation, read-back reconciliation, stale-writer protection and orphan handling.
-- Separates atomic namespace replacement from crash durability; calls out POSIX, Windows, network filesystem and CI artifact limitations.
-- Aligns canonical digest/provenance with RFC 8785, in-toto and SLSA concepts without claiming a compliance level.
-- No parser, tests, fixtures, workflow, artifact, dependency, source, API, database, migration, merge or deployment changes.
-- **Next:** Batch 281 — PR0 report schema, canonical projection and evidence/diagnostic separation.
+## Batch 356 — PR0 Report Schema and Canonical Projection Deepening
 
+- **Document:** [356 — PR0 Report Schema and Canonical Projection Deepening](356-pr0-report-schema-and-canonical-projection-deepening-batch356.md).
+- Defines the canonical inventory contract separately from diagnostic projection, execution receipt and bundle manifest.
+- Specifies schema/projection versioning, typed records/locators/relationships/invariants/findings, exact completeness metrics and compatibility negotiation.
+- Specifies strict JSON/I-JSON/JCS handling, Unicode preservation, duplicate-key rejection and schema-bound digest projection.
+- No schema, validator, parser or tests created.
 
-## Batch 281 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation
+## Batch 357 — PR0 Schema Adversarial Validation and Canonicalization Deepening
 
-- **Document:** [286 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation](286-pr0-report-schema-canonical-projection-and-evidence-diagnostic-separation-batch281.md).
-- Defines versioned report contract identity, immutable schema digest, projection/grammar/detector/proof versions and major/minor/patch compatibility rules.
-- Separates canonical inventory, diagnostic projection, execution receipt and artifact manifest; volatile timing/runner metadata is excluded from the canonical digest.
-- Defines source manifest, typed records/locators, relationships, invariants, findings, completeness metrics and report status fields.
-- Specifies I-JSON/JCS constraints: duplicate-key rejection, UTF-8, Unicode preservation, exact integer handling, deterministic array ordering and schema-bound canonicalization.
-- Recommends JSON Schema Draft 2020-12 with pinned validator and explicit required/additional/unevaluated-property semantics.
-- No schema file, validator, parser, tests, workflow, artifact, dependency, source, API, database, migration, merge or deployment changes.
-- **Next:** Batch 282 — PR0 schema adversarial validation, canonicalization test vectors and consumer compatibility matrix.
+- **Document:** [357 — PR0 Schema Adversarial Validation and Canonicalization Deepening](357-pr0-schema-adversarial-validation-and-canonicalization-deepening-batch357.md).
+- Defines independent schema, canonical-byte and semantic-authority gates.
+- Requires pinned JSON Schema Draft 2020-12 conformance tests, RFC 8785 vectors, cross-implementation byte comparisons, 30 malformed JSON cases and 15 digest/tamper cases.
+- Defines consumer compatibility and COMPLETE-status forgery/downgrade checks.
+- No schema, validator, parser or tests created.
 
+## Batch 358 — PR0 Untrusted Source Threat Model and Trust Boundaries Deepening
 
-## Batch 282 — PR0 Schema Adversarial Validation and Canonicalization Compatibility
+- **Document:** [358 — PR0 Untrusted Source Threat Model and Trust Boundaries Deepening](358-pr0-untrusted-source-threat-model-and-trust-boundaries-batch358.md).
+- Defines T0–T6 trust zones and threats from malicious source, Git metadata, dependencies, artifacts, runners and CI workflows.
+- Specifies Git mode validation, symlink/gitlink/LFS/submodule policy, path containment, archive restrictions, isolated parser worker, least-privilege CI and diagnostic redaction.
+- No parser, tests, workflow or infrastructure changes.
 
-- **Document:** [287 — PR0 Schema Adversarial Validation, Canonicalization Test Vectors and Consumer Compatibility Matrix](287-pr0-schema-adversarial-validation-and-canonicalization-compatibility-batch282.md).
-- Defines three independent acceptance gates: schema structure, canonical bytes/digest and semantic authority.
-- Requires the pinned official JSON Schema Draft 2020-12 Test Suite, RFC 8785 number/property-order vectors and independent cross-language byte-for-byte JCS comparison.
-- Defines 30 adversarial JSON cases, 15 digest/tamper cases, consumer compatibility rules, status truth table and failure/downgrade tests.
-- Adds SCH001–SCH007, CAN001–CAN009 and SEM001–SEM005 finding codes.
-- Emphasizes that schema-valid and digest-valid data can still be semantically false; consumers must recompute completeness/status from exact evidence.
-- No schema, parser, tests, workflow, artifacts, dependencies, source, API, database, migration, merge or deployment changes.
-- **Next:** Batch 283 — PR0 threat model, trust boundaries and untrusted repository-source handling.
+## Batch 359 — PR0 Resource Budget and Isolation Verification Deepening
 
+- **Document:** [359 — PR0 Resource Budget and Isolation Verification Deepening](359-pr0-resource-budget-and-isolation-verification-deepening-batch359.md).
+- Defines bounded synthetic AST/Git/path/artifact corpus families and a measurement-first resource-budget calibration process.
+- Specifies Linux cgroup/seccomp and Windows Job Object verification, filesystem/network/process/secret canaries, CI permissions and worker kill/recovery evidence.
+- No executable fixtures, parser, tests or infrastructure created.
 
-## Batch 283 — PR0 Threat Model, Trust Boundaries and Untrusted Source Handling
+## Batch 360 — PR0 Reproducibility and Independent Run Equivalence Deepening
 
-- **Document:** [288 — PR0 Threat Model, Trust Boundaries and Untrusted Repository-Source Handling](288-pr0-threat-model-trust-boundaries-and-untrusted-source-handling-batch283.md).
-- Establishes T0–T6 trust zones, protected assets, attacker scenarios and no-execution objectives.
-- Defines immutable Git tree/blob acquisition and explicit policies for regular/executable blobs, symlinks, gitlinks, LFS pointers and submodules.
-- Adds path containment, archive extraction, parser process isolation, OS resource controls, no-network/no-secret boundaries and trusted dependency requirements.
-- Hardens CI for untrusted PRs: read-only permissions, no privileged pull_request_target checkout/execution, no untrusted artifact promotion.
-- Adds THR001–THR016 security findings and implementation approval gates.
-- Grounds parser isolation in Python AST resource-exhaustion warnings and Git/OWASP/GitHub security documentation.
-- No parser, tests, workflow, container, infrastructure, dependencies, source, API, database, migration, merge or deployment changes.
-- **Next:** Batch 284 — PR0 threat-driven adversarial corpus, resource budgets and isolation verification plan.
-
-
-## Batch 284 — PR0 Threat-Driven Adversarial Corpus and Isolation Verification
-
-- **Document:** [289 — PR0 Threat-Driven Adversarial Corpus, Resource Budgets and Isolation Verification Plan](289-pr0-threat-driven-adversarial-corpus-resource-budgets-and-isolation-verification-batch284.md).
-- Defines bounded synthetic AST/source-shape, Git/path and artifact adversarial corpus families; no executable denial-of-service payloads.
-- Establishes measured resource-budget calibration from the actual pinned source/test baseline; no arbitrary numeric thresholds are approved.
-- Specifies Linux cgroup v2/seccomp and Windows Job Object isolation evidence, filesystem/network/process/secret canaries, CI permissions and worker kill/recovery behavior.
-- Adds ISO001–ISO014 isolation/resource findings and a pre-implementation evidence package.
-- No executable fixtures, parser, tests, workflow, container, infrastructure, dependencies, source, API, database, migration, merge or deployment changes.
-- **Next:** Batch 285 — PR0 reproducible execution, toolchain pinning and independent run equivalence.
-
-
-## Batch 285 — PR0 Reproducible Execution and Toolchain Pinning
-
-- **Document:** [290 — PR0 Reproducible Execution, Toolchain Pinning and Independent Run Equivalence](290-pr0-reproducible-execution-toolchain-pinning-and-run-equivalence-batch285.md).
-- Defines the reproducibility envelope across immutable Git source, Python runtime/AST, parser build, detector/extractor/proof rules, schema/canonicalizer and resource config.
-- Specifies exact runtime/dependency pinning, environment allowlisting, deterministic ordering, source coordinate policy and controlled parallelism.
-- Defines R0–R5 equivalence levels and requires fresh-process/independent-runner R0–R3 byte-identical canonical projections.
-- Disables persistent cache in initial PR0; any future cache must match clean full-run output.
-- Separates deterministic inventory bytes from volatile execution receipts and adopts provenance concepts without claiming SLSA compliance.
-- No lockfile, parser, tests, CI, cache, dependency, source, API, database, migration, merge or deployment changes.
-- **Next:** Batch 286 — PR0 source inventory manifest freeze, path set reconciliation and baseline evidence audit.
+- **Document:** [360 — PR0 Reproducibility and Independent Run Equivalence Deepening](360-pr0-reproducibility-and-independent-run-equivalence-deepening-batch360.md).
+- Defines the reproducibility envelope across immutable Git inputs, exact Python/parser/toolchain, extractor/proof rules, schema/canonicalizer and deterministic configuration.
+- Requires deterministic ordering, environment allowlisting and R0–R3 independent-run byte equivalence; initial PR0 disables persistent cache.
+- Separates canonical inventory bytes from volatile execution receipts and avoids unsupported SLSA compliance claims.
+- No lockfile, parser, tests, CI, cache or source changes.
+- **Next:** Batch 361 — PR0 full Git-tree source inventory reconciliation and manifest closure.
