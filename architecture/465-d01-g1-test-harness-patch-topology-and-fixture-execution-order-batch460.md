@@ -156,7 +156,7 @@ For a non-graph route:
 - assert the route value is unchanged.
 
 For a graph route:
-- deep-copy the original route before _create_lesson continues;
+- after selected-subject override and level assignment, deep-copy the route immediately before planning; this post-override route is the original route returned to the client;
 - assert the original route still equals the snapshot;
 - assert planner and orchestrator received one identical sanitized copy;
 - assert graph_expression is absent from the sanitized copy;
