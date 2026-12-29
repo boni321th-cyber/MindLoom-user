@@ -2688,3 +2688,16 @@ A document may carry more than one status for different claims, but never collap
 - Corrects Batch 353's earlier cache-hit overstatement.
 - No audit hook or runtime probe installed.
 - Next: Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity.
+
+
+## Batch 279 — PR0 Source-to-Report Proof Graph
+
+- [284 — PR0 Source-to-Report Proof Graph, Dependency Ordering and Incremental Revalidation](284-pr0-source-to-report-proof-graph-and-incremental-revalidation-batch279.md) defines provenance edges, topological proof stages, invalidation and cache rules.
+- First implementation remains full-scan only; incremental reuse requires clean-run equivalence.
+
+## Batch 280 — PR0 Failure Recovery and Atomic Publication
+
+- [285 — PR0 Error Recovery, Partial Reports and Failure-Atomic Artifact Publication](285-pr0-error-recovery-partial-reports-and-atomic-artifact-publication-batch280.md) defines failure states/codes, diagnostic-only partial artifacts, immutable generation publication and last-known-good preservation.
+- Separates atomic replacement from durability and specifies concurrency, crash, retry and stale-artifact controls.
+- No parser, tests, workflows or artifacts created.
+- Next: Batch 281 — PR0 report schema, canonical projection and evidence/diagnostic separation.
