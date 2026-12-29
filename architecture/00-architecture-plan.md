@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.68  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 417; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.69  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 418; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5131,3 +5131,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Aligns SKIP LOCKED with PostgreSQL's documented queue-consumer use and inconsistent-view caveat.
 - No SQL, RPC, database, RLS, source, tests, dependency, API, migration, PR, merge, activation or deployment changed.
 - **Next:** Batch 418 — D-01 database state-machine enforcement, RPC privilege matrix and Supabase RLS/service-role isolation design.
+
+
+## Batch 418 — D-01 Database State-Machine and RLS Isolation
+
+- **Document:** [423 — D-01 Database State-Machine Enforcement, RPC Privilege Matrix and Supabase RLS/Service-Role Isolation Design](423-d01-database-state-machine-enforcement-rpc-privilege-matrix-and-supabase-rls-isolation-design-batch418.md).
+- Defines API/user/worker/operator/migration role-by-operation matrix, owner-scoped RLS/column boundaries, narrow RPC grants and database-enforced job state transitions.
+- Incorporates current Supabase guidance: service_role bypasses RLS; SECURITY DEFINER must use a least-privilege owner, fixed safe search_path and exact EXECUTE grants.
+- Requires direct job-table mutation to move to narrow transition RPCs, with immutable fields, append-only transition events and stale-lease fencing.
+- No SQL, grants, RLS, RPC, source, test, dependency, API, database, migration, PR, merge, activation or deployment changed.
+- **Next:** Batch 419 — D-01 Supabase live catalog verification checklist and safe migration/backfill plan.
