@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.16  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 368; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.17  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 369; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4559,3 +4559,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines no-child-start behavior for any tree/blob/path/env failure and read-only snapshot negative controls.
 - No materializer, tests, workflow, source, dependency, runtime, database, migration, merge or deployment changes.
 - **Next:** Batch 369 — PR0 parent supervisor fault-injection, crash consistency, cancellation and artifact publication protocol.
+
+
+## Batch 369 — PR0 Parent Supervisor Fault-Injection and Crash Consistency
+
+- **Document:** [374 — PR0 Parent Supervisor Fault-Injection, Crash Consistency, Cancellation and Artifact Publication Protocol](374-pr0-parent-supervisor-fault-injection-crash-consistency-cancellation-and-artifact-publication-batch369.md).
+- Defines parent write-ahead journal with durable intent/completion records and hash-chain integrity.
+- Establishes at-most-once child launch per run ID; ambiguous start after supervisor crash is INCOMPLETE and never automatically relaunched under the same ID.
+- Specifies concurrent bounded stdout/stderr/telemetry draining, output caps, backpressure and event-loss failure.
+- Requires monotonic deadlines, graceful stop then whole-cgroup/container kill, cgroup-empty verification, separate OOM classification and cancellation cleanup.
+- Defines fsync + same-filesystem atomic no-overwrite artifact publication, directory fsync, GitHub artifact identity/retention and ambiguous upload reconciliation.
+- Adds FI01–FI24 fault-injection cases and SUP011–SUP026 findings.
+- No supervisor, workflow, runtime, tests, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 370 — PR0 end-to-end supervisor acceptance matrix, run identity, concurrency and reproducibility contract.
