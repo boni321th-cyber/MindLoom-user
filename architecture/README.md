@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–363 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–364 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2764,7 +2764,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies requirements/render manifests, temporary-file/local-SQLite usage and import-time dotenv loading in src.ai_engine.py.
 - Recommends source-only snapshot without .git/.env, read-only source, bounded TMPDIR, no bytecode writes and minimal environment.
 - No tests or runtime probe executed.
-- Next: Batch 364 — PR0 runtime probe policy matrix, OCI profile and negative-control acceptance specification.
+- Next: Batch 365 — PR0 host capability preflight, runtime compatibility and unsupported-environment decision matrix.
 
 
 ## Batch 362 — PR0 Transitive Test Import Closure and Import-Time Side Effects
@@ -2783,3 +2783,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Establishes P0–P5 probe modes and instrumentation fidelity checks. Python audit hooks/seccomp are not treated as standalone sandbox guarantees.
 - No runtime probe or implementation changes.
 - Next: Batch 364 — PR0 runtime probe policy matrix, OCI profile and negative-control acceptance specification.
+
+
+## Batch 364 — PR0 Runtime Probe Policy Matrix and OCI Profile
+
+- [369 — PR0 Runtime Probe Policy Matrix, OCI Profile and Negative-Control Acceptance Specification](369-pr0-runtime-probe-policy-matrix-oci-profile-and-negative-control-acceptance-batch364.md) translates source/test findings into mount, environment, network, process, dependency and resource controls.
+- Defines the full tracked read-only snapshot, TMP-only writes, pre-start RAG/audio paths, Python isolated launch, network/exec denial, cgroup placeholders and policy-to-event cross-checks.
+- Adds NC01–NC12 negative controls, host preflight and POL001–POL016 findings. Unsupported hosts are NO-GO; no unsandboxed fallback.
+- No OCI profile or runtime execution created.
+- Next: Batch 365 — PR0 host capability preflight, runtime compatibility and unsupported-environment decision matrix.
