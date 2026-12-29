@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–404 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–405 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools, D-01 typed input/output contract coverage, schema golden vectors, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3128,7 +3128,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - [406 — D-01 Initial Shadow/Canary Candidate Selection, Risk Ordering and Rollback Drill Protocol](406-d01-initial-shadow-canary-candidate-selection-and-rollback-drill-protocol-batch401.md) separates static shadow, isolated synthetic execution and production canary.
 - Shortlists base conversion and MIDI pitch frequency for future isolated testing only; no candidate has passed gates. Defines feature-flag constraints, observability, stop conditions and ten rollback drills.
 - Canary thresholds remain unset pending measured baselines; no code, flags, activation or deployment.
-- Next: Batch 405 — D-01 oracle implementation independence audit and golden-vector provenance workflow.
+- Next: Batch 406 — D-01 oracle work-package execution order, coverage exit criteria and evidence-debt burn-down.
 
 
 ## Batch 402 — D-01 Evidence Ledger and Gate Lifecycle
@@ -3153,3 +3153,10 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates test references from independent evidence and defines domain-specific fixtures, conventions, reviewer scope and priority work packages.
 - Strategy-only; no oracle implementation, fixture or test created.
 - Next: Batch 405 — D-01 oracle implementation independence audit and golden-vector provenance workflow.
+
+
+## Batch 405 — D-01 Oracle Independence and Golden Vectors
+
+- [410 — D-01 Oracle Implementation Independence Audit and Golden-Vector Provenance Workflow](410-d01-oracle-independence-and-golden-vector-provenance-workflow-batch405.md) defines independent oracle authorship, golden-vector derivation/review, property/metamorphic testing and anti-leakage.
+- Provides detailed future evidence-package coverage for base conversion and MIDI frequency; no expected outputs fabricated and no oracle/tests created.
+- Next: Batch 406 — D-01 oracle work-package execution order, coverage exit criteria and evidence-debt burn-down.
