@@ -2911,7 +2911,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies the scope expansion from original report-only PR0-CCM to later sandbox/runtime PR0-VERIFY research; recommends separate workstreams and separate implementation approvals.
 - Defines safe raw-inventory deferrals without canonical ID normalization, API changes or runtime activation.
 - No owner decisions or implementation approvals recorded.
-- Next: Batch 379 — D-01 CapabilitySpec and Pydantic input/output contract coverage audit.
+- Next: Batch 380 — D-01 input/output schema design patterns and domain-specific validation boundaries.
 
 
 ## Batch 377 — D-03 Capability Identity Grammar Compatibility
@@ -2930,3 +2930,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines exact alias, case, whitespace, Unicode and persistence policies for owner review; D-04 remains PENDING.
 - No registry, API, UI, database or test changes.
 - Next: Batch 379 — D-01 CapabilitySpec and Pydantic input/output contract coverage audit.
+
+
+## Batch 379 — D-01 Capability Contract Coverage Audit
+
+- [384 — D-01 CapabilitySpec and Pydantic Input/Output Contract Coverage Audit](384-d01-capabilityspec-pydantic-input-output-contract-coverage-audit-batch379.md) audits all 25 engine modules, 58 subject declarations and three global tools.
+- Finds no explicit Pydantic input/output model references in capability declarations; required_fields/input_fields are name-only and catalogue schemas remain explicitly undeclared.
+- Separates transport-level API models from capability contracts; defines strict model, schema projection and versioning gates.
+- D-01 remains PENDING; no model, schema, test or dependency change.
+- Next: Batch 380 — D-01 input/output schema design patterns and domain-specific validation boundaries.
