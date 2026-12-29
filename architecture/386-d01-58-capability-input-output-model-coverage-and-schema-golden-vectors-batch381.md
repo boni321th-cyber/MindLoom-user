@@ -11,13 +11,13 @@
 
 ## 1. Executive result
 
-The source audit found 58 subject capability declarations (27 direct + 31 shared) and three global callable tools. None of those declarations currently references a typed Pydantic input model or output model. The shared registration stores required field names only; EngineCapability stores input/output field-name tuples only. The catalogue explicitly emits undeclared input/output schema metadata. This is a contract-coverage gap, not evidence that handlers do no validation.
+The source audit found 58 custom subject capability declarations (27 direct + 31 shared), three global callable tools, and 50 inherited base contracts (domain_query + knowledge_search across 25 subject engines). The complete scope is 111 identities: 108 subject-scoped + 3 global. None of those declarations currently references a typed Pydantic input model or output model. The shared registration stores required field names only; EngineCapability stores input/output field-name tuples only. The catalogue explicitly emits undeclared input/output schema metadata. This is a contract-coverage gap, not evidence that handlers do no validation.
 
 The proposed minimum coverage is:
-- 61/61 unique capability/tool identities;
-- 61/61 code-owned input model references;
-- 61/61 code-owned output model references;
-- 122 model references in total, each statically declared and independently resolvable;
+- 111/111 unique capability/tool identities (50 inherited + 58 custom + 3 global);
+- 111/111 code-owned input model references;
+- 111/111 code-owned output model references;
+- 222 model references in total (111 input + 111 output); identical model classes may be reused only where exact schema equivalence is proven;
 - separate structural, semantic, admission, execution, output, oracle and display decisions;
 - validation and serialization schema projections;
 - source-grounded golden vectors and independent oracle fixtures kept as different evidence classes.
@@ -285,10 +285,10 @@ Use stable error_code and field path. Never expose raw exception traces, filesys
 
 | Gate | Required proof |
 |---|---|
-| COV01 | 58/58 subject capability identities enumerated once |
+| COV01 | 108/108 subject-scoped identities enumerated once, including 50 inherited base contracts and 58 custom declarations |
 | COV02 | 3/3 global tools enumerated once |
-| COV03 | 61/61 input model refs are code-owned and resolvable |
-| COV04 | 61/61 output model refs are code-owned and resolvable |
+| COV03 | 111/111 input model refs are code-owned and resolvable |
+| COV04 | 111/111 output model refs are code-owned and resolvable |
 | COV05 | no generic dict[str, Any] capability payload without an approved typed wrapper |
 | COV06 | exact handler payload reads and return keys reconciled for all 61 |
 | COV07 | optional/null/default semantics explicitly reviewed for all fields |
@@ -334,3 +334,8 @@ D-01 remains PENDING. This is a coverage blueprint and golden-vector design, not
 - Prioritize direct declarations and all shared registration handlers without narrowing scope to one subject.
 - Reconcile exact contract field names before proposing Pydantic model class bodies.
 - Documentation-only; no model, schema, fixture, test or runtime changes.
+
+
+## Scope correction — Batch 384
+
+The earlier 61-row subtotal covered only 58 custom subject capabilities plus three global tools. Every one of the 25 subject engines also inherits domain_query and knowledge_search from SourceGroundedSubjectEngine, adding 50 subject-scoped identities. The complete D-01 inventory is therefore 111 identities (108 subject-scoped + 3 global), requiring 111 input and 111 output model references. See [389 — D-01 Contract Scope Correction, Legacy-Coercion Migration and Runtime Enforcement Boundary](389-d01-contract-scope-correction-compatibility-migration-and-runtime-enforcement-boundary-batch384.md).
