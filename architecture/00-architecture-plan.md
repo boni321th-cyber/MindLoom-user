@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.00  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 449; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 11.01  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 450; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5487,3 +5487,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Clarifies GlobalCore health metadata naming is not the same as the EngineRegistry graph handler; complete call-site/alternate-route closure remains pending Batch 450.
 - No source, tests, dependencies, CI, frontend, migration, worker, PR, merge or deployment changes.
 - **Next:** Batch 450 — D-01 G1 complete graph call-site inventory, API route enumeration and scope closure.
+
+
+## Batch 450 — D-01 G1 Complete Graph Call-Site and API Route Scope Closure
+
+- **Document:** [455 — D-01 G1 Complete Graph Call-Site Inventory, API Route Enumeration and Scope Closure](455-d01-g1-complete-graph-callsite-api-route-and-scope-closure-batch450.md).
+- Audits all 63 non-package-marker Python source modules under src at the pinned baseline, the API module and targeted test callsites.
+- Enumerates all 11 FastAPI routes and confirms only POST /api/lesson reaches TaskPlanner/ExecutionOrchestrator and the EngineRegistry graph handler.
+- Traces QuestionRouter → capability_catalog → TaskPlanner → ExecutionOrchestrator → EngineRegistry; distinguishes registry declarations, output validation and GlobalCore health metadata from execution callsites.
+- Confirms voice, progress, completion, assessment submission and admin routes do not execute graph_engine.
+- Identifies POST /api/assessment/generate as a persisted-lesson consumer that currently serializes all lesson_content into an AI prompt. Adds a required content-only title/steps projection so persisted visual_status is not treated as lesson facts.
+- Updates Batch 445/446 documents with assessment metadata isolation and the assessment-generation test inventory.
+- No source, tests, frontend, migration, dependencies, CI, worker, PR, merge or deployment changes.
+- **Next:** Batch 451 — D-01 G1 implementation readiness gate, exact diff checklist and owner approval record.
