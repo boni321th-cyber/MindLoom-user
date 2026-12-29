@@ -2708,7 +2708,7 @@ A document may carry more than one status for different claims, but never collap
 - [286 — PR0 Report Schema, Canonical Projection and Evidence/Diagnostic Separation](286-pr0-report-schema-canonical-projection-and-evidence-diagnostic-separation-batch281.md) defines the canonical report contract and separate diagnostic, execution receipt and manifest artifacts.
 - Specifies schema/projection versioning, typed evidence records, invariants, findings, completeness metrics, strict JSON/I-JSON behavior and JCS digest rules.
 - No schema, validator, parser or tests created.
-- Next: Batch 284 — PR0 threat-driven adversarial corpus, resource budgets and isolation verification plan.
+- Next: Batch 285 — PR0 reproducible execution, toolchain pinning and independent run equivalence.
 
 
 ## Batch 282 — PR0 Schema and Canonicalization Conformance
@@ -2725,3 +2725,11 @@ A document may carry more than one status for different claims, but never collap
 - Covers Git modes, symlink/gitlink/LFS/submodule policy, path traversal, archive handling, parser isolation, resource bounds, CI privilege and artifact trust.
 - Adds THR001–THR016 security findings. No parser, tests, workflows or infrastructure created.
 - Next: Batch 284 — PR0 threat-driven adversarial corpus, resource budgets and isolation verification plan.
+
+
+## Batch 284 — PR0 Adversarial Corpus and Isolation Verification
+
+- [289 — PR0 Threat-Driven Adversarial Corpus, Resource Budgets and Isolation Verification Plan](289-pr0-threat-driven-adversarial-corpus-resource-budgets-and-isolation-verification-batch284.md) translates the threat model into bounded source, Git/path and artifact test families.
+- Requires measured resource budgets, Linux/Windows process isolation, filesystem/network/secret canaries, CI permission review and worker kill evidence.
+- No executable fixtures, parser, tests or infrastructure created.
+- Next: Batch 285 — PR0 reproducible execution, toolchain pinning and independent run equivalence.
