@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.43  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 392; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.44  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 393; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4856,3 +4856,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Keeps graph_engine blocked pending removal/review of the SymPy eval/exec path; separates external parser preflight from pure validators.
 - No validators, models, tests, dependencies, source, API, database, migration, PR, merge or deployment changed.
 - **Next:** Batch 393 — D-01 field-level numeric precision, units, coercion and default provenance matrix.
+
+
+## Batch 393 — D-01 Numeric Precision, Units, Coercion and Default Provenance
+
+- **Document:** [398 — D-01 Field-Level Numeric Precision, Units, Coercion and Default Provenance Matrix](398-d01-field-level-numeric-precision-units-coercion-and-default-provenance-batch393.md).
+- Defines N0–N7 numeric categories for exact integers, finite measurements, probabilities, ratios, decimal money, exact rationals, vectors and display numbers.
+- Maps SI and domain units across direct scientific and shared engineering capabilities; identifies missing currency/period metadata.
+- Confirms DCF discount_rate is a decimal fraction per period (not a percent divided by 100), D'Hondt/largest remainder use exact integer arithmetic and input-order tie-breaks, and shared numeric handlers reject bool.
+- Documents legacy numeric-string/string coercions, bool gaps, default provenance, output rounding inconsistencies and decimal-money precision concerns.
+- No models, validators, source, tests, dependencies, API, database, migration, PR, merge or deployment changed.
+- **Next:** Batch 394 — D-01 field-level string, date, enum, array/matrix and parser-grammar contract matrix.
