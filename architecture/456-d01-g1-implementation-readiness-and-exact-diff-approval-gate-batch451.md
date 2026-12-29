@@ -130,7 +130,6 @@ Exit:
 Files:
 - api/index.py
 - tests/test_api_graph_fail_closed.py
-- tests/test_assessment_generation_limits.py
 
 Exit:
 - G1-11–19 pass;
