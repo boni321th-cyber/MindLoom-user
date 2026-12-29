@@ -302,3 +302,42 @@ No shard plan is approved in this batch.
 - Define source, environment, dependency, timing and order attribution evidence.
 - Specify quarantine policy that never converts a failing required test into a pass.
 - Documentation-only; no test execution or code changes.
+
+
+## 12. Source-level verification addendum (main blob evidence)
+
+The following source paths were re-fetched from main at the pinned baseline during Batch 373. These details strengthen the hotspot list above; they remain static evidence, not runtime observations.
+
+| Source path | Blob SHA | Lines | Verified fact |
+|---|---|---:|---|
+| tests/test_subject_engine_batch.py | 14be86edcba901e4d551e66210152cdebda64efa | 79–87 | 12 subject IDs are stored in a set and iterated in subtests; subject domain_query calls exercise shared retrieval paths |
+| tests/test_rag_knowledge_base.py | dbffb46a792ac76e81a32c167ff6fa9030693fda | 8–15, 52–59 | Test DB is explicitly under TemporaryDirectory; cleanup is tearDown-only |
+| src/engines/source_grounded_subject_engine.py | a6217f1daee10fbfa3767d2348fb65d12e329a9f | 248–255 | Shared domain-query path constructs RAGKnowledgeBase() and calls retrieve |
+| src/engines/rag_knowledge_base.py | 744791a46bfcf80e1b333f552cb4c5c62e4240d0 | 20, 119–141 | DEFAULT_DB captures MINDLOOM_RAG_DB at import; constructor initializes schema; connection enables WAL; _session closes connection in finally |
+| api/index.py | 418c4da1f63e35c30fdbff17db2b27f409cc2ca1 | 36–57, 184–198 | Module-level app captures CORS origins at import; _ai/_orchestrator/_voice_engine use lru_cache(maxsize=1); rate-limit helper invokes service-role RPC |
+| src/engines/global_core.py | 9837baf2bacd2a62941dbc33e211a4149b9768c4 | 181 | get_global_core is also lru_cached |
+| tests/test_assessment_generation_limits.py | b93917f6f500b6ac7bb8df122c1c7ee75c473fbc | 38–53, 181–188 | Environment/function patchers register addCleanup; TestClient created without explicit close in inspected setup |
+| tests/test_rate_limiting.py | c8726d5487d900728e94183a30f09c00f21b534c | 19–23, 55–59, 109–118 | Environment patchers register cleanup; endpoint TestClient created in setUp without explicit close |
+| tests/test_student_access_boundaries.py | aee43e8af986283c507297df9f1c99e3d4c9d2e2 | 10–15 | Environment patch registered for cleanup; TestClient created in setUp without explicit close |
+| tests/test_vercel_api.py | b998a84850a28334ef4d3602b19860d061382d97 | 9–11 | TestClient created in setUp without explicit close |
+| tests/test_voice_job_api.py | 1a3119702aa8b335cb47e8802182f4c31783beb4 | 48–148 | Multiple local TestClient constructions; fake store rows are local to each fake-store instance |
+| tests/test_learning_analytics.py | 684f64932e859dc176735219ca13af45502201c8 | 69–78, 111–160 | Optional pandas/pyBKT/River modules are patched in sys.modules within scoped contexts |
+| tests/test_engine_regression_200.py | 274753439b426dd227dc758f7b29ca58cb1c562c | 34–40, 68–240 | Each generated test creates a fresh GlobalCore in setUp; test methods are dynamically registered at import |
+| tests/test_optional_library_manifests.py | a39951306ec3c8612792a09c502339c59af38b0d | 9–31 | EXPECTED_GROUPS is a set and is iterated in subtests; output order can vary |
+| tests/subject_topic_benchmark.py | cbd71e4fd7eee5772a09526ad1afa6245e0dc4dc | 20 | Repository root is inserted into sys.path at import |
+| scripts/audit_engine_dependencies.py | fa2576f3b801b96ca4852fd3dfc4eb55410f5ade | 16–20 | Repository root is inserted into sys.path and runtime registry imports follow |
+| requirements.txt | 90fda6a87ec984f543e9f3d4bb28be4e973110d3 | 1–11 | FastAPI has a lower bound; this file does not pin exact Starlette/HTTPX/AnyIO versions |
+
+### 12.1 Important precision notes
+
+- The shared RAG path is run-level, but source inspection shows the connection is closed in a finally block. This does not prove the database has no residual files or that all callers use this class correctly.
+- The domain_query path constructs the shared knowledge base and retrieves; this source path alone does not prove it inserts document/chunk rows. Capture DB schema, row-count and WAL/SHM deltas at runtime.
+- TestClient objects without explicit close are a lifecycle verification item, not a confirmed thread/portal leak. The exact resolved Starlette/HTTPX/AnyIO versions are not pinned by the inspected requirements.txt.
+- patch.dict restoration and addCleanup registration are positive source evidence; they do not prove that fake module references, cached objects or thread observations cannot escape the patch scope.
+- The 200 generated regression tests instantiate a new GlobalCore per test; the methods themselves are created once during module import. This is deterministic source structure, but runtime discovery IDs still need capture.
+- The optional-manifest set is actually iterated in a subTest loop; the output sequence may vary even though the set equality assertion is order-independent.
+
+### 12.2 Finding count correction
+
+The protocol's own finding registry contains ORD001–ORD016 (16 codes). Any master-plan summary claiming ORD001–ORD020 is incorrect and must be read as ORD001–ORD016.
+
