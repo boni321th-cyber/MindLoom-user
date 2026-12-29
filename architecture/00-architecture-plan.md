@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.50  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 399; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.52  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 401; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4934,3 +4934,24 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Documents that local-note presence is not approved source evidence, lexical grounding is not entailment, and _NOTES_REQUIRED is unused in the current lesson generator.
 - No prompts, code, models, tests, dependencies, API, database, migration, PR, merge or deployment changed.
 - **Next:** Batch 400 — D-01 111-identity readiness classification and safe enablement/blocklist matrix.
+
+
+## Batch 400 — D-01 111-Identity Readiness Classification
+
+- **Document:** [405 — D-01 111-Identity Readiness Classification and Safe Enablement/Blocklist Matrix](405-d01-111-identity-readiness-classification-and-safe-enablement-blocklist-matrix-batch400.md).
+- Classifies 50 inherited retrieval identities, 27 direct custom capabilities, 31 shared custom capabilities and three global tools.
+- Preserves all 58 LS/SIO/BLOCKED route dispositions from Document 207; explicitly separates route selection from execution/release readiness.
+- Confirms no identity is production-ready, canary-eligible or approved for execution. Six identities remain explicitly blocked: five subject-scoped plus graph_engine.
+- Defines readiness dimensions, G0–G9 release gates, static/isolated/canary/active stages, per-contract kill switch and fail-closed semantics.
+- No code, models, validators, tests, dependencies, API, database, migration, PR, merge, capability activation or deployment changed.
+
+## Batch 401 — D-01 Initial Shadow/Canary Candidate Selection and Rollback Drill
+
+- **Document:** [406 — D-01 Initial Shadow/Canary Candidate Selection, Risk Ordering and Rollback Drill Protocol](406-d01-initial-shadow-canary-candidate-selection-and-rollback-drill-protocol-batch401.md).
+- Separates non-executing static shadow, isolated synthetic execution shadow and production canary.
+- Proposes a future isolated-test shortlist led by ICT base conversion and MIDI pitch frequency, with linear kinematics in a later wave; all remain NOT_READY and no canary is approved.
+- Defines hard eligibility gates, risk dimensions, independent-oracle comparison, stop conditions, per-identity flags, privacy-safe telemetry and one-canary-at-a-time policy.
+- Specifies ten rollback drills covering flag failure, stale registry, worker drift, verification failure, cancellation, provider outage, runtime rollback, cache invalidation, cohort assignment and shared dependency failure.
+- Numerical canary thresholds remain unset until baseline traffic/resource measurements exist.
+- No source, tests, dependencies, flags, API, database, migration, PR, merge, activation or deployment changed.
+- **Next:** Batch 402 — D-01 per-identity evidence ledger schema, gate state machine and expiry/revocation propagation.
