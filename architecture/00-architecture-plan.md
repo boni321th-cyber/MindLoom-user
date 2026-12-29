@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.88  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 437; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.89  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 438; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5351,3 +5351,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Requires zero unsafe domain acceptance; any missing proof leaves graph UNVERIFIED, not READY.
 - No code, tests, dependencies, frontend, CI, worker, migration, PR, merge or deployment changed.
 - **Next:** Batch 438 — D-01 graph runtime resource bounds, adaptive sampling decision and free-tier execution isolation.
+
+
+## Batch 438 — D-01 Graph Runtime Resource Bounds and Free-Tier Isolation
+
+- **Document:** [443 — D-01 Graph Runtime Resource Bounds, Adaptive Sampling Decision and Free-Tier Execution Isolation](443-d01-graph-runtime-resource-bounds-adaptive-sampling-and-free-tier-isolation-batch438.md).
+- Audits the actual synchronous graph handler path, Starlette threadpool offload, Supabase lesson quotas and missing graph-specific concurrency/deadline/resource controls.
+- Confirms Render Free has no separate background-worker service, spins down after 15 minutes, has ephemeral storage and single-instance limits; published plan details report 512 MB RAM and 0.1 CPU.
+- Compares dependency-light standard-library graph, minimal NumPy/SymPy group, browser-local AST execution and paid/other worker options; rejects installing full science-core solely for graph.
+- Proves 240 uniform samples can severely under-sample sin(100*x) over [-5,5]; defines sampling adequacy guard and adaptive-sampling v2 evidence path.
+- No benchmark executed and no source, tests, dependencies, worker, CI, Render service, database, PR, merge or deployment changed.
+- **Next:** Batch 439 — D-01 graph performance benchmark protocol, cold/warm import cost and concurrency admission thresholds.
