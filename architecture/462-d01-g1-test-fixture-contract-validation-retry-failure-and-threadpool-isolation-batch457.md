@@ -21,7 +21,7 @@ This batch verifies the proposed G1 test harness against the exact pinned implem
 The source audit confirms four important constraints:
 
 - Advanced lessons are prompted to contain exactly four steps, while the normalizer independently accepts 3–14 valid steps.
-- The normalizer accepts 1–4 sequence units per step, but the correction prompt asks for 1–3. A retry-safe fixture should use at most three units, even though the first-pass schema permits four.
+- The base prompt requires exactly one sequence unit per step; the correction prompt asks for 1–3; the normalizer accepts 1–4. The canonical retry fixture must use exactly one unit. Separate normalizer boundary tests cover 2, 3 and 4.
 - A response with finish_reason="length" does not receive the same-model correction retry. It is rejected for that model and the loop proceeds to the next model.
 - The public API dispatches the synchronous _create_lesson function through Starlette run_in_threadpool. The _ai and _orchestrator factories are process-module LRU-cached singletons unless tests replace them.
 
@@ -84,7 +84,7 @@ The canonical four-step fixture must:
 - contain exactly four step objects;
 - give each step a non-empty say sentence without raw equation notation;
 - use one supported draw type per step;
-- use 1–3 sequence units per step;
+- use exactly 1 sequence unit per step in the canonical fixture;
 - keep every write non-empty and <=120 characters;
 - keep pronounce non-empty and <=240 characters;
 - keep explain non-empty and <=360 characters;
@@ -325,7 +325,7 @@ However, this repository declares broad lower-bound FastAPI dependencies and doe
 
 ### G1-FX — fixture contract
 - [ ] exactly four advanced steps;
-- [ ] 1–3 sequence units in canonical fixture;
+- [ ] exactly 1 sequence unit in canonical fixture;
 - [ ] separate boundary case for four units accepted by normalizer;
 - [ ] write concatenation equals draw.content after whitespace normalization;
 - [ ] say/pronounce/explain obey raw-math rules;
