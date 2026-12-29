@@ -2,7 +2,7 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.28  
+**Plan version:** 10.29  
 **Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 375; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
@@ -4669,7 +4669,7 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Identifies PR0 scope expansion: original PR0 is report-only CCM/static inventory and import/determinism tests; later Documents 360–380 add materializer, supervisor, OCI sandbox and runtime test probe.
 - Recommends separating original PR0-CCM from additional PR0-VERIFY infrastructure; both remain unauthorized pending explicit scope approval.
 - Defines what can be reported as raw source facts while decisions remain pending; canonical IDs/digests and product behavior must not be guessed.
-- **Next:** Batch 379 — D-01 CapabilitySpec and Pydantic input/output contract coverage audit.
+- **Next:** Batch 380 — D-01 input/output schema design patterns and domain-specific validation boundaries.
 
 
 ## Batch 377 — D-03 Capability Identity Grammar Cross-Layer Compatibility
@@ -4690,3 +4690,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines ASCII canonical-ID and exact-alias policy proposals, Unicode/confusable boundaries, a versioned SubjectRegistry model and 20 resolver test scenarios.
 - D-04 remains PENDING; no registry, API, UI, persistence, tests or migrations changed.
 - **Next:** Batch 379 — D-01 CapabilitySpec and Pydantic input/output contract coverage audit.
+
+
+## Batch 379 — D-01 CapabilitySpec and Pydantic Input/Output Contract Coverage Audit
+
+- **Document:** [384 — D-01 CapabilitySpec and Pydantic Input/Output Contract Coverage Audit](384-d01-capabilityspec-pydantic-input-output-contract-coverage-audit-batch379.md).
+- Re-fetches all 25 subject engine modules, CapabilitySpec, EngineCapability, shared 31-capability registration, catalogue, validator, API models and dependency declaration.
+- Confirms 0/58 explicit capability-level Pydantic input-model refs and 0/58 output-model refs in the audited declarations; the three global EngineCapability tools also have no model refs.
+- CapabilitySpec has only ID/description/loader/required_fields/version; EngineCapability has field-name tuples only. Execution boundaries check required-key presence and shallow output shape; handlers contain distributed manual validation.
+- CapabilityCatalog explicitly emits field_types=not_declared and output_schema.type=not_declared. API BaseModels are transport-level, not capability contracts.
+- Defines strict input/output model requirements, validation/serialization schema projection, version separation and S01–S16 acceptance gates; no model code or dependencies added.
+- D-01 remains PENDING.
+- **Next:** Batch 380 — D-01 input/output schema design patterns and domain-specific validation boundaries.
