@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–368 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–369 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 58 capability declarations, 111 raw registration rows, PR0 source-manifest closure, Git-tree enumeration, frontend/API parity, Supabase schema/RLS/RPC evidence and deterministic evidence-ledger design.
 - Current application `main` HEAD reverified at Batch 316 and Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. 25/25 engine files, 7/7 shared/global/router/validator/API files and 9/9 core test files match the source map.
@@ -2764,7 +2764,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Identifies requirements/render manifests, temporary-file/local-SQLite usage and import-time dotenv loading in src.ai_engine.py.
 - Recommends source-only snapshot without .git/.env, read-only source, bounded TMPDIR, no bytecode writes and minimal environment.
 - No tests or runtime probe executed.
-- Next: Batch 369 — PR0 parent supervisor fault-injection, crash consistency, cancellation and artifact publication protocol.
+- Next: Batch 370 — PR0 end-to-end supervisor acceptance matrix, run identity, concurrency and reproducibility contract.
 
 
 ## Batch 362 — PR0 Transitive Test Import Closure and Import-Time Side Effects
@@ -2829,3 +2829,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Requires exact source path/mode/blob parity, raw-byte integrity, two-parent reproducibility and no-child-start on any failure.
 - No materializer or tests created.
 - Next: Batch 369 — PR0 parent supervisor fault-injection, crash consistency, cancellation and artifact publication protocol.
+
+
+## Batch 369 — PR0 Supervisor Fault-Injection and Crash Consistency
+
+- [374 — PR0 Parent Supervisor Fault-Injection, Crash Consistency, Cancellation and Artifact Publication Protocol](374-pr0-parent-supervisor-fault-injection-crash-consistency-cancellation-and-artifact-publication-batch369.md) defines write-ahead journaling, at-most-once child launch, crash recovery and parent-owned artifact publication.
+- Adds whole-cgroup termination, concurrent bounded pipe draining, OOM/cancellation handling and FI01–FI24 fault-injection cases.
+- Any ambiguous execution, event loss or cleanup failure becomes INCOMPLETE, never guessed PASS.
+- No supervisor or runtime implementation created.
+- Next: Batch 370 — PR0 end-to-end supervisor acceptance matrix, run identity, concurrency and reproducibility contract.
