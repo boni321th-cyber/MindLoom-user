@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 10.02  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 354; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
+**Plan version:** 10.03  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 355; Batch 264 supplementary CI/source verification incorporated; not ready for owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Current `main` HEAD reverified at Batch 316 and again in Batch 323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. The comparison from `56bb17cee4f6416a10aa33e1bd8664a921ac86aa` reports 2 commits ahead and 0 behind; the compact comparison file list was empty, but the latest commit diff shows deletion of one misplaced docs-only file. The 41 critical engine/shared/router/validator/API/test files were re-fetched from `main` and all file SHAs match the Batch 249/253/254 source map. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -4330,7 +4330,7 @@ The initial Batch 129 draft proposed hand-authored JSON CCM records as the sourc
 
 - **Document:** [357 — PR0 Static-to-Runtime Import Graph Reconciliation, Lazy Import Coverage and Custom Finder Boundary](357-pr0-static-runtime-import-graph-lazy-import-and-custom-finder-boundary-batch352.md).
 - Line-screened all 134 Python source blobs for direct `sys.path`, `sys.modules`, importlib, dynamic import, ModuleSpec and custom finder/loader patterns.
-- Identifies two module-level `sys.path.insert(0, ROOT)` sites: `scripts/audit_engine_dependencies.py` and `tests/subject_topic_benchmark.py`.
+- Identifies two module-level `sys.path` mutation sites: `scripts/audit_engine_dependencies.py` has a conditional repository-root insertion; `tests/subject_topic_benchmark.py` has an unconditional insertion at line 20. Batch 355 corrected the earlier conditional description.
 - Records one GlobalCore dynamic import site with 25 bounded engine targets, two SciPy `__import__` calls, test-only FastAPI/pathlib calls, and top-level `find_spec` checks.
 - Identifies temporary `sys.modules` patch contexts in learning analytics, PDF ingestion and voice-alignment tests.
 - No direct repository custom meta-path finder/path-hook/loader implementation or repository-level .pth/sitecustomize/conftest/pytest configuration found; external environment hooks remain out of scope.
@@ -4377,3 +4377,16 @@ The following documents deepen existing PR0 design areas without changing the hi
 - [Addendum 006 — Reproducibility and Independent Run Equivalence](addenda/006-pr0-reproducibility-and-independent-run-equivalence.md): deterministic input envelope, runtime/toolchain pinning and independent-run equivalence.
 
 These addenda are supplementary research only. They do not replace or renumber Batches 279–354. The next sequential research batch remains **Batch 355 — PR0 import event caller attribution, test discovery path mutations and runtime receipt integrity**.
+
+
+## Batch 355 — PR0 Import Event Caller Attribution, Test Discovery Path Mutations and Runtime Receipt Integrity
+
+- **Document:** [360 — PR0 Import Event Caller Attribution, Test Discovery Path Mutations and Runtime Receipt Integrity](360-pr0-import-event-caller-attribution-test-discovery-path-mutations-and-runtime-receipt-integrity-batch355.md).
+- Defines caller attribution levels for CPython cache-miss import events; confirms the event has no caller frame and its filename argument is None in the inspected 3.12.16 C implementation.
+- Specifies optional bounded sys._getframe capture, including its own audit event, reentrancy guard, frame redaction and C/native caller limitations.
+- Reconciles CPython 3.12.16 TestLoader.discover path insertion with the current workflow command; the tests directory is inserted at sys.path[0] when absent and remains for ordinary directory discovery.
+- Corrects Batch 352: tests/subject_topic_benchmark.py line 20 inserts the repository root unconditionally; scripts/audit_engine_dependencies.py remains conditional. Maps bare and package-qualified imports to a runtime alias candidate, not a confirmed duplicate.
+- Defines phase-boundary sys.path/sys.modules snapshots, path transition states, event buffer/sequence/overflow rules, parent-side receipt verification and explicit non-attestation limitations.
+- Adds CA001–CA004, PATH001–PATH007 and RINT001–RINT006 findings plus 24 future acceptance vectors.
+- No audit hook, runtime probe, tests, parser, workflow, dependencies, source, database, migration, merge or deployment changes.
+- **Next:** Batch 356 — PR0 runtime import receipt end-to-end verification and test-discovery parity plan.
