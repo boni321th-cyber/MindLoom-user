@@ -304,7 +304,7 @@ No test should assert a hard-coded AnyIO thread token count. Runtime capacity is
 | FI-13 Supabase returns no session | PERSIST-003 | saved=false |
 | FI-14 Supabase raises | PERSIST-004 | safe error; no false save |
 | FI-15 guest persistence attempt | PERSIST-002 | zero writes |
-| FI-16 graph-like environment flag | API-017 | O0 | no change to deny |
+| FI-16 graph-like environment flag | API-017 | no change to deny |
 | FI-17 route mutation attempt | API-011 | original deep snapshot unchanged |
 | FI-18 mixed graph + arithmetic | API-005 | arithmetic retained |
 | FI-19 selected subject override | API-015 | selected subject/payload preserved |
