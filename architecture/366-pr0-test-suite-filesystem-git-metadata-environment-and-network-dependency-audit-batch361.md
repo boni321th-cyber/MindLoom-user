@@ -170,7 +170,7 @@ Observed test writes are scoped to temporary directories or temporary files, inc
 
 The benchmark_checkpoint helper can write to a caller-provided path; its unit tests provide temporary paths. The benchmark script's output/checkpoint paths are used by the separate live benchmark entry point, not by default unittest discovery.
 
-No direct test-harness write to the repository source tree was identified in this static scan.
+Direct test-file writes are temporary, but the transitive subject-engine path has one important exception: tests call domain_query/knowledge_search, which reaches SourceGroundedSubjectEngine._search_knowledge and constructs RAGKnowledgeBase() with its default path. RAGKnowledgeBase.__init__ creates the parent directory and opens SQLite. Without an environment override this writes data/knowledge/mindloom_rag.sqlite3 under the repository root. Therefore the source-only worker is not read-only compatible until MINDLOOM_RAG_DB is set before process startup to a fresh path under bounded TMPDIR.
 
 ### 7.3 Read-only source implications
 
@@ -225,6 +225,13 @@ Do not inherit:
 
 The environment allowlist itself is versioned and included in the receipt digest.
 
+
+## Correction from Batch 362 import-closure review
+
+The earlier filesystem audit identified only direct test-file writes and temporary fixtures. A deeper transitive import/handler review found that several subject-engine tests call domain_query/knowledge_search without patching the shared RAG store. SourceGroundedSubjectEngine._search_knowledge constructs RAGKnowledgeBase(), whose default database path is data/knowledge/mindloom_rag.sqlite3. Its constructor creates the parent directory and opens the SQLite database.
+
+This is a transitive source-tree write that the direct test-file scan did not capture. The source-only worker remains viable only if MINDLOOM_RAG_DB is injected into the child environment before Python starts, so the module-level DEFAULT_DB constant is bound to a fresh file under bounded TMPDIR. The same environment should redirect MINDLOOM_AUDIO_CACHE_DIR. This correction supersedes any implication that the default test run performs no source-tree writes.
+
 ## 10. Residual limitations
 
 - Static source scans can miss dynamic filesystem/network access.
@@ -260,7 +267,7 @@ The environment allowlist itself is versioned and included in the receipt digest
 - [ ] No .env file or parent/home credential mount is visible.
 - [ ] Environment is allowlisted; provider/database keys absent.
 - [ ] python-dotenv behavior is neutralized by file isolation and documented environment.
-- [ ] Source mount is read-only and bytecode writes disabled.
+- [ ] Source mount is read-only and bytecode writes disabled.\n- [ ] MINDLOOM_RAG_DB is set before Python import to a fresh TMPDIR database path.\n- [ ] MINDLOOM_AUDIO_CACHE_DIR is redirected to TMPDIR.
 - [ ] TMPDIR is bounded and writable; output mount is separate.
 - [ ] No direct network/database/process use occurs in the standard test suite.
 - [ ] TestClient calls remain in-process and external helper paths are mocked or denied.
