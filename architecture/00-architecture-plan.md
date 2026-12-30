@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.80  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 529; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.81  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 530; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6350,3 +6350,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Verdict: NOT READY FOR IMPLEMENTATION; documentation branch commits do not close runtime gates.
 - No implementation, branch, test, token inspection, permission change or approval event performed.
 - **Next:** Batch 530 — D-01 G1-A actual repository/provider/database configuration evidence inventory plan.
+
+
+## Batch 530 — D-01 Actual Repository, Provider and Database Evidence Inventory
+
+- **Document:** [535 — D-01 G1-A Actual Repository, Provider and Database Configuration Evidence Inventory Plan](535-d01-g1a-actual-repository-provider-database-configuration-evidence-inventory-plan-batch530.md).
+- Records current read-only repository facts: public repo, main SHA `9fc8cbb210a758fcd88481487e007f64ad81f6ac`, root tree `a14be715cb0614d1564bf00812a373df8ab0809e`, branch metadata `protected=false`, empty accessible ruleset list, and connector-visible role flags.
+- Inspects two pinned Actions workflow files and records their declared token permissions; identifies the manually dispatched live Groq benchmark path without dispatching it.
+- Inspects `render.yaml`, `.env.example` and ten Supabase migration files; clearly separates source declarations from live provider/database state.
+- Defines E0–E6 evidence classes, provenance schema, Render/Supabase/GitHub read-only acquisition boundaries, environment-group limitations, database catalog scope, redaction, stop conditions and INV-01–INV-14 evidence sequence.
+- Findings D01-REPO-001–003, D01-CI-001–002, D01-RENDER-001, D01-DB-001–002 and D01-LINK-001 keep credential, production DB and cross-provider linkage gates open.
+- No token, secret value, Render workspace/service, Supabase project or production database was accessed; no workflow, branch, permission, source, database, PR, merge or deployment was changed.
+- **Next:** Batch 531 — D-01 G1-A evidence acquisition decision matrix and minimal-privilege read-only collection protocol.
