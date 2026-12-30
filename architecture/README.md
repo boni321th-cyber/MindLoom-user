@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–470 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–471 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3680,7 +3680,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates the fail-closed safety requirements from optional future work such as frontend graph UI, renderer, persistence transactions, provider timeouts and deployment.
 - Status remains PENDING OWNER APPROVAL; no implementation was authorized or performed.
 - No source, tests, fixtures, dependencies, CI, frontend, database or deployment changes; no tests were run.
-- Next: Batch 471 — D-01 G1 evidence receipt adversarial mutation catalogue and golden-vector protocol.
+- Next: Batch 472 — D-01 G1 evidence receipt cross-run reconciliation and stage acceptance decision matrix.
 
 
 ## Batch 467 — D-01 G1 Approval-Package Consistency and Version Lock
@@ -3717,3 +3717,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates baseline observations from stage PASS and does not claim a hash proves authorship.
 - No receipt, schema, test or implementation created; no tests were run.
 - Next: Batch 471 — D-01 G1 evidence receipt adversarial mutation catalogue and golden-vector protocol.
+
+
+## Batch 471 — D-01 G1 Receipt Adversarial Mutations and Golden Vectors
+
+- [476 — D-01 G1 Evidence Receipt Adversarial Mutation Catalogue and Golden-Vector Protocol](476-d01-g1-evidence-receipt-adversarial-mutation-catalogue-and-golden-vector-protocol-batch471.md) defines the Python-only receipt canonicalization profile and exact digest vectors.
+- Adds eight invalid canonicalization vectors and 46 adversarial receipt mutations mapped to RCP findings.
+- Defines duplicate/superseded receipt state tests and reproducibility rules; all fixtures remain design-only.
+- No receipt, schema, test, CI or implementation changes; no tests were run.
+- Next: Batch 472 — D-01 G1 evidence receipt cross-run reconciliation and stage acceptance decision matrix.
