@@ -48,6 +48,8 @@ A valid approval must explicitly cover all of the following:
 
 The owner may narrow the permitted actions. Any broader permission must be separately named and reviewed.
 
+A precise reference is acceptable: an owner message that explicitly says to approve G1-A as scoped in Document 485, including its source/test edits and deterministic test execution, incorporates the exact base SHA, two-file allowlist and exit gates from that immutable brief. The owner does not need to retype every path or test ID. A bare “approve G1-A” without the Document 485 scope reference or explicit action remains ambiguous.
+
 ## 4. Approval receipt
 
 The approval receipt must record:
