@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.88  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 537; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.89  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 538; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6446,3 +6446,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds D01 finding closure matrix, G0–G15 closure checklist and COV001–COV020 failure codes.
 - No provider collection, sample, audit, query, verifier implementation, credential, source, branch, workflow, PR, merge or deployment changed.
 - **Next:** Batch 538 — D-01 G1-A owner approval record, independent reviewer attestation and authority-boundary protocol.
+
+
+## Batch 538 — D-01 Owner Approval, Reviewer Attestation and Authority Boundaries
+
+- **Document:** [543 — D-01 G1-A Owner Approval Record, Independent Reviewer Attestation and Authority-Boundary Protocol](543-d01-g1a-owner-approval-reviewer-attestation-authority-boundary-batch538.md).
+- Separates product owner, GitHub admin, Render workspace owner, Supabase project owner, PostgreSQL database owner, collector, reviewer and action operator authority.
+- Defines non-transitive scope classes S0–S9; records that current "allow/approve/next" permits continued documentation-only work, not G12 or production actions.
+- Defines digest/baseline/resource/action-bound approval schema, AP0–AP12 lifecycle, revocation/expiry/drift checks and independent reviewer attestation.
+- Adds multi-owner conflict handling and AUTH001–AUTH020 failure codes.
+- No approval request/event, credential, provider, database, workflow, branch, source, PR, merge or deployment action.
+- **Next:** Batch 539 — D-01 G1-A action-scope risk classification, approval granularity and preflight decision matrix.
