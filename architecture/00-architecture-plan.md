@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.72  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 521; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.73  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 522; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6271,3 +6271,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds CE01–CE16 and maps coverage to AI-01–AI-15 / EV-01–EV-18.
 - No model checker, oracle, fixture, test, database or approval event created/executed; G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
 - **Next:** Batch 522 — D-01 G1-A transition model independent review, state-bound recalculation and formal verification readiness gate.
+
+
+## Batch 522 — D-01 G1-A Transition Model Independent Review and State-Bound Recalculation
+
+- **Document:** [527 — D-01 G1-A Transition Model Independent Review, State-Bound Recalculation and Formal Verification Readiness Gate](527-d01-g1a-transition-model-independent-review-state-bound-formal-readiness-batch522.md).
+- Independently recalculates the 7×8×3×3×4×6×3×6×5 core quotient bound (1,088,640), two-ID ledger (9), composed bound (9,797,760) and coarse 20-event evaluation bound (195,955,200).
+- Corrects Batch 521's event-count mismatch: the normative input alphabet is 5 authorization + 11 operational + 4 delivery/order = 20; INTEGRITY_CONFLICT and LEDGER_CAPACITY_EXCEEDED are derived outcomes, not input events.
+- Keeps delivery equivalence and bounded event-ID ledger as separate dimensions; model checking has not been executed.
+- No oracle, explorer, fixture, test, database or approval event created/executed; G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
+- **Next:** Batch 523 — D-01 G1-A transition oracle input schema, canonical state key and model explorer proof obligations.
