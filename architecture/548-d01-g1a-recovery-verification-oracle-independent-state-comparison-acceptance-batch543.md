@@ -185,7 +185,7 @@ Never use application/student row data as an oracle.
 ### 6.3 Comparison
 Compare:
 - source migration set vs applied history;
-- migration version/checksum/order;
+- migration version/name/order from provider history, plus source blob digests verified independently against the frozen Git baseline;
 - schema fingerprint;
 - object definitions;
 - RLS/policy definitions;
@@ -198,7 +198,7 @@ Differences are categorized:
 - known provider-managed object;
 - manually applied schema drift;
 - missing migration;
-- checksum mismatch;
+- source blob digest/provenance mismatch;
 - role/security drift;
 - unsupported/unobserved object.
 
@@ -207,7 +207,7 @@ Unknown differences are CONFLICT, not silently ignored.
 ### 6.4 Acceptance conditions
 - target project/database identity exact;
 - all approved migration versions recorded as applied;
-- no checksum/order mismatch;
+- no source blob digest conflict or migration version/name/order mismatch;
 - live schema fingerprint equals expected fingerprint after excluding explicitly declared provider-managed objects;
 - RLS/policy/grant/function state matches the expected security contract;
 - no unexpected role or privilege;
