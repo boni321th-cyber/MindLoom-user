@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.75  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 524; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.76  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 525; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6301,3 +6301,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines safe abstraction and symmetry-reduction conditions; unsafe reductions and invariant-hiding state pruning are prohibited.
 - No model checker, oracle, test or implementation created/executed; G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
 - **Next:** Batch 525 — D-01 G1-A provider baseline conditionality, branch-creation race and external action safety decision.
+
+
+## Batch 525 — D-01 G1-A Provider Baseline Conditionality and Branch-Creation Race Decision
+
+- **Document:** [530 — D-01 G1-A Provider Baseline Conditionality, Branch-Creation Race and External Action Safety Decision](530-d01-g1a-provider-baseline-conditionality-branch-race-safety-decision-batch525.md).
+- Official GitHub REST documentation confirms Create a reference takes the new ref and target SHA and requires Contents: write; no expected-current-main-SHA precondition is documented. Update a reference's force=false prevents non-fast-forward updates but does not provide compare-and-swap on the old SHA.
+- Strict atomic "create only if main still equals approved SHA" remains NOT PROVEN. Defines strict-block Policy A and bounded-race Policy B, with mandatory pre/post ref checks, no follow-on edits after drift, and no force-update/delete recovery.
+- Confirms acquisition adapter must remain read-only; branch creation requires a separate separately approved write-capable executor.
+- No API request, branch, token inspection, permission change, source edit or test performed; G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
+- **Next:** Batch 526 — D-01 G1-A branch-creation decision record, residual-race acceptance template and alternative workflow evaluation.
