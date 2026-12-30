@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.59  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 508; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.60  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 509; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6138,3 +6138,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Separates byte integrity, producer authenticity, source provenance, authorization, semantic truth and completeness claims.
 - No validator, sandbox, parser, policy or access control implemented/tested; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 509 — D-01 G1-A verifier isolation, resource-budget measurement plan and hostile-artifact corpus design.
+
+
+## Batch 509 — D-01 G1-A Verifier Isolation, Resource-Budget Measurement and Hostile Corpus
+
+- **Document:** [514 — D-01 G1-A Verifier Isolation, Resource-Budget Measurement Plan and Hostile-Artifact Corpus Design](514-d01-g1a-verifier-isolation-resource-budget-hostile-corpus-batch509.md).
+- Defines a read-only verifier capability profile, forbidden privileges, network-deny proof and safe artifact parsing boundaries.
+- Defines a measurement protocol across manifest/artifact size, JSON depth/tokens, AST nodes, CPU, memory, I/O, report amplification and concurrency; numerical limits remain unapproved until real package measurements exist.
+- Specifies a deterministic synthetic non-secret hostile corpus and ISO001–ISO015 failure findings.
+- No sandbox, corpus, benchmark, resource limit or test execution created; G1-A remains PENDING OWNER APPROVAL.
+- **Next:** Batch 510 — D-01 G1-A evidence acquisition adapter and read-only provider snapshot contract.
