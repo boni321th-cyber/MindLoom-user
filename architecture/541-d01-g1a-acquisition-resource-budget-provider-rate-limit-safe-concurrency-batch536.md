@@ -99,7 +99,7 @@ These are proposed internal ceilings, not provider quotas or measured performanc
 | Default logs | no | no | no | no |
 | Max total provider run time | 15 min | 10 min | 10 min | 5 min |
 
-The global request budget is 120 read requests, but provider-specific budgets and the total 15-minute acquisition deadline apply simultaneously. Unused quota in one provider does not transfer to another.
+The global request budget is 120 read requests. The per-provider maxima (60 + 40 + 30) are independent upper bounds, not additive entitlements; the global 120-request cap takes precedence, so all three per-provider maxima cannot be consumed in one run. Provider-specific budgets and the total 15-minute acquisition deadline apply simultaneously. Unused quota in one provider does not transfer to another.
 
 ### 3.2 Pagination policy
 - Use provider page sizes that minimize request count without producing oversized responses.
