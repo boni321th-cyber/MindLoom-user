@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–550 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–551 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3680,7 +3680,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates the fail-closed safety requirements from optional future work such as frontend graph UI, renderer, persistence transactions, provider timeouts and deployment.
 - Status remains PENDING OWNER APPROVAL; no implementation was authorized or performed.
 - No source, tests, fixtures, dependencies, CI, frontend, database or deployment changes; no tests were run.
-- Next: Batch 551 — D-01 G1-A dependency candidate compatibility matrix, transitive footprint and standards-conformance gate.
+- Next: Batch 552 — D-01 G1-A JSON Schema/Pydantic source-of-truth decision, contract generation and runtime validation architecture.
 
 
 ## Batch 467 — D-01 G1 Approval-Package Consistency and Version Lock
@@ -4370,3 +4370,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines standard-library-first parsing, JSON Schema/JCS/DSSE candidate evaluation, exact dedicated locks, SBOM/license gates, offline canary harness and staged I0–I11 sequence.
 - No dependency, lockfile, schema, test or code created.
 - Next: Batch 551 — D-01 G1-A dependency candidate compatibility matrix, transitive footprint and standards-conformance gate.
+
+
+## Batch 551 — D-01 Dependency Compatibility and Conformance
+
+- [556 — D-01 G1-A Dependency Candidate Compatibility Matrix, Transitive Footprint and Standards-Conformance Gate](556-d01-g1a-dependency-candidate-compatibility-transitive-footprint-standards-conformance-batch551.md) compares JSON Schema, JCS, DSSE/crypto candidates and their footprint/provenance.
+- Recommends a standard-library-first verifier, jsonschema, jcs candidate, securesystemslib verify-only profile and separate signing broker; rejects unnecessary in-toto runtime for envelope-only use.
+- Defines lock/SBOM/conformance gates; no packages installed.
+- Next: Batch 552 — D-01 G1-A JSON Schema/Pydantic source-of-truth decision, contract generation and runtime validation architecture.
