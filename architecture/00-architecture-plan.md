@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.87  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 536; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.88  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 537; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6434,3 +6434,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines header-driven cooldown/stop thresholds, circuit-breaker integration and BUD001–BUD012 findings.
 - No provider request, quota read, workspace selection, database query, benchmark, credential, source, branch, workflow, PR, merge or deployment change.
 - **Next:** Batch 537 — D-01 G1-A evidence collection coverage matrix, completeness proof and independent audit sampling plan.
+
+
+## Batch 537 — D-01 Evidence Coverage, Completeness and Independent Audit Sampling
+
+- **Document:** [542 — D-01 G1-A Evidence Collection Coverage Matrix, Completeness Proof and Independent Audit Sampling Plan](542-d01-g1a-evidence-coverage-completeness-proof-independent-audit-sampling-batch537.md).
+- Defines eight coverage dimensions and a machine-auditable matrix for INV-01–INV-15.
+- Specifies independent completeness proofs for GitHub source/policy/CI, Render services/deploys/environment groups, Supabase migration history/catalog/roles/RLS and cross-provider linkage.
+- Defines migration reconciliation sets (source vs applied, extra, checksum mismatch, order and incomplete history).
+- Requires full census for all security-critical evidence; sampling is restricted to repetitive low-risk metadata with deterministic seed and explicit statistical limitations.
+- Adds D01 finding closure matrix, G0–G15 closure checklist and COV001–COV020 failure codes.
+- No provider collection, sample, audit, query, verifier implementation, credential, source, branch, workflow, PR, merge or deployment changed.
+- **Next:** Batch 538 — D-01 G1-A owner approval record, independent reviewer attestation and authority-boundary protocol.
