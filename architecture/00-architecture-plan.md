@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.19  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 468; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.20  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 469; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5719,3 +5719,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds an approval receipt schema and current approval ledger; all G1 stages remain PENDING/BLOCKED pending explicit owner approval.
 - No implementation branch, source/test edits, test execution, CI/dependency/frontend/database changes, PR, merge, rebase or deployment.
 - **Next:** Batch 469 — D-01 G1 implementation handoff preflight checklist and Stage-A baseline evidence receipt design.
+
+
+## Batch 469 — D-01 G1 Implementation Preflight and Stage-A Evidence Receipt
+
+- **Document:** [474 — D-01 G1 Implementation Handoff Preflight Checklist and Stage-A Baseline Evidence Receipt Design](474-d01-g1-implementation-handoff-preflight-and-stage-a-evidence-receipt-design-batch469.md).
+- Revalidates current-main CI workflow behavior: a `work/**` push triggers unit tests, disposable PostgreSQL migration validation and frontend build; the live Groq topic benchmark is manual-dispatch-only.
+- Clarifies that G1 tests must not call live provider/Supabase services, while existing CI setup may install packages over the network and run unrelated disposable PostgreSQL/frontend jobs.
+- Defines P0–P8 fail-fast preflight, exact stage path allowlists, baseline/focused/full unittest commands, immutable evidence receipt fields and workflow run receipt.
+- Requires source/blob lock, clean tree, approved branch ancestry, independent oracle, test discovery and no-live-service assertions before stage acceptance.
+- No implementation branch created; no source/test edits or test execution; no CI, dependency, frontend, database, PR, merge or deployment changes.
+- **Next:** Batch 470 — D-01 G1 evidence receipt semantic validation, reproducibility and tamper-detection rules.
