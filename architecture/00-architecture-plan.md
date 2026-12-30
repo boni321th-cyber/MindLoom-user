@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.30  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 479; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.31  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 480; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5840,3 +5840,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines safe rollback/forward-fix paths; explicitly prohibits reverting to the pre-G1 fail-open `_clean_expr is None` behavior.
 - No source patch or test execution; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 480 — D-01 G1 Stage-A review-ready requirement-to-diff traceability and final owner decision brief.
+
+
+## Batch 480 — D-01 G1-A Review-Ready Traceability and Owner Decision Brief
+
+- **Document:** [485 — D-01 G1 Stage-A Review-Ready Requirement-to-Diff Traceability and Final Owner Decision Brief](485-d01-g1-stage-a-review-ready-traceability-and-owner-decision-brief-batch480.md).
+- Consolidates G1-01–10, NRM-001–010, invariants/security mapping, exact one-function source change and two-file allowlist.
+- Reconfirms the pinned main SHA/tree and G1-A source/test blob IDs.
+- Explicitly states G1-A alone does not block public graph execution before G1-B route sanitization; it must not be deployed as a complete safety release.
+- Defines baseline/focused/full-suite/CI evidence and no-go conditions; G1-A remains PENDING OWNER APPROVAL.
+- No source/test edits, test execution, implementation branch, PR, merge or deployment.
+- **Next:** Batch 481 — D-01 G1-A owner decision record semantics, approval expiry and reconfirmation checklist.
