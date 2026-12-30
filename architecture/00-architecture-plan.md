@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.20  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 469; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.21  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 470; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5730,3 +5730,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Requires source/blob lock, clean tree, approved branch ancestry, independent oracle, test discovery and no-live-service assertions before stage acceptance.
 - No implementation branch created; no source/test edits or test execution; no CI, dependency, frontend, database, PR, merge or deployment changes.
 - **Next:** Batch 470 — D-01 G1 evidence receipt semantic validation, reproducibility and tamper-detection rules.
+
+
+## Batch 470 — D-01 G1 Evidence Receipt Validation and Tamper Detection
+
+- **Document:** [475 — D-01 G1 Evidence Receipt Semantic Validation, Reproducibility and Tamper-Detection Rules](475-d01-g1-evidence-receipt-semantic-validation-reproducibility-and-tamper-detection-batch470.md).
+- Defines strict receipt schema and semantic consistency across approval, stage, source tree/blob IDs, branch ancestry, diff, runtime, dependency tier, test IDs and results.
+- Defines unittest result-count reconciliation, required-case collection/pass rules and separate BASELINE_RECORDED versus PASS semantics.
+- Specifies digest domains, artifact retrieval verification, duplicate/superseded/tampered receipt handling and deterministic rerun comparison.
+- Adds RCP001–RCP024 failure codes and independent review checklist; does not claim SHA-256 alone proves authorship.
+- No receipt, schema, fixture, parser, test, artifact, CI or implementation created; no tests executed.
+- **Next:** Batch 471 — D-01 G1 evidence receipt adversarial mutation catalogue and golden-vector protocol.
