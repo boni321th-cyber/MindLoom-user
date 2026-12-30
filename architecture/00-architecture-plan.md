@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.23  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 472; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.24  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 473; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5763,3 +5763,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Separates EVIDENCE_VALIDATED, REVIEWED, STAGE_ACCEPTED, MERGE_READY and DEPLOY_READY; stage acceptance is not merge/deploy permission.
 - No receipt, implementation, test or CI run created; no source/test/CI/dependency/frontend/database/merge/deployment changes.
 - **Next:** Batch 473 — D-01 G1 Stage-A test/source traceability and minimal change review matrix.
+
+
+## Batch 473 — D-01 G1 Stage-A Source/Test Traceability and Minimal Change Review
+
+- **Document:** [478 — D-01 G1 Stage-A Test/Source Traceability and Minimal Change Review Matrix](478-d01-g1-stage-a-source-test-traceability-and-minimal-change-review-matrix-batch473.md).
+- Re-audits the pinned normalizer at `src/ai_engine.py:504–585`, the public generation call at line 742, the optional graph cleaner and the four existing graph-axis tests.
+- Defines the exact G1-A default-deny predicate and maps NRM-001–010 to independent assertions.
+- Requires the four existing axis tests to use the explicit internal test branch with a deterministic cleaner stub; keeps the five teaching-sequence tests unchanged.
+- Specifies NRM-009 as a fresh child-process import-blocking proof, distinct from a parent-process `_clean_expr=None` unit case.
+- Defines production/test diff review and forbidden scope; no source/test edits, fixtures, tests or receipts created; no tests executed.
+- **Next:** Batch 474 — D-01 G1 Stage-A adversarial normalizer mutation matrix and validator-exception precedence.
