@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.57  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 506; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.58  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 507; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6118,3 +6118,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Verification reports use per-check PASS/FAIL/NOT_EVALUATED/INCOMPLETE/NOT_APPLICABLE; a missing required check cannot produce PASS.
 - No schema file, validator, fixture, evidence package or test created; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 507 — D-01 G1-A evidence verification test matrix, negative cases and independent reviewer protocol.
+
+
+## Batch 507 — D-01 G1-A Evidence Verification Matrix, Negative Cases and Independent Review
+
+- **Document:** [512 — D-01 G1-A Evidence Verification Test Matrix, Negative Cases and Independent Reviewer Protocol](512-d01-g1a-evidence-verification-test-matrix-negative-cases-independent-review-batch507.md).
+- Defines EVR001–EVR045 checks across schema, manifest, artifact, provenance, approval, action, test, review, recovery, privacy, retention and report consistency.
+- Adds NEG01–NEG36 adversarial evidence mutations and CI-01–CI-14 cross-artifact invariants.
+- Establishes independent structural/integrity, provenance/authorization and privacy/recovery reviewer roles; unresolved disagreement yields INCOMPLETE.
+- No validator, schema, fixtures, tests or evidence package created/run; G1-A remains PENDING OWNER APPROVAL.
+- **Next:** Batch 508 — D-01 G1-A evidence verification architecture, trust boundaries and validator threat model.
