@@ -86,7 +86,7 @@ Expected counts must come from an independent source or explicit inventory contr
 | INV-07 Render env names | direct variables and all linked environment groups | service→group edges + complete key-name list for every group | 100% key names; values prohibited |
 | INV-08 Render deployments | all deployments relevant to the current active/previous rollout window | deployment list pages + active deploy ID + commit SHA + time window | 100% relevant deploys |
 | INV-09 Supabase project | one exact project ref/environment | project ref + owner confirmation + provider metadata | 100% |
-| INV-10 migration history | all source migration files and all provider applied-history entries | Git tree set vs provider migration set, checksums and order | 100% |
+| INV-10 migration history | all source migration files and all provider applied-history entries | Git tree version/name set vs provider migration-list timestamps/order; source blob digests are verified separately | 100% |
 | INV-11 schema/catalog | all in-scope schemas/tables/views/functions/sequences/types/indexes/constraints/triggers | allowlisted catalog query set + catalog object counts/digests + role visibility proof | 100% security-relevant objects |
 | INV-12 roles/grants/RLS | all roles, memberships, object/schema grants, RLS flags and policies in scope | catalog role/grant/policy inventory + privilege graph | 100% |
 | INV-13 runtime/pooling/backup | all settings relevant to DB access, connection mode and recovery | provider configuration export + metrics/backup metadata where available | 100% required fields |
@@ -138,13 +138,13 @@ If a group cannot be enumerated without reading secret values, mark the group in
 
 ### 5.4 Supabase migrations
 Let:
-- (S) = set of migration versions and checksums in the pinned Git tree;
-- (A) = set of migration versions/checksums in provider migration history.
+- (S) = set of migration versions/names in the pinned Git tree, each bound to its Git blob digest;
+- (A) = set of migration versions/names/timestamps reported by provider migration history. The standard Supabase CLI comparison documents timestamp comparison; do not assume the provider history stores or validates SQL file checksums.
 
 Compute:
 - (M = S \setminus A): source migrations not recorded as applied;
 - (U = A \setminus S): provider migrations absent from the pinned source set;
-- (D): same version but checksum/content mismatch;
+- (D): source blob digest differs from the frozen approved source manifest, or the same migration version has conflicting source content across Git baselines;
 - (O): migration order/sequence inconsistency;
 - (P): provider history incomplete or inaccessible.
 
@@ -189,10 +189,10 @@ A role that cannot see an object does not prove the object does not exist. If ca
 
 | Source set | Provider applied set | Status |
 |---|---|---|
-| exact same versions/checksums/order | exact match | COMPLETE for migration history |
+| exact same version/name/timestamp ordering, with source blob digests independently verified | exact match | COMPLETE for migration history and source integrity as separate claims |
 | source has newer migration(s) | provider history stops earlier | PARTIAL / pending migration |
 | provider has extra versions | source tree lacks them | CONFLICT pending provenance |
-| same version, different checksum | mismatch | FAILED for integrity; investigate |
+| same version/name but source blob differs from the approved frozen source digest | source integrity conflict; provider history alone cannot identify which SQL bytes were executed | CONFLICT; investigate deployment provenance and schema |
 | migration history endpoint unavailable | unknown | NOT_EVALUATED |
 | provider history complete, schema differs | manual drift or migration mismatch | CONFLICT |
 | schema matches but history missing | cannot prove migration lineage | PARTIAL |
@@ -227,7 +227,7 @@ Sampling is not permitted for:
 - connected credential permissions;
 - Render workspace/service identity and deployed commit;
 - every direct/linked environment key name (values remain prohibited);
-- all Supabase migrations and checksums;
+- all Supabase migration versions/names and separately verified source blob digests;
 - all roles, memberships, grants, RLS flags/policies and SECURITY DEFINER functions;
 - all cross-provider linkage edges;
 - all secret/data redaction results;
@@ -294,7 +294,7 @@ This approximation assumes a sufficiently large population and independent rando
 | D01-CI-001 effective job token unknown | repository policy + run-specific permission evidence | G4/G5 |
 | D01-CI-002 live benchmark path | owner decision on whether benchmark remains in scope + secret scope attestation; no dispatch in inventory | G5 |
 | D01-RENDER-001 live service unknown | owner-confirmed workspace/service + linked repo/ref + deploy metadata | G0/G8 |
-| D01-DB-001 migration state unknown | exact project + complete migration history/checksum reconciliation | G6 |
+| D01-DB-001 migration state unknown | exact project + complete migration version/name/order reconciliation and separate source blob integrity | G6 |
 | D01-DB-002 service-role exposure unknown | key-name/presence evidence + owner security attestation; no secret value | G4/G6 |
 | D01-LINK-001 provider chain unproven | complete repo→service→deploy→Supabase linkage graph | G0/G6/G8 |
 | D01-ACQ-001 current GitHub principal push=true | separate read-only collector permission manifest | G4 |
@@ -339,7 +339,7 @@ This batch defines evidence needed for closure; it does not close any gate.
 - COV005 — duplicate item ID or path.
 - COV006 — missing source blob/digest.
 - COV007 — provider resource identity ambiguous.
-- COV008 — migration version/checksum mismatch.
+- COV008 — migration version/name/history mismatch or source blob digest conflict.
 - COV009 — migration order/history incomplete.
 - COV010 — catalog visibility insufficient.
 - COV011 — RLS/grant/policy inventory incomplete.
@@ -358,7 +358,7 @@ This batch defines evidence needed for closure; it does not close any gate.
 - [ ] INV-01–INV-15 each have an expected universe and completeness proof.
 - [ ] Expected counts/sets come from independent evidence, not collector output alone.
 - [ ] Repository path-set, provider pagination and catalog visibility are proven.
-- [ ] All migrations are reconciled by version, checksum and order.
+- [ ] All migrations are reconciled by version/name/order; source file digests are verified separately and are not attributed to the provider history unless independently attested.
 - [ ] All security-critical roles/grants/RLS/policies/functions are full-census reviewed.
 - [ ] No application/student rows are read or retained.
 - [ ] Sampling is deterministic and restricted to eligible low-risk categories.
