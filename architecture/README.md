@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–522 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–523 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3680,7 +3680,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates the fail-closed safety requirements from optional future work such as frontend graph UI, renderer, persistence transactions, provider timeouts and deployment.
 - Status remains PENDING OWNER APPROVAL; no implementation was authorized or performed.
 - No source, tests, fixtures, dependencies, CI, frontend, database or deployment changes; no tests were run.
-- Next: Batch 523 — D-01 G1-A transition oracle input schema, canonical state key and model explorer proof obligations.
+- Next: Batch 524 — D-01 G1-A compositional model proof obligations, event-partition completeness and state-space reduction review.
 
 
 ## Batch 467 — D-01 G1 Approval-Package Consistency and Version Lock
@@ -4145,3 +4145,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Corrects the event taxonomy to exactly 20 input classes (5 authorization, 11 operational, 4 delivery/order); conflict/capacity are derived outcomes.
 - No model checker or tests executed; G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
 - Next: Batch 523 — D-01 G1-A transition oracle input schema, canonical state key and model explorer proof obligations.
+
+
+## Batch 523 — D-01 G1-A Transition Oracle and Explorer Contract
+
+- [528 — D-01 G1-A Transition Oracle Input Schema, Canonical State Key and Model Explorer Proof Obligations](528-d01-g1a-transition-oracle-schema-canonical-state-explorer-proof-obligations-batch523.md) defines the pure oracle and collision-safe canonical state key.
+- Separates event-kind count from parameterized inputs and defines compositional verification; no model checker has run.
+- G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
+- Next: Batch 524 — D-01 G1-A compositional model proof obligations, event-partition completeness and state-space reduction review.
