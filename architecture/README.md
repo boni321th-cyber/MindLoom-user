@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–547 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–548 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3680,7 +3680,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates the fail-closed safety requirements from optional future work such as frontend graph UI, renderer, persistence transactions, provider timeouts and deployment.
 - Status remains PENDING OWNER APPROVAL; no implementation was authorized or performed.
 - No source, tests, fixtures, dependencies, CI, frontend, database or deployment changes; no tests were run.
-- Next: Batch 548 — D-01 G1-A evidence export validation threat model, secret-scanning rules and data-minimization assurance.
+- Next: Batch 549 — D-01 G1-A evidence schema implementation readiness audit and validator test specification.
 
 
 ## Batch 467 — D-01 G1 Approval-Package Consistency and Version Lock
@@ -4346,3 +4346,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Excludes secret values, credentials, raw connection strings and application/student rows; includes provenance, schema, redaction, digest and completeness validation.
 - No export requested or received; no provider/database access.
 - Next: Batch 548 — D-01 G1-A evidence export validation threat model, secret-scanning rules and data-minimization assurance.
+
+
+## Batch 548 — D-01 Export Validation Threat Model
+
+- [553 — D-01 G1-A Evidence Export Validation Threat Model, Secret-Scanning Rules and Data-Minimization Assurance](553-d01-g1a-evidence-export-validation-threat-model-secret-scanning-data-minimization-batch548.md) defines untrusted export intake, secret/PII/student-data scanning, file/parser safety and quarantine.
+- Defines V0–V4 redaction assurance, safe re-scan/digest and EXP001–EXP020.
+- No export received/scanned, no credential/provider access or implementation.
+- Next: Batch 549 — D-01 G1-A evidence schema implementation readiness audit and validator test specification.
