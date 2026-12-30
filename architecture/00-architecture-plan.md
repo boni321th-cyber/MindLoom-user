@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.86  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 535; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.87  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 536; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6422,3 +6422,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds ACQ001–ACQ018 failure codes and acceptance criteria.
 - No provider requests, retries, credentials, source, branch, workflow, database, PR, merge or deployment changes.
 - **Next:** Batch 536 — D-01 G1-A acquisition resource budget, provider rate-limit envelope and safe concurrency plan.
+
+
+## Batch 536 — D-01 Acquisition Resource Budget and Provider Rate Limits
+
+- **Document:** [541 — D-01 G1-A Acquisition Resource Budget, Provider Rate-Limit Envelope and Safe Concurrency Plan](541-d01-g1a-acquisition-resource-budget-provider-rate-limit-safe-concurrency-batch536.md).
+- Researches provider limits: GitHub primary/secondary limits and headers; Render ordinary GET vs log limits; Supabase Management API standard/endpoint-specific limits.
+- Separates Supabase Management API quotas from Auth/Data API and direct PostgreSQL session/query constraints.
+- Defines conservative collector envelope: one global in-flight request, serial provider reads, <=1 request/sec target, 120 total request budget, per-provider budgets, bounded pagination/response/package sizes and 15-minute run deadline.
+- Adds proposed 256 MiB memory, 250 MiB temporary disk, 50 MiB package, 1 DB connection and eight catalog-query ceilings; no benchmarks performed.
+- Defines header-driven cooldown/stop thresholds, circuit-breaker integration and BUD001–BUD012 findings.
+- No provider request, quota read, workspace selection, database query, benchmark, credential, source, branch, workflow, PR, merge or deployment change.
+- **Next:** Batch 537 — D-01 G1-A evidence collection coverage matrix, completeness proof and independent audit sampling plan.
