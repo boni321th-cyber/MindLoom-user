@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.93  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 542; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.94  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 543; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6502,3 +6502,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Explicitly requires real state-transition assertions; no dummy tests or placeholder success.
 - No test/fixture/mock, provider sandbox, failure injection, GitHub ref operation, Render deploy, Supabase migration, credential, source, branch, workflow, PR, merge or deployment changed.
 - **Next:** Batch 543 — D-01 G1-A recovery verification oracle, independent state comparison and evidence acceptance protocol.
+
+
+## Batch 543 — D-01 Recovery Verification Oracles and Independent Acceptance
+
+- **Document:** [548 — D-01 G1-A Recovery Verification Oracle, Independent State Comparison and Evidence Acceptance Protocol](548-d01-g1a-recovery-verification-oracle-independent-state-comparison-acceptance-batch543.md).
+- Defines oracle independence O0–O5 and requires separate read-only verification rather than executor self-assertion.
+- Specifies GitHub REST + Git protocol ref/commit/tree/path checks; Render deploy/Live/health and runtime build-identity limitations; Supabase disposable schema reconstruction plus independent migration-history/catalog/RLS/role checks.
+- Defines no-unintended-side-effect inventory diff, receipt chain, exact post-action package acceptance and ORA001–ORA014.
+- Clarifies that generic Render `/api/health` HTTP 200 does not prove deployed commit; build identity is a future option, not an existing verified capability.
+- No oracle implementation, test, provider query, ref operation, deploy, migration, recovery, source, credential, branch, PR, merge or deployment action.
+- **Next:** Batch 544 — D-01 G1-A full readiness dependency graph, critical-path closure and owner decision package.
