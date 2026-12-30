@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.17  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 466; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.18  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 467; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5695,3 +5695,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Explicitly states that research permission does not authorize implementation, merge or deployment.
 - No source, tests, fixtures, dependencies, CI, frontend, database, PR, merge or deployment changes; no tests executed.
 - **Next:** Batch 467 — D-01 G1 approval-package consistency audit, source/document version lock and final evidence index.
+
+
+## Batch 467 — D-01 G1 Approval-Package Consistency and Source Version Lock
+
+- **Document:** [472 — D-01 G1 Approval-Package Consistency Audit, Source/Document Version Lock and Final Evidence Index](472-d01-g1-approval-package-consistency-source-version-lock-and-evidence-index-batch467.md).
+- Revalidates current main at `9fc8cbb210a758fcd88481487e007f64ad81f6ac`, production blobs for `src/ai_engine.py` and `api/index.py`, and the current documentation branch head at audit start.
+- Confirms the documentation branch remains diverged from main and is not a safe implementation base; the two production source blobs differ between branches. A fresh implementation branch from then-current main is mandatory after explicit approval.
+- Reconciles 64 canonical scenarios (10 NRM, 12 GEN, 21 API, 8 PERSIST, 7 COMPAT and 6 CONC), plus three unchanged regression references; these are not 64 new test methods.
+- Reconciles G1-01–20, SM-01–15, I-01–20, FI-01–20, SEC-01–18, SEC-T01–20 and BC-01–20. Adds a separate FSI-01–20 to I/case crosswalk without conflating the namespaces.
+- Records the BC-01/BC-06 existing-E2E-only limitation, exact five-file proposed diff, current source locations, persistence partial-write nuance and prompt sequence mismatch.
+- No source, tests, fixtures, dependencies, CI, frontend, database, migration, PR, merge, rebase or deployment changes; no tests executed.
+- **Next:** Batch 468 — D-01 G1 owner-approval decision semantics, approval evidence and implementation-branch handoff gate.
