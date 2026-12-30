@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.00  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 549; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.01  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 550; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6580,3 +6580,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Lists implementation blockers: schema IDs/fields, trust root, signer authorization, owner approval channel, export shapes, detector corpus and resource isolation.
 - No schema, parser, canonicalizer, verifier, scanner, dependency, test, fixture, CI, provider, source, branch, PR, database or deployment change.
 - **Next:** Batch 550 — D-01 G1-A evidence validator implementation sequencing, dependency lockfile policy and zero-secret test harness design.
+
+
+## Batch 550 — D-01 Validator Dependency, Lockfile and Zero-Secret Harness Plan
+
+- **Document:** [555 — D-01 G1-A Evidence Validator Implementation Sequencing, Dependency Lockfile Policy and Zero-Secret Test Harness Design](555-d01-g1a-evidence-validator-implementation-sequencing-dependency-lockfile-zero-secret-harness-batch550.md).
+- Inspects the frozen main dependency baseline: FastAPI/Pydantic v2 and current audio/AI packages; no `pyproject.toml`, `uv.lock`, `poetry.lock` or dedicated evidence lockfile at checked paths.
+- Researches candidates: `jsonschema` 4.26.0 for Draft 2020-12, `jcs` 0.3.0 vs `rfc8785` 0.1.4, `in-toto` 3.1.0, `securesystemslib` 1.6.0 and `cryptography` 51.0.1; no package installed/selected.
+- Defines standard-library-first parsing/SHA-256, dedicated exact lockfiles/SBOM/license/provenance policy, offline zero-secret canary harness and staged I0–I11 implementation sequence.
+- No dependency, lockfile, schema, test, code, CI, provider, credential, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 551 — D-01 G1-A dependency candidate compatibility matrix, transitive footprint and standards-conformance gate.
