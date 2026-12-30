@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.63  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 512; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.64  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 513; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6178,3 +6178,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Requires least-privilege Contents/Actions/Checks read permissions as applicable, credential isolation, request validation and host/redirect/pagination allowlists.
 - Adds PER001–PER015 findings. No token inspected, permission changed, adapter created or provider endpoint called; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 513 — D-01 G1-A acquisition adapter error taxonomy, retry budget and snapshot completeness proof.
+
+
+## Batch 513 — D-01 G1-A Acquisition Error Taxonomy, Retry Budget and Snapshot Completeness
+
+- **Document:** [518 — D-01 G1-A Acquisition Adapter Error Taxonomy, Retry Budget and Snapshot Completeness Proof](518-d01-g1a-acquisition-error-taxonomy-retry-completeness-batch513.md).
+- Defines typed provider outcomes across success, 304, redirects, auth/permission, 404 ambiguity, rate limits, validation, conflicts, transient failures and snapshot drift.
+- Specifies bounded retry/backoff/circuit-breaker behavior and exact completeness proofs for refs, trees, blobs, workflows, runs and pagination.
+- Adds COMPLETE/INCOMPLETE/STALE/CONFLICT/NOT_EVALUATED/FAILED states and RET001–RET018 findings.
+- No adapter, retry, circuit breaker, provider request, fixture or test created/executed; G1-A remains PENDING OWNER APPROVAL.
+- **Next:** Batch 514 — D-01 G1-A acquisition snapshot reproducibility, cache integrity and revalidation protocol.
