@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.26  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 475; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.27  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 476; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5796,3 +5796,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Corrects Document 471's regression-only inventory to include the uncollected generation-retry and model-output-budget modules, explicitly not counting them as CI evidence.
 - No source/test edits or execution; no tests, fixtures, CI, dependencies, frontend, database or deployment changes.
 - **Next:** Batch 476 — D-01 G1 Stage-A test collection, optional-import isolation and baseline regression evidence closure.
+
+
+## Batch 476 — D-01 G1 Stage-A Test Collection and Optional-Import Isolation
+
+- **Document:** [481 — D-01 G1 Stage-A Test Collection, Optional-Import Isolation and Baseline Regression Evidence Closure](481-d01-g1-stage-a-test-collection-optional-import-isolation-and-baseline-evidence-closure-batch476.md).
+- Defines unittest collection requirements and distinguishes collected methods from ten uncollected module-level legacy test functions.
+- Specifies NRM-009 fresh child-process import blocking, temporary cwd, minimal environment, import-finder order, bounded timeout and exact downgrade assertion.
+- Defines pre-change baseline, focused normalizer, teaching-sequence, full-suite and exact-commit CI receipt matrix.
+- Clarifies no-live-provider/Supabase requirements for G1 test code versus existing CI package-install, disposable PostgreSQL and frontend jobs.
+- No child process, test command, fixture or implementation was executed/created; no source/test/CI/dependency changes.
+- **Next:** Batch 477 — D-01 G1 Stage-A test oracle independence and fixture minimality audit.
