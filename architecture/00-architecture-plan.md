@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.03  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 552; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.04  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 553; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6611,3 +6611,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Specifies strict parser → schema → semantic → redaction → JCS/digest → DSSE → claim graph pipeline and schema release process.
 - No schema, Pydantic model, dependency, validator, test, CI, provider, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 553 — D-01 G1-A schema contract partitioning, shared definitions and provider-specific record union design.
+
+
+## Batch 553 — D-01 Schema Partitioning and Provider Record Unions
+
+- **Document:** [558 — D-01 G1-A Schema Contract Partitioning, Shared Definitions and Provider-Specific Record Union Design](558-d01-g1a-schema-contract-partition-shared-definitions-provider-record-unions-batch553.md).
+- Separates provider EvidenceRecord observations from ControlArtifact authority/review/action receipts, resolving the missing OWNER_APPROVAL/ACTION_RECEIPT/VERIFIER_RECEIPT types in the initial record union.
+- Defines common IDs/digests/timestamps/resource identities, finite tagged provider record union and provider field ownership for GitHub, Render, Supabase and linkage.
+- Defines separate control artifact union, manifest composition, namespaced extensions and pinned local-only schema reference resolution.
+- Preserves no-value Render environment records and no-assumed-remote-checksum Supabase migration records.
+- No schema files, models, dependencies, tests, validator, provider, credential, source, branch, workflow, PR, database, merge or deployment changed.
+- **Next:** Batch 554 — D-01 G1-A common EvidenceRecord and ControlArtifact field-level contract, requiredness and conditional invariants.
