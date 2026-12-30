@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.99  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 548; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.00  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 549; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6568,3 +6568,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Explicitly prohibits printing/hashing/retaining secret values; distinguishes Supabase publishable vs secret/service-role key classes.
 - Adds incident response and EXP001–EXP020; no export requested/received/scanned and no implementation.
 - **Next:** Batch 549 — D-01 G1-A evidence schema implementation readiness audit and validator test specification.
+
+
+## Batch 549 — D-01 Evidence Schema Validator Readiness and Test Specification
+
+- **Document:** [554 — D-01 G1-A Evidence Schema Implementation Readiness Audit and Validator Test Specification](554-d01-g1a-evidence-schema-validator-readiness-audit-test-specification-batch549.md).
+- Audits implementation maturity for common/provider schemas, E0–E6, claims, manifests, JCS, SHA-256, DSSE, provenance, temporal, coverage and redaction.
+- Defines staged validator pipeline and strict parser rules including duplicate-key rejection before schema validation.
+- Specifies positive/negative tests for schema, JCS official vectors, digest boundaries, DSSE exact-byte/trust/authority, provenance, claims, temporal drift, completeness and secret/student-data scanning.
+- Defines synthetic canary tests as security fixtures only, not dummy engine tests or fabricated production evidence.
+- Lists implementation blockers: schema IDs/fields, trust root, signer authorization, owner approval channel, export shapes, detector corpus and resource isolation.
+- No schema, parser, canonicalizer, verifier, scanner, dependency, test, fixture, CI, provider, source, branch, PR, database or deployment change.
+- **Next:** Batch 550 — D-01 G1-A evidence validator implementation sequencing, dependency lockfile policy and zero-secret test harness design.
