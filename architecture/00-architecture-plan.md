@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.68  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 517; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.69  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 518; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6228,3 +6228,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Requires independent review against exact graph/report digest and separates graph PASS from owner approval/action authorization.
 - No graph verifier, schema, fixture or test created/executed; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 518 — D-01 G1-A end-to-end evidence package assembly, review handoff and approval readiness simulation.
+
+
+## Batch 518 — D-01 G1-A End-to-End Evidence Package Assembly and Approval Handoff
+
+- **Document:** [523 — D-01 G1-A End-to-End Evidence Package Assembly, Review Handoff and Approval Readiness Simulation](523-d01-g1a-end-to-end-package-review-handoff-readiness-simulation-batch518.md).
+- Defines the end-to-end assembly order from frozen scope and provider acquisition through provenance graph, offline verification, independent review and owner handoff.
+- Separates NOT_READY, READY_FOR_INDEPENDENT_REVIEW, READY_FOR_OWNER_DECISION and OWNER_APPROVED; readiness never grants action authority.
+- Adds SIM01–SIM15 abstract scenarios and HOF001–HOF010 handoff findings.
+- No real package, approval event, branch, test, source edit, PR, merge or deployment created; G1-A remains PENDING OWNER APPROVAL.
+- **Next:** Batch 519 — D-01 G1-A final approval package consistency audit, scope drift and preflight freeze protocol.
