@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–467 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–468 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3680,7 +3680,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates the fail-closed safety requirements from optional future work such as frontend graph UI, renderer, persistence transactions, provider timeouts and deployment.
 - Status remains PENDING OWNER APPROVAL; no implementation was authorized or performed.
 - No source, tests, fixtures, dependencies, CI, frontend, database or deployment changes; no tests were run.
-- Next: Batch 468 — D-01 G1 owner-approval decision semantics, approval evidence and implementation-branch handoff gate.
+- Next: Batch 469 — D-01 G1 implementation handoff preflight checklist and Stage-A baseline evidence receipt design.
 
 
 ## Batch 467 — D-01 G1 Approval-Package Consistency and Version Lock
@@ -3690,3 +3690,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Confirms the five-file proposed diff and explicitly limits two browser compatibility cases to existing E2E evidence.
 - No implementation, test, fixture, CI, dependency, frontend, database, merge or deployment changes; no tests were run.
 - Next: Batch 468 — D-01 G1 owner-approval decision semantics, approval evidence and implementation-branch handoff gate.
+
+
+## Batch 468 — D-01 G1 Approval Semantics and Branch Handoff
+
+- [473 — D-01 G1 Owner-Approval Decision Semantics, Approval Evidence and Implementation-Branch Handoff Gate](473-d01-g1-owner-approval-decision-semantics-approval-evidence-and-branch-handoff-batch468.md) defines explicit stage-scoped approval and stale-baseline handling.
+- Separates G1-A/B/C approval from dependency, CI, frontend, database, PR, merge and deployment permission.
+- Requires a fresh implementation branch from the exact approved current-main SHA; the documentation branch is not an implementation base.
+- No source/test changes or test execution; G1 remains PENDING OWNER APPROVAL.
+- Next: Batch 469 — D-01 G1 implementation handoff preflight checklist and Stage-A baseline evidence receipt design.
