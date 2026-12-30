@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.27  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 476; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.28  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 477; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5807,3 +5807,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Clarifies no-live-provider/Supabase requirements for G1 test code versus existing CI package-install, disposable PostgreSQL and frontend jobs.
 - No child process, test command, fixture or implementation was executed/created; no source/test/CI/dependency changes.
 - **Next:** Batch 477 — D-01 G1 Stage-A test oracle independence and fixture minimality audit.
+
+
+## Batch 477 — D-01 G1 Stage-A Oracle Independence and Fixture Minimality
+
+- **Document:** [482 — D-01 G1 Stage-A Test Oracle Independence and Fixture Minimality Audit](482-d01-g1-stage-a-test-oracle-independence-and-fixture-minimality-audit-batch477.md).
+- Defines a minimal three-step graph/math/text normalizer fixture with one valid sequence unit per step.
+- Records the 736-byte Python-JSON fixture digest `653e42711fb40ef5196a2525b300a48e3727978b3a3d573e72a6f2ffbcc21421`; explicitly not JCS.
+- Separates input fixture, literal expected output and controlled validator behavior; maps NRM-001–010 and eight additional validator-return subcases.
+- Keeps axis regression fixtures separate and defines immutable fixture isolation and oracle independence.
+- No fixture file, source/test edit or test execution; G1-A remains PENDING OWNER APPROVAL.
+- **Next:** Batch 478 — D-01 G1 Stage-A test fixture mutation isolation and property-boundary review.
