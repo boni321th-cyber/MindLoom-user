@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.74  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 523; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.75  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 524; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6291,3 +6291,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Specifies compositional verification across authorization, delivery, dedupe ledger, operational, outbox and remote automata; requires queue exhaustion and collision-safe state equality.
 - No oracle, explorer, model, fixture, test or approval created/executed; G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
 - **Next:** Batch 524 — D-01 G1-A compositional model proof obligations, event-partition completeness and state-space reduction review.
+
+
+## Batch 524 — D-01 G1-A Compositional Model Proof, Event-Partition Completeness and State Reduction
+
+- **Document:** [529 — D-01 G1-A Compositional Model Proof Obligations, Event-Partition Completeness and State-Space Reduction Review](529-d01-g1a-compositional-model-proof-event-partition-state-reduction-batch524.md).
+- Defines A/D/E/O/X/R/B/T/C component contracts and GLUE01–GLUE12 cross-component invariants.
+- Specifies disjoint event-parameter partitions, assume-guarantee proof requirements and fallback to a combined model when composition cannot be proved.
+- Defines safe abstraction and symmetry-reduction conditions; unsafe reductions and invariant-hiding state pruning are prohibited.
+- No model checker, oracle, test or implementation created/executed; G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
+- **Next:** Batch 525 — D-01 G1-A provider baseline conditionality, branch-creation race and external action safety decision.
