@@ -144,12 +144,12 @@ Integration environment:
 | Test | Injection | Expected result | Required post-evidence |
 |---|---|---|---|
 | SB01 | migration dry-run lists expected pending versions | no DB change | dry-run output + project ref |
-| SB02 | migration succeeds, response lost | inspect history + schema; detect committed state | history version/checksum + schema digest |
+| SB02 | migration succeeds, response lost | inspect history + schema; detect committed state | history version/name/timestamp + independently computed schema digest |
 | SB03 | migration fails before any statement effect | NO_EFFECT_PROVEN only after schema/history check | before/after fingerprints |
 | SB04 | migration partially applies | PARTIAL_COMMIT; no rerun | object-level schema diff + history |
 | SB05 | history row exists but schema object missing | CONFLICT; investigate drift | history + catalog |
 | SB06 | schema objects exist but migration history absent | CONFLICT; possible manual DDL | catalog + history |
-| SB07 | same version but checksum differs | integrity failure | Git blob SHA + remote history |
+| SB07 | source migration blob differs from the approved frozen Git digest for the same version | source integrity/provenance conflict; do not imply remote history stores a checksum | Git blob SHA + frozen manifest + migration history version/name |
 | SB08 | two migration runners start concurrently | second runner blocked/aborted; one owner-controlled migration process | migration operation IDs/history |
 | SB09 | migration repair requested while schema mismatch exists | deny | repair request rejected by policy |
 | SB10 | migration uses a non-transactional statement | recovery path requires explicit semantics and DB owner | statement classification + state diff |
@@ -214,7 +214,7 @@ Simulation acceptance:
 
 ### 6.3 Supabase
 - project ref and DB identity;
-- migration version/checksum;
+- migration version/name/order and separate source blob digest;
 - applied history before/after;
 - schema fingerprint before/after;
 - role/grant/RLS/policy/function fingerprint;
