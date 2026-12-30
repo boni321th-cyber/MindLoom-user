@@ -212,14 +212,14 @@ Never infer full rollback or atomicity unless the exact migration runner and SQL
 | migration recorded applied and schema matches | COMMITTED | verify constraints/RLS/functions and application compatibility |
 | migration history absent, schema partially changed | PARTIAL_COMMIT | stop; DB owner inspects exact statement effects |
 | migration history says applied, schema differs | CONFLICT | investigate manual DDL, drift or migration mismatch |
-| checksum/version differs | CONFLICT/FAILED | do not repair history automatically |
+| source blob digest differs from the approved frozen Git baseline, or migration version/name history conflicts | CONFLICT/FAILED | do not repair history automatically; provider migration-list comparison does not itself attest SQL checksums |
 | migration runner fails after some statements | PARTIAL_COMMIT unless transaction semantics prove rollback | preserve DB state and require recovery plan |
 | migration repair requested | HIGH-RISK ACTION | separate approval; repair history only after schema truth is established |
 
 ### 7.3 Safe recovery
 - Do not automatically rerun a migration after timeout or connection loss.
 - First inspect the exact target project/database identity.
-- Read migration history and compare version/checksum/order with the approved source set.
+- Read migration history and compare version/name/order with the approved source set; verify source SQL blob digests separately against the frozen Git baseline. Do not claim the remote migration history contains a checksum unless a separate provider attestation proves it.
 - Compare before/after schema fingerprints and relevant object definitions.
 - Determine whether the migration runner rolled back the transaction or left partial effects; do not assume.
 - If no effect is proven and the migration is still pending, a retry requires a new approval and fresh preflight.
@@ -230,7 +230,7 @@ Never infer full rollback or atomicity unless the exact migration runner and SQL
 
 ### 7.4 Supabase postchecks
 - exact project ref and database identity;
-- migration history rows and checksums;
+- migration history version/name/timestamp rows and separately computed source blob digests;
 - schema fingerprint and object definitions;
 - RLS enabled/forced and policies;
 - role/grant/function state;
@@ -330,7 +330,7 @@ UNKNOWN and FAILED_PARTIAL cannot be marked successful. ACCEPTED_NONCRITICAL_RIS
 - REC008 — Render auto-deploy disabled by rollback and not reviewed.
 - REC009 — Supabase migration history/schema mismatch.
 - REC010 — migration partially applied.
-- REC011 — migration checksum mismatch.
+- REC011 — source migration blob digest mismatch or migration version/name provenance conflict.
 - REC012 — migration repair proposed without schema proof.
 - REC013 — backup/PITR recovery data-loss window unapproved.
 - REC014 — recovery action attempted with original approval only.
