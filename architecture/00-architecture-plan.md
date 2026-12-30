@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.66  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 515; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.67  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 516; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6208,3 +6208,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines orphan/mismatch detection, path completeness, graph supersession and cross-package isolation; no guessed edges from filenames/timestamps.
 - No manifest, graph, adapter, cache or test created/executed; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 516 — D-01 G1-A evidence graph adversarial mutations, orphan detection and cross-package isolation tests.
+
+
+## Batch 516 — D-01 G1-A Evidence Graph Adversarial Mutations and Cross-Package Isolation
+
+- **Document:** [521 — D-01 G1-A Evidence Graph Adversarial Mutations, Orphan Detection and Cross-Package Isolation Tests](521-d01-g1a-evidence-graph-adversarial-orphan-cross-package-isolation-batch516.md).
+- Defines GAT01–GAT40 adversarial graph mutations and ORP01–ORP12 orphan classes.
+- Specifies cross-package and cross-approval isolation, shared immutable object reuse without authority transfer, deterministic node/edge identity and provenance cycle rules.
+- Adds GAT001–GAT012 findings; no orphan/mismatch may be silently discarded.
+- No graph implementation, fixture, adapter or test created/executed; G1-A remains PENDING OWNER APPROVAL.
+- **Next:** Batch 517 — D-01 G1-A provenance graph verification report, coverage proof and release gate.
