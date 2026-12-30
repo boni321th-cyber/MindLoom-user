@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–504 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–505 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -3680,7 +3680,7 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Separates the fail-closed safety requirements from optional future work such as frontend graph UI, renderer, persistence transactions, provider timeouts and deployment.
 - Status remains PENDING OWNER APPROVAL; no implementation was authorized or performed.
 - No source, tests, fixtures, dependencies, CI, frontend, database or deployment changes; no tests were run.
-- Next: Batch 505 — D-01 G1-A evidence package integrity, retention, redaction and audit-chain verification.
+- Next: Batch 506 — D-01 G1-A evidence schema, canonical manifest and verification report contract.
 
 
 ## Batch 467 — D-01 G1 Approval-Package Consistency and Version Lock
@@ -3998,3 +3998,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Adds incident-specific procedures, escalation rules, manual authority limits and closure requirements.
 - No recovery operation or implementation occurred; G1-A remains PENDING OWNER APPROVAL.
 - Next: Batch 505 — D-01 G1-A evidence package integrity, retention, redaction and audit-chain verification.
+
+
+## Batch 505 — D-01 G1-A Evidence Integrity and Audit Chain
+
+- [510 — D-01 G1-A Evidence Package Integrity, Retention, Redaction and Audit-Chain Verification](510-d01-g1a-evidence-integrity-retention-redaction-audit-chain-batch505.md) defines immutable evidence manifests and artifact integrity.
+- Specifies canonical digests, append-only chain verification, optional external Merkle anchoring, redaction, retention/legal hold and least-privilege access.
+- Explicitly avoids "tamper-proof" claims; no artifact store or policy was implemented.
+- G1-A remains PENDING OWNER APPROVAL.
+- Next: Batch 506 — D-01 G1-A evidence schema, canonical manifest and verification report contract.
