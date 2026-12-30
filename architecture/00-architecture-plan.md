@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.69  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 518; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.70  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 519; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6238,3 +6238,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds SIM01–SIM15 abstract scenarios and HOF001–HOF010 handoff findings.
 - No real package, approval event, branch, test, source edit, PR, merge or deployment created; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 519 — D-01 G1-A final approval package consistency audit, scope drift and preflight freeze protocol.
+
+
+## Batch 519 — D-01 G1-A Final Approval Package Consistency Audit and Preflight Freeze
+
+- **Document:** [524 — D-01 G1-A Final Approval Package Consistency Audit, Scope Drift and Preflight Freeze Protocol](524-d01-g1a-final-package-consistency-scope-drift-preflight-freeze-batch519.md).
+- Audits Batches 500–518 and records 15 cross-document consistency decisions C-01–C-15.
+- Identifies and corrects terminal-state precedence, finite event-dedup model scope, global event identity, canonical hash envelope, lifecycle separation, outbox/remote state separation and cross-system baseline race limitations.
+- Verdict: NOT READY FOR IMPLEMENTATION. This is a design readiness decision, not an approval; owner approval remains absent.
+- Defines the final preflight freeze package and scope-drift triggers.
+- No implementation, approval, branch, test, PR, merge or deployment.
+- **Next:** Batch 520 — D-01 G1-A normative state-machine and evidence-integrity reconciliation addendum.
