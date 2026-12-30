@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.97  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 546; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.98  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 547; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6547,3 +6547,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Leaves DF-003 Render workspace/service and DF-005 Supabase export-vs-metadata-role as owner decisions.
 - No provider resource, workspace, environment group, Supabase project/database, credential, source, workflow, branch, PR, merge or deployment accessed/changed.
 - **Next:** Batch 547 — D-01 G1-A evidence gap closure plan, owner-supplied export contracts and safe resource identity confirmation.
+
+
+## Batch 547 — D-01 Evidence Gap Closure and Owner-Supplied Export Contracts
+
+- **Document:** [552 — D-01 G1-A Evidence Gap Closure Plan, Owner-Supplied Export Contracts and Safe Resource Identity Confirmation](552-d01-g1a-evidence-gap-closure-owner-supplied-export-contracts-safe-resource-identity-batch547.md).
+- Defines owner confirmation contracts for exact Render workspace/service and Supabase project identity, separating target selection from authority.
+- Defines sanitized Render environment-group key-name export and Supabase project/migration/schema/security/pooling metadata exports; no values, secrets, credentials or application rows.
+- Clarifies migration history version/name/timestamp vs source Git blob digests and prohibits assuming a remote checksum.
+- Adds strict export provenance/schema/redaction/digest validation, completeness matrix and DF-003/004/005 closure states.
+- No export requested/received, no provider resource or database accessed, no credential/source/workflow/branch/PR/merge/deployment change.
+- **Next:** Batch 548 — D-01 G1-A evidence export validation threat model, secret-scanning rules and data-minimization assurance.
