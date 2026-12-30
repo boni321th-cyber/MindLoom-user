@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.39  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 488; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.40  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 489; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -5933,3 +5933,13 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Separates G1 test failures from unrelated CI migration/web-build failures and defines safe rollback decisions.
 - No tests executed or failures classified; no source/test/CI changes; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 489 — D-01 G1-A failure evidence redaction, log retention and privacy-safe review.
+
+
+## Batch 489 — D-01 G1-A Failure Evidence Redaction and Privacy-Safe Review
+
+- **Document:** [494 — D-01 G1-A Failure Evidence Redaction, Log Retention and Privacy-Safe Review](494-d01-g1a-failure-evidence-redaction-log-retention-and-privacy-safe-review-batch489.md).
+- Defines safe evidence allowlist/prohibited data, redaction-before-hashing, child-process output limits and CI log privacy handling.
+- Avoids assumptions about GitHub Actions retention; storage duration/access policy must be confirmed before real artifacts are uploaded.
+- Adds reviewer privacy checklist and compromised-artifact response.
+- No logs/artifacts, test execution, source/test/CI/storage changes; G1-A remains PENDING OWNER APPROVAL.
+- **Next:** Batch 490 — D-01 G1-A Stage-A evidence retention, artifact access and review handoff decision matrix.
