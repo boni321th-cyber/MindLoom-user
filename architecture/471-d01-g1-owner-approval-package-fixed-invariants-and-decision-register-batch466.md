@@ -125,12 +125,16 @@ Any future rollback must preserve FSI-01 through FSI-04. Reverting to the pre-G1
 - tests/test_output_validator.py
 - tests/test_lesson_generation_diagnostics.py
 - tests/test_lesson_generation_failure.py
+- tests/test_ai_engine_generation_retry.py (unchanged legacy module-level functions; not collected by unittest)
+- tests/test_model_output_budgets.py (unchanged legacy module-level functions; not collected by unittest)
 - tests/test_vercel_api.py
 - tests/test_vercel_entrypoint.py
 - tests/test_question_router.py
 - app/tests/e2e/lesson-playback.spec.ts
 
 Any additional changed file requires a separate owner decision.
+
+The two module-level legacy test files above are listed for regression inventory only. Their functions are not collected by the current unittest-only workflow and must not be counted as CI evidence. The generation-retry file uses the normalizer only with text draws; neither file requires a G1-A edit.
 
 ## 4. Staged implementation batches and exit gates
 
