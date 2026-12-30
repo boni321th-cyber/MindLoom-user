@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.82  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 531; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.83  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 532; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6374,3 +6374,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Findings D01-ACQ-001–007 highlight connected GitHub push access, Render secret-read exposure, Supabase broad read-only role/RLS bypass and provider-account separation.
 - No credentials created/changed, no workspace selected, no Supabase project accessed, no workflow dispatched, no provider/source/database/branch/PR/deployment mutation.
 - **Next:** Batch 532 — D-01 G1-A provider evidence schema, canonical manifest and integrity verification protocol.
+
+
+## Batch 532 — D-01 Provider Evidence Schema and Integrity Protocol
+
+- **Document:** [537 — D-01 G1-A Provider Evidence Schema, Canonical Manifest and Integrity Verification Protocol](537-d01-g1a-provider-evidence-schema-canonical-manifest-integrity-protocol-batch532.md).
+- Defines versioned evidence schemas for common records, GitHub policy/CI, Render, Supabase, linkage, findings, manifest and attestations using JSON Schema Draft 2020-12.
+- Defines E0–E6 class constraints, provenance, claims, redaction and provider-specific prohibited data.
+- Separates raw artifact, sanitized record and package manifest digests; defines RFC 8785 JCS/I-JSON constraints, domain separation and no self-referential digest.
+- Recommends DSSE for authenticated payload-type + exact-byte signatures; clarifies that digest/signature authenticity does not establish truth, owner identity or action authority.
+- Adds semantic integrity checks, stale/conflict handling, verification receipt and EVD001–EVD020 failure codes.
+- No schema files, verifier, canonicalizer, signing keys or provider actions created; no credentials/database/workflow/source/branch/PR/merge/deployment changed.
+- **Next:** Batch 533 — D-01 G1-A evidence claim registry, evidence-class entailment and contradiction resolution rules.
