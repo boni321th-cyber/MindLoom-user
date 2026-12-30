@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.84  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 533; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.85  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 534; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6398,3 +6398,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds PI-001–PI-018 invalid inference catalogue and adversarial claim tests.
 - No registry/verifier implementation, provider access, credentials, secrets, database, workflow, source, branch, PR, merge or deployment changed.
 - **Next:** Batch 534 — D-01 G1-A evidence freshness, snapshot coherence and cross-provider temporal consistency protocol.
+
+
+## Batch 534 — D-01 Evidence Freshness and Cross-Provider Temporal Consistency
+
+- **Document:** [539 — D-01 G1-A Evidence Freshness, Snapshot Coherence and Cross-Provider Temporal Consistency Protocol](539-d01-g1a-evidence-freshness-snapshot-coherence-cross-provider-temporal-consistency-batch534.md).
+- Separates event, observation, ingestion and verification times; preserves original provider timestamps and records clock source/uncertainty.
+- Defines strict happens-before only when uncertainty intervals do not overlap or causal evidence exists; RFC 3339/NTP clock limits are documented.
+- Defines anchor-before/read/anchor-after snapshots for GitHub, Render and Supabase; cross-provider collection is a bounded window, not a fictitious atomic snapshot.
+- Models rolling Render deployments, Supabase migration overlap, pagination drift, wall-clock rollback and provider revision changes.
+- Adds TMP001–TMP014 temporal findings and dependency-aware stale propagation; new package required after re-acquisition.
+- No provider reads, verifier/freshness implementation, credential, secret, database, workflow, branch, source, PR, merge or deployment action.
+- **Next:** Batch 535 — D-01 G1-A cross-provider snapshot state machine, reconciliation and recovery matrix.
