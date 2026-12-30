@@ -66,7 +66,7 @@ A different base SHA requires refreshed source revalidation and a new approval r
 
 ## 5. Stop/go gate
 
-<badge color="success">GO — only after all conditions pass</badge>
+**GO — only after all conditions pass**
 
 - explicit owner G1-A approval exists;
 - current main SHA equals approved SHA;
@@ -76,7 +76,7 @@ A different base SHA requires refreshed source revalidation and a new approval r
 - baseline test receipt is captured;
 - exact two-file allowlist is enforced.
 
-<badge color="danger">NO-GO</badge>
+**NO-GO**
 
 - no approval or ambiguous approval;
 - main/source/test/workflow drift;
