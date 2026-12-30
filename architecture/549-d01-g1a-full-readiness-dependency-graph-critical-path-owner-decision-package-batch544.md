@@ -71,7 +71,7 @@ D-01 does not itself implement a production executor, change a provider, run a m
 
 **Supabase**
 - owner-confirmed project ref/environment;
-- migration history and checksums;
+- migration history version/name/order and separate source blob digests;
 - schema/catalog fingerprint;
 - roles, memberships, grants, RLS/policies/functions;
 - connection pool mode, backups and recovery metadata.
@@ -248,7 +248,7 @@ D-01 evidence readiness is achieved only when:
 - all approved resource IDs are confirmed;
 - all required evidence items have complete provenance and coverage;
 - no critical item is NOT_EVALUATED, PARTIAL, STALE, CONFLICT or FAILED;
-- migration history and schema are reconciled;
+- migration history version/name/order and live schema are reconciled; source blob digests are independently verified against the frozen Git baseline.
 - no prohibited secret or student data is present;
 - cross-provider linkage is directly evidenced;
 - canonical manifest, digests and signatures verify;
