@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.52  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 501; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.53  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 502; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6064,3 +6064,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - References TLA+/TLC as a future portable option, not a required dependency.
 - No oracle, explorer, model, tests, approval, branch, source edit, PR, merge or deployment created/executed; G1-A remains PENDING OWNER APPROVAL.
 - **Next:** Batch 502 — D-01 G1-A persistence/concurrency semantics for approval events and atomic action gates.
+
+
+## Batch 502 — D-01 G1-A Persistence/Concurrency Semantics and Atomic Action Gates
+
+- **Document:** [507 — D-01 G1-A Persistence and Concurrency Semantics for Approval Events and Atomic Action Gates](507-d01-g1a-persistence-concurrency-atomic-action-gates-batch502.md).
+- Defines logical approval-stream, immutable event, action-outbox and receipt records; event/projection updates must commit atomically.
+- Specifies unique event identity, canonical payload digest, monotonic sequence/version, CAS or row-lock admission, fencing epochs and worker leases.
+- Defines the remote-side-effect boundary: local transactions cannot guarantee cancellation of an already-dispatched external request; ambiguous outcomes become UNKNOWN and late completion is HISTORICAL_ONLY.
+- Adds 20 concurrency interleavings and PST001–PST016 failure findings, plus crash/retry and outbox recovery rules.
+- No schema, migration, queue, worker, race test, approval, branch, source edit, PR, merge or deployment; G1-A remains PENDING OWNER APPROVAL.
+- **Next:** Batch 503 — D-01 G1-A crash-recovery, remote-outcome reconciliation and cancellation semantics.
