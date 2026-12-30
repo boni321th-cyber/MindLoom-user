@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 11.95  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 544; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 11.96  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 545; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6524,3 +6524,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines evidence readiness separately from implementation/deployment readiness and lists critical/high blockers.
 - No approval, provider access, credential, source, workflow, branch policy, database, PR, merge or deployment action.
 - **Next:** Batch 545 — D-01 G1-A architecture consistency audit, cross-document contradiction register and design-freeze criteria.
+
+
+## Batch 545 — D-01 Architecture Consistency Audit and Design-Freeze Criteria
+
+- **Document:** [550 — D-01 G1-A Architecture Consistency Audit, Cross-Document Contradiction Register and Design-Freeze Criteria](550-d01-g1a-architecture-consistency-audit-cross-document-contradiction-design-freeze-batch545.md).
+- Audits D-01 documents 535–549 (Batches 530–544) across evidence classes, claims, gates, provider boundaries, budgets, temporal coherence, approvals, executor/recovery and acceptance.
+- Corrects Supabase migration proof semantics in Documents 542, 546, 547, 548 and 549: provider migration history is compared by version/name/timestamp (the CLI documents timestamp comparison); source Git blob digest and live schema are separate evidence, not remote SQL checksum attestation.
+- Clarifies the global 120-request budget takes precedence over per-provider maxima 60+40+30 in Document 541.
+- Records DF-001–DF-012 unresolved decisions and D-01 design-freeze/implementation-entry criteria.
+- No provider access, credential, schema implementation, verifier, test, source, workflow, branch, PR, merge, database or deployment change.
+- **Next:** Batch 546 — D-01 G1-A open decision resolution research: GitHub branch protection, Render environment-group visibility and Supabase migration provenance.
