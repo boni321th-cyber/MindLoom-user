@@ -7,6 +7,7 @@ This is a real-provider evaluation of the shared AIEngine.generate_lesson path. 
 ## Coverage
 
 - 215 prompts in the full live Groq corpus; the default workflow pilot selects two per subject (50 requests total).
+- The default two-case sample retains the first core question and the final Bengali notation/number/unit stress case for each subject; set `cases_per_subject=0` in workflow dispatch to select all 215 prompts.
 - 25 registered subject contexts.
 - 11 prompts each for the original ten contexts and 7 prompts each for the additional fifteen.
 - English and Bengali output are both exercised across every subject.
