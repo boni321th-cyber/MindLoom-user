@@ -505,63 +505,246 @@ Return only valid JSON matching this compact structure:
                 "top_level_keys": safe_keys(payload),
                 "steps_type": type(raw_steps).__name__,
                 "expected_step_count": expected,
+                "repairable_steps": [],
+                "targeted_repair_possible": False,
             }
+
         summaries = []
-        for raw_step in raw_steps[:10]:
+        repairable_steps = []
+        for step_index, raw_step in enumerate(raw_steps, 1):
+            issues = []
             if not isinstance(raw_step, dict):
-                summaries.append({"step_type": type(raw_step).__name__})
+                summaries.append({
+                    "step_index": step_index,
+                    "step_type": type(raw_step).__name__,
+                    "issues": ["step_not_object"],
+                    "units": [],
+                })
+                repairable_steps.append(step_index)
                 continue
-            say_key = "say" if "say" in raw_step else "s"
-            draw_key = "draw" if "draw" in raw_step else "d"
-            sequence_key = "sequence" if "sequence" in raw_step else "q"
-            raw_draw = raw_step.get(draw_key)
+
+            say = _tidy(raw_step.get("say", raw_step.get("s")))
+            raw_draw = raw_step.get("draw", raw_step.get("d"))
             if isinstance(raw_draw, str):
-                draw_content = raw_draw
-                draw_type = "text"
+                draw_content, draw_type = raw_draw, "text"
             elif isinstance(raw_draw, dict):
-                draw_content = raw_draw.get("content", raw_draw.get("c", ""))
-                draw_type = raw_draw.get("type", raw_draw.get("t", "text"))
+                draw_content = _tidy(raw_draw.get("content", raw_draw.get("c")))
+                draw_type = str(raw_draw.get("type", raw_draw.get("t", "text"))).strip().lower()
             else:
-                draw_content, draw_type = "", type(raw_draw).__name__
-            raw_sequence = raw_step.get(sequence_key)
+                draw_content, draw_type = "", "unsupported"
+            draw_tokens = len(draw_content.split())
+            raw_sequence = raw_step.get("sequence", raw_step.get("q"))
+            sequence_count = len(raw_sequence) if isinstance(raw_sequence, list) else -1
+
+            if not say:
+                issues.append("missing_spoken_sentence")
+            elif _contains_raw_math_notation(say):
+                issues.append("raw_notation_in_spoken_sentence")
+            if not draw_content:
+                issues.append("missing_board_content")
+            if draw_type not in {"text", "math", "equation", "formula", "graph"}:
+                issues.append("unsupported_draw_type")
+            if not isinstance(raw_sequence, list) or not 1 <= sequence_count <= 4:
+                issues.append("sequence_unit_count_out_of_range")
+            elif draw_tokens > 1 and sequence_count < 2:
+                issues.append("multi_token_board_needs_multiple_units")
+
             unit_summaries = []
             if isinstance(raw_sequence, list):
-                for unit in raw_sequence[:4]:
+                for unit_index, unit in enumerate(raw_sequence[:4], 1):
                     if not isinstance(unit, dict):
-                        unit_summaries.append({"unit_type": type(unit).__name__})
+                        unit_summaries.append({"unit_index": unit_index, "unit_type": type(unit).__name__})
+                        issues.append("sequence_unit_not_object")
                         continue
                     write = _tidy(unit.get("write", unit.get("w")))
                     pronounce = _tidy(unit.get("pronounce", unit.get("p")))
+                    explain = _tidy(unit.get("explain", unit.get("e")))
+                    write_tokens = write.split()
+                    pronounce_words = pronounce.split()
+                    raw_reveal = unit.get("reveal", unit.get("r"))
+                    reveal_count = len(raw_reveal) if isinstance(raw_reveal, list) else (-1 if raw_reveal is not None else 0)
+                    if not 1 <= len(write_tokens) <= 3:
+                        issues.append("write_unit_token_limit")
+                    if not pronounce:
+                        issues.append("missing_pronunciation")
+                    if not explain:
+                        issues.append("missing_explanation")
+                    if _contains_raw_math_notation(pronounce) or _contains_raw_math_notation(explain):
+                        issues.append("raw_notation_in_spoken_unit")
+                    if raw_reveal is None and (len(write_tokens) > 1 or len(pronounce_words) > 1):
+                        issues.append("missing_reveal_map")
+                    elif raw_reveal is not None:
+                        mapped_write, mapped_speech = [], []
+                        if not isinstance(raw_reveal, list) or not 1 <= len(raw_reveal) <= 12:
+                            issues.append("invalid_reveal_map")
+                        else:
+                            for fragment in raw_reveal:
+                                if not isinstance(fragment, dict):
+                                    issues.append("invalid_reveal_map")
+                                    break
+                                mapped_write.extend(_tidy(fragment.get("write", fragment.get("w"))).split())
+                                mapped_speech.extend(_tidy(fragment.get("spoken", fragment.get("s"))).split())
+                            if mapped_write != write_tokens or mapped_speech != pronounce_words:
+                                issues.append("invalid_reveal_map")
                     unit_summaries.append({
+                        "unit_index": unit_index,
                         "keys": safe_keys(unit)[:12],
-                        "write_token_count": len(write.split()),
-                        "pronounce_word_count": len(pronounce.split()),
-                        "explain_present": bool(_tidy(unit.get("explain", unit.get("e")))),
-                        "reveal_count": len(unit.get("reveal", unit.get("r", [])))
-                        if isinstance(unit.get("reveal", unit.get("r", [])), list) else -1,
+                        "write_token_count": len(write_tokens),
+                        "pronounce_word_count": len(pronounce_words),
+                        "explain_present": bool(explain),
+                        "reveal_count": reveal_count,
                     })
+
             joined = " ".join(
                 _tidy(unit.get("write", unit.get("w")))
-                for unit in raw_sequence
-                if isinstance(unit, dict)
+                for unit in raw_sequence if isinstance(unit, dict)
             ) if isinstance(raw_sequence, list) else ""
-            expected_board = " ".join(_tidy(draw_content).split())
+            board_matches = " ".join(joined.split()) == " ".join(draw_content.split())
+            if draw_content and isinstance(raw_sequence, list) and not board_matches:
+                issues.append("board_reconstruction_mismatch")
+
+            issues = sorted(set(issues))
+            if issues:
+                repairable_steps.append(step_index)
             summaries.append({
+                "step_index": step_index,
                 "keys": safe_keys(raw_step)[:12],
-                "say_present": bool(_tidy(raw_step.get(say_key))),
-                "draw_type": str(draw_type).strip().lower() if str(draw_type).strip().lower() in {"text", "math", "graph"} else "unsupported",
-                "draw_content_chars": len(_tidy(draw_content)),
+                "say_present": bool(say),
+                "draw_type": draw_type if draw_type in {"text", "math", "equation", "formula", "graph"} else "unsupported",
+                "draw_content_chars": len(draw_content),
+                "draw_token_count": draw_tokens,
                 "sequence_type": type(raw_sequence).__name__,
-                "sequence_count": len(raw_sequence) if isinstance(raw_sequence, list) else -1,
-                "board_reconstruction_matches": " ".join(joined.split()) == expected_board,
+                "sequence_count": sequence_count,
+                "board_reconstruction_matches": board_matches,
+                "issues": issues,
                 "units": unit_summaries,
             })
+
+        step_count_matches = len(raw_steps) == expected
         return {
-            "top_level_keys": sorted(str(key) for key in payload.keys())[:20],
+            "top_level_keys": safe_keys(payload),
             "step_count": len(raw_steps),
             "expected_step_count": expected,
+            "step_count_matches": step_count_matches,
             "steps": summaries,
+            "repairable_steps": repairable_steps,
+            "targeted_repair_possible": step_count_matches and 1 <= len(repairable_steps) <= 4,
         }
+
+    @staticmethod
+    def _build_step_repair_prompt(payload, diagnostics, subject, topic, voice_lang, level):
+        """Build a small repair request containing only invalid steps and nearby context."""
+        if not isinstance(payload, dict) or not diagnostics.get("targeted_repair_possible"):
+            return None
+        steps = payload.get("steps")
+        targets = diagnostics.get("repairable_steps", [])
+        if not isinstance(steps, list) or not targets:
+            return None
+
+        def compact_step(raw_step):
+            if not isinstance(raw_step, dict):
+                return {}
+            raw_draw = raw_step.get("draw", raw_step.get("d"))
+            if isinstance(raw_draw, str):
+                draw = {"t": "text", "c": raw_draw}
+            elif isinstance(raw_draw, dict):
+                draw = {
+                    "t": raw_draw.get("type", raw_draw.get("t", "text")),
+                    "c": raw_draw.get("content", raw_draw.get("c", "")),
+                }
+                if str(draw["t"]).strip().lower() == "graph":
+                    for key in ("expression", "xmin", "xmax"):
+                        if key in raw_draw:
+                            draw[key] = raw_draw[key]
+            else:
+                draw = {"t": "text", "c": ""}
+            raw_sequence = raw_step.get("sequence", raw_step.get("q"))
+            units = []
+            if isinstance(raw_sequence, list):
+                for unit in raw_sequence[:4]:
+                    if not isinstance(unit, dict):
+                        continue
+                    compact_unit = {
+                        "w": unit.get("write", unit.get("w", "")),
+                        "p": unit.get("pronounce", unit.get("p", "")),
+                        "e": unit.get("explain", unit.get("e", "")),
+                    }
+                    reveal = unit.get("reveal", unit.get("r"))
+                    if isinstance(reveal, list):
+                        compact_unit["r"] = [
+                            {"w": item.get("write", item.get("w", "")),
+                             "s": item.get("spoken", item.get("s", ""))}
+                            for item in reveal if isinstance(item, dict)
+                        ]
+                    units.append(compact_unit)
+            return {"s": raw_step.get("say", raw_step.get("s", "")), "d": draw, "q": units}
+
+        repair_items = []
+        for step_index in targets:
+            raw_step = steps[step_index - 1]
+            context = []
+            for neighbor_index in (step_index - 1, step_index + 1):
+                if 1 <= neighbor_index <= len(steps) and isinstance(steps[neighbor_index - 1], dict):
+                    neighbor = compact_step(steps[neighbor_index - 1])
+                    context.append({
+                        "i": neighbor_index,
+                        "s": neighbor.get("s", ""),
+                        "c": neighbor.get("d", {}).get("c", ""),
+                    })
+            repair_items.append({
+                "i": step_index,
+                "issues": diagnostics["steps"][step_index - 1].get("issues", []),
+                "context": context,
+                "step": compact_step(raw_step),
+            })
+
+        repair_context = json.dumps(repair_items, ensure_ascii=False, separators=(",", ":"))
+        return (
+            f"Repair only invalid lesson steps for {subject} on topic {topic}. "
+            f"Requested language: {voice_lang}. Level: {level}. "
+            "Keep the intended meaning and continuity. Do not rewrite valid steps. "
+            "Return only JSON shaped as {\"repairs\":[{\"i\":1,\"step\":{\"s\":\"...\",\"d\":{\"t\":\"text\",\"c\":\"...\"},\"q\":[{\"w\":\"...\",\"p\":\"...\",\"e\":\"...\"}]}}]}. "
+            "The i value is the original 1-based step index. Return exactly one repair for each listed index. "
+            "Use 2-4 units when board content has multiple tokens, at most 3 written tokens per unit, "
+            "and exact r mappings whenever w or p has multiple words. Joined w values must reproduce d.c exactly. "
+            "Keep p and e concise; never put raw formula notation in Bengali speech. "
+            "Invalid steps and adjacent context: " + repair_context
+        )
+
+    @staticmethod
+    def _apply_step_repairs(original, repair_payload, target_indices):
+        """Apply only the requested step repairs; reject partial, duplicate or out-of-range patches."""
+        if not isinstance(original, dict) or not isinstance(repair_payload, dict):
+            return None
+        original_steps = original.get("steps")
+        repairs = repair_payload.get("repairs")
+        if not isinstance(original_steps, list) or not isinstance(repairs, list):
+            return None
+        expected = set(target_indices)
+        repaired = {}
+        for item in repairs:
+            if not isinstance(item, dict):
+                return None
+            index = item.get("i")
+            step = item.get("step")
+            if isinstance(index, bool) or not isinstance(index, int) or index not in expected:
+                return None
+            if index in repaired or not isinstance(step, dict):
+                return None
+            repaired[index] = step
+        if set(repaired) != expected:
+            return None
+        merged_steps = list(original_steps)
+        for index, step in repaired.items():
+            old_step = merged_steps[index - 1]
+            preserved = {
+                key: old_step[key] for key in ("kind", "source")
+                if isinstance(old_step, dict) and key in old_step
+            }
+            merged_steps[index - 1] = {**preserved, **step}
+        merged = dict(original)
+        merged["steps"] = merged_steps
+        return merged
 
     @staticmethod
     def _normalize(lesson, level=None):
