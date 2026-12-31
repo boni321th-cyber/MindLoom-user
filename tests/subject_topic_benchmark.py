@@ -563,10 +563,11 @@ def main() -> int:
     atomic_write_json(args.checkpoint, checkpoint)
     report = {
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "benchmark_version": "5.1",
+        "benchmark_version": "5.2",
         "mode": "live_groq_model_aware_resumable_teaching_sequence_contract",
         "prompt_count": expected_total,
         "cases_per_subject_limit": args.cases_per_subject,
+        "pilot_sampling_policy": "When bounded to 2+ cases, keep the first N-1 prompts plus the final Bengali notation/unit stress case per subject.",
         "sequence_stress_cases": len(SEQUENCE_STRESS_CASES),
         "language_coverage": "Each subject includes English and Bengali-output prompts; one Bengali notation/number/unit stress case is included per subject.",
         "subjects_with_prompt_coverage": sorted(all_cases),
