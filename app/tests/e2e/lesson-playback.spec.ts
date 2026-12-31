@@ -162,7 +162,8 @@ test('guest lesson stays text-only and keeps every sequence write available', as
   await page.getByRole('button',{name:'বোর্ডের সেটিংস'}).click();
   await page.getByRole('menuitem',{name:'পরের ধাপ'}).click();
   await expect(page.getByText('ধাপ 2 / 2')).toBeVisible();
-  await expect(page.locator('.board-writing').nth(1)).toContainText('= 5');
+  await expect(page.locator('.board-writing').nth(1)).not.toContainText('= 5');
+  await expect(page.locator('.board-writing').nth(1)).toContainText('= 5', { timeout: 5_000 });
   expect(voiceRequestSeen).toBe(false);
 });
 
