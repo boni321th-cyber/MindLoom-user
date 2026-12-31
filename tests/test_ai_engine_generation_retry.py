@@ -113,10 +113,12 @@ def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_readi
 
 
 def test_lesson_normalizer_enforces_exact_level_step_count():
-    lesson = _valid_lesson()
-    assert AIEngine._normalize(lesson, level="beginner") is not None
-    lesson["steps"].pop()
-    assert AIEngine._normalize(lesson, level="beginner") is None
+    for level, expected in (("beginner", 8), ("intermediate", 6), ("advanced", 5)):
+        lesson = _valid_lesson()
+        lesson["steps"] = lesson["steps"][:expected]
+        assert AIEngine._normalize(lesson, level=level) is not None
+        lesson["steps"].pop()
+        assert AIEngine._normalize(lesson, level=level) is None
 
 
 def test_lesson_normalizer_rejects_raw_equations_in_spoken_fields():
