@@ -511,7 +511,13 @@ def main() -> int:
         raise SystemExit(str(exc))
     expected_total = sum(len(questions) for questions in all_cases.values())
     checkpoint = load_checkpoint(args.resume_from)
-    saved_valid = reusable_cases(checkpoint)
+    # A selected-subject pilot must not silently import valid cases from subjects
+    # outside its declared scope; retain them in the checkpoint for later full runs.
+    saved_valid = {
+        identifier: case
+        for identifier, case in reusable_cases(checkpoint).items()
+        if case.get("subject") in all_cases
+    }
     checkpoint["cases"] = checkpoint.get("cases", {})
     for identifier, saved_case in saved_valid.items():
         checkpoint["cases"][identifier] = saved_case
