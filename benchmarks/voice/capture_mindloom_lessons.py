@@ -67,6 +67,21 @@ def _narration_from_lesson(lesson: object) -> str:
     return narration
 
 
+def _request_api_health(api_base_url: str) -> dict:
+    request = Request(api_base_url.rstrip("/") + "/api/health",
+                      headers={"Accept": "application/json"}, method="GET")
+    try:
+        with urlopen(request, timeout=15) as response:
+            health = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        raise RuntimeError(f"MindLoom health provenance unavailable: {type(exc).__name__}") from exc
+    if not isinstance(health, dict) or health.get("status") != "ok":
+        raise RuntimeError("MindLoom health endpoint did not report status=ok")
+    if not isinstance(health.get("version"), str) or not health["version"].strip():
+        raise RuntimeError("MindLoom health endpoint omitted API version")
+    return health
+
+
 def _request_lesson(api_base_url: str, subject: str, topic: str, level: str) -> dict:
     level_bn = {
         "beginner": "নতুন", "intermediate": "মাঝারি স্তরের", "advanced": "উন্নত স্তরের",
@@ -110,9 +125,12 @@ def _request_lesson(api_base_url: str, subject: str, topic: str, level: str) -> 
     return result
 
 
-def _make_record(result: dict, subject: str, topic: str, level: str, api_base_url: str) -> dict:
+def _make_record(result: dict, subject: str, topic: str, level: str, api_base_url: str, api_health: dict, generator_revision: str) -> dict:
     lesson = result["lesson"]
     narration = _narration_from_lesson(lesson)
+    lesson_model = lesson.get("_model")
+    if not isinstance(lesson_model, str) or not lesson_model.strip():
+        raise ValueError("MindLoom lesson omitted its model identifier; refusing incomplete provenance")
     lesson_digest = hashlib.sha256(_canonical_json(lesson)).hexdigest()
     source_identity = f"mindloom-generated-lesson-v1:{subject}:{topic}:{lesson_digest}"
     source_ref = hashlib.sha256(source_identity.encode("utf-8")).hexdigest()
@@ -151,6 +169,9 @@ def _make_record(result: dict, subject: str, topic: str, level: str, api_base_ur
         "provenance": {
             "generator": "MindLoom /api/lesson",
             "api_origin": safe_origin,
+            "api_version": str(api_health["version"]),
+            "generator_revision": generator_revision,
+            "lesson_model": lesson_model,
             "generated_at": generated_at,
             "requested_subject": subject,
             "requested_topic": topic,
@@ -197,6 +218,12 @@ def main() -> int:
 
     if args.subjects:
         topics = {subject: topics[subject] for subject in args.subjects}
+    api_health = _request_api_health(args.api_base_url)
+    generator_revision = (
+        os.getenv("GITHUB_SHA", "").strip()
+        or os.getenv("MINDLOOM_GENERATOR_REVISION", "").strip()
+        or "local-unpinned"
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     records: list[dict] = []
     failures: list[str] = []
@@ -205,7 +232,7 @@ def main() -> int:
             time.sleep(args.delay_seconds)
         try:
             result = _request_lesson(args.api_base_url, subject, topic, args.level)
-            record = _make_record(result, subject, topic, args.level, args.api_base_url)
+            record = _make_record(result, subject, topic, args.level, args.api_base_url, api_health, generator_revision)
             records.append(record)
             print(f"CAPTURED subject={subject} chars={len(record['visible_text'])} "
                   f"lesson_sha256={record['provenance']['lesson_sha256']}")
