@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options
+    from .ai_provider_policy import classify_provider_error, configured_groq_models, estimate_prompt_tokens, fit_completion_budget, model_request_options
 except ImportError:  # direct-module compatibility
     from ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options
 
@@ -748,7 +748,12 @@ Return only valid JSON matching this structure:
                     for correction_round in range(2):
                         response_options = model_request_options(model_name)
                         if callable(before_provider_request):
-                            before_provider_request()
+                            estimated_tokens = estimate_prompt_tokens(system + "\n" + retry_prompt) + retry_budget
+                            try:
+                                before_provider_request(model_name, estimated_tokens)
+                            except TypeError:
+                                # Keep the benchmark's legacy zero-argument pacing callback compatible.
+                                before_provider_request()
                         response = self.client.chat.completions.create(
                             model=model_name,
                             messages=[
