@@ -219,7 +219,7 @@ class VoiceAlignmentTests(unittest.TestCase):
 
     def test_long_bengali_narration_uses_chunked_edge_alignment(self):
         source = "বাংলা " * 170
-        tokens = list(__import__("re").finditer(r"\\S+", source))
+        tokens = list(__import__("re").finditer(r"\S+", source))
         boundaries = [
             {"text": token.group(), "offset": index * 10_000_000, "duration": 5_000_000}
             for index, token in enumerate(tokens)
