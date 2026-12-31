@@ -6,7 +6,7 @@ This is a real-provider evaluation of the shared AIEngine.generate_lesson path. 
 
 ## Coverage
 
-- 215 live Groq lesson requests.
+- 215 prompts in the full live Groq corpus; the default workflow pilot selects two per subject (50 requests total).
 - 25 registered subject contexts.
 - 11 prompts each for the original ten contexts and 7 prompts each for the additional fifteen.
 - English and Bengali output are both exercised across every subject.
@@ -25,9 +25,9 @@ For every lesson and step, the report checks:
 5. A single written token spoken as one word may use the deterministic one-to-one mapping. If write or pronounce has multiple words, a valid explicit semantic reveal map is required.
 6. Joining write units reconstructs the step's board content after whitespace normalization.
 
-Each unit may also include an optional semantic `reveal` map from spoken word(s) to board fragments. The report counts valid, missing and invalid maps. A supplied but invalid map fails the step contract; a missing map remains backward-compatible and is reported as missing rather than counted as semantic synchronization. The report exposes valid-map coverage separately from lesson-generation pass rate.
+A unit may omit `reveal` only when one written token is spoken as exactly one word and deterministic one-to-one alignment is unambiguous. Every multi-token write or multi-word pronunciation requires an explicit semantic `reveal` map from spoken word(s) to board fragments. Missing required maps and supplied invalid maps both fail the step contract. The report counts valid, missing and invalid maps separately from lesson-generation pass rate.
 
-A live case passes only if generation returns a lesson and every step passes the sequence checks. The workflow exits non-zero if any of the 215 cases fails. It uploads the JSON report even when the benchmark fails. The report also captures each attempted Groq model and its outcome, so a later fallback model cannot hide a rejected first-model response. A lesson is not counted as complete unless both the exact level/recap/practice structure and the granular board-writing contract pass.
+A live case passes only if generation returns a lesson and every step passes the sequence checks. The default 50-case pilot exits non-zero if any selected case fails; set `cases_per_subject=0` in workflow dispatch to run the full 215-case corpus. It uploads the JSON report even when the benchmark fails. The report also captures each attempted Groq model and its outcome, so a later fallback model cannot hide a rejected first-model response. A lesson is not counted as complete unless both the exact level/recap/practice structure and the granular board-writing contract pass.
 
 ## What this does not prove
 
@@ -41,7 +41,7 @@ The report therefore leaves human review pending. Bangladeshi educators must rat
 
 ## Run
 
-Use GitHub Actions → MindLoom core tests → Run workflow. The repository must have GROQ_API_KEY configured as an Actions secret. The benchmark runs on manual workflow_dispatch or a push to a `quality/**` branch whose commit message includes `[run-subject-benchmark]`; ordinary pull-request CI does not spend provider quota.
+Use GitHub Actions → MindLoom core tests → Run workflow. The repository must have GROQ_API_KEY configured as an Actions secret. By default the workflow selects two prompts per subject (the first core question and the final Bengali notation/unit stress case). Set `cases_per_subject=0` for the full corpus, or provide a smaller positive value for a bounded pilot. The benchmark runs on manual workflow_dispatch or a push to a `quality/**` or `work/**` branch whose commit message includes `[run-subject-benchmark]`; ordinary pull-request CI does not spend provider quota.
 
 Artifact name: mindloom-subject-topic-benchmark.
 
@@ -52,7 +52,7 @@ Voice synthesis is a separate API request from lesson generation. Regression tes
 
 ## Model-aware budgets, quota scheduling and resumable checkpoints
 
-The benchmark now uses a per-model output-token budget rather than sending the same level budget to every model. Defaults were raised after run 52914126512 showed universal truncation under the previous caps; the revised prompt no longer forces a verbose semantic reveal map on every unit. Current defaults are:
+The benchmark now uses a per-model output-token budget rather than sending the same level budget to every model. Defaults were raised after run 52914126512 showed universal truncation under the previous caps. The prompt uses compact aliases and requires explicit semantic reveal maps only where a deterministic one-to-one mapping would be unsafe. Current defaults are:
 
 | Model | Beginner | Intermediate | Advanced |
 |---|---:|---:|---:|
@@ -82,7 +82,7 @@ The live workflow accepts an optional comma-separated `subjects` input and a `ca
 
 ## Recorded live-run failure and remediation (2026-12-31)
 
-Run [52914126512](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52914126512) attempted 90 of 215 cases before the quota-safe runner paused. All 90 attempted generations were rejected as output-truncated across the configured fallback models; no case passed the sequence contract. This is a failed/incomplete benchmark, not a teaching-quality score. The report showed that the previous completion caps were insufficient for the then-current structured lesson output. The current branch has raised the default model-specific output budgets within the documented hard ceilings and now uses low/none reasoning effort to reserve more completion tokens for lesson content. The next full run must establish whether this remediation actually improves valid lesson generation; no improvement is assumed until the new artifact is reviewed. The explicit rerun is requested after the model-policy and completion-budget changes. The rerun was triggered as Actions run [52980973762](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52980973762); it is still running and has no reviewed result yet.
+Run [52914126512](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52914126512) attempted 90 of 215 cases before the quota-safe runner paused. All 90 attempted generations were rejected as output-truncated across the configured fallback models; no case passed the sequence contract. This is a failed/incomplete benchmark, not a teaching-quality score. The report showed that the previous completion caps were insufficient for the then-current structured lesson output. The model policy was subsequently changed to use low/none reasoning effort and larger completion budgets. The rerun [52980973762](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52980973762) completed incomplete after 10 attempted cases: 0 valid lessons, 8 GPT-OSS invalid-contract rejections, 2 Qwen output truncations, then daily quota exhaustion on both GPT-OSS models. It did not establish teaching quality.
 
 ## Second live-run result after completion-budget change (2026-12-31)
 
