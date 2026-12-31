@@ -47,6 +47,19 @@ class GlobalCoreManifestTests(unittest.TestCase):
         self.assertIsNone(core.resolve_subject("not-a-subject"))
         self.assertEqual(core.health()["instantiated_subjects"], [])
 
+    def test_all_registered_subject_engines_execute_the_shared_domain_query_capability_lazily(self):
+        from src.engines.global_core import _CORE_ENGINE_FACTORIES
+
+        self.assertEqual(len(_CORE_ENGINE_FACTORIES), 25)
+        for subject in _CORE_ENGINE_FACTORIES:
+            with self.subTest(subject=subject):
+                core = GlobalCore()
+                result = core.route(subject, "domain_query", {"query": "Explain a general concept"})
+                self.assertTrue(result["ok"], result)
+                self.assertEqual(result["subject"], subject)
+                self.assertEqual(result["capability"], "domain_query")
+                self.assertEqual(core.health()["instantiated_subjects"], [subject])
+
     def test_unknown_subject_fails_closed_without_factory_execution(self):
         core = GlobalCore()
         with patch("src.engines.global_core._CORE_ENGINE_FACTORIES", {}):
