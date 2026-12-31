@@ -2,6 +2,11 @@ name: MindLoom voice benchmark lesson capture
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["benchmark/**"]
+    paths:
+      - "benchmarks/voice/**"
+      - ".github/workflows/voice-benchmark-capture.yml"
 
 permissions:
   contents: read
@@ -50,6 +55,12 @@ jobs:
           python benchmarks/voice/capture_mindloom_lessons.py \
             --api-base-url http://127.0.0.1:8000 \
             --output artifacts/voice-benchmark/generated-lessons.jsonl
+      - name: Print safe MindLoom lesson generation diagnostics
+        if: failure()
+        run: |
+          if [ -f /tmp/mindloom-api.log ]; then
+            grep -E '\[AIEngine Groq Attempt|\[AIEngine .*lesson validation failed|\[MindLoom lesson generation failed\]' /tmp/mindloom-api.log | tail -40 || true
+          fi
       - name: Validate provenance and record structure
         if: always()
         run: |
