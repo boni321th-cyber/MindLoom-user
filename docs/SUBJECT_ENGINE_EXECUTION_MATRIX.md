@@ -215,11 +215,13 @@ The injectable browser speech controller has regression coverage for voice selec
 
 ## Independent correctness oracle coverage (2026-12-31)
 
-`tests/test_subject_engine_independent_oracles.py` contains 33 deterministic
-checks across all 25 subject engines. These compare selected outputs with
-independent calculations, conservation laws, accepted reference values or
-explicit structural invariants. They are a minimum oracle layer, not exhaustive
-verification of every capability or proof of teaching quality.
+`tests/test_subject_engine_independent_oracles.py` contains 61 deterministic
+tests: 59 distinct capability checks cover all 58 entries in this execution
+matrix plus the separately exposed Statistics `one_sample_t_test`; two more
+negative tests reject arbitrary code-execution payloads at the symbolic-calculus
+and numerical-ODE parser boundaries. Each matrix capability now has at least
+one independent expected-value or invariant oracle. This is not exhaustive
+verification of every possible topic, external fact or generated lesson.
 
 The Mathematics additions are deliberately bounded:
 - `linear_algebra`: exact matrix rank, determinant, inverse and linear-system
