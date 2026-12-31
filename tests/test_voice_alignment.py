@@ -161,6 +161,119 @@ class VoiceAlignmentTests(unittest.TestCase):
             [(0, 1), (2, 3), (4, 5)],
         )
 
+    def test_incomplete_short_piper_alignment_falls_back_to_edge_for_exact_words(self):
+        source = "প্রথমে কারণটি বুঝি।"
+        with tempfile.TemporaryDirectory() as root:
+            engine = VoiceEngine(root)
+            piper_audio = Path(root) / "piper.mp3"
+            piper_audio.write_bytes(b"piper-audio")
+            piper_boundaries = [
+                {"text": "প্রথমে", "offset": 0, "duration": 10},
+            ]
+            edge_boundaries = [
+                {"text": "প্রথমে", "offset": 0, "duration": 10},
+                {"text": "কারণটি", "offset": 10, "duration": 10},
+                {"text": "বুঝি।", "offset": 20, "duration": 10},
+            ]
+
+            def synthesize_edge(text, voice, destination):
+                Path(destination).write_bytes(b"edge-audio")
+                return edge_boundaries
+
+            with patch.object(
+                engine, "_generate_piper_with_alignment",
+                return_value=(piper_audio, piper_boundaries, True),
+            ), patch.object(
+                engine, "_generate_with_alignment", side_effect=synthesize_edge,
+            ):
+                result = engine.generate_voice_with_alignment(source, "bengali")
+
+            self.assertIsNotNone(result)
+            self.assertEqual(result[0].read_bytes(), b"edge-audio")
+            self.assertTrue(result[2])
+            self.assertEqual(engine.last_provider, "edge-tts")
+
+    def test_piper_incomplete_provider_flag_forces_edge_even_with_full_word_map(self):
+        source = "প্রথমে কারণটি বুঝি।"
+        complete_boundaries = [
+            {"text": "প্রথমে", "offset": 0, "duration": 10},
+            {"text": "কারণটি", "offset": 10, "duration": 10},
+            {"text": "বুঝি।", "offset": 20, "duration": 10},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            engine = VoiceEngine(root)
+            piper_audio = Path(root) / "piper.mp3"
+            piper_audio.write_bytes(b"piper-audio")
+
+            def synthesize_edge(text, voice, destination):
+                Path(destination).write_bytes(b"edge-audio")
+                return complete_boundaries
+
+            with patch.object(
+                engine, "_generate_piper_with_alignment",
+                return_value=(piper_audio, complete_boundaries, False),
+            ), patch.object(
+                engine, "_generate_with_alignment", side_effect=synthesize_edge,
+            ) as edge:
+                result = engine.generate_voice_with_alignment(source, "bengali")
+
+            self.assertIsNotNone(result)
+            self.assertTrue(result[2])
+            self.assertEqual(engine.last_provider, "edge-tts")
+            edge.assert_called_once()
+
+    def test_incomplete_piper_audio_is_retained_if_edge_fallback_fails(self):
+        source = "প্রথমে কারণটি বুঝি।"
+        with tempfile.TemporaryDirectory() as root:
+            engine = VoiceEngine(root)
+            piper_audio = Path(root) / "piper.mp3"
+            piper_audio.write_bytes(b"piper-audio")
+            piper_boundaries = [
+                {"text": "প্রথমে", "offset": 0, "duration": 10},
+            ]
+            with patch.object(
+                engine, "_generate_piper_with_alignment",
+                return_value=(piper_audio, piper_boundaries, False),
+            ), patch.object(
+                engine, "_generate_with_alignment",
+                side_effect=RuntimeError("edge_tts_unavailable"),
+            ):
+                result = engine.generate_voice_with_alignment(source, "bengali")
+
+            self.assertIsNotNone(result)
+            self.assertEqual(result[0], piper_audio)
+            self.assertFalse(result[2])
+            self.assertEqual(engine.last_provider, "piper")
+            self.assertIn("edge_tts_fallback_failed", engine.last_error)
+
+    def test_long_bengali_narration_uses_chunked_edge_alignment(self):
+        source = "বাংলা " * 170
+        tokens = list(__import__("re").finditer(r"\S+", source))
+        boundaries = [
+            {"text": token.group(), "offset": index * 10_000_000, "duration": 5_000_000}
+            for index, token in enumerate(tokens)
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            engine = VoiceEngine(root)
+
+            def synthesize_edge(text, voice, destination):
+                Path(destination).write_bytes(b"chunked-edge-audio")
+                return boundaries
+
+            with patch.object(engine, "_generate_piper_with_alignment") as piper_short, patch.object(
+                engine, "_generate_chunked_piper_with_alignment"
+            ) as piper_chunked, patch.object(
+                engine, "_generate_chunked_edge_with_alignment", side_effect=synthesize_edge
+            ) as edge_chunked:
+                result = engine.generate_voice_with_alignment(source, "bengali")
+
+            self.assertIsNotNone(result)
+            self.assertTrue(result[2])
+            self.assertEqual(engine.last_provider, "edge-tts")
+            edge_chunked.assert_called_once()
+            piper_short.assert_not_called()
+            piper_chunked.assert_not_called()
+
     def test_audio_and_word_metadata_are_cached_together(self):
         fake_module = types.SimpleNamespace(Communicate=FakeCommunicate)
         with tempfile.TemporaryDirectory() as root:

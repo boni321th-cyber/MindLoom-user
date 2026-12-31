@@ -73,3 +73,9 @@ When a valid map exists, the board reveals each mapped fragment only after the c
 ## Text-only paced teaching when voice is unavailable
 
 When a learner has no voice session or voice-job creation/playback fails, the board does not reveal every sequence unit at once. The text-only path starts with the step introduction, then reveals one ordered write unit at a time and displays that unit's explanation. The learner can move between lesson steps; previously completed board lines remain visible. The caption control also controls these text explanations. This path keeps the lesson teachable without audio, but it does not claim spoken pronunciation or audio synchronization.
+
+## Provider selection requires complete word alignment
+
+The short Bengali Piper path is accepted only when both Piper's provider-level alignment flag and the mapped source-word coverage are complete. If either check is incomplete, MindLoom attempts Edge TTS before accepting approximate board timing. If Edge TTS also fails, the already-generated short Piper audio may be retained with its incomplete alignment explicitly reported; it is not labelled exact. Long Bengali narration uses chunked Edge TTS for provider word events. If that path fails, the player can use the paced text-only fallback.
+
+A captured, unreviewed smoke sample (765 source characters) showed why this gate is needed: Piper generated audio quickly but supplied 84 mapped boundaries for 130 spoken words and marked alignment incomplete; Edge TTS supplied 130 boundaries and marked alignment complete, with higher generation latency. This is one technical smoke sample, not a voice-quality score or a general provider benchmark. Human/native-speaker review and repeated timing measurements are still required before making naturalness or quality claims.
