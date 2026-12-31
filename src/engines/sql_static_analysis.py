@@ -21,6 +21,8 @@ def _finding(code: str, severity: str, message: str, statement_index: int) -> di
 
 def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
     """Inspect SQL syntax/shape and common risky patterns; never execute SQL."""
+    if not isinstance(payload, dict):
+        return {"ok": False, "status": "invalid_input", "error": "payload_must_be_an_object"}
     source = payload.get("sql") or payload.get("code")
     dialect = str(payload.get("dialect") or "").strip().lower()
     if not isinstance(source, str) or not source.strip():
@@ -169,7 +171,7 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
         },
         "security_guarantee": False,
         "analysis_scope": (
-            "Static SQL AST inspection only. SQL was never executed and no database connection was opened. "
+            "Static SQL AST inspection only. SQL was not executed and no database connection was opened. "
             "SQLGlot is intentionally lenient: parser acceptance does not prove the target database will execute it. "
             "Findings are heuristic and not exhaustive; this is not a SQL-injection detector or security boundary."
         ),
