@@ -141,16 +141,16 @@ input/output size, nesting, node count, string length, and process-local concurr
 
 ## Runtime admission implementation update (2026-12-31)
 
-`CapabilitySpec` now carries a canonical `CapabilityResourceProfile`. The default
+Both subject `CapabilitySpec` and shared `EngineCapability` now carry the same canonical `CapabilityResourceProfile`. The default
 profile limits JSON input to 64 KiB, 16,384 nodes, 16 nesting levels and 16,000
 characters per string; JSON output is limited to 256 KiB, 32,768 nodes, 20 nesting
 levels and 65,536 characters per string. Non-JSON values, non-finite floats, oversized
 payloads and excessive nesting fail before a lazy handler is loaded.
 
-`DemandDrivenSubjectEngine.execute` applies a process-wide six-slot semaphore and a
-per-capability semaphore (default two concurrent executions), with a short bounded
-admission wait. The profile is exposed through the canonical capability manifest and
-therefore included in the capability catalogue hash. This is process-local admission;
+`DemandDrivenSubjectEngine.execute` and `EngineRegistry.execute` share a process-wide
+six-slot semaphore and each apply a per-capability semaphore (default two concurrent
+executions), with a short bounded admission wait. Both profiles are exposed through the canonical capability manifest and therefore
+included in the capability catalogue hash. This is process-local admission;
 it is not a distributed quota or a hard CPU/memory sandbox. The same admission primitives now wrap both `DemandDrivenSubjectEngine` subject handlers and callable entries in the shared `EngineRegistry`. This is process-local; it is not a distributed quota or a hard CPU/memory sandbox.
 
 **Still not implemented:** hard execution deadlines, cooperative cancellation tokens,
