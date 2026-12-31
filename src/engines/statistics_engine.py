@@ -488,7 +488,8 @@ class StatisticsEngine(SourceGroundedSubjectEngine):
         self.declare_capability(CapabilitySpec(
             "one_sample_t_test",
             "SciPy one-sample t-test with confidence interval and effect-size context",
-            lambda: _one_sample_t_test, ("values", "population_mean"), version="1.0.0"))
+            lambda: _one_sample_t_test, ("values", "population_mean"), version="1.0.0",
+            optional_fields=("alternative", "confidence_level")))
 
 
 def create_engine() -> StatisticsEngine:
