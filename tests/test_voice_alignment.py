@@ -60,6 +60,60 @@ class VoiceAlignmentTests(unittest.TestCase):
         self.assertEqual(mapped[0]["source_start"], 0)
         self.assertEqual(mapped[2]["source_start"], 4)
 
+    def test_prepared_math_symbols_keep_exact_original_source_spans(self):
+        engine = VoiceEngine(tempfile.mkdtemp())
+        source = "x = 2"
+        prepared, spans = engine._prepare_text_with_source_spans(source)
+        self.assertIn("সমান", prepared)
+        raw = [
+            {"text": "x", "offset": 0, "duration": 10},
+            {"text": "সমান", "offset": 10, "duration": 10},
+            {"text": "2", "offset": 20, "duration": 10},
+        ]
+        mapped, complete = engine._map_prepared_word_boundaries(prepared, spans, raw)
+        self.assertTrue(complete)
+        self.assertEqual(
+            [(item["source_start"], item["source_end"]) for item in mapped],
+            [(0, 1), (2, 3), (4, 5)],
+        )
+
+    def test_prepared_boundary_offsets_preserve_leading_source_whitespace(self):
+        engine = VoiceEngine(tempfile.mkdtemp())
+        source = "  x = 2"
+        trimmed = source.strip()
+        prepared, spans = engine._prepare_text_with_source_spans(trimmed, source_offset=2)
+        raw = [
+            {"text": "x", "offset": 0, "duration": 10},
+            {"text": "সমান", "offset": 10, "duration": 10},
+            {"text": "2", "offset": 20, "duration": 10},
+        ]
+        mapped, complete = engine._map_prepared_word_boundaries(prepared, spans, raw)
+        self.assertTrue(complete)
+        self.assertEqual(
+            [(item["source_start"], item["source_end"]) for item in mapped],
+            [(2, 3), (4, 5), (6, 7)],
+        )
+
+    def test_short_bengali_piper_synthesizes_prepared_text_and_maps_operator(self):
+        engine = VoiceEngine(tempfile.mkdtemp())
+        audio = Path(engine.cache_dir) / "fake.mp3"
+        prepared, spans = engine._prepare_text_with_source_spans("x = 2")
+        raw = [
+            {"text": "x", "offset": 0, "duration": 10},
+            {"text": "সমান", "offset": 10, "duration": 10},
+            {"text": "2", "offset": 20, "duration": 10},
+        ]
+        with patch.object(engine, "_generate_piper_with_alignment",
+                          return_value=(audio, raw, True)) as synthesize:
+            result = engine.generate_voice_with_alignment("x = 2", "bengali")
+        self.assertIsNotNone(result)
+        synthesize.assert_called_once_with(prepared)
+        self.assertTrue(result[2])
+        self.assertEqual(
+            [(item["source_start"], item["source_end"]) for item in result[1]],
+            [(0, 1), (2, 3), (4, 5)],
+        )
+
     def test_audio_and_word_metadata_are_cached_together(self):
         fake_module = types.SimpleNamespace(Communicate=FakeCommunicate)
         with tempfile.TemporaryDirectory() as root:
