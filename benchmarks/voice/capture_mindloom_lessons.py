@@ -193,7 +193,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("artifacts/voice-benchmark/generated-lessons.jsonl"))
     parser.add_argument("--level", choices=("beginner", "intermediate", "advanced"), default="beginner")
     parser.add_argument("--delay-seconds", type=float, default=65.0,
-                        help="Pause between lesson requests; default respects MindLoom guest limit of 3/minute.")
+                        help="Pause between requests; default respects guest rate limits and the observed Groq TPM envelope.")
     parser.add_argument("--topic", action="append", default=[],
                         metavar="SUBJECT=TOPIC",
                         help="Repeat to override/add topics; defaults cover Mathematics, Physics, Biology and Computer Science.")
