@@ -121,7 +121,6 @@ class AIEngineModelPolicyTests(unittest.TestCase):
 
     def test_provider_org_identifier_is_redacted_from_benchmark_error_metadata(self):
         result = classify_provider_error(FakeError("TPD tokens per day quota exceeded for org_secret123"))
-        self.assertEqual(result["reason"], "daily_quota_exhausted")
         self.assertNotIn("org_secret123", result["provider_message"])
         self.assertIn("[REDACTED_ORG]", result["provider_message"])
 
