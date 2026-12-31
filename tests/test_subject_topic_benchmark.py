@@ -36,6 +36,13 @@ class SubjectTopicBenchmarkContractTests(unittest.TestCase):
         result = assess_lesson_structure(lesson, "beginner")
         self.assertFalse(result["checks"]["level_step_count"])
 
+    def test_malformed_sequence_unit_fails_closed_without_crashing(self):
+        lesson = valid_lesson()
+        lesson["steps"][0]["sequence"][0] = None
+        result = assess_teaching_sequence(lesson)
+        self.assertFalse(result["contract_valid"])
+        self.assertFalse(result["step_results"][0]["checks"]["board_is_split_into_small_progressive_units"])
+
     def test_benchmark_unit_limit_matches_generation_contract(self):
         lesson = valid_lesson()
         for step in lesson["steps"]:
