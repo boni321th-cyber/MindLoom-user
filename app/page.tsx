@@ -676,7 +676,6 @@ export default function Home() {
         {lesson?.lesson && current && (
           <div className="board-content">
             <div className="chalkboard" aria-live="polite">
-              <div className="board-step-indicator">ধাপ {step + 1} / {total}</div>
               {steps.slice(0, step + 1).map((boardStep, index) => {
                 const visible = revealedBoardUnits.find((item) => item.stepIndex === index)?.units ?? [];
                 return <article className={`board-line${index === step ? " active-line" : ""}`} key={index}>
@@ -694,7 +693,7 @@ export default function Home() {
               {error && <p className="inline-error" role="alert">{error}</p>}
               {audioLoading && <span className="subtle" role="status">শিক্ষকের কণ্ঠ ও শব্দের সময় প্রস্তুত হচ্ছে…</span>}
               {voiceNotice && <span className="subtle" role="status">{voiceNotice}</span>}
-              {alignmentNotice && <span className="subtle" role="status">{alignmentNotice}</span>}
+              {captionsEnabled && alignmentNotice && <span className="subtle" role="status">{alignmentNotice}</span>}
             </div>
             {quiz.length > 0 && <section className="quiz-panel">
               <div className="section-heading"><strong>পাঠভিত্তিক অনুশীলন</strong><span>{quizIndex < quiz.length ? `প্রশ্ন ${quizIndex + 1}/${quiz.length}` : "সম্পন্ন"} · সঠিক {quizScore}</span></div>
