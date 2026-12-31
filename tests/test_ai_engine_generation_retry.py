@@ -55,6 +55,7 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
     engine.client = _Client()
     engine.models = ["test-model"]
 
+    provider_request_marks = []
     result = engine.generate_lesson(
         "math",
         "x = 1",
@@ -62,11 +63,13 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
         level="beginner",
         reference="",
         include_diagnostics=True,
+        before_provider_request=lambda: provider_request_marks.append("request"),
     )
 
     assert result["title"] == "ধাপে ধাপে সমাধান"
     assert len(result["steps"]) == 8
     assert len(engine.client.completions.calls) == 2
+    assert len(provider_request_marks) == 2
     assert "CORRECTION REQUIRED" in engine.client.completions.calls[1]["messages"][1]["content"]
     assert any(item["status"] == "repaired" for item in result["_generation_attempts"])
 
