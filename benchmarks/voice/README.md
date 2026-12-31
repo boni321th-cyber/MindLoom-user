@@ -1,6 +1,6 @@
 # Real MindLoom Bengali-English TTS Benchmark
 
-Status: real-lesson capture tooling is implemented; no lesson has been captured and no provider has been scored yet.
+Status: real-lesson capture tooling is implemented; no lesson has been captured and no provider has been scored yet. The GitHub Actions capture job is opt-in and does not spend model quota on ordinary pushes.
 
 ## Non-negotiable evidence rule
 
