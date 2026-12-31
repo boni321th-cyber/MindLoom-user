@@ -56,7 +56,8 @@ jobs:
         run: |
           python benchmarks/voice/capture_mindloom_lessons.py \
             --api-base-url http://127.0.0.1:8000 \
-            --output artifacts/voice-benchmark/generated-lessons.jsonl
+            --output artifacts/voice-benchmark/generated-lessons.jsonl \
+            --delay-seconds 65
       - name: Print safe MindLoom lesson generation diagnostics
         if: failure()
         run: |
