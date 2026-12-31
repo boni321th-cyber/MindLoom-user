@@ -259,7 +259,7 @@ class DemandDrivenSubjectEngine:
                     "capability": key, "capability_version": spec.version, "result": result}
         finally:
             semaphore.release()
-            _GLOBAL_CAPABILITY_SEMAPHORE.release()
+            GLOBAL_CAPABILITY_SEMAPHORE.release()
 
     def disable(self, capability_id: str) -> None:
         if not isinstance(capability_id, str) or not capability_id.strip():
