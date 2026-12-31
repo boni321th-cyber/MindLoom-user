@@ -12,7 +12,7 @@ class OptionalLibraryManifestPolicyTests(unittest.TestCase):
         "visualization.txt", "audio-worker.txt", "astronomy.txt",
         "music.txt", "embedding-worker.txt", "engineering.txt", "geospatial.txt", "computer-vision.txt", "accessible-content.txt",
         "learning-science.txt", "multimodal-models.txt", "animation-rendering.txt",
-        "notebook-sandbox.txt", "readability-accessibility.txt",
+        "notebook-sandbox.txt", "readability-accessibility.txt", "computer-science.txt",
     }
 
     def test_all_optional_groups_exist_and_are_nonempty(self):
@@ -31,7 +31,7 @@ class OptionalLibraryManifestPolicyTests(unittest.TestCase):
     def test_render_base_requirements_do_not_pull_optional_science_stacks(self):
         base = (ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
         for package in (
-            "sympy", "numpy", "scipy", "rdkit", "cantera", "spacy",
+            "sympy", "numpy", "scipy", "rdkit", "cantera", "spacy", "sqlglot",
             "scikit-learn", "faster-whisper", "sentence-transformers", "pybkt", "transformers", "manim", "jupyterlab",
         ):
             with self.subTest(package=package):
