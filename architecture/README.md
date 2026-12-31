@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–552 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–554 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 467 — D-01 G1 approval-package consistency audit, source/document version lock and final evidence index**.
+- Next: **Batch 555 — D-01 G1-A provider-specific EvidenceRecord field contracts and export-to-schema mapping**.
 
 ## Reading order
 
@@ -4386,3 +4386,17 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Keeps Pydantic in existing app/API models; defines strict parser, local-only refs, object closure, oneOf/const records and separate semantic validation.
 - No schema, model, dependency, validator or test created.
 - Next: Batch 553 — D-01 G1-A schema contract partitioning, shared definitions and provider-specific record union design.
+
+
+## Batch 553 — D-01 Schema Partition and Provider Record Unions
+
+- [558 — D-01 G1-A Schema Contract Partitioning, Shared Definitions and Provider-Specific Record Union Design](558-d01-g1a-schema-contract-partition-shared-definitions-provider-record-unions-batch553.md) separates provider EvidenceRecord observations from authority/review/action ControlArtifacts.
+- Defines common/provider/linkage schema partitions, finite tagged unions, local-only references, extension policy and claim mapping.
+- No schema files, models, dependencies, tests, exports or provider resources created/accessed.
+
+## Batch 554 — D-01 Common EvidenceRecord and ControlArtifact Field Contract
+
+- [559 — D-01 G1-A Common EvidenceRecord and ControlArtifact Field-Level Contract, Requiredness and Conditional Invariants](559-d01-g1a-common-evidencerecord-controlartifact-field-contract-requiredness-conditional-invariants-batch554.md) defines field-level requiredness, timestamp/status semantics, provenance, redaction and provider/resource matching.
+- Specifies owner/reviewer/verifier/action/recovery/export artifact conditions and separates structural schema validation from cross-record semantic validation.
+- Records unresolved enum, bounds, authority, signature, timestamp and owner-approval gates. No schemas, code, tests or dependencies created.
+- Next: Batch 555 — D-01 G1-A provider-specific EvidenceRecord field contracts and export-to-schema mapping.
