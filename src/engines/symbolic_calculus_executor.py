@@ -114,7 +114,8 @@ class SymbolicCalculusExecutor:
 
             if operation == "differentiate":
                 result = sp.simplify(sp.diff(parsed, symbol, order))
-                verification = sp.simplify(result - sp.diff(parsed, symbol, order)) == 0
+                verification = None
+                verification_method = "symbolic_derivative_not_independently_verified_at_runtime"
                 constant_required = False
                 numeric_value = None
             elif lower_limit is not None:
@@ -126,7 +127,8 @@ class SymbolicCalculusExecutor:
                     return {"ok": False, "status": "unsupported_integral", "error": "integral_not_evaluated"}
                 if result.is_real is False:
                     return {"ok": False, "status": "non_real_result", "error": "integral_result_is_not_real"}
-                verification = True
+                verification = None
+                verification_method = "exact_definite_integral_without_independent_runtime_oracle"
                 constant_required = False
                 numeric_value = float(result.evalf())
             else:
@@ -134,6 +136,7 @@ class SymbolicCalculusExecutor:
                 if result.has(sp.Integral):
                     return {"ok": False, "status": "unsupported_integral", "error": "antiderivative_not_evaluated"}
                 verification = sp.simplify(sp.diff(result, symbol) - parsed) == 0
+                verification_method = "differentiate_antiderivative_and_check_zero_residual"
                 constant_required = True
                 numeric_value = None
 
@@ -149,7 +152,8 @@ class SymbolicCalculusExecutor:
                 "latex": sp.latex(result),
                 "numeric_value": numeric_value,
                 "integration_constant_required": constant_required,
-                "verification_passed": bool(verification),
+                "verification_passed": verification,
+                "verification_method": verification_method,
                 "method": "SymPy with restricted AST parser",
             }
         except (SyntaxError, TypeError, ValueError, ZeroDivisionError, OverflowError, RecursionError, sp.SympifyError) as exc:
