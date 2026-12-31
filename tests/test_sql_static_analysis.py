@@ -106,7 +106,7 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         self.assertEqual(result["statement_count"], 1)
 
     def test_preflight_counts_statements_after_line_comment_ends(self):
-        sql = "SELECT 1 -- ignored ; (((\n" + "; ".join("SELECT 1" for _ in range(10))
+        sql = "SELECT 1 -- ignored ; (((\n" + "; ".join("SELECT 1" for _ in range(11))
         result = analyze_sql_source({"sql": sql, "dialect": "sqlite"})
         self.assertFalse(result["ok"])
         self.assertEqual(result["status"], "invalid_input")
