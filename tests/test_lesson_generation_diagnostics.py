@@ -14,16 +14,23 @@ def response(content, finish_reason="stop"):
 
 
 def valid_model_lesson():
-    step = {
-        "say": "We identify the unknown.",
-        "draw": {"type": "math", "content": "x = 2"},
-        "sequence": [{
-            "write": "x = 2",
-            "pronounce": "এক্স সমান দুই",
-            "explain": "সমীকরণটি জানায় অজানা মান দুই।",
-        }],
-    }
-    return {"title": "Solve the equation", "steps": [dict(step) for _ in range(3)]}
+    pairs = [
+        ("x", "এক্স"), ("=", "সমান"), ("2", "দুই"),
+        ("Check", "যাচাই"), ("the", "দি"), ("value", "মান"),
+        ("again", "আবার"), ("Practice?", "অনুশীলন"),
+    ]
+    steps = []
+    for index, (write, pronounce) in enumerate(pairs):
+        steps.append({
+            "say": "We identify the unknown and explain the next small step.",
+            "draw": {"type": "math", "content": write},
+            "sequence": [{
+                "write": write,
+                "pronounce": pronounce,
+                "explain": "এই অংশটি সমাধানের একটি ছোট ধাপ।",
+            }],
+        })
+    return {"title": "Solve the equation", "steps": steps}
 
 
 class LessonGenerationDiagnosticsTests(unittest.TestCase):
