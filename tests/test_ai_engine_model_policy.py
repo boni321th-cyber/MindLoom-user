@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -100,6 +101,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
 
     def test_output_truncation_stops_costly_fallback_chain(self):
         engine = configured_engine(["model-a", "model-b"])
+        engine._parse_json = lambda content: None
         with patch.object(FakeChoice, "finish_reason", "length"):
             result = engine.generate_lesson(
                 "mathematics", "long lesson request", include_diagnostics=True,
@@ -121,7 +123,13 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             response('"ok"}', "stop"),
         ]
         parsed = []
-        engine._parse_json = lambda content: parsed.append(content) or {"title": "ok"}
+        def parse_json(content):
+            parsed.append(content)
+            try:
+                return json.loads(content)
+            except ValueError:
+                return None
+        engine._parse_json = parse_json
         pacing_calls = []
         result = engine.generate_lesson(
             "mathematics", "runtime input", include_diagnostics=True,
@@ -129,7 +137,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             before_provider_request=lambda model, tokens: pacing_calls.append((model, tokens)),
         )
         self.assertEqual(result["_model"], "qwen/qwen3.8-27b")
-        self.assertEqual(parsed, ['{"title":"ok"}'])
+        self.assertEqual(parsed[-1], '{"title":"ok"}')
         self.assertEqual(len(engine.client.chat.completions.calls), 2)
         self.assertEqual(
             [call["max_completion_tokens"] for call in engine.client.chat.completions.calls],
@@ -153,7 +161,13 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             response('{"title":"complete"}', "stop"),
         ]
         parsed = []
-        engine._parse_json = lambda content: parsed.append(content) or {"title": "complete"}
+        def parse_json(content):
+            parsed.append(content)
+            try:
+                return json.loads(content)
+            except ValueError:
+                return None
+        engine._parse_json = parse_json
         valid = {"title": "complete", "steps": [
             {"say": "First.", "draw": {"type": "text", "content": "First"}},
             {"say": "Next.", "draw": {"type": "text", "content": "Next"}},
@@ -195,6 +209,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             return type("Response", (), {"choices": [choice]})()
 
         engine = configured_engine(["qwen/qwen3.8-27b", "openai/gpt-oss-120b"])
+        engine._parse_json = lambda content: None
         engine.client.chat.completions.responses = [
             response('{"steps":['),
             response('{"partial":1'),
@@ -332,6 +347,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
 
     def test_truncated_lesson_message_does_not_blame_student_question_length(self):
         engine = configured_engine(["model-a"])
+        engine._parse_json = lambda content: None
         with patch.object(FakeChoice, "finish_reason", "length"):
             result = engine.generate_lesson(
                 "mathematics", "short question", voice_lang="Bengali",
