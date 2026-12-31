@@ -76,7 +76,7 @@ manifest and its hash; oversized inputs are rejected before lazy adapter loading
 
 These are process-local structural and concurrency limits, not hard CPU/RAM
 budgets. Synchronous handler deadlines, cancellation propagation and process
-isolation remain unimplemented and must not be inferred from the profile. The separate shared `EngineRegistry` callables are not yet wrapped by this subject-engine admission guard.
+isolation remain unimplemented and must not be inferred from the profile. The shared `EngineRegistry` callables now use the same process-wide and per-capability admission primitives.
 
 
 ## How to run
