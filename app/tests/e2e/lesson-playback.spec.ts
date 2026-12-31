@@ -133,7 +133,7 @@ test('complete lesson playback reveals captions and cumulative board writing in 
   await page.goto('/');
   await page.getByRole('textbox', { name: 'বার্তা লিখুন' }).fill('এক চলকের সমীকরণ বুঝিয়ে দাও');
   await page.getByRole('button', { name: 'পাঠান' }).click();
-  await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
+  await expect(page.locator('.board-step-indicator')).toHaveCount(0);
   await expect.poll(() => voiceRequestSeen, { timeout: 20_000 }).toBe(true);
   await expect(page.getByText(/কিছু বোর্ড-অংশের নির্দিষ্ট শব্দ-মানচিত্র নেই/u)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'বোর্ডের সেটিংস' })).toBeVisible();
@@ -143,7 +143,7 @@ test('complete lesson playback reveals captions and cumulative board writing in 
 
   await expect(page.locator('.board-writing').first()).toContainText('x', { timeout: 8_000 });
   await expect(page.locator('.voice-caption p')).not.toHaveText('ক্যাপশন চালু আছে। অডিও শুরু হলে এখানে শিক্ষকের কথা দেখা যাবে।');
-  await expect(page.getByText('ধাপ 2 / 2')).toBeVisible({ timeout: 8_000 });
+  await expect(page.locator('.board-step-indicator')).toHaveCount(0);
   await expect(page.locator('.board-writing').nth(1)).toContainText('= 5', { timeout: 8_000 });
   await expect(page.locator('.board-writing').first()).toContainText('+ 2');
   await expect(page.locator('.voice-caption p')).toContainText('দুই পাশের মান সমান', { timeout: 8_000 });
@@ -211,6 +211,10 @@ test('complete provider word timings do not hide missing semantic board mapping'
   await page.getByRole('button', { name: 'পাঠান' }).click();
   await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
   await expect(page.getByText(/কিছু বোর্ড-অংশের নির্দিষ্ট শব্দ-মানচিত্র নেই/u)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'বোর্ডের সেটিংস' }).click();
+  await page.getByRole('button', { name: /Voice caption/u }).click();
+  await expect(page.locator('.voice-caption')).toHaveCount(0);
+  await expect(page.getByText(/কিছু বোর্ড-অংশের নির্দিষ্ট শব্দ-মানচিত্র নেই/u)).toHaveCount(0);
 });
 
 test('guest lesson stays text-only and keeps every sequence write available', async ({ page }) => {
