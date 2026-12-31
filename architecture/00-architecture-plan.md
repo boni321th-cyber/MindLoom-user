@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.17  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 566; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.18  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 567; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6781,3 +6781,17 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines adapter conformance, positive/negative fixtures, unknown permission fail-closed behavior, separate vocabulary/API/adapter/digest versions and breaking migration protocol.
 - Adds VOC001–VOC020; no vocabulary file, adapter, schema, fixture, evaluator, credential, provider resource, DB role, test, dependency, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 567 — D-01 G1-A permission vocabulary coverage audit, endpoint-to-atom exhaustiveness and unknown-scope adversarial catalogue.
+
+
+## Batch 567 — D-01 Permission Vocabulary Coverage and Endpoint-to-Atom Exhaustiveness
+
+- **Document:** [572 — D-01 G1-A Permission Vocabulary Coverage Audit, Endpoint-to-Atom Exhaustiveness and Unknown-Scope Adversarial Catalogue](572-d01-g1a-permission-vocabulary-endpoint-atom-coverage-unknown-scope-adversarial-batch567.md).
+- Audits selected GitHub, Render, Supabase and PostgreSQL endpoints against canonical permission atoms and maps claim coverage for all 54 claims.
+- Separates GitHub repository rulesets (Metadata/Rulesets read), active branch rules (Metadata read), rule suites (Administration/Rulesets read) and classic branch protection (Administration read).
+- Confirms GitHub Actions read retains LOG_READ/ARTIFACT_READ residual capability; G4 cannot claim strict least privilege without owner-sanitized metadata or explicit approved residual risk.
+- Corrects Render key-name boundary: both direct service and linked group variable endpoints are value-bearing or omit values without permission; neither is a key-name-only API. Direct and group key names require separate owner-sanitized exports.
+- Maps Render services/deploys/projects/groups, logs, workflow secrets, Postgres credentials and write/run scopes; excludes sensitive-value and mutation permissions.
+- Maps Supabase Project settings/Migrations read separately from Database Read-only (SQL/application-row capability), env variables, secret names, API keys, JWT secrets, function secrets and logs.
+- Adds U01–U20 unknown-scope adversarial catalogue and CA-013–CA-020 corrective actions; Documents 560/561/563/567/571 updated for Render direct/group key export correction.
+- No provider endpoint/account/credential/database role accessed; no adapter, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 568 — D-01 G1-A evidence export sanitization, owner-supplied manifest and redaction receipt conformance protocol.
