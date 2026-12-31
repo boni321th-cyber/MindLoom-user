@@ -184,6 +184,16 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         self.assertEqual(result["risk_summary"]["finding_count"], 0)
         self.assertIn("no imports, execution", result["analysis_scope"].lower())
 
+    def test_price_elasticity_matches_independent_midpoint_formula(self):
+        result = self.execute("economics", "price_elasticity", {
+            "quantity_initial": 100, "quantity_final": 80,
+            "price_initial": 10, "price_final": 12,
+        })
+        expected = ((80 - 100) / ((100 + 80) / 2)) / ((12 - 10) / ((10 + 12) / 2))
+        self.assertAlmostEqual(result["arc_price_elasticity"], expected, places=12)
+        self.assertEqual(result["classification"], "elastic")
+        self.assertEqual(result["method"], "midpoint")
+
     def test_ohms_law_matches_independent_voltage_current_ratio(self):
         result = self.execute("electronics", "ohms_law", {
             "voltage_v": 12, "current_a": 2, "resistance_ohm": None,
