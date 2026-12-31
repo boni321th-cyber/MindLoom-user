@@ -55,7 +55,7 @@ def _preflight_sql(source: str) -> tuple[int, int, int]:
             continue
 
         if char == "-" and next_char == "-":
-            newline = source.find("\\n", index + 2)
+            newline = source.find("\n", index + 2)
             index = length if newline < 0 else newline + 1
             continue
         if char == "/" and next_char == "*":
