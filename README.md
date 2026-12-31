@@ -41,7 +41,12 @@ and regression-tested prompt requirements; they are not a substitute for educato
 independent subject verification.
 
 The default voice path remains the existing Piper Bengali / Edge-TTS fallback, preserving
-its word-boundary alignment where available. An optional Google Gemini 3.8 TTS provider is
+its word-boundary alignment where available. New lesson units can include a validated semantic map
+from spoken words to exact board fragments; the browser reveals each fragment at its matching word
+boundary while keeping the explanation separate. Older lessons without this map remain readable
+through a bounded compatibility fallback, which is not claimed as semantic synchronization. If voice
+is unavailable, the player switches to paced text-only teaching: it reveals one board unit and its
+explanation at a time instead of dumping the whole board at once. The browser progressively reveals board text by grapheme cluster: `Intl.Segmenter` is preferred, with a conservative fallback that keeps Bengali combining marks/conjuncts and common emoji sequences intact. Regression tests cover the fallback, but native-speaker and real-device acceptance remain separate gates. An optional Google Gemini 3.8 TTS provider is
 available for expressive narration:
 
 - Install the API requirements with `pip install -r requirements.txt`.

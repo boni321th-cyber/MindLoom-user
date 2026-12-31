@@ -8,14 +8,14 @@ const lesson = {
       {
         say: 'প্রথমে অজানা রাশিটিকে চিনে নিই।',
         sequence: [
-          { write: 'x', pronounce: 'এক্স', explain: 'এটি অজানা মান।' },
-          { write: '+ 2', pronounce: 'যোগ দুই', explain: 'এখানে দুই যোগ করা হয়েছে।' },
+          { write: 'x', pronounce: 'এক্স', explain: 'এটি অজানা মান।', reveal: [{ write: 'x', spoken: 'এক্স' }] },
+          { write: '+ 2', pronounce: 'যোগ দুই', explain: 'এখানে দুই যোগ করা হয়েছে।', reveal: [{ write: '+', spoken: 'যোগ' }, { write: '2', spoken: 'দুই' }] },
         ],
       },
       {
         say: 'এবার সমীকরণটি সম্পূর্ণ করি।',
         sequence: [
-          { write: '= 5', pronounce: 'সমান পাঁচ', explain: 'দুই পাশের মান সমান।' },
+          { write: '= 5', pronounce: 'সমান পাঁচ', explain: 'দুই পাশের মান সমান।', reveal: [{ write: '=', spoken: 'সমান' }, { write: '5', spoken: 'পাঁচ' }] },
         ],
       },
     ],
@@ -156,11 +156,61 @@ test('guest lesson stays text-only and keeps every sequence write available', as
   await page.getByRole('button',{name:'পাঠান'}).click();
   await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
   await expect(page.locator('.board-writing').first()).toContainText('x');
-  await expect(page.locator('.board-writing').first()).toContainText('+ 2');
+  await expect(page.locator('.board-writing').first()).not.toContainText('+ 2');
+  await expect(page.locator('.board-writing').first()).toContainText('+ 2', { timeout: 5_000 });
   await expect(page.getByText('শিক্ষকের কণ্ঠ শুনতে সাইন ইন করো। লেখা ও বোর্ড ব্যবহার করা যাবে।')).toBeVisible();
   await page.getByRole('button',{name:'বোর্ডের সেটিংস'}).click();
   await page.getByRole('menuitem',{name:'পরের ধাপ'}).click();
   await expect(page.getByText('ধাপ 2 / 2')).toBeVisible();
-  await expect(page.locator('.board-writing').nth(1)).toContainText('= 5');
+  await expect(page.locator('.board-writing').nth(1)).not.toContainText('= 5');
+  await expect(page.locator('.board-writing').nth(1)).toContainText('= 5', { timeout: 5_000 });
   expect(voiceRequestSeen).toBe(false);
+});
+
+test('signed-in lesson keeps teaching progressively when voice generation fails', async ({ page }) => {
+  await page.addInitScript(() => {
+    const now = Math.floor(Date.now() / 1000);
+    localStorage.setItem('sb-mindloom-e2e-auth-token', JSON.stringify({
+      access_token: 'e2e-access-token', refresh_token: 'e2e-refresh-token',
+      expires_in: 3600, expires_at: now + 3600, token_type: 'bearer',
+      user: { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated',
+        role: 'authenticated', email: 'student@example.test' },
+    }));
+  });
+  await page.route('**/api/progress', async (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ ok:true, stats:{sessions:0,completed:0,completion_rate:0,skills_tracked:0},
+      sessions:[],mastery:[],weaknesses:[],recommendations:[] }),
+  }));
+  await page.route('**/api/lesson', async (route) => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify(lesson),
+  }));
+  let voiceRequestSeen = false;
+  await page.route('**/api/lesson/voice/jobs', async (route) => {
+    voiceRequestSeen = true;
+    await route.fulfill({
+      status: 503, contentType: 'application/json',
+      body: JSON.stringify({ detail: 'Voice provider unavailable for this lesson.' }),
+    });
+  });
+
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'বার্তা লিখুন' }).fill('এক চলকের সমীকরণ বুঝিয়ে দাও');
+  await page.getByRole('button', { name: 'পাঠান' }).click();
+  await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
+  await expect.poll(() => voiceRequestSeen, { timeout: 20_000 }).toBe(true);
+
+  const firstBoard = page.locator('.board-writing').first();
+  await expect(firstBoard).toContainText('x', { timeout: 8_000 });
+  await expect(firstBoard).not.toContainText('+ 2');
+  await expect(firstBoard).toContainText('+ 2', { timeout: 5_000 });
+  await expect(page.locator('.voice-caption p')).toContainText('এখানে দুই যোগ করা হয়েছে।');
+
+  await page.getByRole('button', { name: 'বোর্ডের সেটিংস' }).click();
+  await page.getByRole('menuitem', { name: 'পরের ধাপ' }).click();
+  await expect(page.getByText('ধাপ 2 / 2')).toBeVisible();
+  const secondBoard = page.locator('.board-writing').nth(1);
+  await expect(secondBoard).not.toContainText('= 5');
+  await expect(secondBoard).toContainText('= 5', { timeout: 5_000 });
+  await expect(page.locator('.voice-caption p')).toContainText('দুই পাশের মান সমান।');
 });

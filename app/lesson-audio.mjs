@@ -20,6 +20,31 @@ export function formatBoardNotation(value) {
   );
 }
 
+function buildRevealGroups(pronounce, reveal, write) {
+  if (!Array.isArray(reveal) || reveal.length === 0) return null;
+  if (reveal.some((fragment) => !fragment || typeof fragment.write !== "string" ||
+      typeof fragment.spoken !== "string" || !fragment.write.trim() || !fragment.spoken.trim())) return null;
+  const stripTerminalPunctuation = (value) => String(value ?? "").replace(/[।.!?]+$/u, "");
+  const expectedWords = stripTerminalPunctuation(pronounce).match(/\S+/gu) || [];
+  const mappedSpeech = reveal.map((fragment) => fragment.spoken.trim()).join(" ");
+  const mappedWords = stripTerminalPunctuation(mappedSpeech).match(/\S+/gu) || [];
+  const expectedWrite = String(write ?? "").trim().match(/\S+/gu) || [];
+  const mappedWrite = reveal.map((fragment) => fragment.write.trim()).join(" ").match(/\S+/gu) || [];
+  if (expectedWords.length !== mappedWords.length ||
+      expectedWords.some((word, index) => word !== mappedWords[index]) ||
+      expectedWrite.length !== mappedWrite.length ||
+      expectedWrite.some((word, index) => word !== mappedWrite[index])) return null;
+
+  const groups = [];
+  let cursor = 0;
+  for (const fragment of reveal) {
+    const words = fragment.spoken.match(/\S+/gu) || [];
+    groups.push({ write: fragment.write.trim(), startWordIndex: cursor, endWordIndex: cursor + words.length - 1 });
+    cursor += words.length;
+  }
+  return groups;
+}
+
 export function buildTeachingTimeline(steps) {
   const segments = [];
   const stepRanges = [];
@@ -51,7 +76,8 @@ export function buildTeachingTimeline(steps) {
         const pronounceEnd = segmentStart + spokenPronounce.length;
         const pronounceWords = (spokenPronounce.match(/\S+/gu) || []).length;
         segments.push({ kind: "pronounce", text: value, start: segmentStart, end, stepIndex, unitIndex,
-          write: unit.write, pronounceEnd, pronounceWords, startTime: null, boundaries: [] });
+          write: unit.write, revealGroups: buildRevealGroups(spokenPronounce, unit.reveal, unit.write),
+          pronounceEnd, pronounceWords, startTime: null, boundaries: [] });
         parts.push(value);
         cursor = end + 1;
       });
@@ -70,13 +96,63 @@ export function buildTeachingTimeline(steps) {
   return { text: parts.join("\n"), segments, stepRanges };
 }
 
+/**
+ * Conservative fallback for environments without Intl.Segmenter.
+ * Keeps combining marks, Bengali virama conjuncts, joiners, emoji modifiers,
+ * variation selectors and regional-indicator pairs attached to their base.
+ * It intentionally prefers a larger intact cluster over a broken grapheme.
+ */
+export function splitGraphemesFallback(value) {
+  const characters = Array.from(String(value ?? ""));
+  const clusters = [];
+  const isMark = (character) => /\p{M}/u.test(character);
+  const isVariationSelector = (character) => {
+    const code = character.codePointAt(0);
+    return (code >= 0xfe00 && code <= 0xfe0f) || (code >= 0xe0100 && code <= 0xe01ef);
+  };
+  const isEmojiModifier = (character) => {
+    const code = character.codePointAt(0);
+    return code >= 0x1f3fb && code <= 0x1f3ff;
+  };
+  const isRegionalIndicator = (character) => {
+    const code = character.codePointAt(0);
+    return code >= 0x1f1e6 && code <= 0x1f1ff;
+  };
+  const isJoiner = (character) => character === "\u200d" || character === "\u200c";
+  const isVirama = (character) => /\u09cd|\u094d|\u0acd|\u0b4d|\u0c4d|\u0ccd|\u0d4d|\u0dca/u.test(character);
+
+  for (const character of characters) {
+    const previousCluster = clusters.at(-1);
+    const previousCharacter = previousCluster ? Array.from(previousCluster).at(-1) : "";
+    const regionalCount = previousCluster
+      ? Array.from(previousCluster).filter(isRegionalIndicator).length
+      : 0;
+    const joinsPrevious = Boolean(previousCluster) && (
+      isMark(character) ||
+      isVariationSelector(character) ||
+      isEmojiModifier(character) ||
+      isJoiner(character) ||
+      isJoiner(previousCharacter) ||
+      isVirama(previousCharacter) ||
+      (isRegionalIndicator(character) && isRegionalIndicator(previousCharacter) && regionalCount % 2 === 1) ||
+      (previousCharacter === "\r" && character === "\n")
+    );
+    if (joinsPrevious) clusters[clusters.length - 1] += character;
+    else clusters.push(character);
+  }
+  return clusters;
+}
+
 export function splitGraphemes(value) {
   const text = String(value ?? "");
   try {
-    return Array.from(new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(text), (item) => item.segment);
+    if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+      return Array.from(new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(text), (item) => item.segment);
+    }
   } catch {
-    return Array.from(text);
+    // Fall through to the conservative Unicode-aware fallback.
   }
+  return splitGraphemesFallback(text);
 }
 
 export function indexTeachingBoundaries(segments, boundaries) {
@@ -199,14 +275,21 @@ export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
         .reduce((seen, item) => seen.add(item.source_start), new Set()).size);
     if (startedWords === 0) continue;
 
-    const writeTokens = segment.write.match(/\S+/gu) || [];
     let partial;
-    if (writeTokens.length === totalSpokenWords) {
-      partial = writeTokens.slice(0, startedWords).join(" ");
+    if (Array.isArray(segment.revealGroups) && segment.revealGroups.length) {
+      partial = segment.revealGroups
+        .filter((group) => group.endWordIndex < startedWords)
+        .map((group) => group.write)
+        .join(" ");
     } else {
-      const glyphs = splitGraphemes(segment.write);
-      const count = Math.min(glyphs.length, Math.ceil(glyphs.length * startedWords / totalSpokenWords));
-      partial = glyphs.slice(0, count).join("");
+      const writeTokens = segment.write.match(/\S+/gu) || [];
+      if (writeTokens.length === totalSpokenWords) {
+        partial = writeTokens.slice(0, startedWords).join(" ");
+      } else {
+        const glyphs = splitGraphemes(segment.write);
+        const count = Math.min(glyphs.length, Math.ceil(glyphs.length * startedWords / totalSpokenWords));
+        partial = glyphs.slice(0, count).join("");
+      }
     }
     partial = partial.trimEnd();
     if (!partial) continue;

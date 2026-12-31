@@ -9,7 +9,7 @@ import { getSupabase } from "../lib/supabase";
 
 const BOARD_WRITE_LEAD_SECONDS = 0.08;
 
-type LessonStep = { say: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string }>; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
+type LessonStep = { say: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string; reveal?: Array<{ write: string; spoken: string }> }>; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
 type Lesson = {
   ok: boolean;
   error?: string;
@@ -335,6 +335,43 @@ export default function Home() {
     if (audioRef.current) audioRef.current.playbackRate = speed;
   }, [speed, audioReady]);
 
+  useEffect(() => {
+    if (!voiceUnavailable || !steps.length) return;
+    const currentStep = steps[step];
+    const sequence = Array.isArray(currentStep?.sequence) ? currentStep.sequence : [];
+    let cancelled = false;
+    let timeout: number | undefined;
+    let nextIndex = 0;
+
+    setRevealedBoardUnits((previous) => previous.filter((item) => item.stepIndex !== step));
+    setRevealedSay(displayText(currentStep?.say));
+    activeWriteRef.current = "";
+    activeSegmentTextRef.current = displayText(currentStep?.say);
+
+    const revealNextUnit = () => {
+      if (cancelled || nextIndex >= sequence.length) return;
+      const unit = sequence[nextIndex];
+      nextIndex += 1;
+      setRevealedBoardUnits((previous) => {
+        const retained = previous.filter((item) => item.stepIndex !== step);
+        retained.push({ stepIndex: step, units: sequence.slice(0, nextIndex).map((item) => item.write) });
+        return retained.sort((left, right) => left.stepIndex - right.stepIndex);
+      });
+      setRevealedSay(displayText(unit.explain));
+      activeWriteRef.current = unit.write;
+      activeSegmentTextRef.current = displayText(unit.explain);
+      if (nextIndex < sequence.length) timeout = window.setTimeout(revealNextUnit, 900);
+    };
+
+    if (sequence.length) timeout = window.setTimeout(revealNextUnit, 900);
+    return () => {
+      cancelled = true;
+      if (timeout !== undefined) window.clearTimeout(timeout);
+    };
+  }, [voiceUnavailable, step, steps]);
+
+
+
   async function auth(event: FormEvent) {
     event.preventDefault();
     if (!sb) return;
@@ -469,7 +506,9 @@ export default function Home() {
       const firstSegment = segmentsRef.current.find((item) => item.stepIndex === next && Number.isFinite(item.startTime));
       audio.currentTime = firstSegment?.startTime ?? 0;
     }
-    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay(""); setRevealedBoardUnits(audio ? revealedBoardByStep(segmentsRef.current, audio.currentTime) : []); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
+    setPlaying(false); setPaused(false); activeStepRef.current = next; setStep(next); setRevealedSay("");
+    if (audio) setRevealedBoardUnits(revealedBoardByStep(segmentsRef.current, audio.currentTime));
+    activeSegmentTextRef.current = ""; activeWriteRef.current = "";
   }
 
   function askAboutCurrentStep() {
@@ -492,7 +531,7 @@ export default function Home() {
       ? <div className="board-math" dangerouslySetInnerHTML={{ __html: katex.renderToString(source, { displayMode: true, throwOnError: false, strict: "warn", trust: false }) }} />
       : <pre>{formatBoardNotation(source)}</pre>;
     if (sequence.length) {
-      const boardUnits = voiceUnavailable ? sequence.map((unit) => unit.write) : visibleUnits;
+      const boardUnits = visibleUnits;
       return <>
         <div className="board-writing" aria-live="polite">{boardUnits.length ? boardUnits.map((unit, index) =>
           <span className="writing-unit" key={index}>{splitGraphemes(formatBoardNotation(unit)).map((glyph, glyphIndex) =>
@@ -641,7 +680,7 @@ export default function Home() {
             </div>
             {captionsEnabled && <div className="voice-caption" aria-live="polite" aria-label="শিক্ষকের কণ্ঠের ক্যাপশন">
               <span className="voice-caption-label">শিক্ষকের কথা</span>
-              <p>{(playing || paused) ? revealedSay : "ক্যাপশন চালু আছে। অডিও শুরু হলে এখানে শিক্ষকের কথা দেখা যাবে।"}</p>
+              <p>{(playing || paused || voiceUnavailable) ? revealedSay : "ক্যাপশন চালু আছে। অডিও শুরু হলে এখানে শিক্ষকের কথা দেখা যাবে।"}</p>
             </div>}
             <div className="board-controls">
               {error && <p className="inline-error" role="alert">{error}</p>}

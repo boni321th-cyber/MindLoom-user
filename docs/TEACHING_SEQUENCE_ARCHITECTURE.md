@@ -57,3 +57,19 @@ Implemented in the current branch: AI lesson prompts now request ordered write/p
 New lesson prompts explicitly prohibit chat-style paragraph dumps. They require short board lines, small ordered write units, pronunciation of the exact unit, and one brief explanation of why that unit is being written before proceeding. The player does not show the complete `say` fallback before playback for sequence-based lessons; it reveals only the active narration segment. The final board display retains the existing KaTeX rendering for complete math expressions. The board uses a smaller Bengali type scale and tighter line spacing. Legacy lessons without a sequence remain readable, but do not claim progressive word-level teaching.
 
 Voice IDs are not guessed: the current Bangladesh Bengali voice IDs are verified against Microsoft's published voice catalogue. A voice-generation failure now returns a safe diagnostic category (dependency missing, timeout, unavailable voice ID, provider unreachable, missing alignment, empty audio, or generic provider error) without exposing raw provider exception text or credentials. The actual runtime cause still needs to be checked against the returned diagnostic and deployment logs.
+
+## Grapheme-safe progressive board fallback
+
+The browser uses `Intl.Segmenter` with grapheme granularity for progressive board reveal. If that API is unavailable or throws, `splitGraphemesFallback()` conservatively keeps Unicode combining marks, Bengali virama conjuncts, ZWJ/ZWNJ sequences, emoji skin-tone modifiers, variation selectors and regional-indicator pairs together. The fallback prefers keeping a larger intact cluster over revealing a broken partial character.
+
+Regression coverage includes Bengali vowel signs and conjuncts (`কি`, `প্র`, `ক্ষ`, `ক্‌ষ`), emoji modifier/joiner sequences and flag pairs. This fallback is intentionally conservative; the platform `Intl.Segmenter` remains the primary implementation. These deterministic tests do not replace real-browser/device acceptance or native-speaker review.
+
+## Semantic spoken-word to board-fragment mapping
+
+A sequence unit may now carry an optional ordered `reveal` map. Each entry contains a board fragment (`write`) and the exact spoken word(s) (`spoken`) that explain that fragment. The lesson normalizer accepts the map only when its ordered board fragments reconstruct the unit's `write` tokens and its spoken fragments cover the unit's `pronounce` words in order. The browser independently checks both reconstructions before using the map.
+
+When a valid map exists, the board reveals each mapped fragment only after the corresponding provider word boundary has started; the explanation portion does not continue writing the board. Continuous sentence audio is preserved rather than split into isolated TTS clips. Existing lessons and model outputs without a valid map remain readable through the bounded legacy reveal path; that fallback is not equivalent to semantic word-to-board verification. Provider timing and estimated timing remain distinguishable, and no missing provider source span is fabricated.
+
+## Text-only paced teaching when voice is unavailable
+
+When a learner has no voice session or voice-job creation/playback fails, the board does not reveal every sequence unit at once. The text-only path starts with the step introduction, then reveals one ordered write unit at a time and displays that unit's explanation. The learner can move between lesson steps; previously completed board lines remain visible. The caption control also controls these text explanations. This path keeps the lesson teachable without audio, but it does not claim spoken pronunciation or audio synchronization.
