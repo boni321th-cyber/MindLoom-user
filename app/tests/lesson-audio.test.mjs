@@ -275,7 +275,7 @@ test("partial provider alignment keeps exact times and estimates only missing wo
   const timeline = buildTeachingTimeline(lesson);
   const target = timeline.segments.find((item) => item.write === "+ 2");
   const firstWord = target.text.trim().split(/\s+/u)[0];
-  const exactStart = 1.25;
+  const exactStart = 3.25;
   const partial = mergeTeachingBoundaries(timeline.segments, [{
     text: firstWord,
     start: exactStart,
