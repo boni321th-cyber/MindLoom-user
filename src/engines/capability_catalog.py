@@ -96,7 +96,8 @@ def _shared_declarations() -> tuple[dict[str, Any], ...]:
             "execution": {
                 "current_target": "in_process",
                 "lazy_handler": True,
-                "resource_profile": "unmeasured",
+                "resource_profile": deepcopy(item.get("resource_profile") or {}),
+                "resource_admission": "bounded_json_input_output_and_process_concurrency",
                 "timeout_policy": "not_enforced",
             },
             "verification": {"status": "validator_policy_applies_check_per_capability"},
@@ -151,7 +152,7 @@ def capability_catalog(subject: str, *, include_shared: bool = True) -> dict[str
         "evidence_limits": [
             "A declaration does not prove successful execution or learner-facing quality.",
             "Input/output field names are not typed schemas until engine contracts declare types.",
-            "Subject JSON input/output bounds and process-local concurrency are enforced by DemandDrivenSubjectEngine; CPU/RAM measurement, hard deadlines and cancellation are not yet enforced.",
+            "Subject engines and shared EngineRegistry callables enforce JSON input/output bounds and process-local concurrency through the same admission primitives; CPU/RAM measurement, hard deadlines and cancellation are not yet enforced.",
             "Optional package discoverability is tracked separately and does not imply adapter integration.",
         ],
     }
