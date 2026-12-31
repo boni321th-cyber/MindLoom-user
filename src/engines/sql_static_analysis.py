@@ -67,7 +67,13 @@ def _preflight_sql(source: str) -> tuple[int, int, int]:
             delimiter_end = source.find("$", index + 1)
             if delimiter_end >= 0:
                 tag = source[index:delimiter_end + 1]
-                if all(part.replace("_", "a").isalnum() for part in (tag[1:-1],)) or len(tag) == 2:
+                tag_body = tag[1:-1]
+                valid_tag = (
+                    not tag_body
+                    or ((tag_body[0].isalpha() or tag_body[0] == "_")
+                        and all(character.isalnum() or character == "_" for character in tag_body))
+                )
+                if valid_tag:
                     closing = source.find(tag, delimiter_end + 1)
                     if closing >= 0:
                         index = closing + len(tag)
@@ -125,7 +131,7 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "status": "invalid_input", "error": "sql_nesting_depth_exceeds_limit"}
     if lexical_tokens > _MAX_LEXICAL_TOKENS:
         return {"ok": False, "status": "invalid_input", "error": "sql_lexical_token_limit_exceeded"}
-    if semicolon_count >= _MAX_STATEMENTS:
+    if semicolon_count > _MAX_STATEMENTS:
         return {"ok": False, "status": "invalid_input", "error": "statement_count_exceeds_limit"}
 
     try:
