@@ -328,7 +328,7 @@ def assess_lesson_structure(lesson, level):
             "score_semantics":"structure_only_not_factual_accuracy_or_learning_gain",
             "step_count":len(steps)}
 
-def _semantic_reveal_map_status(unit, atomic_visual=False):
+def _semantic_reveal_map_status(unit):
     """Distinguish explicit maps, safe one-token mappings and missing required maps."""
     if not isinstance(unit, dict):
         return "invalid"
@@ -337,7 +337,7 @@ def _semantic_reveal_map_status(unit, atomic_visual=False):
     if not isinstance(write, str) or not isinstance(pronounce, str):
         return "invalid"
     if unit.get("reveal") is None:
-        if atomic_visual or (len(write.split()) == 1 and len(pronounce.split()) == 1):
+        if len(write.split()) == 1 and len(pronounce.split()) == 1:
             return "not_required"
         return "missing"
     reveal = unit.get("reveal")
@@ -374,7 +374,6 @@ def assess_teaching_sequence(lesson):
         draw = step.get("draw") if isinstance(step, dict) else None
         board = draw.get("content") if isinstance(draw, dict) else None
         sequence = step.get("sequence") if isinstance(step, dict) else None
-        is_graph_step = isinstance(draw, dict) and draw.get("type") == "graph"
         valid_units = isinstance(sequence, list) and 1 <= len(sequence) <= 4
         unit_checks = []
         reveal_map_statuses = []
@@ -392,7 +391,7 @@ def assess_teaching_sequence(lesson):
                     "pronounce": isinstance(pronounce, str) and bool(pronounce.strip()) and len(pronounce.strip()) <= 240,
                     "explain": isinstance(explain, str) and bool(explain.strip()) and len(explain.strip()) <= 360,
                 })
-                reveal_map_statuses.append(_semantic_reveal_map_status(unit, atomic_visual=is_graph_step))
+                reveal_map_statuses.append(_semantic_reveal_map_status(unit))
         reconstructs = False
         if valid_units and isinstance(board, str):
             writes = [u.get("write", "") if isinstance(u, dict) else "" for u in sequence]
@@ -409,10 +408,10 @@ def assess_teaching_sequence(lesson):
         ) if valid_units else False
         progressive_units = bool(
             valid_units and isinstance(board, str)
-            and (is_graph_step or len(board.split()) <= 1 or len(sequence) >= 2)
+            and (len(board.split()) <= 1 or len(sequence) >= 2)
             and all(
                 isinstance(unit, dict)
-                and 1 <= len(str(unit.get("write", "")).split()) <= (12 if is_graph_step else 3)
+                and 1 <= len(str(unit.get("write", "")).split()) <= 3
                 for unit in sequence
             )
         )
