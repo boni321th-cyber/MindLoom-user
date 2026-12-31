@@ -221,7 +221,9 @@ export default function Home() {
         headers,
         body: JSON.stringify({
           text: narrationText,
-          language: /[\u0980-\u09FF]/.test(narrationText) ? "bengali" : "english",
+          language: /^(en|english)/i.test(String(lesson?.route?.language || "")) ? "english" :
+            /^(bn|bengali|bangla)/i.test(String(lesson?.route?.language || "")) ? "bengali" :
+              /[\u0980-\u09FF]/.test(narrationText) ? "bengali" : "english",
         }),
         signal: controller.signal,
       });
@@ -312,7 +314,7 @@ export default function Home() {
       if (audioUrlRef.current === objectUrl) audioUrlRef.current = null;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [narrationText, stepRanges, timeline.segments, session?.access_token, steps.length]);
+  }, [narrationText, stepRanges, timeline.segments, session?.access_token, steps.length, lesson?.route?.language]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = speed;
