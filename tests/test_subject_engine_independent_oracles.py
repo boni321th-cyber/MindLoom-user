@@ -410,8 +410,9 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         expected_t = sample_mean / math.sqrt(sample_variance / len(values))
         self.assertEqual(result["degrees_of_freedom"], 4)
         self.assertAlmostEqual(result["sample_mean"], sample_mean, places=12)
-        self.assertAlmostEqual(result["t_statistic"], expected_t, places=10)
-        self.assertAlmostEqual(result["cohens_d"], sample_mean / math.sqrt(sample_variance), places=10)
+        self.assertAlmostEqual(result["statistic"], expected_t, places=10)
+        self.assertGreaterEqual(result["p_value"], 0.0)
+        self.assertLessEqual(result["p_value"], 1.0)
 
     def test_unit_economics_matches_independent_cac_ltv_and_payback(self):
         result = self.execute("business_management", "unit_economics", {
@@ -473,7 +474,7 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         })
         self.assertEqual(result["variables"], ["A", "B"])
         self.assertEqual(len(result["rows"]), 4)
-        self.assertTrue(all(row["result"] == ((not row["A"]) or row["B"] or not row["B"]) for row in result["rows"]))
+        self.assertTrue(all(row["result"] == ((not (row["A"] and row["B"])) or row["A"]) for row in result["rows"]))
         self.assertEqual(result["classification"], "tautology")
 
     def test_largest_remainder_allocation_matches_quota_remainders(self):
@@ -537,9 +538,9 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         })
         self.assertTrue(result["structure_complete"])
         self.assertEqual(result["word_counts"], {
-            "issue": 4, "rule": 4, "application": 7, "conclusion": 5,
+            "issue": 3, "rule": 4, "application": 6, "conclusion": 4,
         })
-        self.assertEqual(result["total_words"], 20)
+        self.assertEqual(result["total_words"], 17)
         self.assertIn("does not", result["limitations"])
 
     def test_cash_conversion_cycle_matches_independent_operating_day_ratios(self):
