@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "work/**", "vercel-native-migration"]
+    branches: [main, "work/**", "benchmark/**", "vercel-native-migration"]
 
 permissions:
   contents: read
@@ -45,6 +45,11 @@ jobs:
           assert not missing, f"Missing API routes: {sorted(missing)}"
           print("FastAPI entrypoint import and required routes: OK")
           PY
+      - name: Validate MindLoom-native voice benchmark capture tooling
+        run: |
+          python -m py_compile benchmarks/voice/capture_mindloom_lessons.py benchmarks/voice/validate_corpus.py src/engines/speech_plan.py
+          python benchmarks/voice/capture_mindloom_lessons.py --help >/dev/null
+          python -m benchmarks.voice.validate_corpus --help >/dev/null
       - name: Run standard-library unit tests
         run: python -m unittest discover -s tests -v
 
