@@ -53,7 +53,12 @@ export function hasCompleteSemanticRevealMapping(steps) {
   if (!Array.isArray(steps) || steps.length === 0) return false;
   return steps.every((step) => {
     const sequence = Array.isArray(step?.sequence) ? step.sequence : [];
-    return sequence.length > 0 && sequence.every((unit) =>
+    const board = typeof step?.draw?.content === "string" ? step.draw.content : "";
+    if (!sequence.length || !board.trim()) return false;
+    const reconstructed = sequence.map((unit) => String(unit?.write ?? "")).join(" ");
+    const normalize = (value) => String(value ?? "").trim().split(/\\s+/u).join(" ");
+    if (normalize(reconstructed) !== normalize(board)) return false;
+    return sequence.every((unit) =>
       buildRevealGroups(unit?.pronounce, unit?.reveal, unit?.write) !== null
     );
   });
