@@ -41,7 +41,7 @@ except Exception:  # graph module unavailable: every graph step becomes a text s
 
 # How many steps a lesson of each level should have, and how many output tokens to allow.
 # Reasoning models spend part of the budget on thinking, so these are deliberately generous.
-_STEP_RANGE = {"beginner": (8, 11), "intermediate": (6, 8), "advanced": (5, 7)}
+_STEP_RANGE = {"beginner": (8, 8), "intermediate": (6, 6), "advanced": (5, 5)}
 _TOKEN_BUDGET = {"beginner": 4096, "intermediate": 3584, "advanced": 3072}
 _MIN_STEPS = 3
 _MAX_STEPS = 14
