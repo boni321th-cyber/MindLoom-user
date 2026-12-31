@@ -182,7 +182,7 @@ class VoiceAlignmentTests(unittest.TestCase):
 
             with patch.object(
                 engine, "_generate_piper_with_alignment",
-                return_value=(piper_audio, piper_boundaries, False),
+                return_value=(piper_audio, piper_boundaries, True),
             ), patch.object(
                 engine, "_generate_with_alignment", side_effect=synthesize_edge,
             ):
