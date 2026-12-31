@@ -368,7 +368,7 @@ export default function Home() {
       cancelled = true;
       if (timeout !== undefined) window.clearTimeout(timeout);
     };
-  }, [voiceUnavailable, step, lesson?.lesson?.steps]);
+  }, [voiceUnavailable, step, steps]);
 
 
 
