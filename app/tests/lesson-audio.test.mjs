@@ -220,7 +220,7 @@ test("invalid semantic map never falls back to positional word-to-board-token gu
   const segment = timeline.segments.find((item) => item.write === "longword x");
   assert.equal(segment.revealGroups, null);
   assert.equal(segment.semanticRevealInvalid, true);
-  const spoken = [...segment.text.matchAll(/\\S+/gu)].slice(0, 2);
+  const spoken = [...segment.text.matchAll(/\S+/gu)].slice(0, 2);
   const boundaries = spoken.map((match, index) => ({
     text: match[0],
     start: 1 + index,
