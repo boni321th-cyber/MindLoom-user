@@ -2,7 +2,9 @@ import json
 import re
 
 
-_ENGINE_CONTRACTS = {
+# Transitional prompt hints only. Runtime validation and execution contracts come
+# exclusively from capability_catalog(subject), derived from engine declarations.
+_ROUTER_PROMPT_HINTS = {
     "mathematics": {"domain_query": ({"query"}, set()), "linear_equation": ({"equation"}, set())},
     "physics": {
         "domain_query": ({"query"}, set()),
