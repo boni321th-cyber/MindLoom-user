@@ -190,7 +190,7 @@ WCAG palette contrast, inventory turnover, thermal expansion, voter turnout,
 z-score standardization and the pairwise-definition Gini coefficient.
 
 The 61 checks cover all 58 capabilities in the deterministic execution matrix;
-three checks add a second independent reference for already-covered paths.
+two checks add a second independent reference for already-covered paths.
 One additional oracle covers the separate one-sample-t-test wrapper. This is
 capability-level reference coverage, not exhaustive input-boundary or
 property-based coverage. A deterministic
