@@ -40,9 +40,10 @@ The following facts were confirmed on branch
 - The shared `EngineRegistry` currently registers three callable shared capabilities:
   safe arithmetic, symbolic math, and graph generation. This is not a unified registry
   of every optional package or every subject-engine operation.
-- The orchestrator validates a planner-supplied plan but does not yet enforce an
-  aggregate resource budget, per-capability deadline, cancellation propagation, or
-  manifest-version/hash binding.
+- The planner and orchestrator now consume the canonical capability catalogue and bind
+  each plan to its manifest hash. Subject handlers enforce JSON input/output bounds and
+  process-local concurrency, but aggregate resource budgets, hard per-capability deadlines,
+  cancellation propagation, CPU/RAM metering and isolated execution are not yet enforced.
 
 This baseline is a source inspection, not an installed-package inventory or device
 benchmark. Do not infer runtime availability from requirement manifests.
@@ -131,11 +132,32 @@ student code or a non-idempotent external action blindly.
 actual `capability_manifest()` declarations with the callable shared capabilities in
 `EngineRegistry`. Subject declarations are cached per subject, shared entries come from
 the runtime registry, and optional scientific packages are not imported during catalogue
-construction. The catalogue returns a stable SHA-256 manifest hash and explicitly marks
-field types, resource profiles, timeouts, and verification evidence that are not yet
-specified or measured. This is an aggregation/read-only discovery seam; Router, Planner,
-and Orchestrator do not yet consume it as their canonical runtime contract. Tests were
-added, but their pass status depends on the associated Actions run.
+construction. The catalogue returns a stable SHA-256 manifest hash and includes each subject capability's
+canonical resource profile. QuestionRouter uses it to select declared capabilities,
+TaskPlanner binds the plan to its manifest hash, and ExecutionOrchestrator rechecks that
+hash before execution. Field types and measured CPU/RAM profiles remain incomplete; hard
+timeouts and cancellation are not enforced. The resource profile currently bounds JSON
+input/output size, nesting, node count, string length, and process-local concurrency.
+
+## Runtime admission implementation update (2026-12-31)
+
+`CapabilitySpec` now carries a canonical `CapabilityResourceProfile`. The default
+profile limits JSON input to 64 KiB, 16,384 nodes, 16 nesting levels and 16,000
+characters per string; JSON output is limited to 256 KiB, 32,768 nodes, 20 nesting
+levels and 65,536 characters per string. Non-JSON values, non-finite floats, oversized
+payloads and excessive nesting fail before a lazy handler is loaded.
+
+`DemandDrivenSubjectEngine.execute` applies a process-wide six-slot semaphore and a
+per-capability semaphore (default two concurrent executions), with a short bounded
+admission wait. The profile is exposed through the canonical capability manifest and
+therefore included in the capability catalogue hash. This is process-local admission;
+it is not a distributed quota or a hard CPU/memory sandbox.
+
+**Still not implemented:** hard execution deadlines, cooperative cancellation tokens,
+process isolation for untrusted/native code, measured CPU/RSS budgets, and aggregate
+cross-capability cost planning. A synchronous Python handler cannot be safely killed
+by a thread timeout; do not claim a hard timeout until the selected execution target
+supports cancellation or process termination. These remain explicit ACR gaps.
 
 ## Technology assessment
 
