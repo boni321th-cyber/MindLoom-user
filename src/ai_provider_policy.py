@@ -56,6 +56,27 @@ def classify_provider_error(exc: Exception) -> dict:
     }
 
 
+DEFAULT_GROQ_MODELS = (
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+)
+
+
+def configured_groq_models() -> list[str]:
+    """Return the default model chain or a bounded explicit allowlisted order."""
+    raw = os.getenv("MINDLOOM_GROQ_MODELS", "").strip()
+    if not raw:
+        return list(DEFAULT_GROQ_MODELS)
+    allowed = set(DEFAULT_GROQ_MODELS)
+    selected = []
+    for item in raw.split(","):
+        model = item.strip()
+        if model in allowed and model not in selected:
+            selected.append(model)
+    return selected or list(DEFAULT_GROQ_MODELS)
+
+
 # These are MindLoom's hard per-request safety ceilings, not the model vendors'
 # published maximums or estimates of the account's remaining minute quota.
 # Qwen is deliberately held at the observed 1,000 output-token/minute account cap.
