@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.04  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 553; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.05  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 554; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6622,3 +6622,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Preserves no-value Render environment records and no-assumed-remote-checksum Supabase migration records.
 - No schema files, models, dependencies, tests, validator, provider, credential, source, branch, workflow, PR, database, merge or deployment changed.
 - **Next:** Batch 554 — D-01 G1-A common EvidenceRecord and ControlArtifact field-level contract, requiredness and conditional invariants.
+
+
+## Batch 554 — D-01 Common EvidenceRecord and ControlArtifact Field Contract
+
+- **Document:** [559 — D-01 G1-A Common EvidenceRecord and ControlArtifact Field-Level Contract, Requiredness and Conditional Invariants](559-d01-g1a-common-evidencerecord-controlartifact-field-contract-requiredness-conditional-invariants-batch554.md).
+- Defines the common EvidenceRecord envelope, ControlArtifact envelope, typed provider/resource identity and field-level requiredness.
+- Separates record acquisition status, claim evaluation status and package decision; distinguishes missing, empty, not returned, not visible, redacted and not evaluated.
+- Defines proposed timestamp semantics, normalized UTC representation, provider raw timestamp retention and explicit leap-second decision gate.
+- Defines method/revision/provenance/redaction contracts and artifact-specific conditions for owner confirmation/approval, reviewer attestation, verifier receipt, action plan, preflight/action/recovery receipts and export/redaction attestations.
+- Adds provider/resource matching, JSON Schema versus semantic-validation boundary, claim/gate traceability and CTR001–CTR015 proposed findings.
+- Documents unresolved enum/bound/trust/authority/digest/owner-approval decisions. D-01 remains NOT DESIGN-FROZEN; G1-A remains PENDING OWNER APPROVAL and NOT READY FOR IMPLEMENTATION.
+- No schema, model, validator, signer, scanner, dependency, lockfile, test, fixture, CI, provider, source, workflow, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 555 — D-01 G1-A provider-specific EvidenceRecord field contracts and export-to-schema mapping.
