@@ -61,16 +61,11 @@ _GLOBAL_CAPABILITY_SEMAPHORE = BoundedSemaphore(6)
 def _json_resource_error(
     value: Any, *, max_bytes: int, max_nodes: int, max_depth: int, max_string_chars: int
 ) -> str | None:
-    """Bound JSON-compatible structures without importing or executing adapters."""
-    try:
-        encoded = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
-    except (TypeError, ValueError, OverflowError, RecursionError):
-        return "payload_not_json_compatible"
-    if len(encoded) > max_bytes:
-        return "payload_too_large"
-
+    """Bound structure before serialization, then verify the exact JSON byte size."""
     stack: list[tuple[Any, int]] = [(value, 0)]
     node_count = 0
+    estimated_bytes = 0
+
     while stack:
         current, depth = stack.pop()
         node_count += 1
@@ -78,23 +73,52 @@ def _json_resource_error(
             return "payload_node_limit_exceeded"
         if depth > max_depth:
             return "payload_nesting_exceeds_limit"
+
         if isinstance(current, str):
             if len(current) > max_string_chars:
                 return "payload_string_limit_exceeded"
+            estimated_bytes += len(current.encode("utf-8")) + 2
+            estimated_bytes += sum(1 for char in current if char in ('"', "\\"))
+            estimated_bytes += 5 * sum(1 for char in current if ord(char) < 0x20)
         elif isinstance(current, dict):
+            estimated_bytes += 2 + max(0, len(current) - 1)
             for key, item in current.items():
                 if not isinstance(key, str):
                     return "payload_not_json_compatible"
                 if len(key) > max_string_chars:
                     return "payload_string_limit_exceeded"
+                estimated_bytes += len(key.encode("utf-8")) + 3
+                estimated_bytes += sum(1 for char in key if char in ('"', "\\"))
+                estimated_bytes += 5 * sum(1 for char in key if ord(char) < 0x20)
                 stack.append((item, depth + 1))
         elif isinstance(current, list):
+            estimated_bytes += 2 + max(0, len(current) - 1)
             stack.extend((item, depth + 1) for item in current)
-        elif current is None or isinstance(current, (bool, int, float)):
-            continue
+        elif current is None:
+            estimated_bytes += 4
+        elif isinstance(current, bool):
+            estimated_bytes += 5 if current else 5
+        elif isinstance(current, int):
+            if current.bit_length() > max_bytes * 4:
+                return "payload_too_large"
+            estimated_bytes += len(str(current))
+        elif isinstance(current, float):
+            if not isfinite(current):
+                return "payload_not_json_compatible"
+            estimated_bytes += len(repr(current))
         else:
             return "payload_not_json_compatible"
-    return None
+
+        if estimated_bytes > max_bytes:
+            return "payload_too_large"
+
+    try:
+        encoded_size = len(json.dumps(
+            value, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+        ).encode("utf-8"))
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        return "payload_not_json_compatible"
+    return "payload_too_large" if encoded_size > max_bytes else None
 
 
 @dataclass(frozen=True)
