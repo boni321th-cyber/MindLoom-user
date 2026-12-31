@@ -2,19 +2,20 @@
 
 ## Current implementation
 
-- The API uses Edge-TTS WordBoundary metadata and preserves each event's provider offset, duration, and text.
-- Audio and raw boundary metadata are cached together under a content-addressed SHA-256 key. Cache writes use temporary files and atomic renames.
+- Short Bengali narration prefers the local Piper bn_BD-google-medium model and uses its phoneme alignment metadata; longer Bengali narration uses bounded chunking with a provider fallback. English narration uses Edge-TTS WordBoundary events. Provider selection and timestamps are not evidence of native-speaker pronunciation quality.
+- Audio and raw boundary metadata are cached together under content-addressed SHA-256 keys. Cache writes use temporary files and atomic renames.
 - Provider offsets are expressed in 100-nanosecond ticks and converted to seconds only at the API boundary.
-- Word events are mapped to exact source-text spans. The API converts Python Unicode code-point offsets to browser UTF-16 code-unit offsets before returning them. Unmatched events receive no fabricated source span; alignment_complete is false if any source token cannot be mapped.
-- The learner UI preloads one lesson narration track before playback, so the first play action is initiated by a direct user click. Writing progress is derived from the audio element's current playback time and actual word timestamps.
-- Bengali defaults to Microsoft's Bangladesh-locale bn-BD-NabanitaNeural; English defaults to en-US-AriaNeural. The existing generate_voice interface remains available for older callers.
-- The voice route has a separate guest/user rate limit and stores its cache under /tmp by default for serverless filesystem compatibility.
+- Speech preparation verbalizes mathematical symbols (for example, "=" as "সমান") while retaining a source-span map. Provider word events are mapped from prepared speech back to the exact original board-text spans, including expanded symbols and leading whitespace. Unmatched events receive no fabricated source span.
+- The learner UI preloads one lesson narration track before playback, so the first play action is initiated by a direct user click. Its active board timeline uses audio media time and provider word boundaries. A board unit advances during its own pronounce phrase, not throughout the following explanation; grapheme segmentation prevents Bangla conjuncts and emoji from being split during incremental writing.
+- When provider alignment is incomplete, the UI estimates missing word times from the audio duration and text position. This is a degraded approximation, not exact word-level synchronization, and the learner is shown a notice.
+- The Edge-TTS fallback uses Microsoft's Bangladesh-locale bn-BD-NabanitaNeural for Bengali and en-US-AriaNeural for English. The existing generate_voice interface remains available for older callers.
+- The voice route requires an authenticated student, has a separate per-user rate limit, and stores its cache under /tmp by default for serverless filesystem compatibility.
 
 ## Reliability and provider limits
 
 Edge-TTS is a community client for a consumer speech endpoint, not a contractual Azure Speech API integration. It depends on network access, endpoint availability, provider voice behavior, and service-side protocol compatibility. No SLA, guaranteed free quota, or permanent availability is claimed. The voice route returns a normal service error when synthesis is unavailable; lesson text remains available.
 
-Browser SpeechSynthesisUtterance boundary events are not a reliable cross-browser foundation because MDN marks the boundary event as limited availability. MindLoom does not use a guessed timer as a substitute for missing word timestamps.
+Browser SpeechSynthesisUtterance boundary events are not a reliable cross-browser foundation because MDN marks the boundary event as limited availability. When provider timestamps are missing, MindLoom currently uses a visibly disclosed duration/text-position estimate for the remaining words; this must never be described as exact synchronization.
 
 ## Bengali voice choice
 
