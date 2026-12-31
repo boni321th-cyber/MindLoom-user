@@ -281,7 +281,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             budgets = model_token_budgets("beginner")
         self.assertEqual(budgets["openai/gpt-oss-120b"], 3200)
         self.assertEqual(budgets["openai/gpt-oss-20b"], 2800)
-        self.assertEqual(budgets["qwen/qwen3.8-27b"], 3000)
+        self.assertEqual(budgets["qwen/qwen3.8-27b"], 900)
 
     def test_truncated_lesson_message_does_not_blame_student_question_length(self):
         engine = configured_engine(["model-a"])
