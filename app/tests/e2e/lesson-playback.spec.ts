@@ -229,7 +229,7 @@ test('guest lesson stays text-only and keeps every sequence write available', as
   await page.goto('/');
   await page.getByRole('textbox',{name:'বার্তা লিখুন'}).fill('এক চলকের সমীকরণ বুঝিয়ে দাও');
   await page.getByRole('button',{name:'পাঠান'}).click();
-  await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
+  await expect(page.locator('.board-step-indicator')).toHaveCount(0);
   await expect(page.locator('.board-writing').first()).toContainText('x');
   await expect(page.locator('.board-writing').first()).not.toContainText('+ 2');
   await expect(page.locator('.board-writing').first()).toContainText('+ 2', { timeout: 5_000 });
@@ -272,7 +272,7 @@ test('signed-in lesson keeps teaching progressively when voice generation fails'
   await page.goto('/');
   await page.getByRole('textbox', { name: 'বার্তা লিখুন' }).fill('এক চলকের সমীকরণ বুঝিয়ে দাও');
   await page.getByRole('button', { name: 'পাঠান' }).click();
-  await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
+  await expect(page.locator('.board-step-indicator')).toHaveCount(0);
   await expect.poll(() => voiceRequestSeen, { timeout: 20_000 }).toBe(true);
 
   const firstBoard = page.locator('.board-writing').first();
@@ -283,7 +283,7 @@ test('signed-in lesson keeps teaching progressively when voice generation fails'
 
   await page.getByRole('button', { name: 'বোর্ডের সেটিংস' }).click();
   await page.getByRole('menuitem', { name: 'পরের ধাপ' }).click();
-  await expect(page.getByText('ধাপ 2 / 2')).toBeVisible();
+  await expect(page.locator('.board-step-indicator')).toHaveCount(0);
   const secondBoard = page.locator('.board-writing').nth(1);
   await expect(secondBoard).not.toContainText('= 5');
   await expect(secondBoard).toContainText('= 5', { timeout: 5_000 });
