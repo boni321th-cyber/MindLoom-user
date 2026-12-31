@@ -22,7 +22,7 @@ ALLOWED_FIELDS = {
     "tags", "review", "notes", "provenance",
 }
 PROVENANCE_FIELDS = {
-    "generator", "api_origin", "generated_at", "requested_subject",
+    "generator", "api_origin", "api_version", "generator_revision", "lesson_model", "generated_at", "requested_subject",
     "requested_topic", "requested_level", "routed_subject",
     "engine_execution_status", "engine_names", "lesson_title", "lesson_sha256",
 }
@@ -134,8 +134,9 @@ def validate_record(record: object, line_number: int) -> list[str]:
     else:
         if provenance.get("generator") != "MindLoom /api/lesson":
             errors.append(f"{prefix}: generator must identify the normal MindLoom lesson API")
-        for field in ("api_origin", "requested_subject", "requested_topic",
-                      "routed_subject", "engine_execution_status", "lesson_title"):
+        for field in ("api_origin", "api_version", "generator_revision", "lesson_model",
+                      "requested_subject", "requested_topic", "routed_subject",
+                      "engine_execution_status", "lesson_title"):
             if not isinstance(provenance.get(field), str) or not provenance[field].strip():
                 errors.append(f"{prefix}: provenance.{field} must be a non-empty string")
         if provenance.get("requested_level") not in {"beginner", "intermediate", "advanced"}:
