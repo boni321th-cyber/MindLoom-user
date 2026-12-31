@@ -35,7 +35,7 @@ export function buildTeachingTimeline(steps) {
         const segmentStart = cursor;
         const end = segmentStart + introduction.length;
         segments.push({ kind: "explain", text: introduction, start: segmentStart, end, stepIndex,
-          unitIndex: -1, write: null, startTime: null, boundaries: [] });
+          unitIndex: -1, write: null, pronounceEnd: null, pronounceWords: 0, startTime: null, boundaries: [] });
         parts.push(introduction);
         cursor = end + 1;
       }
@@ -44,11 +44,14 @@ export function buildTeachingTimeline(steps) {
         const explain = typeof unit?.explain === "string" ? unit.explain.trim() : "";
         if (!pronounce || !explain) throw new TypeError("A teaching sequence contains an empty spoken segment.");
         const separator = /[\u0980-\u09FF]/u.test(pronounce + explain) ? "। " : ". ";
-        const value = `${pronounce.replace(/[।.!?]+$/u, "")}${separator}${explain}`;
+        const spokenPronounce = pronounce.replace(/[।.!?]+$/u, "") || pronounce;
+        const value = spokenPronounce + separator + explain;
         const segmentStart = cursor;
         const end = segmentStart + value.length;
+        const pronounceEnd = segmentStart + spokenPronounce.length;
+        const pronounceWords = (spokenPronounce.match(/\S+/gu) || []).length;
         segments.push({ kind: "pronounce", text: value, start: segmentStart, end, stepIndex, unitIndex,
-          write: unit.write, startTime: null, boundaries: [] });
+          write: unit.write, pronounceEnd, pronounceWords, startTime: null, boundaries: [] });
         parts.push(value);
         cursor = end + 1;
       });
@@ -58,7 +61,7 @@ export function buildTeachingTimeline(steps) {
       const segmentStart = cursor;
       const end = segmentStart + value.length;
       segments.push({ kind: "explain", text: value, start: segmentStart, end, stepIndex,
-        unitIndex: -1, write: null, startTime: null, boundaries: [] });
+        unitIndex: -1, write: null, pronounceEnd: null, pronounceWords: 0, startTime: null, boundaries: [] });
       parts.push(value);
       cursor = end + 1;
     }
@@ -67,14 +70,25 @@ export function buildTeachingTimeline(steps) {
   return { text: parts.join("\n"), segments, stepRanges };
 }
 
+export function splitGraphemes(value) {
+  const text = String(value ?? "");
+  try {
+    return Array.from(new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(text), (item) => item.segment);
+  } catch {
+    return Array.from(text);
+  }
+}
+
 export function indexTeachingBoundaries(segments, boundaries) {
   return segments.map((segment) => {
     const matched = boundaries.filter((item) =>
       typeof item.source_start === "number" && Number.isInteger(item.source_start) &&
+      typeof item.source_end === "number" && Number.isInteger(item.source_end) &&
       item.source_start >= segment.start && item.source_start < segment.end &&
-      Number.isFinite(item.start) && Number.isFinite(item.end) &&
-      typeof item.source_end === "number" && Number.isInteger(item.source_end)
-    );
+      item.source_end > item.source_start && item.source_end <= segment.end &&
+      Number.isFinite(item.start) && item.start >= 0 &&
+      Number.isFinite(item.end) && item.end >= item.start
+    ).sort((left, right) => left.start - right.start || left.source_start - right.source_start);
     return { ...segment, startTime: matched[0]?.start ?? null, boundaries: matched };
   });
 }
@@ -105,7 +119,10 @@ export function activeSegmentAtTime(segments, currentTime, leadSeconds = 0) {
 export function revealSegmentText(segment, currentTime, leadSeconds = 0) {
   let end = segment.start;
   for (const item of segment.boundaries) {
-    if (item.start <= currentTime + leadSeconds) end = Math.max(end, Math.min(segment.end, item.source_end));
+    if (Number.isFinite(item.start) && item.start <= currentTime + leadSeconds &&
+        Number.isInteger(item.source_end) && item.source_end > segment.start) {
+      end = Math.max(end, Math.min(segment.end, item.source_end));
+    }
   }
   return segment.text.slice(0, Math.max(0, end - segment.start)).trimEnd();
 }
@@ -152,20 +169,34 @@ export function mergeTeachingBoundaries(segments, boundaries, duration) {
 export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
   const byStep = new Map();
   for (const segment of segments) {
-    if (segment.kind !== "pronounce" || !segment.write || segment.startTime === null) continue;
+    if (segment.kind !== "pronounce" || typeof segment.write !== "string" || !segment.write ||
+        segment.startTime === null || !Number.isFinite(segment.pronounceEnd)) continue;
     if (segment.startTime > currentTime + leadSeconds) break;
-    const boundaries = segment.boundaries.filter((item) =>
-      Number.isFinite(item.start) && Number.isFinite(item.end) && item.end >= item.start
-    );
-    if (!boundaries.length) continue;
-    const firstStart = Math.min(...boundaries.map((item) => item.start));
-    const lastEnd = Math.max(...boundaries.map((item) => item.end));
-    const duration = Math.max(0.12, lastEnd - firstStart);
-    const progress = Math.max(0, Math.min(1, (currentTime + leadSeconds - firstStart) / duration));
-    const charCount = progress >= 1
-      ? segment.write.length
-      : Math.min(segment.write.length, Math.max(1, Math.ceil(segment.write.length * progress)));
-    const partial = segment.write.slice(0, charCount).trimEnd();
+    const spokenBoundaries = segment.boundaries
+      .filter((item) =>
+        Number.isFinite(item.start) && Number.isFinite(item.end) && item.end >= item.start &&
+        Number.isInteger(item.source_start) && item.source_start >= segment.start &&
+        item.source_start < segment.pronounceEnd
+      )
+      .sort((left, right) => left.start - right.start || left.source_start - right.source_start);
+    const spokenWordStarts = [...new Set(spokenBoundaries.map((item) => item.source_start))];
+    const totalSpokenWords = Math.max(1, segment.pronounceWords || spokenWordStarts.length);
+    const startedWords = Math.min(totalSpokenWords,
+      spokenBoundaries.filter((item) => item.start <= currentTime + leadSeconds)
+        .reduce((seen, item) => seen.add(item.source_start), new Set()).size);
+    if (startedWords === 0) continue;
+
+    const writeTokens = segment.write.match(/\S+/gu) || [];
+    let partial;
+    if (writeTokens.length === totalSpokenWords) {
+      partial = writeTokens.slice(0, startedWords).join(" ");
+    } else {
+      const glyphs = splitGraphemes(segment.write);
+      const count = Math.min(glyphs.length, Math.ceil(glyphs.length * startedWords / totalSpokenWords));
+      partial = glyphs.slice(0, count).join("");
+    }
+    partial = partial.trimEnd();
+    if (!partial) continue;
     const units = byStep.get(segment.stepIndex) || [];
     units[segment.unitIndex] = partial;
     byStep.set(segment.stepIndex, units);
