@@ -160,8 +160,9 @@ Rules:
 Rules:
 - Render global Read only is a composite profile; do not map it to a safe generic READ.
 - Start from Clear all and grant only approved resource-specific permissions.
-- Service Read and environment-variable Read are distinct rows; never assume service metadata read includes or excludes env values without checking current permission matrix.
+- Service Read and environment-variable Read are distinct rows; the dedicated environment-variable Read permission maps to SECRET_VALUE_READ, not ENV_KEY_NAME_READ.
 - A key's effective permission is capped by the creating member role.
+- No verified Render key-name-only endpoint is currently mapped. Owner-sanitized export is a source evidence path, not a provider API permission atom.
 - Render scoped key is bound to one workspace; classic key is broader and not accepted by default.
 
 ### 4.3 Supabase Management API adapter
