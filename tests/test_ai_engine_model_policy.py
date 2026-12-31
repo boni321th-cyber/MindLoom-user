@@ -52,7 +52,7 @@ def configured_engine(models, failures=None):
     engine.models = models
     engine._build_prompt = lambda *args, **kwargs: ("system", "prompt")
     engine._parse_json = lambda content: {}
-    engine._normalize = lambda payload: {
+    engine._normalize = lambda payload, level=None: {
         "title": "Validated lesson",
         "steps": [{"say": "A", "draw": {"content": "A"}}],
     }
