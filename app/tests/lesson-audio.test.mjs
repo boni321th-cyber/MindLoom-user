@@ -6,6 +6,7 @@ import {
   buildTeachingTimeline,
   estimateTeachingBoundaries,
   formatBoardNotation,
+  hasCompleteTeachingAlignment,
   indexTeachingBoundaries,
   isDuplicateBoardSource,
   mergeTeachingBoundaries,
@@ -75,6 +76,17 @@ test("active step and active segment follow provider audio timestamps", () => {
   assert.equal(activeSegmentAtTime(indexed, 0.3)?.kind, "explain");
   const firstPronounce = indexed.find((item) => item.kind === "pronounce");
   assert.equal(activeSegmentAtTime(indexed, firstPronounce.startTime + 0.01)?.kind, "pronounce");
+});
+
+test("provider alignment is trusted only when every original source word has a valid span", () => {
+  const timeline = buildTeachingTimeline(lesson);
+  const complete = boundariesForSegments(timeline.segments);
+  assert.equal(hasCompleteTeachingAlignment(timeline.segments, complete), true);
+  assert.equal(hasCompleteTeachingAlignment(timeline.segments, complete.slice(1)), false);
+  const malformed = complete.map((item, index) => index === 0
+    ? { ...item, source_end: item.source_start }
+    : item);
+  assert.equal(hasCompleteTeachingAlignment(timeline.segments, malformed), false);
 });
 
 test("board writing follows pronunciation word boundaries and finishes before explanation", () => {
