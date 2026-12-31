@@ -409,7 +409,10 @@ def assess_teaching_sequence(lesson):
         progressive_units = bool(
             valid_units and isinstance(board, str)
             and (len(board.split()) <= 1 or len(sequence) >= 2)
-            and all(1 <= len(str(unit.get("write", "")).split()) <= 3 for unit in sequence)
+            and all(
+                isinstance(unit, dict) and 1 <= len(str(unit.get("write", "")).split()) <= 3
+                for unit in sequence
+            )
         )
         checks = {
             "sequence_present_and_bounded": valid_units,
