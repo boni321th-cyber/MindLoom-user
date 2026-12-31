@@ -76,7 +76,7 @@ manifest and its hash; oversized inputs are rejected before lazy adapter loading
 
 These are process-local structural and concurrency limits, not hard CPU/RAM
 budgets. Synchronous handler deadlines, cancellation propagation and process
-isolation remain unimplemented and must not be inferred from the profile. The shared `EngineRegistry` callables now use the same process-wide and per-capability admission primitives.
+isolation remain unimplemented and must not be inferred from the profile. The shared `EngineRegistry` callables now use the same process-wide and per-capability admission primitives. The opt-in `Capability resource profile` workflow measures the real matrix and oracle calls (wall/CPU time, Python allocation deltas, JSON sizes and coverage) and uploads an evidence artifact; native-library memory is explicitly outside `tracemalloc` coverage.
 
 
 ## How to run
