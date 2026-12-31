@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import math
+import re
 from typing import Any
 
 
@@ -40,6 +41,12 @@ def _validate(node: ast.AST) -> None:
         _validate(node.operand)
         return
     if isinstance(node, ast.BinOp) and type(node.op) in _ALLOWED_BINARY:
+        if isinstance(node.op, ast.Pow):
+            exponent = node.right
+            if (not isinstance(exponent, ast.Constant)
+                    or type(exponent.value) not in (int, float)
+                    or abs(float(exponent.value)) > 8):
+                raise ValueError("power_must_use_bounded_numeric_exponent")
         _validate(node.left)
         _validate(node.right)
         return
@@ -125,7 +132,12 @@ class NumericalODEExecutor:
             step = interval / 10 if max_step is None else float(max_step)
             if not math.isfinite(step) or not 0 < step <= interval:
                 raise ValueError("max_step_out_of_bounds")
-            tree = ast.parse(rhs.strip(), mode="eval")
+            normalized_rhs = rhs.strip().replace("−", "-").replace("×", "*").replace("÷", "/").replace("^", "**")
+            normalized_rhs = re.sub(
+                r"(?<=\\d)(?=[xy])|(?<=[xy])(?=\\d)|(?<=\\))(?=[xy])|(?<=[xy])(?=\\()",
+                "*", normalized_rhs,
+            )
+            tree = ast.parse(normalized_rhs, mode="eval")
             if len(list(ast.walk(tree))) > _MAX_AST_NODES or _depth(tree) > _MAX_AST_DEPTH:
                 raise ValueError("rhs_complexity_limit_exceeded")
             _validate(tree.body)
