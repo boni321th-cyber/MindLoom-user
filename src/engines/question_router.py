@@ -7,8 +7,21 @@ from src.engines.global_core import GlobalCore
 class QuestionRouter:
     """Classify first, then select from only the chosen subject's live manifest."""
 
-    def __init__(self, ai_engine):
+    def __init__(self, ai_engine, before_provider_request=None):
         self.ai = ai_engine
+        self.before_provider_request = before_provider_request
+
+    def _pace_request(self, model, prompt, completion_tokens):
+        if not callable(self.before_provider_request):
+            return
+        from src.ai_provider_policy import estimate_prompt_tokens
+
+        estimated = estimate_prompt_tokens(prompt) + int(completion_tokens)
+        try:
+            self.before_provider_request(model, estimated)
+        except TypeError:
+            # Preserve compatibility with existing zero-argument benchmark callbacks.
+            self.before_provider_request()
 
     def _select_engine_capability(self, question, subject, intent):
         """Select and validate a capability from one lazily inspected subject."""
@@ -107,6 +120,7 @@ class QuestionRouter:
 
         for model in self.ai.models:
             try:
+                self._pace_request(model, system + "\n" + prompt, 450)
                 response = self.ai.client.chat.completions.create(
                     model=model,
                     messages=[
@@ -186,6 +200,7 @@ class QuestionRouter:
         last_error = None
         for model in self.ai.models:
             try:
+                self._pace_request(model, system + "\n" + prompt, 550)
                 response = self.ai.client.chat.completions.create(
                     model=model,
                     messages=[
