@@ -40,8 +40,11 @@ and a final silent edit for grammar, continuity and spoken rhythm. These are mod
 and regression-tested prompt requirements; they are not a substitute for educator review or
 independent subject verification.
 
-The default voice path remains the existing Piper Bengali / Edge-TTS fallback, preserving
-its word-boundary alignment where available. New lesson units can include a validated semantic map
+The default voice path uses Piper for short Bengali narration only when both provider-level
+and source-word alignment are complete; otherwise it attempts Edge TTS for exact word events.
+Long Bengali narration uses chunked Edge TTS. If Edge also fails after an incomplete short Piper
+result, the audio may be retained with incomplete timing clearly marked rather than falsely
+claiming exact synchronization. New lesson units can include a validated semantic map
 from spoken words to exact board fragments; the browser reveals each fragment at its matching word
 boundary while keeping the explanation separate. Older lessons without this map remain readable
 through a bounded compatibility fallback, which is not claimed as semantic synchronization. If voice
