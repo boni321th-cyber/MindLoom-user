@@ -14,11 +14,11 @@ def _valid_lesson():
                 "sequence": [
                     {"write": "x", "pronounce": "এক্স", "explain": "এটি অজানা মান।"},
                     {"write": "=", "pronounce": "সমান", "explain": "দুই পাশের মান সমান।"},
-                    {"write": str(index), "pronounce": ["এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়"][index - 1],
+                    {"write": str(index), "pronounce": ["এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট"][index - 1],
                      "explain": "এটাই নির্দিষ্ট মান।"},
                 ],
             }
-            for index in (1, 2, 3, 4, 5, 6)
+            for index in (1, 2, 3, 4, 5, 6, 7, 8)
         ],
     }
 
@@ -65,7 +65,7 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
     )
 
     assert result["title"] == "ধাপে ধাপে সমাধান"
-    assert len(result["steps"]) == 6
+    assert len(result["steps"]) == 8
     assert len(engine.client.completions.calls) == 2
     assert "CORRECTION REQUIRED" in engine.client.completions.calls[1]["messages"][1]["content"]
     assert any(item["status"] == "repaired" for item in result["_generation_attempts"])
@@ -138,7 +138,7 @@ def test_lesson_normalizer_accepts_verbalized_math_in_spoken_fields():
     ]
     normalized = AIEngine._normalize(lesson)
     assert normalized is not None
-    assert len(normalized["steps"]) == 6
+    assert len(normalized["steps"]) == 8
 
 
 def test_lesson_normalizer_rejects_latin_variables_inside_bengali_speech():
