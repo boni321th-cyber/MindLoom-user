@@ -192,7 +192,8 @@ def run_provider(provider: str, records: list[dict], output_dir: Path) -> dict:
             sample_dir.mkdir(parents=True, exist_ok=True)
             chunk_results = []
             for index, chunk in enumerate(chunks, 1):
-                audio_path = sample_dir / f"chunk-{index:03d}.mp3"
+                extension = "wav" if provider == "gemini" else "mp3"
+                audio_path = sample_dir / f"chunk-{index:03d}.{extension}"
                 chunk_started = time.monotonic()
                 metadata = synthesize_chunk(provider, engine, chunk["text"], audio_path)
                 if not audio_path.is_file() or audio_path.stat().st_size < 128:
