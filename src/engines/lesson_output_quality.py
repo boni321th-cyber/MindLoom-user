@@ -137,7 +137,7 @@ def audit_computer_science_source(code: str) -> dict[str, Any]:
         return {"status": "mismatch", "reason": "python_syntax_invalid",
                 "detail": getattr(exc, "msg", type(exc).__name__)[:200]}
     return {"status": "syntax_checked_not_semantically_verified",
-            "top_level_statements": len(tree.body), "ast_nodes": len(nodes),
+            "top_level_statements": len(tree.body), "ast_nodes": nodes,
             "warning": "Syntax validity does not prove algorithmic correctness, complexity, safety or edge-case behavior."}
 
 
