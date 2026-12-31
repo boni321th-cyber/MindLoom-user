@@ -81,7 +81,7 @@ def _json_resource_error(
             estimated_bytes += sum(1 for char in current if char in ('"', "\\"))
             estimated_bytes += 5 * sum(1 for char in current if ord(char) < 0x20)
         elif isinstance(current, dict):
-            if node_count + len(current) > max_nodes:
+            if node_count + len(stack) + len(current) > max_nodes:
                 return "payload_node_limit_exceeded"
             estimated_bytes += 2 + max(0, len(current) - 1)
             for key, item in current.items():
