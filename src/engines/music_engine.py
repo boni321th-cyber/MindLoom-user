@@ -31,7 +31,8 @@ class MusicEngine(SourceGroundedSubjectEngine):
         super().__init__("music", "Music", version="1.0.0")
         self.declare_capability(CapabilitySpec(
             "midi_pitch_frequency", "Convert MIDI note number to equal-tempered pitch and frequency",
-            lambda: _midi_pitch, ("midi_note",), version="1.0.0"))
+            lambda: _midi_pitch, ("midi_note",), version="1.0.0",
+            optional_fields=("concert_a_hz",)))
 
 def create_engine():
     return MusicEngine()
