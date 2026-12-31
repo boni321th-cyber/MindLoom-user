@@ -109,6 +109,64 @@ test("board writing follows pronunciation word boundaries and finishes before ex
   assert.deepEqual(revealedWriteUnits(indexed, 4.1, 0), ["+ 2"]);
 });
 
+test("explicit semantic reveal groups map spoken words to exact board fragments", () => {
+  const timeline = buildTeachingTimeline([{
+    say: "এবার চিহ্নটি লিখি।",
+    sequence: [{
+      write: "+ 2",
+      pronounce: "যোগ দুই",
+      explain: "এটি দুই যোগ করার ধাপ।",
+      reveal: [
+        { write: "+", spoken: "যোগ" },
+        { write: "2", spoken: "দুই" },
+      ],
+    }],
+  }]);
+  const segment = timeline.segments.find((item) => item.write === "+ 2");
+  assert.deepEqual(segment.revealGroups, [
+    { write: "+", startWordIndex: 0, endWordIndex: 0 },
+    { write: "2", startWordIndex: 1, endWordIndex: 1 },
+  ]);
+  const boundaries = [...segment.text.matchAll(/\\S+/gu)].map((match, index) => ({
+    text: match[0],
+    start: 1 + index,
+    end: 1.2 + index,
+    source_start: segment.start + (match.index ?? 0),
+    source_end: segment.start + (match.index ?? 0) + match[0].length,
+  }));
+  const indexed = indexTeachingBoundaries([segment], boundaries);
+  assert.deepEqual(revealedWriteUnits(indexed, 1.1, 0), ["+"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 2.1, 0), ["+ 2"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 4.1, 0), ["+ 2"]);
+});
+
+test("invalid semantic reveal groups fall back to bounded legacy reveal", () => {
+  const timeline = buildTeachingTimeline([{
+    say: "এবার চিহ্নটি লিখি।",
+    sequence: [{
+      write: "+ 2",
+      pronounce: "যোগ দুই",
+      explain: "এটি দুই যোগ করার ধাপ।",
+      reveal: [
+        { write: "+", spoken: "যোগ" },
+        { write: "3", spoken: "দুই" },
+      ],
+    }],
+  }]);
+  const segment = timeline.segments.find((item) => item.write === "+ 2");
+  assert.equal(segment.revealGroups, null);
+  const boundaries = [...segment.text.matchAll(/\\S+/gu)].map((match, index) => ({
+    text: match[0],
+    start: 1 + index,
+    end: 1.2 + index,
+    source_start: segment.start + (match.index ?? 0),
+    source_end: segment.start + (match.index ?? 0) + match[0].length,
+  }));
+  const indexed = indexTeachingBoundaries([segment], boundaries);
+  assert.deepEqual(revealedWriteUnits(indexed, 1.1, 0), ["+"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 2.1, 0), ["+ 2"]);
+});
+
 test("caption text reveals only words whose provider boundaries have started", () => {
   const segment = buildTeachingTimeline(lesson).segments.find((item) => item.write === "x");
   const firstWordEnd = segment.start + "এক্স".length;
