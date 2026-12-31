@@ -62,7 +62,7 @@ def verify_math_equation(equation: str) -> dict[str, Any]:
         return {"status": "needs_review", "reason": "unsupported_or_unsolved_equation",
                 "solver_result": result if isinstance(result, dict) else None}
     verification = result.get("verification")
-    if not isinstance(verification, dict) or verification.get("all_solutions_verified") is not True:
+    if not isinstance(verification, str) or not verification.strip() or result.get("status") != "solved":
         return {"status": "needs_review", "reason": "solver_did_not_confirm_all_roots"}
     return {"status": "independently_checked", "equation": equation,
             "verified_solutions": result.get("solutions", []),
