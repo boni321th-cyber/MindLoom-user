@@ -209,7 +209,7 @@ test('complete provider word timings do not hide missing semantic board mapping'
   await page.goto('/');
   await page.getByRole('textbox', { name: 'বার্তা লিখুন' }).fill('এক চলকের সমীকরণ বুঝিয়ে দাও');
   await page.getByRole('button', { name: 'পাঠান' }).click();
-  await expect(page.getByText('ধাপ 1 / 2')).toBeVisible();
+  await expect(page.locator('.board-step-indicator')).toHaveCount(0);
   await expect(page.getByText(/কিছু বোর্ড-অংশের নির্দিষ্ট শব্দ-মানচিত্র নেই/u)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'বোর্ডের সেটিংস' }).click();
   await page.getByRole('button', { name: /Voice caption/u }).click();
@@ -236,7 +236,7 @@ test('guest lesson stays text-only and keeps every sequence write available', as
   await expect(page.getByText('শিক্ষকের কণ্ঠ শুনতে সাইন ইন করো। লেখা ও বোর্ড ব্যবহার করা যাবে।')).toBeVisible();
   await page.getByRole('button',{name:'বোর্ডের সেটিংস'}).click();
   await page.getByRole('menuitem',{name:'পরের ধাপ'}).click();
-  await expect(page.getByText('ধাপ 2 / 2')).toBeVisible();
+  await expect(page.locator('.board-step-indicator')).toHaveCount(0);
   await expect(page.locator('.board-writing').nth(1)).not.toContainText('= 5');
   await expect(page.locator('.board-writing').nth(1)).toContainText('= 5', { timeout: 5_000 });
   expect(voiceRequestSeen).toBe(false);
