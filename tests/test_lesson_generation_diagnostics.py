@@ -57,7 +57,8 @@ class LessonGenerationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(
             lesson["_generation_attempts"],
             [
-                {"model": "qwen/qwen3.8-27b", "status": "rejected", "reason": "invalid_json"},
+                {"model": "qwen/qwen3.8-27b", "status": "rejected", "reason": "invalid_json",
+                 "repair_mode": "full_regeneration"},
                 {"model": "fallback-model", "status": "accepted", "reason": "lesson_contract_valid"},
             ],
         )
