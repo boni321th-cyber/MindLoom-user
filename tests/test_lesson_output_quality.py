@@ -16,7 +16,7 @@ class LessonOutputQualityTests(unittest.TestCase):
     def test_mathematics_solver_returns_substitution_checked_solution(self):
         result = verify_math_equation("2*x + 4 = 10")
         self.assertEqual(result["status"], "independently_checked")
-        self.assertIn("3", result["verified_solutions"])
+        self.assertIn("3", [item["exact"] for item in result["verified_solutions"]])
 
     def test_physics_recomputes_outputs_and_detects_wrong_claim(self):
         values = {"initial_velocity_m_s": 2, "acceleration_m_s2": 3, "time_s": 4,
