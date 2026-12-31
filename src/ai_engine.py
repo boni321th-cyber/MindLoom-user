@@ -490,11 +490,19 @@ Return only valid JSON matching this compact structure:
         """Describe failed model output structure without retaining learner-facing text."""
         if not isinstance(payload, dict):
             return {"payload_type": type(payload).__name__}
+
+        def safe_keys(mapping):
+            keys = []
+            for key in mapping:
+                value = str(key)
+                keys.append(value if len(value) <= 40 and value.isidentifier() else "[non_identifier_key]")
+            return sorted(keys)[:20]
+
         raw_steps = payload.get("steps")
         expected = _STEP_RANGE.get(str(level or "").strip().lower(), _STEP_RANGE["beginner"])[0]
         if not isinstance(raw_steps, list):
             return {
-                "top_level_keys": sorted(str(key) for key in payload.keys())[:20],
+                "top_level_keys": safe_keys(payload),
                 "steps_type": type(raw_steps).__name__,
                 "expected_step_count": expected,
             }
@@ -525,7 +533,7 @@ Return only valid JSON matching this compact structure:
                     write = _tidy(unit.get("write", unit.get("w")))
                     pronounce = _tidy(unit.get("pronounce", unit.get("p")))
                     unit_summaries.append({
-                        "keys": sorted(str(key) for key in unit.keys())[:12],
+                        "keys": safe_keys(unit)[:12],
                         "write_token_count": len(write.split()),
                         "pronounce_word_count": len(pronounce.split()),
                         "explain_present": bool(_tidy(unit.get("explain", unit.get("e")))),
@@ -539,9 +547,9 @@ Return only valid JSON matching this compact structure:
             ) if isinstance(raw_sequence, list) else ""
             expected_board = " ".join(_tidy(draw_content).split())
             summaries.append({
-                "keys": sorted(str(key) for key in raw_step.keys())[:12],
+                "keys": safe_keys(raw_step)[:12],
                 "say_present": bool(_tidy(raw_step.get(say_key))),
-                "draw_type": str(draw_type)[:20],
+                "draw_type": str(draw_type).strip().lower() if str(draw_type).strip().lower() in {"text", "math", "graph"} else "unsupported",
                 "draw_content_chars": len(_tidy(draw_content)),
                 "sequence_type": type(raw_sequence).__name__,
                 "sequence_count": len(raw_sequence) if isinstance(raw_sequence, list) else -1,
