@@ -95,6 +95,30 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual(engine.client.chat.completions.calls[0]["max_completion_tokens"], 888)
         self.assertEqual(result["_generation_attempts"][0]["reason"], "model_quota_blocked")
 
+    def test_output_truncation_stops_costly_fallback_chain(self):
+        engine = configured_engine(["model-a", "model-b"])
+        with patch.object(FakeChoice, "finish_reason", "length"):
+            result = engine.generate_lesson(
+                "mathematics", "long lesson request", include_diagnostics=True,
+                model_token_budgets={"model-a": 1800, "model-b": 1800},
+            )
+        self.assertFalse(result["ok"])
+        self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-a"])
+        self.assertEqual(result["generation_attempts"][0]["reason"], "output_truncated")
+
+    def test_rate_limit_stops_fallback_until_retry_after_is_respected(self):
+        engine = configured_engine(
+            ["model-a", "model-b"],
+            failures={"model-a": FakeError("tokens per minute quota exceeded", retry_after=30)},
+        )
+        result = engine.generate_lesson(
+            "mathematics", "lesson request", include_diagnostics=True,
+            model_token_budgets={"model-a": 500, "model-b": 600},
+        )
+        self.assertFalse(result["ok"])
+        self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-a"])
+        self.assertEqual(result["generation_attempts"][0]["reason"], "minute_token_limit")
+
     def test_daily_quota_is_classified_and_fallback_continues(self):
         engine = configured_engine(
             ["model-a", "model-b"],
