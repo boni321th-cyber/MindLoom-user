@@ -120,6 +120,7 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
         )
 
         self.assertEqual(len(completions.calls), 2)
+        self.assertTrue(result.get("ok"), result)
         self.assertEqual(len(result["steps"]), 8)
         self.assertEqual(result["steps"][6]["draw"]["content"], "x = 7")
         self.assertEqual(result["steps"][7]["draw"]["content"], "x = 8 in cell")
