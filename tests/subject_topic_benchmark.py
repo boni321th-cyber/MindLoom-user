@@ -476,25 +476,27 @@ def assess_teaching_sequence(lesson):
 
 
 def build_benchmark_cases(subjects=None, cases_per_subject=None):
-    """Return the full ephemeral benchmark corpus or a validated subject subset."""
+    """Return the full corpus or a bounded, deterministic subject pilot."""
     combined = {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}
     all_cases = {
         subject: questions + [SEQUENCE_STRESS_CASES[subject]]
         for subject, questions in combined.items()
     }
-    if subjects is None or not str(subjects).strip():
-        return all_cases
-    requested = {
-        item.strip().lower()
-        for item in str(subjects).split(",")
-        if item.strip()
-    }
-    if not requested:
-        raise ValueError("at_least_one_subject_is_required")
-    unknown = sorted(requested - set(all_cases))
-    if unknown:
-        raise ValueError("unknown_subjects: " + ", ".join(unknown))
-    all_cases = {subject: questions for subject, questions in all_cases.items() if subject in requested}
+    if subjects is not None and str(subjects).strip():
+        requested = {
+            item.strip().lower()
+            for item in str(subjects).split(",")
+            if item.strip()
+        }
+        if not requested:
+            raise ValueError("at_least_one_subject_is_required")
+        unknown = sorted(requested - set(all_cases))
+        if unknown:
+            raise ValueError("unknown_subjects: " + ", ".join(unknown))
+        all_cases = {
+            subject: questions for subject, questions in all_cases.items()
+            if subject in requested
+        }
     if cases_per_subject is not None:
         if isinstance(cases_per_subject, bool) or not isinstance(cases_per_subject, int) or cases_per_subject < 1:
             raise ValueError("cases_per_subject_must_be_positive_integer")
