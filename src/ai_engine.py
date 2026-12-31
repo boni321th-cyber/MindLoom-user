@@ -1092,6 +1092,9 @@ Return only valid JSON matching this compact structure:
                             )
                         if include_diagnostics and last_parsed is not None:
                             attempt["validation_shape"] = self._lesson_shape_diagnostics(last_parsed, level)
+                        attempt["repair_mode"] = retry_mode
+                        if repair_target_indices:
+                            attempt["repair_target_steps"] = repair_target_indices
                         attempts.append(attempt)
                         print(f"[AIEngine {model_name}] lesson validation failed after one correction retry")
                         # A length-limited response has already consumed a large completion
@@ -1102,9 +1105,15 @@ Return only valid JSON matching this compact structure:
                             break
                         continue
                     if first_failure:
-                        attempts.append({"model": model_name, "status": "repaired",
-                                         "reason": "schema_correction_retry_succeeded"})
-                    if reference:
+                        repaired_attempt = {
+                            "model": model_name,
+                            "status": "repaired",
+                            "reason": "schema_correction_retry_succeeded",
+                            "repair_mode": retry_mode,
+                        }
+                        if repair_target_indices:
+                            repaired_attempt["repair_target_steps"] = repair_target_indices
+                        attempts.append(repaired_attempt)
                         problems = self._verify_grounded(lesson, reference)
                         if problems:
                             attempts.append({"model": model_name, "status": "rejected",
