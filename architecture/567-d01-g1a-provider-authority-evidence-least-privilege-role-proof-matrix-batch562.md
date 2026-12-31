@@ -427,7 +427,7 @@ Future tests only; no tests or fixtures created.
 - service/deploy read works while env/group-env/Postgres credential read is absent;
 - member role ceiling limits key even if permission selection requests more;
 - API key revoked immediately invalidates later reads;
-- direct service key-name tool is distinct from general env-value read;
+- no verified direct-service key-name-only endpoint exists; the env-var endpoint returns values, so both direct and group key names require owner-sanitized exports;
 - linked group metadata does not imply group key-name visibility.
 
 ### Supabase
