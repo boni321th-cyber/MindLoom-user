@@ -159,6 +159,24 @@ cross-capability cost planning. A synchronous Python handler cannot be safely ki
 by a thread timeout; do not claim a hard timeout until the selected execution target
 supports cancellation or process termination. These remain explicit ACR gaps.
 
+## Offline resource evidence harness
+
+`benchmarks/measure_capability_resources.py` runs the real 58-capability execution
+matrix, independent-oracle tests and shared `EngineRegistry` tests while measuring
+per-call wall time, process CPU time, Python allocation peak/retained deltas, JSON
+input/output sizes, execution status and the canonical resource profile. The report
+compares measured subject/shared capability coverage with the live registries and
+lists any unmeasured entries.
+
+The opt-in `Capability resource profile` workflow uploads
+`capability-resource-profile.json` when manually dispatched or when a commit to a
+`work/**` branch contains `[run-resource-profile]`. It uses real test/evaluation
+inputs and does not seed or mutate the persistent knowledge base. `tracemalloc`
+does not include native C allocations (for example, NumPy/SciPy/RDKit internals);
+these measurements are evidence for profile calibration, not a hard RSS/CPU limit
+and not permission to auto-change runtime limits.
+
+
 ## Technology assessment
 
 ### WebAssembly Component Model and WASI
