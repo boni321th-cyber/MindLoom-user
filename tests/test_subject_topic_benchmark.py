@@ -26,6 +26,43 @@ class SubjectTopicBenchmarkContractTests(unittest.TestCase):
         result = assess_teaching_sequence(valid_lesson())
         self.assertTrue(result["contract_valid"])
 
+    def test_reports_legacy_missing_reveal_maps_without_rejecting_old_lessons(self):
+        result = assess_teaching_sequence(valid_lesson())
+        self.assertTrue(result["contract_valid"])
+        self.assertEqual(result["semantic_reveal_map"], {
+            "valid_units": 0, "missing_units": 9, "invalid_units": 0,
+            "total_units": 9, "coverage": 0.0,
+        })
+
+    def test_measures_valid_semantic_reveal_map_coverage(self):
+        lesson = valid_lesson()
+        maps = [
+            [{"write": "x", "spoken": "এক্স"}],
+            [{"write": "+", "spoken": "যোগ"}, {"write": "2", "spoken": "দুই"}],
+            [{"write": "=", "spoken": "সমান"}, {"write": "5", "spoken": "পাঁচ"}],
+        ]
+        for step in lesson["steps"]:
+            for unit, reveal in zip(step["sequence"], maps):
+                unit["reveal"] = reveal
+        result = assess_teaching_sequence(lesson)
+        self.assertTrue(result["contract_valid"])
+        self.assertEqual(result["semantic_reveal_map"]["valid_units"], 9)
+        self.assertEqual(result["semantic_reveal_map"]["coverage"], 1.0)
+        self.assertEqual(result["semantic_reveal_map"]["invalid_units"], 0)
+
+    def test_rejects_invalid_semantic_reveal_map_but_reports_missing_separately(self):
+        lesson = valid_lesson()
+        lesson["steps"][0]["sequence"][0]["reveal"] = [
+            {"write": "x", "spoken": "ওয়াই"}
+        ]
+        result = assess_teaching_sequence(lesson)
+        self.assertFalse(result["contract_valid"])
+        self.assertEqual(result["semantic_reveal_map"]["invalid_units"], 1)
+        self.assertEqual(result["semantic_reveal_map"]["missing_units"], 8)
+        self.assertFalse(
+            result["step_results"][0]["checks"]["no_invalid_semantic_reveal_maps"]
+        )
+
     def test_rejects_board_content_not_reconstructed_by_write_units(self):
         lesson = valid_lesson()
         lesson["steps"][0]["draw"]["content"] = "x + 2 = 6"
