@@ -39,7 +39,7 @@ To override a topic or add a second topic for a subject, repeat `--topic`:
 
 The default capture destination is `artifacts/voice-benchmark/generated-lessons.jsonl`, which is ignored by Git. Generated lesson content and audio must stay out of source control. The script appends successful records; use a fresh output file for a new capture batch if you need a clean corpus snapshot.
 
-The backend must have its normal `GROQ_API_KEY` configured. Each topic is a real model request and consumes the backend provider's quota/budget. The capture tool waits 21 seconds between requests by default to stay within MindLoom's default guest limit of three lesson requests per minute; change `--delay-seconds` only when the backend uses a different limit. The capture tool never reads or prints API credentials. It makes no automatic retry after an API error, to avoid accidental duplicate generation charges. Missing provider configuration, rate limits, or generation failures are reported as unavailable; no substitute sample is written.
+The backend must have its normal `GROQ_API_KEY` configured. Each topic is a real model request and consumes the backend provider's quota/budget. The capture tool waits 65 seconds between requests by default to stay within MindLoom's default guest limit of three lesson requests per minute; change `--delay-seconds` only when the backend uses a different limit. The capture tool never reads or prints API credentials. It makes no automatic retry after an API error, to avoid accidental duplicate generation charges. Missing provider configuration, rate limits, or generation failures are reported as unavailable; no substitute sample is written.
 
 ## Provenance and review
 
