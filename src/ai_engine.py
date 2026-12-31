@@ -486,6 +486,76 @@ Return only valid JSON matching this compact structure:
         return None
 
     @staticmethod
+    def _lesson_shape_diagnostics(payload, level=None):
+        """Describe failed model output structure without retaining learner-facing text."""
+        if not isinstance(payload, dict):
+            return {"payload_type": type(payload).__name__}
+        raw_steps = payload.get("steps")
+        expected = _STEP_RANGE.get(str(level or "").strip().lower(), _STEP_RANGE["beginner"])[0]
+        if not isinstance(raw_steps, list):
+            return {
+                "top_level_keys": sorted(str(key) for key in payload.keys())[:20],
+                "steps_type": type(raw_steps).__name__,
+                "expected_step_count": expected,
+            }
+        summaries = []
+        for raw_step in raw_steps[:10]:
+            if not isinstance(raw_step, dict):
+                summaries.append({"step_type": type(raw_step).__name__})
+                continue
+            say_key = "say" if "say" in raw_step else "s"
+            draw_key = "draw" if "draw" in raw_step else "d"
+            sequence_key = "sequence" if "sequence" in raw_step else "q"
+            raw_draw = raw_step.get(draw_key)
+            if isinstance(raw_draw, str):
+                draw_content = raw_draw
+                draw_type = "text"
+            elif isinstance(raw_draw, dict):
+                draw_content = raw_draw.get("content", raw_draw.get("c", ""))
+                draw_type = raw_draw.get("type", raw_draw.get("t", "text"))
+            else:
+                draw_content, draw_type = "", type(raw_draw).__name__
+            raw_sequence = raw_step.get(sequence_key)
+            unit_summaries = []
+            if isinstance(raw_sequence, list):
+                for unit in raw_sequence[:4]:
+                    if not isinstance(unit, dict):
+                        unit_summaries.append({"unit_type": type(unit).__name__})
+                        continue
+                    write = _tidy(unit.get("write", unit.get("w")))
+                    pronounce = _tidy(unit.get("pronounce", unit.get("p")))
+                    unit_summaries.append({
+                        "keys": sorted(str(key) for key in unit.keys())[:12],
+                        "write_token_count": len(write.split()),
+                        "pronounce_word_count": len(pronounce.split()),
+                        "explain_present": bool(_tidy(unit.get("explain", unit.get("e")))),
+                        "reveal_count": len(unit.get("reveal", unit.get("r", [])))
+                        if isinstance(unit.get("reveal", unit.get("r", [])), list) else -1,
+                    })
+            joined = " ".join(
+                _tidy(unit.get("write", unit.get("w")))
+                for unit in raw_sequence
+                if isinstance(unit, dict)
+            ) if isinstance(raw_sequence, list) else ""
+            expected_board = " ".join(_tidy(draw_content).split())
+            summaries.append({
+                "keys": sorted(str(key) for key in raw_step.keys())[:12],
+                "say_present": bool(_tidy(raw_step.get(say_key))),
+                "draw_type": str(draw_type)[:20],
+                "draw_content_chars": len(_tidy(draw_content)),
+                "sequence_type": type(raw_sequence).__name__,
+                "sequence_count": len(raw_sequence) if isinstance(raw_sequence, list) else -1,
+                "board_reconstruction_matches": " ".join(joined.split()) == expected_board,
+                "units": unit_summaries,
+            })
+        return {
+            "top_level_keys": sorted(str(key) for key in payload.keys())[:20],
+            "step_count": len(raw_steps),
+            "expected_step_count": expected,
+            "steps": summaries,
+        }
+
+    @staticmethod
     def _normalize(lesson, level=None):
         """Validate exact lesson length and granular write/pronounce/explain units."""
         if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
@@ -746,6 +816,7 @@ Return only valid JSON matching this compact structure:
                 try:
                     lesson = None
                     first_failure = None
+                    last_parsed = None
                     for correction_round in range(2):
                         response_options = model_request_options(model_name)
                         if callable(before_provider_request):
@@ -774,6 +845,7 @@ Return only valid JSON matching this compact structure:
                             first_failure = "output_truncated"
                             break
                         parsed = self._parse_json(choice.message.content)
+                        last_parsed = parsed
                         lesson = self._normalize(parsed, level=level) if parsed is not None else None
                         if lesson:
                             break
@@ -803,6 +875,8 @@ Return only valid JSON matching this compact structure:
                             attempt["estimated_prompt_tokens"] = math.ceil(
                                 len(system + "\n" + retry_prompt) / 2.5
                             )
+                        if include_diagnostics and last_parsed is not None:
+                            attempt["validation_shape"] = self._lesson_shape_diagnostics(last_parsed, level)
                         attempts.append(attempt)
                         print(f"[AIEngine {model_name}] lesson validation failed after one correction retry")
                         # A length-limited response has already consumed a large completion
