@@ -762,16 +762,22 @@ science-core dependency for the Render API.
 
 ## Learning-quality benchmark (2026-12-16)
 
-The live lesson benchmark evaluates all 25 subject contexts with 190 distinct
-ephemeral prompts (at least six per subject). It calls
+The live lesson benchmark evaluates all 25 subject contexts with 215 distinct
+ephemeral prompts. It uses eight beginner, six intermediate and five advanced
+steps as the exact level-specific lesson lengths. It calls
 `AIEngine.generate_lesson`, the actual shared lesson-generation path, rather
 than the generic response API. Subject-engine registration is reported
 separately and is explicitly not represented as subject-engine execution.
 
-Each generated lesson receives five mechanical checks: title, level-specific
-step count, spoken explanation on every step, board content on every step,
-and a final question inviting a student response. This is a structural score
-only, not a factual-accuracy or learning score. Every case includes an
+Each generated lesson receives a five-part structure assessment (title, exact
+level-specific step count, spoken explanation on every step, board content on
+every step, and a final practice question) plus per-step sequence checks. The
+sequence checks require 1–4 ordered units, 2–4 fragments for multi-token board
+lines, no more than three tokens per write unit, exact board reconstruction,
+non-echo explanations, and semantic reveal maps whenever a written or spoken
+fragment contains multiple words. Single-token/single-word pairs use a
+deterministic one-to-one mapping. These are structural checks only, not
+factual-accuracy or learning scores. Every case includes an
 independent 0–4 expert-review rubric covering factual accuracy, completeness,
 reasoning, level fit, examples, misconceptions, active recall, spoken
 language, board/visual quality and source honesty.
