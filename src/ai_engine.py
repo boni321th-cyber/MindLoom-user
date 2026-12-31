@@ -534,8 +534,7 @@ Return only valid JSON matching this structure:
             if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 4:
                 continue
             board_token_count = len(content.split())
-            is_graph_step = draw.get("type") == "graph"
-            if not is_graph_step and board_token_count > 1 and len(raw_sequence) < 2:
+            if board_token_count > 1 and len(raw_sequence) < 2:
                 continue
             sequence = []
             for unit in raw_sequence:
@@ -547,14 +546,13 @@ Return only valid JSON matching this structure:
                 explain = _tidy(unit.get("explain"))
                 write_tokens = write.split()
                 pronounce_words = pronounce.split()
-                max_write_tokens = 12 if is_graph_step else 3
                 if (not write or len(write) > 120 or not pronounce or len(pronounce) > 240
-                        or not explain or len(explain) > 360 or not 1 <= len(write_tokens) <= max_write_tokens):
+                        or not explain or len(explain) > 360 or not 1 <= len(write_tokens) <= 3):
                     sequence = []
                     break
                 normalized_unit = {"write": write, "pronounce": pronounce, "explain": explain}
                 raw_reveal = unit.get("reveal")
-                if (not is_graph_step and raw_reveal is None
+                if (raw_reveal is None
                         and (len(write_tokens) > 1 or len(pronounce_words) > 1)):
                     sequence = []
                     break
