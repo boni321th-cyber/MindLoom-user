@@ -86,7 +86,7 @@ def configured_groq_models() -> list[str]:
 _MODEL_OUTPUT_CEILINGS = {
     "openai/gpt-oss-120b": 3600,
     "openai/gpt-oss-20b": 3000,
-    "qwen/qwen3.8-27b": 3500,
+    "qwen/qwen3.8-27b": 1000,
 }
 
 
@@ -97,7 +97,7 @@ def model_token_budgets(level: str) -> dict[str, int]:
     defaults = {
         "openai/gpt-oss-120b": {"beginner": 3500, "intermediate": 3300, "advanced": 3000},
         "openai/gpt-oss-20b": {"beginner": 3000, "intermediate": 2800, "advanced": 2500},
-        "qwen/qwen3.8-27b": {"beginner": 3000, "intermediate": 3000, "advanced": 3000},
+        "qwen/qwen3.8-27b": {"beginner": 900, "intermediate": 900, "advanced": 900},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
     raw = os.getenv("MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS", "").strip()
