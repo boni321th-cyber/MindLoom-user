@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.33  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 582; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.34  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 583; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6969,3 +6969,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds TIME001–TIME016 and time/race acceptance tests; no clock service, release permit or approval created.
 - No provider access, report/share channel, recipient, credential, personal data, secret, env value, DB row, log, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 583 — D-01 G1-A trusted time threat model, clock failure injection and event-ordering conformance matrix.
+
+
+## Batch 583 — D-01 Trusted Time Threat Model, Clock Failure Injection and Event Ordering
+
+- **Document:** [588 — D-01 G1-A Trusted Time Threat Model, Clock Failure Injection and Event-Ordering Conformance Matrix](588-d01-g1a-trusted-time-threat-model-clock-failure-injection-event-ordering-batch583.md).
+- Defines 20 clock/time threats covering NTP spoofing/manipulation, rollback/jump, source outage, provider skew, delayed/replayed events, timestamp truncation, timezone/leap-second ambiguity, monotonic resets and clock uncertainty.
+- Defines trusted clock health receipt and event-ordering hierarchy; interval overlap produces EVENT_ORDER_UNKNOWN.
+- Adds 24 clock failure-injection scenarios and state-machine acceptance rules; delayed revocation effective before share triggers incident, unknown outcome never blindly retries.
+- References RFC 3339, RFC 5905, RFC 8633 and RFC 8915.
+- No clock source/service configured/manipulated; no provider event, release, approval, report, recipient, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 584 — D-01 G1-A release channel capability matrix, recipient authentication and revocation guarantees.
