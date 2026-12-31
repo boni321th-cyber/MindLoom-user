@@ -124,8 +124,15 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["steps"][6]["draw"]["content"], "x = 7")
         self.assertEqual(result["steps"][7]["draw"]["content"], "x = 8 in cell")
         self.assertEqual(len(result["steps"][7]["sequence"]), 2)
-        self.assertEqual(result["_generation_attempts"][0]["status"], "repaired")
-        self.assertIn("Repair only invalid lesson steps", completions.calls[1]["messages"][1]["content"])
+        attempt = result["_generation_attempts"][0]
+        self.assertEqual(attempt["status"], "repaired")
+        self.assertEqual(attempt["repair_mode"], "targeted_step_repair")
+        self.assertEqual(attempt["repair_target_steps"], [7, 8])
+        repair_prompt = completions.calls[1]["messages"][1]["content"]
+        self.assertIn("Repair only invalid lesson steps", repair_prompt)
+        self.assertIn('"i":7', repair_prompt)
+        self.assertIn('"i":8', repair_prompt)
+        self.assertNotIn('"c":"x = 1"', repair_prompt)
 
     def test_rejected_lesson_records_bounded_shape_diagnostics_without_raw_text(self):
         invalid = {
