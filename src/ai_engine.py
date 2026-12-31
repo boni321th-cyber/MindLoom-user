@@ -712,7 +712,7 @@ Return only valid JSON matching this structure:
                 print(f"[AIEngine response attempt {model_name} failed]: {exc}")
         return {"ok": False, "error": "এই কাজের জন্য নির্ভরযোগ্য উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।"}
 
-    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False, model_token_budgets: dict | None = None, blocked_models=None) -> dict:
+    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False, model_token_budgets: dict | None = None, blocked_models=None, before_provider_request=None) -> dict:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
         attempts = []
@@ -747,6 +747,8 @@ Return only valid JSON matching this structure:
                     first_failure = None
                     for correction_round in range(2):
                         response_options = model_request_options(model_name)
+                        if callable(before_provider_request):
+                            before_provider_request()
                         response = self.client.chat.completions.create(
                             model=model_name,
                             messages=[
