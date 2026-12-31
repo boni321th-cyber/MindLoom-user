@@ -16,7 +16,7 @@ This batch maps the provider-specific EvidenceRecord families from Batch 553 to 
 The key design outcomes are:
 
 1. **GitHub:** repository identity, Git tree/source anchors, branch protection, rulesets and Actions runs are separate evidence surfaces. Classic branch protection and rulesets are not interchangeable. A missing bypass-actor list cannot be recorded as an empty list because GitHub documents permission-dependent visibility.
-2. **Render:** workspace, service, deploy, environment-group linkage, direct service variables and group variables are separate inventories. Direct service environment-variable listing explicitly does not include variables inherited from linked groups. Evidence records must preserve that split and never collect values.
+2. **Render:** workspace, service, deploy, environment-group linkage and direct service variables are separate API inventories. Group metadata can be listed without reading values, but no verified key-name-only group-variable endpoint exists in the current connector/API evidence. Group key names require an owner-sanitized export or the group-key claim remains PARTIAL. Never collect values.
 3. **Supabase:** Management API project metadata and migration history are distinct from SQL/catalog/security observations. The documented migration-history endpoint returns version and name; it does not establish a migration SQL checksum or an applied-at timestamp. Catalog/security evidence requires a separately authorized, read-only metadata query/export contract.
 4. **Completeness:** every provider acquisition records endpoint/API version, exact resource scope, permission profile, pagination state, observation time and visibility limitations. A successful HTTP response is not proof that every requested field was visible.
 5. **Data minimization:** no secret values, secret hashes, database rows, learner records, raw logs or unrestricted request/response bodies enter the evidence package.
@@ -206,7 +206,7 @@ Rules:
 
 ### 4.4 RENDER_ENV_NAMES record
 
-The direct service environment-variable endpoint and linked environment-group endpoint must be acquired separately.
+The direct service environment-variable endpoint and linked environment-group metadata endpoint must be acquired separately. The group metadata endpoint establishes group identity/linkage only; it does not expose a verified key-name-only variable inventory.
 
 Required fields per item:
 - source_kind: DIRECT_SERVICE or LINKED_GROUP;
@@ -219,11 +219,13 @@ Required fields per item:
 
 Rules:
 - Render documents that listing a service's environment variables returns only variables belonging directly to that service and excludes variables from linked environment groups.
-- Therefore direct-service list and environment-group list are separate paginated inventories; neither can stand in for the other.
+- The list-environment-groups endpoint exposes group metadata, not a verified key-name-only variable inventory.
+- Group variable/secret-file APIs may return values/content. Do not call them with broader secret-value permissions merely to enumerate names.
+- Group key names require an owner-generated sanitized export containing key names and presence/secret booleans only; otherwise mark group key inventory PARTIAL.
 - Store no variable value, plaintext preview, value hash, length, prefix, suffix or reversible representation.
 - Store secret-file names only if the provider exposes them and owner scope allows it; never capture contents.
 - If a provider response unexpectedly includes values, discard them before logging, hashing, exception reporting or persistence.
-- If key-name visibility is denied, record NOT_VISIBLE; do not infer an empty environment.
+- If group key-name export is unavailable, record NOT_VISIBLE/PARTIAL; do not infer an empty group environment.
 - Duplicate key names across direct/group scopes must remain separate records with source identity. Effective precedence/override behavior must be established from provider documentation or a separately approved read-only observation; never assume it from list order.
 - A key-name inventory is not proof of the runtime value, value precedence, deployment consumption or secret correctness.
 
@@ -232,7 +234,7 @@ Rules:
 - Use cursor-based pagination exactly as documented for each endpoint.
 - Record requested limit, every cursor transition, duplicate-cursor detection, page count and terminal cursor state.
 - A cursor repeated without progress is a failure, not successful completion.
-- Direct service env vars, linked group env vars, services, deploys and workspaces have independent pagination receipts.
+- Direct service env vars, group metadata, services, deploys and workspaces have independent pagination receipts. Owner-sanitized group key-name exports have a separate export-attestation receipt, not a provider API cursor receipt.
 - Any endpoint failure or permission-limited linked group makes the combined environment inventory PARTIAL.
 - Rate-limit response metadata may guide retry scheduling; do not retry indefinitely.
 
@@ -375,7 +377,7 @@ Rules:
 | RENDER_WORKSPACE | Workspaces/services/group inventory | workspace ID, service IDs, group IDs | terminal cursors per endpoint | target inventory |
 | RENDER_SERVICE | Service detail | service ID/type, repo link, branch, runtime, region, plan | service response and observed revision | deployed service config |
 | RENDER_DEPLOY | Deploy list/detail | deploy ID, commit SHA, status, lifecycle times | terminal cursor and explicit deploy state | deploy state |
-| RENDER_ENV_NAMES | Direct service env vars + group env vars | key name, source kind, group ID, secret flag, value_captured=false | separate terminal cursor per source | environment key inventory |
+| RENDER_ENV_NAMES | Direct service env vars + group metadata + owner-sanitized group-key export | key name, source kind, group ID, secret flag, value_captured=false | API cursors for direct vars/group metadata; export attestation for group key names | environment key inventory |
 | SUPABASE_PROJECT | Management API project list/detail | project ref, region, status, DB version | authenticated scope and project response | DB target identity |
 | SUPABASE_MIGRATIONS | Management API migration history + Git migration files | version/name + source blob SHA/SHA-256 | provider response + source tree | migration history alignment |
 | SUPABASE_CATALOG | Approved read-only catalog query set | schemas/objects/counts/fingerprint | query-set digest + permission visibility | live schema inventory |
@@ -479,7 +481,8 @@ Future tests only; no fixtures created in this batch.
 
 ### Render
 - direct env list excludes linked group variables;
-- linked group list is independently fetched and scoped;
+- linked group metadata is independently fetched and scoped;
+- group key names come only from owner-sanitized export or remain PARTIAL;
 - duplicate key names across service/group remain distinct;
 - unexpected values are discarded before logs/hash/errors;
 - secret-file contents never captured;
