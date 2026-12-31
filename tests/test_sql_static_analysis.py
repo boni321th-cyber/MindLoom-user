@@ -106,7 +106,7 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         self.assertEqual(result["statement_count"], 1)
 
     def test_preflight_counts_statements_after_line_comment_ends(self):
-        sql = "SELECT 1 -- ignored ; (((\\n" + "; ".join("SELECT 1" for _ in range(10))
+        sql = "SELECT 1 -- ignored ; (((\n" + "; ".join("SELECT 1" for _ in range(10))
         result = analyze_sql_source({"sql": sql, "dialect": "sqlite"})
         self.assertFalse(result["ok"])
         self.assertEqual(result["status"], "invalid_input")
@@ -114,7 +114,7 @@ class SQLStaticAnalysisTests(unittest.TestCase):
 
     def test_preflight_ignores_semicolons_inside_postgres_dollar_quoted_text(self):
         result = analyze_sql_source({
-            "sql": "SELECT $ ; ; ; ; ; ; ; ; ; ; ((( $ AS sample",
+            "sql": "SELECT " + "$" + "$" + " ; ; ; ; ; ; ; ; ; ; ((( " + "$" + "$" + " AS sample",
             "dialect": "postgres",
         })
         self.assertTrue(result["ok"], result)
