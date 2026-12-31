@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 import time
 import wave
 from datetime import datetime, timezone
@@ -200,7 +201,9 @@ def synthesize_chunk(provider: str, engine: VoiceEngine, text: str, destination:
 def run_provider(provider: str, records: list[dict], output_dir: Path) -> dict:
     provider_dir = output_dir / provider
     provider_dir.mkdir(parents=True, exist_ok=True)
-    engine = VoiceEngine(cache_dir=output_dir / ".cache" / provider)
+    cache_dir = Path(tempfile.gettempdir()) / "mindloom-voice-benchmark-cache" / provider
+    shutil.rmtree(cache_dir, ignore_errors=True)
+    engine = VoiceEngine(cache_dir=cache_dir)
     started = time.monotonic()
     result = {
         "provider": provider,
@@ -252,6 +255,7 @@ def run_provider(provider: str, records: list[dict], output_dir: Path) -> dict:
         result["elapsed_seconds"] = round(time.monotonic() - started, 3)
     finally:
         result["finished_at"] = datetime.now(timezone.utc).isoformat()
+        shutil.rmtree(cache_dir, ignore_errors=True)
     if result["status"] != "success":
         # Remove partial files so an unavailable provider cannot be mistaken for a complete result.
         shutil.rmtree(provider_dir, ignore_errors=True)
