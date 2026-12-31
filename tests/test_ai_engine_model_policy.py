@@ -141,6 +141,32 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertIn("Continue the exact JSON", continuation_messages[3]["content"])
         self.assertEqual(result["_generation_attempts"][-1]["continuation_requests"], 1)
 
+    def test_qwen_restarted_json_continuation_replaces_incomplete_prefix_instead_of_duplicating(self):
+        def response(content, finish_reason):
+            message = type("Message", (), {"content": content})()
+            choice = type("Choice", (), {"message": message, "finish_reason": finish_reason})()
+            return type("Response", (), {"choices": [choice]})()
+
+        engine = configured_engine(["qwen/qwen3.8-27b"])
+        engine.client.chat.completions.responses = [
+            response('{"title":', "length"),
+            response('{"title":"complete"}', "stop"),
+        ]
+        parsed = []
+        engine._parse_json = lambda content: parsed.append(content) or {"title": "complete"}
+        valid = {"title": "complete", "steps": [
+            {"say": "First.", "draw": {"type": "text", "content": "First"}},
+            {"say": "Next.", "draw": {"type": "text", "content": "Next"}},
+            {"say": "Try it.", "draw": {"type": "text", "content": "Practice"}},
+        ]}
+        engine._normalize = lambda parsed, level: valid
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"qwen/qwen3.8-27b": 900},
+        )
+        self.assertEqual(parsed[-1], '{"title":"complete"}')
+        self.assertEqual(result["_generation_attempts"][-1]["continuation_modes"], ["restarted"])
+
     def test_qwen_accepts_complete_json_when_provider_stops_at_token_limit(self):
         message = type("Message", (), {"content": '{"title":"complete"}'})()
         choice = type("Choice", (), {"message": message, "finish_reason": "length"})()
