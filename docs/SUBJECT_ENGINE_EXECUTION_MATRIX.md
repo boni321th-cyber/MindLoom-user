@@ -65,6 +65,20 @@ This verifies routing and bounded retrieval integration, not that every
 subject has an adequate approved knowledge corpus or that generated teaching
 is factually correct.
 
+## Capability runtime admission
+
+Each subject capability now declares a canonical `CapabilityResourceProfile`
+through `CapabilitySpec`. The default guard bounds JSON input/output bytes,
+nesting depth, node count and string length before/after handler execution.
+Handlers also pass through a process-wide six-slot admission semaphore and a
+per-capability two-slot semaphore. The limits are included in the capability
+manifest and its hash; oversized inputs are rejected before lazy adapter loading.
+
+These are process-local structural and concurrency limits, not hard CPU/RAM
+budgets. Synchronous handler deadlines, cancellation propagation and process
+isolation remain unimplemented and must not be inferred from the profile.
+
+
 ## How to run
 
 ```powershell
