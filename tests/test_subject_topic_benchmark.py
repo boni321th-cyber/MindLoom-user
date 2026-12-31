@@ -60,6 +60,19 @@ class SubjectTopicBenchmarkContractTests(unittest.TestCase):
         self.assertTrue(any("বাংলায় শেখাও" in prompt for prompt in selected["mathematics"]))
         self.assertTrue(any("বাংলায় শেখাও" in prompt for prompt in selected["biology"]))
 
+    def test_bounded_subject_pilot_keeps_level_samples_and_final_stress_case(self):
+        full = build_benchmark_cases("mathematics,biology")
+        selected = build_benchmark_cases("mathematics,biology", cases_per_subject=3)
+        self.assertEqual(set(selected), {"mathematics", "biology"})
+        for subject in selected:
+            self.assertEqual(len(selected[subject]), 3)
+            self.assertEqual(selected[subject][:2], full[subject][:2])
+            self.assertEqual(selected[subject][-1], full[subject][-1])
+
+    def test_bounded_subject_pilot_rejects_nonpositive_case_limits(self):
+        with self.assertRaisesRegex(ValueError, "cases_per_subject_must_be_positive_integer"):
+            build_benchmark_cases("biology", cases_per_subject=0)
+
     def test_subject_subset_rejects_unknown_subject_names(self):
         with self.assertRaisesRegex(ValueError, "unknown_subjects"):
             build_benchmark_cases("mathematics,not_a_subject")
