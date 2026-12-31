@@ -175,6 +175,8 @@ def main() -> int:
     parser.add_argument("--topic", action="append", default=[],
                         metavar="SUBJECT=TOPIC",
                         help="Repeat to override/add topics; defaults cover Mathematics, Physics, Biology and Computer Science.")
+    parser.add_argument("--subjects", nargs="+", choices=sorted(ALLOWED_SUBJECTS),
+                        help="Capture only selected subjects; defaults to all four benchmark subjects.")
     parser.add_argument("--allow-http", action="store_true",
                         help="Permit non-loopback HTTP for a trusted private network; HTTPS is preferred.")
     args = parser.parse_args()
@@ -193,6 +195,8 @@ def main() -> int:
             parser.error(f"invalid --topic {item!r}; use one of {sorted(ALLOWED_SUBJECTS)}=TOPIC")
         topics[subject] = topic
 
+    if args.subjects:
+        topics = {subject: topics[subject] for subject in args.subjects}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     records: list[dict] = []
     failures: list[str] = []
