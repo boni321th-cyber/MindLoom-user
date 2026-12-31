@@ -354,6 +354,86 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         expected = pairwise / (2 * len(values) * sum(values))
         self.assertAlmostEqual(result["gini_coefficient"], expected, places=12)
 
+    def test_spherical_polygon_area_matches_spherical_rectangle_reference(self):
+        radius = 6_371_008.8
+        delta_longitude = math.radians(1)
+        latitude = math.radians(1)
+        expected = radius ** 2 * delta_longitude * math.sin(latitude)
+        result = self.execute("geography", "spherical_polygon_area", {
+            "coordinates": [[0, 0], [0, 1], [1, 1], [1, 0]],
+        })
+        self.assertAlmostEqual(result["area_m2"], expected, delta=0.01)
+        self.assertAlmostEqual(result["area_km2"], expected / 1_000_000, delta=1e-8)
+
+    def test_ict_gate_truth_table_matches_boolean_operator_truth_values(self):
+        result = self.execute("ict", "truth_table", {"operator": "XOR"})
+        self.assertEqual(
+            [(row["A"], row["B"], row["Y"]) for row in result["rows"]],
+            [(0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 0)],
+        )
+
+    def test_ict_boolean_expression_table_matches_exhaustive_assignments(self):
+        result = self.execute("ict", "boolean_expression_truth_table", {
+            "expression": "A AND NOT B",
+        })
+        self.assertEqual(result["variables"], ["A", "B"])
+        self.assertEqual(result["row_count"], 4)
+        self.assertEqual(
+            [(row["A"], row["B"], row["Y"]) for row in result["rows"]],
+            [(0, 0, 0), (0, 1, 0), (1, 0, 1), (1, 1, 0)],
+        )
+
+    def test_work_and_energy_match_independent_force_projection_and_kinetic_formula(self):
+        result = self.execute("physics", "work_and_energy", {
+            "force_n": 10, "displacement_m": 5, "angle_deg": 60,
+            "mass_kg": 2, "speed_m_s": 3,
+        })
+        self.assertAlmostEqual(result["work_j"], 10 * 5 * math.cos(math.radians(60)), places=12)
+        self.assertAlmostEqual(result["kinetic_energy_j"], 0.5 * 2 * 3 ** 2, places=12)
+
+    def test_hypothesis_test_one_way_anova_matches_manual_f_statistic(self):
+        from scipy.stats import f as f_distribution
+
+        groups = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+        grand_mean = sum(sum(group) for group in groups) / sum(map(len, groups))
+        group_means = [sum(group) / len(group) for group in groups]
+        ss_between = sum(len(group) * (mean - grand_mean) ** 2
+                         for group, mean in zip(groups, group_means))
+        ss_within = sum(sum((value - mean) ** 2 for value in group)
+                        for group, mean in zip(groups, group_means))
+        df_between, df_within = len(groups) - 1, sum(map(len, groups)) - len(groups)
+        expected_f = (ss_between / df_between) / (ss_within / df_within)
+        result = self.execute("statistics", "hypothesis_test", {
+            "test": "one_way_anova", "groups": groups,
+        })
+        self.assertAlmostEqual(result["f_statistic"], expected_f, places=12)
+        self.assertAlmostEqual(
+            result["p_value"], float(f_distribution.sf(expected_f, df_between, df_within)),
+            places=12,
+        )
+        self.assertEqual(result["sample_sizes"], [3, 3, 3])
+
+    def test_unit_economics_matches_customer_acquisition_and_contribution_arithmetic(self):
+        result = self.execute("business_management", "unit_economics", {
+            "acquisition_spend": 1000, "new_customers": 100,
+            "monthly_revenue_per_customer": 20, "monthly_variable_cost_per_customer": 8,
+            "monthly_customer_churn_rate": 0.1,
+        })
+        self.assertAlmostEqual(result["customer_acquisition_cost"], 10.0, places=12)
+        self.assertAlmostEqual(result["monthly_contribution_per_customer"], 12.0, places=12)
+        self.assertAlmostEqual(result["simple_steady_state_ltv"], 120.0, places=12)
+        self.assertAlmostEqual(result["ltv_to_cac_ratio"], 12.0, places=12)
+        self.assertAlmostEqual(result["payback_months"], 10 / 12, places=12)
+
+    def test_hsl_color_harmonies_match_independent_rgb_hue_rotations(self):
+        result = self.execute("arts_design", "hsl_color_harmony", {"color": "#FF0000"})
+        self.assertEqual(result["hsl"], {
+            "hue_degrees": 0.0, "saturation_percent": 100.0, "lightness_percent": 50.0,
+        })
+        self.assertEqual(result["harmonies"]["complementary"], ["#00FFFF"])
+        self.assertEqual(result["harmonies"]["analogous"], ["#FF0080", "#FF8000"])
+        self.assertEqual(result["harmonies"]["triadic"], ["#00FF00", "#0000FF"])
+
     def test_price_elasticity_matches_independent_midpoint_formula(self):
         result = self.execute("economics", "price_elasticity", {
             "quantity_initial": 100, "quantity_final": 80,
