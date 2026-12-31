@@ -209,16 +209,22 @@ def main() -> int:
     if parsed.scheme == "http" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"} and not args.allow_http:
         parser.error("non-loopback HTTP is refused; use HTTPS or explicitly pass --allow-http")
 
-    topics = dict(DEFAULT_TOPICS)
+    topics = list(DEFAULT_TOPICS.items())
+    overridden_subjects: set[str] = set()
     for item in args.topic:
         subject, separator, topic = item.partition("=")
         subject, topic = subject.strip().lower(), topic.strip()
         if not separator or subject not in ALLOWED_SUBJECTS or not topic:
             parser.error(f"invalid --topic {item!r}; use one of {sorted(ALLOWED_SUBJECTS)}=TOPIC")
-        topics[subject] = topic
+        if subject not in overridden_subjects:
+            topics = [(existing_subject, existing_topic) for existing_subject, existing_topic in topics
+                      if existing_subject != subject]
+            overridden_subjects.add(subject)
+        topics.append((subject, topic))
 
     if args.subjects:
-        topics = {subject: topics[subject] for subject in args.subjects}
+        selected_subjects = set(args.subjects)
+        topics = [(subject, topic) for subject, topic in topics if subject in selected_subjects]
     api_health = _request_api_health(args.api_base_url)
     generator_revision = (
         os.getenv("GITHUB_SHA", "").strip()
@@ -228,7 +234,7 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     records: list[dict] = []
     failures: list[str] = []
-    for index, (subject, topic) in enumerate(topics.items()):
+    for index, (subject, topic) in enumerate(topics):
         if index and args.delay_seconds > 0:
             time.sleep(args.delay_seconds)
         try:
