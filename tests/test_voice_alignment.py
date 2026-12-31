@@ -193,6 +193,35 @@ class VoiceAlignmentTests(unittest.TestCase):
             self.assertTrue(result[2])
             self.assertEqual(engine.last_provider, "edge-tts")
 
+    def test_piper_incomplete_provider_flag_forces_edge_even_with_full_word_map(self):
+        source = "প্রথমে কারণটি বুঝি।"
+        complete_boundaries = [
+            {"text": "প্রথমে", "offset": 0, "duration": 10},
+            {"text": "কারণটি", "offset": 10, "duration": 10},
+            {"text": "বুঝি।", "offset": 20, "duration": 10},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            engine = VoiceEngine(root)
+            piper_audio = Path(root) / "piper.mp3"
+            piper_audio.write_bytes(b"piper-audio")
+
+            def synthesize_edge(text, voice, destination):
+                Path(destination).write_bytes(b"edge-audio")
+                return complete_boundaries
+
+            with patch.object(
+                engine, "_generate_piper_with_alignment",
+                return_value=(piper_audio, complete_boundaries, False),
+            ), patch.object(
+                engine, "_generate_with_alignment", side_effect=synthesize_edge,
+            ) as edge:
+                result = engine.generate_voice_with_alignment(source, "bengali")
+
+            self.assertIsNotNone(result)
+            self.assertTrue(result[2])
+            self.assertEqual(engine.last_provider, "edge-tts")
+            edge.assert_called_once()
+
     def test_incomplete_piper_audio_is_retained_if_edge_fallback_fails(self):
         source = "প্রথমে কারণটি বুঝি।"
         with tempfile.TemporaryDirectory() as root:
