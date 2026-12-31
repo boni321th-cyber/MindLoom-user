@@ -1008,6 +1008,8 @@ Return only valid JSON matching this compact structure:
                     lesson = None
                     first_failure = None
                     last_parsed = None
+                    model_continuation_requests = 0
+                    truncation_continuations = 0
                     repair_source = None
                     repair_target_indices = []
                     retry_mode = "full_regeneration"
@@ -1033,12 +1035,65 @@ Return only valid JSON matching this compact structure:
                             **response_options,
                         )
                         choice = response.choices[0]
-                        if getattr(choice, "finish_reason", None) == "length":
-                            # Repeating the same large prompt cannot repair a length-limited
-                            # response; continue to the next model without increasing TPM use.
+                        response_content = choice.message.content or ""
+                        finish_reason = getattr(choice, "finish_reason", None)
+                        continuation_requests = 0
+                        if finish_reason == "length" and model_name == "qwen/qwen3.8-27b" and response_content:
+                            # Qwen's account-specific output-token/minute limit is lower than
+                            # a complete lesson. Continue the same JSON in separately paced,
+                            # sub-limit requests rather than raising the per-request cap.
+                            continuation_messages = [
+                                {"role": "system", "content": system},
+                                {"role": "user", "content": retry_prompt},
+                                {"role": "assistant", "content": response_content},
+                                {"role": "user", "content": (
+                                    "Continue the exact JSON response from the previous character. "
+                                    "Do not repeat any earlier content, do not add markdown, and "
+                                    "finish the same JSON object."
+                                )},
+                            ]
+                            for _ in range(2):
+                                continuation_context = "\n".join(
+                                    str(item.get("content") or "") for item in continuation_messages
+                                )
+                                continuation_budget = fit_completion_budget(
+                                    continuation_context, min(retry_budget, 900)
+                                )
+                                if continuation_budget < 256:
+                                    break
+                                if callable(before_provider_request):
+                                    estimated_tokens = estimate_prompt_tokens(continuation_context) + continuation_budget
+                                    try:
+                                        before_provider_request(model_name, estimated_tokens)
+                                    except TypeError:
+                                        before_provider_request()
+                                continuation_response = self.client.chat.completions.create(
+                                    model=model_name,
+                                    messages=continuation_messages,
+                                    temperature=0,
+                                    max_completion_tokens=continuation_budget,
+                                    **response_options,
+                                )
+                                continuation_choice = continuation_response.choices[0]
+                                continuation_piece = continuation_choice.message.content or ""
+                                response_content += continuation_piece
+                                continuation_requests += 1
+                                model_continuation_requests += 1
+                                finish_reason = getattr(continuation_choice, "finish_reason", None)
+                                if finish_reason != "length" or not continuation_piece:
+                                    break
+                                continuation_messages.extend([
+                                    {"role": "assistant", "content": continuation_piece},
+                                    {"role": "user", "content": (
+                                        "Continue the same JSON exactly where it stopped. "
+                                        "Do not repeat previous content or add markdown."
+                                    )},
+                                ])
+                        if finish_reason == "length":
                             first_failure = "output_truncated"
+                            truncation_continuations = continuation_requests
                             break
-                        parsed = self._parse_json(choice.message.content)
+                        parsed = self._parse_json(response_content)
                         if correction_round == 1 and retry_mode == "targeted_step_repair":
                             repaired_payload = self._apply_step_repairs(
                                 repair_source, parsed, repair_target_indices
@@ -1090,6 +1145,8 @@ Return only valid JSON matching this compact structure:
                             attempt["estimated_prompt_tokens"] = math.ceil(
                                 len(system + "\n" + retry_prompt) / 2.5
                             )
+                            if truncation_continuations:
+                                attempt["continuation_requests"] = truncation_continuations
                         if include_diagnostics and last_parsed is not None:
                             attempt["validation_shape"] = self._lesson_shape_diagnostics(last_parsed, level)
                         attempt["repair_mode"] = retry_mode
@@ -1121,7 +1178,12 @@ Return only valid JSON matching this compact structure:
                                              "problem_count": len(problems)})
                             print(f"[AIEngine {model_name}] lesson rejected, not supported by the notes: " + "; ".join(problems[:4]))
                             continue
-                    attempts.append({"model": model_name, "status": "accepted", "reason": "lesson_contract_valid"})
+                    attempts.append({
+                        "model": model_name, "status": "accepted",
+                        "reason": "lesson_contract_valid",
+                        **({"continuation_requests": model_continuation_requests}
+                           if model_continuation_requests else {}),
+                    })
                     # Local-note support is not the same as independent teacher verification.
                     lesson["_source_supported"] = bool(reference)
                     lesson["_grounded"] = False
