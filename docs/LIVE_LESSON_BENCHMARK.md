@@ -78,7 +78,7 @@ The attempt record uses bounded categories such as `daily_quota_exhausted`, `min
 
 ### Controlled subject pilots
 
-The live workflow accepts an optional comma-separated `subjects` input. Use it to test a representative pilot (for example `mathematics,biology,physics,bangla,computer_science`) before spending quota on all 215 cases. Leaving it blank runs the full corpus. A controlled push-triggered pilot is also configured for branch `quality/pilot-five-subjects` and selects those five subjects. The CLI supports the same selection with `--subjects`. The report records the selected subject contexts and still distinguishes them from actual per-engine capability execution.
+The live workflow accepts an optional comma-separated `subjects` input and a `cases_per_subject` limit. A three-case subject sample keeps the first beginner/intermediate prompts plus the final Bengali notation/unit stress case, covering all three levels while sharply reducing provider spend. For example, `--subjects mathematics,biology,physics,bangla,computer_science --cases-per-subject 3` runs 15 prompts across five subject contexts; omitting the limit runs every prompt for the selected subjects. Leaving subjects blank selects all 25 engines. The controlled push-triggered branch `quality/pilot-five-subjects` defaults to these five subjects and three cases per subject. The report records the selected contexts and per-subject case limit, and still distinguishes shared lesson generation from actual per-engine capability execution.
 
 ## Recorded live-run failure and remediation (2026-12-31)
 
