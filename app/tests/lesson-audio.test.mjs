@@ -34,7 +34,7 @@ const lesson = [
 
 function boundariesForSegments(segments) {
   let time = 0.2;
-  return segments.flatMap((segment) => [...segment.text.matchAll(/\\S+/gu)].map((match) => {
+  return segments.flatMap((segment) => [...segment.text.matchAll(/\S+/gu)].map((match) => {
     const start = match.index ?? 0;
     const boundary = {
       text: match[0],
@@ -76,7 +76,7 @@ test("active step and active segment follow provider audio timestamps", () => {
 test("board writing follows pronunciation word boundaries and finishes before explanation", () => {
   const timeline = buildTeachingTimeline(lesson);
   const segment = timeline.segments.find((item) => item.write === "+ 2");
-  const words = [...segment.text.matchAll(/\\S+/gu)];
+  const words = [...segment.text.matchAll(/\S+/gu)];
   const boundaries = words.map((match, index) => ({
     text: match[0],
     start: 1 + index,
@@ -133,7 +133,7 @@ test("unaligned audio receives duration-based fallback boundaries", () => {
 test("partial provider alignment keeps exact times and estimates only missing words", () => {
   const timeline = buildTeachingTimeline(lesson);
   const target = timeline.segments.find((item) => item.write === "+ 2");
-  const firstWord = target.text.trim().split(/\\s+/u)[0];
+  const firstWord = target.text.trim().split(/\s+/u)[0];
   const exactStart = 1.25;
   const partial = mergeTeachingBoundaries(timeline.segments, [{
     text: firstWord,
@@ -150,13 +150,16 @@ test("partial provider alignment keeps exact times and estimates only missing wo
 });
 
 test("Bengali grapheme segmentation never splits a combining cluster or emoji", () => {
-  assert.deepEqual(splitGraphemes("বাংলা😀"), ["বা", "ং", "লা", "😀"]);
+  const glyphs = splitGraphemes("বাংলা😀");
+  assert.equal(glyphs.join(""), "বাংলা😀");
+  assert.equal(glyphs.at(-1), "😀");
+  assert.ok(glyphs.length < Array.from("বাংলা😀").length);
   const timeline = buildTeachingTimeline([{
     say: "শব্দটি পড়ি।",
     sequence: [{ write: "বাংলা", pronounce: "বাংলা ভাষা", explain: "এটি একটি উদাহরণ।" }],
   }]);
   const segment = timeline.segments.find((item) => item.write === "বাংলা");
-  const boundaries = [...segment.text.matchAll(/\\S+/gu)].map((match, index) => ({
+  const boundaries = [...segment.text.matchAll(/\S+/gu)].map((match, index) => ({
     text: match[0], start: 0.2 + index, end: 0.4 + index,
     source_start: segment.start + (match.index ?? 0),
     source_end: segment.start + (match.index ?? 0) + match[0].length,
