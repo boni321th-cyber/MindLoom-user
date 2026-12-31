@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.22  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 571; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.23  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 572; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6842,3 +6842,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds RET001–RET020 findings and lifecycle/deletion acceptance tests; cites NIST SP 800-88 Rev. 2 and NIST SP 800-53 retention controls.
 - No export, storage object, quarantine item or deletion operation performed; no provider access, credential, secret, env value, log, application row, schema, storage, KMS, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 572 — D-01 G1-A retention schedule decision matrix, legal hold boundaries and deletion proof requirements.
+
+
+## Batch 572 — D-01 Retention Schedule Decision Matrix, Legal Hold and Deletion Proof
+
+- **Document:** [577 — D-01 G1-A Retention Schedule Decision Matrix, Legal Hold Boundaries and Deletion Proof Requirements](577-d01-g1a-retention-schedule-decision-matrix-legal-hold-deletion-proof-requirements-batch572.md).
+- Defines artifact-specific retention decision template and D0–D7 schedule matrix; numeric retention durations remain owner/privacy/legal decisions.
+- Defines legal hold scope/authority/review/release, separate-vault boundary for prohibited content, and retention calculation template.
+- Defines DLV0–DLV6 deletion proof levels separating request, primary deletion, all known copies, backup expiry, cryptographic erasure and independent review.
+- Specifies backup/replica/cache/index residual retention, cryptographic erase preconditions, retention approval matrix and SCH001–SCH020 findings.
+- No retention duration approved, legal hold created, export/storage/backup/replica/cache/KMS/deletion operation performed; no schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 573 — D-01 G1-A privacy threat model, re-identification risk and metadata exposure review.
