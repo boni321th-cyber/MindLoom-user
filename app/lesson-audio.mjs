@@ -97,8 +97,10 @@ export function buildTeachingTimeline(steps) {
         const end = segmentStart + value.length;
         const pronounceEnd = segmentStart + spokenPronounce.length;
         const pronounceWords = (spokenPronounce.match(/\S+/gu) || []).length;
+        const revealGroups = buildRevealGroups(spokenPronounce, unit.reveal, unit.write);
         segments.push({ kind: "pronounce", text: value, start: segmentStart, end, stepIndex, unitIndex,
-          write: unit.write, revealGroups: buildRevealGroups(spokenPronounce, unit.reveal, unit.write),
+          write: unit.write, revealGroups,
+          semanticRevealInvalid: unit.reveal != null && revealGroups === null,
           pronounceEnd, pronounceWords, startTime: null, boundaries: [] });
         parts.push(value);
         cursor = end + 1;
@@ -305,9 +307,11 @@ export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
         .join(" ");
     } else {
       const writeTokens = segment.write.match(/\S+/gu) || [];
-      if (writeTokens.length === totalSpokenWords) {
-        partial = writeTokens.slice(0, startedWords).join(" ");
+      if (!segment.semanticRevealInvalid && writeTokens.length === 1 && totalSpokenWords === 1) {
+        partial = writeTokens[0];
       } else {
+        // Without a valid semantic map, do not guess that spoken word N means board token N.
+        // Advance conservatively through graphemes until the model supplies a verified map.
         const glyphs = splitGraphemes(segment.write);
         const count = Math.min(glyphs.length, Math.ceil(glyphs.length * startedWords / totalSpokenWords));
         partial = glyphs.slice(0, count).join("");
