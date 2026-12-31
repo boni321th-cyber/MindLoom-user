@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, formatBoardNotation, indexTeachingBoundaries, isDuplicateBoardSource, mergeTeachingBoundaries, revealSegmentText, revealedBoardByStep } from "./lesson-audio.mjs";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, formatBoardNotation, indexTeachingBoundaries, isDuplicateBoardSource, mergeTeachingBoundaries, revealSegmentText, revealedBoardByStep, splitGraphemes } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
@@ -182,7 +182,7 @@ export default function Home() {
     setAudioReady(false); setAudioLoading(true); setPlaying(false); setPaused(false); setRevealedSay(""); setRevealedBoardUnits([]); activeSegmentTextRef.current = ""; activeWriteRef.current = "";
 
     const sync = () => {
-      if (!audio || cancelled || audio.paused || audio.ended) return;
+      if (!audio || cancelled) return;
       const boundaries = wordBoundariesRef.current;
       const ranges = stepRangesRef.current;
       const segment = activeSegmentAtTime(segmentsRef.current, audio.currentTime);
@@ -199,7 +199,16 @@ export default function Home() {
           JSON.stringify(previous) === JSON.stringify(visibleUnits) ? previous : visibleUnits
         );
       }
-      animationFrameRef.current = window.requestAnimationFrame(sync);
+      if (!audio.paused && !audio.ended) {
+        animationFrameRef.current = window.requestAnimationFrame(sync);
+      }
+    };
+    const syncNow = () => {
+      if (animationFrameRef.current !== null) {
+        window.cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+      sync();
     };
 
     const prepare = async () => {
@@ -253,6 +262,7 @@ export default function Home() {
         if (!alignmentCompleteRef.current && audio && Number.isFinite(audio.duration) && audio.duration > 0) {
           segmentsRef.current = mergeTeachingBoundaries(timeline.segments, wordBoundariesRef.current, audio.duration);
         }
+        syncNow();
       };
       audio.onplay = () => {
         setPlaying(true); setPaused(false);
@@ -260,9 +270,10 @@ export default function Home() {
         animationFrameRef.current = window.requestAnimationFrame(sync);
       };
       audio.onpause = () => {
-        if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+        syncNow();
         if (!audio?.ended && !cancelled) setPaused(true);
       };
+      audio.onseeked = () => syncNow();
       audio.onended = () => {
         if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
         const lastSegment = [...segmentsRef.current].reverse().find((item) => item.text);
@@ -279,7 +290,7 @@ export default function Home() {
         }
       };
       setAudioReady(true); setAudioLoading(false);
-      setAlignmentNotice(data.alignment_complete ? "" : "কিছু শব্দের সময় পাওয়া যায়নি; পাওয়া সময়গুলো রেখে বাকিগুলো বাক্যভিত্তিকভাবে মেলানো হচ্ছে।");
+      setAlignmentNotice(data.alignment_complete ? "" : "কিছু শব্দের নির্ভুল সময় পাওয়া যায়নি; সেগুলোর লেখা অডিওর মোট সময় ধরে আনুমানিকভাবে মেলানো হচ্ছে।");
     };
     prepare().catch((error) => {
       if (cancelled || error?.name === "AbortError") return;
@@ -289,7 +300,12 @@ export default function Home() {
     return () => {
       cancelled = true; controller.abort();
       if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
-      if (audio) { audio.pause(); audio.onplay = null; audio.onpause = null; audio.onended = null; audio.onerror = null; audio.src = ""; }
+      if (audio) {
+        audio.pause();
+        audio.onplay = null; audio.onpause = null; audio.onseeked = null;
+        audio.onloadedmetadata = null; audio.onended = null; audio.onerror = null;
+        audio.src = "";
+      }
       if (audioRef.current === audio) audioRef.current = null;
       if (audioUrlRef.current === objectUrl) audioUrlRef.current = null;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -459,7 +475,11 @@ export default function Home() {
     if (sequence.length) {
       const boardUnits = voiceUnavailable ? sequence.map((unit) => unit.write) : visibleUnits;
       return <>
-        <div className="board-writing" aria-live="polite">{boardUnits.length ? boardUnits.map((unit, index) => <span key={index}>{formatBoardNotation(unit)} </span>) : <span className="board-writing-placeholder">শিক্ষকের ব্যাখ্যার সঙ্গে সঙ্গে লেখা এখানে আসবে…</span>}</div>
+        <div className="board-writing" aria-live="polite">{boardUnits.length ? boardUnits.map((unit, index) =>
+          <span className="writing-unit" key={index}>{splitGraphemes(formatBoardNotation(unit)).map((glyph, glyphIndex) =>
+            <span className="writing-char" key={glyphIndex} style={{ animationDelay: `${Math.min(glyphIndex, 12) * 12}ms` }}>{glyph}</span>
+          )} </span>
+        ) : <span className="board-writing-placeholder">শিক্ষকের ব্যাখ্যার সঙ্গে সঙ্গে লেখা এখানে আসবে…</span>}</div>
         {renderedSource}
       </>;
     }
