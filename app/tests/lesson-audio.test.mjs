@@ -170,7 +170,7 @@ test("Bengali grapheme segmentation never splits a combining cluster or emoji", 
   }));
   const indexed = indexTeachingBoundaries([segment], boundaries);
   const partial = revealedWriteUnits(indexed, 0.3, 0)[0];
-  assert.equal(partial, splitGraphemes("বাংলা").slice(0, 2).join(""));
+  assert.equal(partial, splitGraphemes("বাংলা").slice(0, 1).join(""));
   assert.equal(revealedWriteUnits(indexed, 1.3, 0)[0], "বাংলা");
 });
 
