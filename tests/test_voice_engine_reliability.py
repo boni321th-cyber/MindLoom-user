@@ -87,7 +87,7 @@ class VoiceEngineTests(unittest.TestCase):
 
 
 
-    def test_long_bengali_narration_uses_chunked_piper_and_global_timestamps(self):
+    def test_long_bengali_narration_uses_chunked_edge_and_global_timestamps(self):
         import re
         import wave
 
@@ -109,31 +109,42 @@ class VoiceEngineTests(unittest.TestCase):
             return audio, boundaries, True
 
         long_text = "বাংলা পাঠের বাক্য। " * 70
+        direct_piper_path = Path(self.temp.name) / "direct-merged-piper.mp3"
         with patch.dict("os.environ", {
             "PIPER_MAX_TEXT_CHARS": "200",
             "PIPER_CHUNK_CHARS": "250",
         }), patch.object(self.engine, "_generate_piper_with_alignment",
                          side_effect=fake_piper_chunk):
             try:
-                self.engine._generate_chunked_piper_with_alignment(
-                    long_text, Path(self.temp.name) / "direct-merged.mp3"
-                )
+                self.engine._generate_chunked_piper_with_alignment(long_text, direct_piper_path)
             except Exception as exc:
                 self.fail(f"chunked Piper helper failed: {type(exc).__name__}: {exc}")
 
+        def fake_edge_chunk(text, voice, destination):
+            Path(destination).write_bytes(b"edge-chunked-audio" * 20)
+            words = list(re.finditer(r"\\S+", text))
+            return [
+                {"text": match.group(), "offset": index * 1_000_000,
+                 "duration": 800_000}
+                for index, match in enumerate(words)
+            ]
+
         with patch.dict("os.environ", {
             "PIPER_MAX_TEXT_CHARS": "200",
-            "PIPER_CHUNK_CHARS": "250",
+            "EDGE_TTS_CHUNK_CHARS": "250",
         }), patch.object(self.engine, "_generate_piper_with_alignment",
                          side_effect=fake_piper_chunk) as piper, \
-             patch.object(self.engine, "_generate_with_alignment") as edge:
+             patch.object(self.engine, "_generate_chunked_piper_with_alignment") as piper_chunked, \
+             patch.object(self.engine, "_generate_chunked_edge_with_alignment",
+                          side_effect=fake_edge_chunk) as edge_chunked:
             generated = self.engine.generate_voice_with_alignment(long_text, "bengali")
 
         self.assertIsNotNone(generated, self.engine.last_error)
-        self.assertGreater(piper.call_count, 1)
-        edge.assert_not_called()
-        self.assertEqual(self.engine.last_provider, "piper")
-        self.assertEqual(self.engine.last_model, "bn_BD-google-medium")
+        piper.assert_not_called()
+        piper_chunked.assert_not_called()
+        edge_chunked.assert_called_once()
+        self.assertEqual(self.engine.last_provider, "edge-tts")
+        self.assertEqual(self.engine.last_model, self.engine._language_voice("bengali"))
         audio_path, boundaries, complete = generated
         self.assertGreater(audio_path.stat().st_size, 100)
         self.assertTrue(complete)
@@ -142,14 +153,14 @@ class VoiceEngineTests(unittest.TestCase):
         self.assertTrue(all(item["source_start"] is not None and item["source_end"] > item["source_start"]
                             for item in boundaries))
 
-        # Decode the final artifact, not just its byte length: this catches invalid
-        # MP3 framing, encoder flush errors, and channel/sample-rate drift.
+        # Independently decode the real chunked-Piper helper output; provider
+        # selection above intentionally uses Edge for complete browser word events.
         import miniaudio
-        merged_info = miniaudio.get_file_info(str(audio_path))
+        merged_info = miniaudio.get_file_info(str(direct_piper_path))
         self.assertGreater(merged_info.sample_rate, 0)
         self.assertGreater(merged_info.nchannels, 0)
         merged = miniaudio.decode_file(
-            str(audio_path), output_format=miniaudio.SampleFormat.SIGNED16,
+            str(direct_piper_path), output_format=miniaudio.SampleFormat.SIGNED16,
             nchannels=1, sample_rate=24000,
         )
         self.assertEqual(merged.sample_rate, 24000)
