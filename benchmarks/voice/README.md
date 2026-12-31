@@ -23,6 +23,8 @@ Then capture the four initial subject lessons:
 
     python benchmarks/voice/capture_mindloom_lessons.py --api-base-url http://127.0.0.1:8000
 
+Alternatively, run GitHub Actions → **MindLoom voice benchmark lesson capture** → **Run workflow**. That job starts the normal FastAPI app in an isolated runner using the repository's existing `GROQ_API_KEY` secret, generates the same four lessons, and uploads the JSONL as a workflow artifact. If the secret is unavailable, the workflow fails closed and generates nothing.
+
 The default topics are:
 - Mathematics: linear equations and equivalent operations.
 - Physics: Newton's second law.
