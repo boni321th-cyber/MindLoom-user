@@ -4,8 +4,11 @@ Run with GROQ_API_KEY set:
     python -m tests.subject_topic_benchmark --output subject-topic-benchmark.json
 
 The prompts are ephemeral test inputs only. They are never ingested into knowledge,
-saved as lessons, or registered as engine capabilities. Each subject receives ten
-consecutive model requests. The JSON report preserves every response for human review.
+saved as lessons, or registered as engine capabilities. The ten original subject
+contexts receive ten core prompts each; the fifteen additional contexts receive
+six core prompts each. Every subject also receives one Bengali notation/number/unit
+stress prompt, for 215 requests total. The JSON report preserves every response
+for human review.
 """
 from __future__ import annotations
 
