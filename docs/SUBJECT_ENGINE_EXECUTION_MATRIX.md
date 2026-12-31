@@ -239,6 +239,8 @@ are invoked. Computer Science now also exposes optional SQL AST static analysis 
 - SciPy `solve_ivp` initial-value solver and RK45 tolerance/step controls: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html
 - SymPy differentiation and integration APIs: https://docs.sympy.org/latest/tutorials/intro-tutorial/calculus.html
 - Python AST expression node model used for the allowlist parser: https://docs.python.org/3/library/ast.html
+- SQLGlot parser, dialect and AST API: https://sqlglot.com/sqlglot.html
+- SQLGlot 30.41.0 PyPI metadata and pure-Python wheel: https://pypi.org/project/sqlglot/30.41.0/
 
 ### Optional SQL static-analysis adapter
 
