@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.09  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 558; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.10  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 559; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6685,3 +6685,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Reconciles the Supabase broad read-only-role prohibition and Render direct/group inventory split with claim closure requirements.
 - No machine-readable registry, schema, verifier, freshness/gate engine, provider access, export, credential, code, dependency, test, fixture, workflow, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 559 — D-01 G1-A claim registry consistency audit, gate coverage and contradiction/freshness rule validation.
+
+
+## Batch 559 — D-01 Claim Registry Consistency, Gate Coverage and Rule Validation
+
+- **Document:** [564 — D-01 G1-A Claim Registry Consistency Audit, Gate Coverage and Contradiction/Freshness Rule Validation](564-d01-g1a-claim-registry-consistency-gate-coverage-contradiction-freshness-validation-batch559.md).
+- Reconciles all 54 claims and G0–G15 gates against EvidenceRecord/ControlArtifact types, provider field contracts, snapshot/freshness rules and claim entailment.
+- Identifies critical gate issues: G0/G1/G2/G12 owner-identity/action-approval circularity; G5 incorrectly includes EVI-006 action approval; G4 lacks an explicit Render permission claim; G8 lacks database recovery prerequisites when DB actions are in scope; G10 lacks a finite formal-verification claim.
+- Flags DB-008 overbroad "cannot read student rows" proposition, LINK-004 migration equivalence overclaim, EVI-008 audit-surface coverage gap and record-status/field-availability overlap.
+- Corrects the unsupported Render group-key API/pagination statements in Documents 560 and 561: group metadata is safe, but group key names require owner-sanitized export or remain PARTIAL.
+- Distinguishes Supabase Management API migration version/name evidence from CLI migration metadata and source Git digests; no remote SQL checksum inferred.
+- Adds CC001–CC012 and CA-001–CA-012 consistency findings/corrective actions; D-01 remains NOT DESIGN-FROZEN and G1-A PENDING OWNER APPROVAL.
+- No claim registry, schema, verifier, provider collector, credentials, provider resources, tests, dependencies, workflows, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 560 — D-01 G1-A owner identity, resource confirmation, scope approval and action approval separation protocol.
