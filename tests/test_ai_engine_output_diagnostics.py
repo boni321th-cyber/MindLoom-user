@@ -11,6 +11,7 @@ def canonical_lesson():
         "title": "Stepwise lesson",
         "steps": [
             {
+                "kind": "example",
                 "say": f"Step {index}: we do this because it establishes the next relationship.",
                 "draw": {"type": "text", "content": f"x = {index}"},
                 "sequence": [
