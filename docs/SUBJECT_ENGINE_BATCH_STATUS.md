@@ -8,7 +8,7 @@ This section describes the repository code, not an assertion that every change i
 - The API lesson path uses `QuestionRouter`, `TaskPlanner` and `ExecutionOrchestrator`; the orchestrator dispatches declared subject capabilities through `GlobalCore.route`.
 - `AIEngine` remains the shared lesson-generation model. Subject-engine execution and AI-generated teaching quality are separate evidence layers.
 - `tests/test_subject_engine_capability_matrix.py` exercises 58 deterministic capability calls across all 25 registered subject engines.
-- `tests/test_subject_engine_independent_oracles.py` adds 33 independent expected-value/invariant checks across all 25 engines. This is a minimum oracle set, not exhaustive verification of every capability.
+- `tests/test_subject_engine_independent_oracles.py` adds 35 independent expected-value/invariant checks across all 25 engines. This is a minimum oracle set, not exhaustive verification of every capability.
 - The current Mathematics engine exposes polynomial equation solving, bounded exact linear algebra, AST-restricted one-variable symbolic calculus and bounded scalar first-order numerical ODE solving. SymPy/SciPy are optional and lazy-loaded.
 - Computer Science has non-executing Python AST analysis plus optional SQLGlot SQL AST analysis. The SQL parser is intentionally lenient; parser acceptance is not database validation, and no query is executed.
 
