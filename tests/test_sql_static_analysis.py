@@ -13,7 +13,7 @@ class SQLStaticAnalysisTests(unittest.TestCase):
             "dialect": "sqlite",
         })
         self.assertTrue(result["ok"])
-        self.assertEqual(result["status"], "parsed")
+        self.assertEqual(result["status"], "analysis_complete")
         self.assertEqual(result["statement_count"], 1)
         self.assertEqual(result["tables"], ["students"])
         self.assertEqual(result["columns"], ["id", "name"])
@@ -86,6 +86,8 @@ class SQLStaticAnalysisTests(unittest.TestCase):
     def test_parser_acceptance_is_not_claimed_as_database_validation(self):
         result = analyze_sql_source({"sql": "SELECT 1", "dialect": "sqlite"})
         self.assertTrue(result["ok"])
+        self.assertEqual(result["parser_status"], "accepted")
+        self.assertEqual(result["status"], "analysis_complete")
         self.assertIn("does not prove", result["analysis_scope"])
         self.assertIn("not a SQL-injection detector", result["analysis_scope"])
         self.assertFalse(result["security_guarantee"])
