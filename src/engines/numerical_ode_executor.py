@@ -134,7 +134,7 @@ class NumericalODEExecutor:
                 raise ValueError("max_step_out_of_bounds")
             normalized_rhs = rhs.strip().replace("−", "-").replace("×", "*").replace("÷", "/").replace("^", "**")
             normalized_rhs = re.sub(
-                r"(?<=\\d)(?=[xy])|(?<=[xy])(?=\\d)|(?<=\\))(?=[xy])|(?<=[xy])(?=\\()",
+                r"(?<=\d)(?=[xy])|(?<=[xy])(?=\d)|(?<=\))(?=[xy])|(?<=[xy])(?=\()",
                 "*", normalized_rhs,
             )
             tree = ast.parse(normalized_rhs, mode="eval")
