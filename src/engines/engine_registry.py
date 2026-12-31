@@ -42,6 +42,8 @@ class EngineRegistry:
     def register(self, capability: EngineCapability) -> None:
         if not isinstance(capability, EngineCapability):
             raise TypeError("Only EngineCapability instances can be registered.")
+        if not isinstance(capability.name, str):
+            raise ValueError("Capability name must be text.")
         name = capability.name.strip()
         if not name or name != capability.name:
             raise ValueError("Capability name must be non-empty and normalized.")
