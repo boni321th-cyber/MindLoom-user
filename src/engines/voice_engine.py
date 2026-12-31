@@ -20,11 +20,50 @@ class VoiceEngine:
         self._key_locks={}
         self._piper_lock=threading.Lock()
         self._piper_voice=None
+    @staticmethod
+    def _replace_with_source_spans(text, spans, old, new):
+        if not old:
+            return text, spans
+        output, mapped = [], []
+        cursor = 0
+        while cursor < len(text):
+            if text.startswith(old, cursor):
+                source_start = spans[cursor][0]
+                source_end = spans[cursor + len(old) - 1][1]
+                output.append(new)
+                mapped.extend([(source_start, source_end)] * len(new))
+                cursor += len(old)
+            else:
+                output.append(text[cursor])
+                mapped.append(spans[cursor])
+                cursor += 1
+        return "".join(output), mapped
+
+    def _prepare_text_with_source_spans(self, source, source_offset=0):
+        clean = str(source or "")
+        spans = [(source_offset + index, source_offset + index + 1) for index in range(len(clean))]
+        for old, new in (*self.SYMBOLS.items(), *self.PRONUNCIATION.items()):
+            clean, spans = self._replace_with_source_spans(clean, spans, old, new)
+        return clean, spans
+
+    @classmethod
+    def _map_prepared_word_boundaries(cls, prepared_text, source_spans, boundaries):
+        mapped, complete = cls._map_word_boundaries(prepared_text, boundaries)
+        for item in mapped:
+            start, end = item.get("source_start"), item.get("source_end")
+            if (isinstance(start, int) and not isinstance(start, bool) and
+                isinstance(end, int) and not isinstance(end, bool) and
+                0 <= start < end <= len(source_spans)):
+                item["source_start"] = source_spans[start][0]
+                item["source_end"] = source_spans[end - 1][1]
+            else:
+                item["source_start"] = None
+                item["source_end"] = None
+        return mapped, complete
+
     def prepare_text(self,text):
-        clean=str(text or "").strip()
-        for symbol,spoken in self.SYMBOLS.items(): clean=clean.replace(symbol,spoken)
-        for old,new in self.PRONUNCIATION.items(): clean=clean.replace(old,new)
-        return clean
+        clean = str(text or "").strip()
+        return self._prepare_text_with_source_spans(clean)[0]
     def _lock_for(self,key):
         with self._guard:
             lock=self._key_locks.get(key)
@@ -473,7 +512,10 @@ class VoiceEngine:
 
     def generate_voice_with_alignment(self,text:str,lang:str="bengali"):
         """Return (audio_path, mapped_word_boundaries, alignment_complete), or None."""
-        source=str(text or "").strip(); clean=self.prepare_text(source)
+        raw_source = str(text or "")
+        source_offset = len(raw_source) - len(raw_source.lstrip())
+        source = raw_source.strip()
+        clean, source_spans = self._prepare_text_with_source_spans(source, source_offset)
         self.last_provider=None
         self.last_model=None
         if not clean: self.last_error="empty_text"; return None
@@ -485,13 +527,17 @@ class VoiceEngine:
                 self.last_error=f"Gemini TTS {type(exc).__name__}: {str(exc)[:180]}"
         is_bengali = any(x in str(lang or "").lower() for x in ("bn","bengali","bangla","বাংলা"))
         piper_max_chars = max(200, int(os.getenv("PIPER_MAX_TEXT_CHARS", "900")))
-        if is_bengali and len(source) <= piper_max_chars:
+        if is_bengali and len(clean) <= piper_max_chars:
             try:
-                result=self._generate_piper_with_alignment(source)
+                result=self._generate_piper_with_alignment(clean)
+                if not result:
+                    raise RuntimeError("piper_provider_returned_empty_result")
+                audio_path, raw_boundaries, _provider_complete = result
+                mapped, complete = self._map_prepared_word_boundaries(clean, source_spans, raw_boundaries)
                 self.last_error=None
                 self.last_provider="piper"
                 self.last_model="bn_BD-google-medium"
-                return result
+                return audio_path, mapped, complete
             except Exception as exc:
                 self.last_error=f"Piper {type(exc).__name__}: {str(exc)[:200]}"
         elif is_bengali:
@@ -573,7 +619,7 @@ class VoiceEngine:
                         json.dump(raw,stream_file,ensure_ascii=False)
                     os.replace(temporary,target); temporary=None
                     os.replace(meta_temporary,meta_target); meta_temporary=None
-                mapped,complete=self._map_word_boundaries(source,raw)
+                mapped,complete=self._map_prepared_word_boundaries(clean,source_spans,raw)
                 self.last_error=None
                 if not self.last_provider:
                     self.last_provider="piper" if use_chunked_piper else "edge-tts"
