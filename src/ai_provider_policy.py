@@ -5,6 +5,8 @@ import json
 import math
 import os
 import re
+import threading
+import time
 
 
 def classify_provider_error(exc: Exception) -> dict:
@@ -138,6 +140,67 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
     if available_completion < 256:
         return 0
     return min(configured_budget, available_completion)
+
+
+def estimate_prompt_tokens(prompt: str) -> int:
+    """Conservative character-based token estimate for mixed Bengali/English text."""
+    return math.ceil(len(str(prompt or "")) / 2.5)
+
+
+class GroqTokenPacer:
+    """Thread-safe per-process model-aware pacing based on reserved prompt+output tokens.
+
+    This prevents concurrent requests in one API worker from bursting through the
+    configured TPM envelope. It is intentionally not described as a distributed
+    quota lock: serverless instances still share the provider account independently.
+    """
+
+    def __init__(self, *, tpm_limit: int | None = None, reserve_tokens: int | None = None,
+                 max_wait_seconds: float = 120.0, clock=None, sleep=None):
+        self.tpm_limit = tpm_limit
+        self.reserve_tokens = reserve_tokens
+        self.max_wait_seconds = max_wait_seconds
+        self._clock = clock or time.monotonic
+        self._sleep = sleep or time.sleep
+        self._lock = threading.Lock()
+        self._next_allowed: dict[str, float] = {}
+
+    def wait(self, model_name: str, estimated_tokens: int) -> dict:
+        if model_name not in DEFAULT_GROQ_MODELS:
+            raise ValueError("unsupported_groq_model")
+        if isinstance(estimated_tokens, bool) or not isinstance(estimated_tokens, int) or estimated_tokens < 1:
+            raise ValueError("estimated_tokens_must_be_positive_integer")
+        try:
+            limit = self.tpm_limit if self.tpm_limit is not None else int(
+                os.getenv("MINDLOOM_GROQ_TPM_BUDGET", "5500")
+            )
+            reserve = self.reserve_tokens if self.reserve_tokens is not None else int(
+                os.getenv("MINDLOOM_GROQ_TPM_RESERVE", "700")
+            )
+        except (TypeError, ValueError):
+            raise ValueError("invalid_groq_tpm_configuration")
+        available = limit - reserve
+        if limit < 512 or reserve < 0 or available < 256:
+            raise ValueError("invalid_groq_tpm_configuration")
+        if estimated_tokens > available:
+            raise ValueError("request_exceeds_reserved_tpm_budget")
+
+        interval = max(0.25, (estimated_tokens / available) * 60.0)
+        with self._lock:
+            now = self._clock()
+            start_at = max(now, self._next_allowed.get(model_name, now))
+            delay = max(0.0, start_at - now)
+            self._next_allowed[model_name] = start_at + interval
+        if delay > self.max_wait_seconds:
+            raise TimeoutError("groq_request_pacing_wait_exceeds_limit")
+        if delay:
+            self._sleep(delay)
+        return {
+            "model": model_name,
+            "reserved_tokens": estimated_tokens,
+            "wait_seconds": round(delay, 3),
+            "scheduled_interval_seconds": round(interval, 3),
+        }
 
 
 def model_request_options(model_name: str) -> dict:
