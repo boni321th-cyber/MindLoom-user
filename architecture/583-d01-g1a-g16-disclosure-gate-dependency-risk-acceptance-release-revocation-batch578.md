@@ -109,22 +109,53 @@ A projection that excludes a claim family does not need that family's gate solel
 
 If any mandatory item is UNKNOWN, stale, mismatched or missing, G16 remains OPEN/BLOCKED.
 
-## 5. G16 states
+## 5. Separate G16 gate decision and release lifecycle
 
+### 5.1 G16 gate decision states
 - NOT_APPLICABLE — no disclosure/release requested.
 - OPEN — prerequisites not complete.
 - IN_REVIEW — privacy/security review underway.
-- APPROVED_PENDING_RELEASE — all approvals valid; no share event yet.
-- RELEASED — exact approved projection shared to approved recipients/channel.
-- REVOKED — release approval withdrawn; platform access should be revoked.
-- WITHDRAWAL_PENDING — access revocation/deletion actions underway.
-- WITHDRAWN_ACCESS — platform access revoked; recipient copies may remain.
-- WITHDRAWN_CONFIRMED — platform access revoked and recipient deletion evidence accepted for stated scope.
-- BLOCKED — hard denial or critical risk.
-- EXPIRED — approval/access window elapsed.
-- INCIDENT — unauthorized disclosure, re-identification or channel compromise.
+- APPROVED — exact projection/recipient/audience/channel/expiry is authorized for release.
+- BLOCKED — hard denial or critical/unknown risk.
+- REVOKED — prior approval withdrawn.
+- EXPIRED — approval window elapsed.
 
-G16 state is not the same as G2 scope, G12 action approval or package status.
+G16 APPROVED means only that the exact projection may be shared under the approval. It does not mean the share event occurred.
+
+### 5.2 Release lifecycle states
+- DRAFT_PROJECTION;
+- DISCLOSURE_REVIEW_PENDING;
+- DISCLOSURE_REVIEW_APPROVED;
+- OWNER_RELEASE_APPROVAL_PENDING;
+- APPROVED_PENDING_SHARE;
+- SHARE_REQUESTED;
+- SHARE_OUTCOME_UNKNOWN;
+- RELEASED;
+- ACCESS_EXPIRED;
+- ACCESS_REVOKED;
+- WITHDRAWAL_REQUESTED;
+- WITHDRAWAL_IN_PROGRESS;
+- PLATFORM_ACCESS_REVOKED;
+- RECIPIENT_COPY_DELETION_REQUESTED;
+- RECIPIENT_COPY_DELETION_ATTESTED;
+- RECIPIENT_COPY_DELETION_UNKNOWN;
+- INCIDENT;
+- CLOSED.
+
+Transition rules:
+- DRAFT_PROJECTION → DISCLOSURE_REVIEW_PENDING only after projection digest is frozen.
+- DISCLOSURE_REVIEW_APPROVED → OWNER_RELEASE_APPROVAL_PENDING only for exact projection/recipient/audience.
+- APPROVED_PENDING_SHARE only after G16 is APPROVED and all release-specific prerequisites remain fresh.
+- APPROVED_PENDING_SHARE → SHARE_REQUESTED only at actual release.
+- SHARE_REQUESTED → RELEASED only after channel receipt; otherwise SHARE_OUTCOME_UNKNOWN.
+- SHARE_OUTCOME_UNKNOWN must be reconciled through channel state; do not blindly re-share.
+- any projection/recipient/audience/purpose/channel change invalidates approval and requires new review with a new digest.
+- expiry/revocation blocks new access and triggers withdrawal as required.
+- INCIDENT can occur from any post-approval state and forces access revocation/triage.
+- RECIPIENT_COPY_DELETION_ATTESTED records only recipient attestation for the stated copy scope; it is not proof that all copies/backups are gone.
+
+### 5.3 Conditional action-claim dependencies
+G12/G13/G14 are not prerequisites for a read-only report merely because they exist in the global gate graph. However, if the projection makes claims about an action approval, preflight, execution or post-work outcome, the corresponding G12/G13/G14/G15 claim evaluations must be included and supported for those exact propositions. G16 does not execute or authorize those actions.
 
 ## 6. Risk acceptance state machine
 
