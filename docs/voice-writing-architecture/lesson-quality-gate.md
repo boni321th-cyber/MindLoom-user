@@ -109,7 +109,7 @@ Do not auto-promote from `pending_human_review` to `reviewed_for_corpus`. Do not
 
 ## 6. Implementation order
 
-1. Correct capture provenance: separate visible board text from spoken narration; add contract tests.
+1. Correct capture provenance: separate visible board text from spoken narration; add contract tests. (Implemented in `capture_mindloom_lessons.py` and `tests/test_voice_benchmark_capture.py`; CI run pending.)
 2. Add deterministic repetition/structure risk flags without silently rewriting content.
 3. Add Mathematics and Physics oracle checks only for already-supported representations; expose `verified`, `needs_review` or `rejected` distinctly.
 4. Extend capture manifest to report each gate and reason while keeping original artifact immutable.
