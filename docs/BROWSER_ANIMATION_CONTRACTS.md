@@ -13,9 +13,9 @@
 - Hidden tabs cancel outstanding animation frames and repaint when visible.
 - Reduced-motion preferences must disable or minimize visual writing animation without changing audio timing or lesson content.
 
-## Legacy Python HTML templates
+## Removed legacy implementations
 
-`src/engines/lesson_player.py` and `src/engines/handwriting_engine.py` contain separate HTML templates with their own proportional character reveal loops. They are not the synchronization implementation used by the active Next.js learner page. Keep them clearly classified as legacy until a complete repository call-site audit proves they can be safely removed; do not use their timing behavior as evidence for the active learner UI.
+The unused Python `LessonPlayer`, `HandwritingEngine` and `lesson_pipeline` implementations were removed after a repository-wide source and test call-site audit found no production imports. Their static-string browser tests and fake-audio integration tests were also removed: those tests did not exercise the active Next.js player or prove real audio synchronization. General response-block validation remains covered by `tests/test_response_contract.py`.
 
 ## Verification boundary
 
