@@ -20,6 +20,7 @@ jobs:
     env:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       MINDLOOM_RATE_LIMIT_MODE: off
+      MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS: '{"openai/gpt-oss-120b":3200,"openai/gpt-oss-20b":2800}'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,8 +56,7 @@ jobs:
         run: |
           python benchmarks/voice/capture_mindloom_lessons.py \
             --api-base-url http://127.0.0.1:8000 \
-            --output artifacts/voice-benchmark/generated-lessons.jsonl \
-            --subjects mathematics
+            --output artifacts/voice-benchmark/generated-lessons.jsonl
       - name: Print safe MindLoom lesson generation diagnostics
         if: failure()
         run: |
