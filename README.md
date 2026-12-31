@@ -1191,3 +1191,6 @@ The benchmark runs sequentially, uses per-model output-token caps, blocks models
 The first full live attempt, [run 52914126512](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52914126512), attempted 90 of 215 cases and generated 0 valid lessons; all 90 were rejected as output-truncated before provider quota/retry limits paused the run. Only the first nine subject contexts were reached. This is a confirmed blocker, not a pass. The prompt has since been reduced by making semantic reveal maps optional when they cannot be mapped without guessing, while retaining strict validation for maps that are supplied. Model-specific output budgets were raised within provider/TPM ceilings.
 
 See [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md) for the exact budgets, resume procedure, failure categories and limitations. The checkpoint is not learner-facing lesson persistence.
+
+
+Lesson generation now requires granular 2–4-unit writing for multi-token board lines, exact semantic maps for multi-word pronunciation fragments, and the exact level-specific step count; the live benchmark checks these rules rather than accepting slide-like one-unit board dumps.
