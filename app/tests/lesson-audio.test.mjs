@@ -7,10 +7,12 @@ import {
   estimateTeachingBoundaries,
   formatBoardNotation,
   indexTeachingBoundaries,
+  isDuplicateBoardSource,
   mergeTeachingBoundaries,
   revealSegmentText,
   revealedBoardByStep,
   revealedWriteUnits,
+  splitGraphemes,
 } from "../lesson-audio.mjs";
 
 const lesson = [
@@ -30,7 +32,23 @@ const lesson = [
   },
 ];
 
-test("timeline uses a step introduction and complete conversational sentence per board unit", () => {
+function boundariesForSegments(segments) {
+  let time = 0.2;
+  return segments.flatMap((segment) => [...segment.text.matchAll(/\\S+/gu)].map((match) => {
+    const start = match.index ?? 0;
+    const boundary = {
+      text: match[0],
+      start: time,
+      end: time + 0.22,
+      source_start: segment.start + start,
+      source_end: segment.start + start + match[0].length,
+    };
+    time += 0.4;
+    return boundary;
+  }));
+}
+
+test("timeline preserves the spoken introduction and ordered write/pronounce/explain units", () => {
   const timeline = buildTeachingTimeline(lesson);
   assert.deepEqual(timeline.segments.map((item) => [item.kind, item.write]), [
     ["explain", null], ["pronounce", "x"], ["pronounce", "+ 2"],
@@ -40,17 +58,14 @@ test("timeline uses a step introduction and complete conversational sentence per
   assert.ok(timeline.text.includes("একটি সমীকরণ সমাধান করি।"));
   assert.ok(timeline.text.includes("এক্স। এটি অজানা মান।"));
   assert.ok(timeline.text.includes("এবার দুই বিয়োগ করি।"));
+  const unit = timeline.segments.find((item) => item.write === "+ 2");
+  assert.equal(unit.pronounceEnd, unit.start + "যোগ দুই".length);
+  assert.equal(unit.pronounceWords, 2);
 });
 
 test("active step and active segment follow provider audio timestamps", () => {
   const timeline = buildTeachingTimeline(lesson);
-  const boundaries = timeline.segments.map((segment, index) => ({
-    text: segment.text.split(/\s+/)[0],
-    start: index * 0.8 + 0.2,
-    end: index * 0.8 + 0.5,
-    source_start: segment.start,
-    source_end: Math.min(segment.end, segment.start + segment.text.split(/\s+/)[0].length),
-  }));
+  const boundaries = boundariesForSegments(timeline.segments);
   assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 0.3), 0);
   assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 5.9), 1);
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
@@ -58,32 +73,37 @@ test("active step and active segment follow provider audio timestamps", () => {
   assert.equal(activeSegmentAtTime(indexed, 1.1)?.kind, "pronounce");
 });
 
-test("board unit appears at its corresponding spoken-word boundary", () => {
+test("board writing follows pronunciation word boundaries and finishes before explanation", () => {
   const timeline = buildTeachingTimeline(lesson);
-  const pronounce = timeline.segments.filter((item) => item.kind === "pronounce");
-  const boundaries = pronounce.map((segment, index) => ({
-    text: segment.text.split(/\s+/)[0],
-    start: 0.5 + index,
-    end: 0.8 + index,
-    source_start: segment.start,
-    source_end: Math.min(segment.end, segment.start + segment.text.split(/\s+/)[0].length),
+  const segment = timeline.segments.find((item) => item.write === "+ 2");
+  const words = [...segment.text.matchAll(/\\S+/gu)];
+  const boundaries = words.map((match, index) => ({
+    text: match[0],
+    start: 1 + index,
+    end: 1.2 + index,
+    source_start: segment.start + (match.index ?? 0),
+    source_end: segment.start + (match.index ?? 0) + match[0].length,
   }));
-  const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
-  assert.deepEqual(revealedWriteUnits(indexed, 0.3, 0), []);
-  assert.deepEqual(revealedWriteUnits(indexed, 1.1, 0), ["x"]);
-  assert.deepEqual(revealedWriteUnits(indexed, 2.0, 0), ["x", "+ 2"]);
-  assert.deepEqual(revealedWriteUnits(indexed, 2.3, 0), ["x", "+ 2"]);
+  const indexed = indexTeachingBoundaries([segment], boundaries);
+  assert.deepEqual(revealedWriteUnits(indexed, 0.9, 0), []);
+  assert.deepEqual(revealedWriteUnits(indexed, 1.1, 0), ["+"]);
+  assert.deepEqual(revealedWriteUnits(indexed, 2.1, 0), ["+ 2"]);
+  // The following words belong to explain, not pronounce: the completed board line stays unchanged.
+  assert.deepEqual(revealedWriteUnits(indexed, 4.1, 0), ["+ 2"]);
 });
 
-test("caption text reveals only words whose boundaries have started", () => {
-  const timeline = buildTeachingTimeline(lesson);
-  const segment = timeline.segments[1];
-  const boundaries = [
-    { text: "এক্স", start: 0.2, end: 0.5, source_start: segment.start, source_end: segment.start + segment.text.length },
-  ];
-  const indexed = indexTeachingBoundaries([segment], boundaries)[0];
+test("caption text reveals only words whose provider boundaries have started", () => {
+  const segment = buildTeachingTimeline(lesson).segments.find((item) => item.write === "x");
+  const firstWordEnd = segment.start + "এক্স".length;
+  const indexed = indexTeachingBoundaries([segment], [{
+    text: "এক্স",
+    start: 0.2,
+    end: 0.5,
+    source_start: segment.start,
+    source_end: firstWordEnd,
+  }])[0];
   assert.equal(revealSegmentText(indexed, 0.05), "");
-  assert.equal(revealSegmentText(indexed, 0.3), "এক্স। এটি অজানা মান।");
+  assert.equal(revealSegmentText(indexed, 0.3), "এক্স");
 });
 
 test("legacy lesson without sequence stays readable without inventing write units", () => {
@@ -92,17 +112,9 @@ test("legacy lesson without sequence stays readable without inventing write unit
   assert.equal(timeline.segments[0].write, null);
 });
 
-
-test("board writing accumulates across lesson steps and never exposes spoken pronunciation", () => {
+test("board writing accumulates across steps and never exposes spoken pronunciation", () => {
   const timeline = buildTeachingTimeline(lesson);
-  const boundaries = timeline.segments.map((segment, index) => ({
-    text: segment.text.split(/\s+/)[0],
-    start: index * 0.8 + 0.2,
-    end: index * 0.8 + 0.7,
-    source_start: segment.start,
-    source_end: segment.end,
-  }));
-  const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
+  const indexed = indexTeachingBoundaries(timeline.segments, boundariesForSegments(timeline.segments));
   const visible = revealedBoardByStep(indexed, 99);
   assert.deepEqual(visible.map((item) => item.stepIndex), [0, 1]);
   assert.deepEqual(visible[0].units, ["x", "+ 2", "= 5"]);
@@ -110,7 +122,7 @@ test("board writing accumulates across lesson steps and never exposes spoken pro
   assert.ok(indexed.filter((item) => item.kind === "explain").every((item) => item.write === null));
 });
 
-test("unaligned audio receives a duration-based teaching timeline", () => {
+test("unaligned audio receives duration-based fallback boundaries", () => {
   const timeline = buildTeachingTimeline(lesson);
   const estimated = estimateTeachingBoundaries(timeline.segments, 12);
   assert.ok(estimated.every((segment) => Number.isFinite(segment.startTime)));
@@ -118,19 +130,10 @@ test("unaligned audio receives a duration-based teaching timeline", () => {
   assert.ok(estimated.at(-1).boundaries.at(-1).end <= 12.001);
 });
 
-test("does not render a draw expression again when the sequence already writes it", async () => {
-  const { isDuplicateBoardSource } = await import("../lesson-audio.mjs");
-  const sequence = [{ write: "z = x + iy" }, { write: "|z| = √(x² + y²)" }];
-  assert.equal(isDuplicateBoardSource(sequence, "z = x + iy |z| = √(x² + y²)"), true);
-  assert.equal(isDuplicateBoardSource(sequence, "x² + y² = 4"), false);
-  assert.equal(isDuplicateBoardSource([], "z = x + iy"), false);
-});
-
-
-test("partial provider alignment keeps exact word times and estimates only missing words", () => {
+test("partial provider alignment keeps exact times and estimates only missing words", () => {
   const timeline = buildTeachingTimeline(lesson);
-  const target = timeline.segments[1];
-  const firstWord = target.text.trim().split(" ")[0];
+  const target = timeline.segments.find((item) => item.write === "+ 2");
+  const firstWord = target.text.trim().split(/\\s+/u)[0];
   const exactStart = 1.25;
   const partial = mergeTeachingBoundaries(timeline.segments, [{
     text: firstWord,
@@ -139,13 +142,48 @@ test("partial provider alignment keeps exact word times and estimates only missi
     source_start: target.start,
     source_end: target.start + firstWord.length,
   }], 12);
-  const mergedTarget = partial[1];
+  const mergedTarget = partial.find((item) => item.write === "+ 2");
   assert.equal(mergedTarget.boundaries[0].start, exactStart);
   assert.ok(mergedTarget.boundaries.length > 1);
   assert.ok(mergedTarget.boundaries.slice(1).every((item) => Number.isFinite(item.start)));
   assert.ok(partial.every((segment) => Number.isFinite(segment.startTime)));
 });
 
+test("Bengali grapheme segmentation never splits a combining cluster or emoji", () => {
+  assert.deepEqual(splitGraphemes("বাংলা😀"), ["বা", "ং", "লা", "😀"]);
+  const timeline = buildTeachingTimeline([{
+    say: "শব্দটি পড়ি।",
+    sequence: [{ write: "বাংলা", pronounce: "বাংলা ভাষা", explain: "এটি একটি উদাহরণ।" }],
+  }]);
+  const segment = timeline.segments.find((item) => item.write === "বাংলা");
+  const boundaries = [...segment.text.matchAll(/\\S+/gu)].map((match, index) => ({
+    text: match[0], start: 0.2 + index, end: 0.4 + index,
+    source_start: segment.start + (match.index ?? 0),
+    source_end: segment.start + (match.index ?? 0) + match[0].length,
+  }));
+  const indexed = indexTeachingBoundaries([segment], boundaries);
+  const partial = revealedWriteUnits(indexed, 0.3, 0)[0];
+  assert.equal(partial, splitGraphemes("বাংলা").slice(0, 2).join(""));
+  assert.equal(revealedWriteUnits(indexed, 1.3, 0)[0], "বাংলা");
+});
+
+test("malformed or out-of-segment source spans are discarded", () => {
+  const segment = buildTeachingTimeline(lesson).segments.find((item) => item.write === "x");
+  const indexed = indexTeachingBoundaries([segment], [
+    { text: "bad", start: 0.1, end: 0.2, source_start: segment.start, source_end: segment.end + 10 },
+    { text: "bad", start: -1, end: 0.2, source_start: segment.start, source_end: segment.start + 1 },
+    { text: "good", start: 0.2, end: 0.4, source_start: segment.start, source_end: segment.start + 1 },
+  ])[0];
+  assert.equal(indexed.boundaries.length, 1);
+  assert.equal(indexed.boundaries[0].text, "good");
+});
+
+test("does not render a draw expression again when the sequence already writes it", () => {
+  const sequence = [{ write: "z = x + iy" }, { write: "|z| = √(x² + y²)" }];
+  assert.equal(isDuplicateBoardSource(sequence, "z = x + iy |z| = √(x² + y²)"), true);
+  assert.equal(isDuplicateBoardSource(sequence, "x² + y² = 4"), false);
+  assert.equal(isDuplicateBoardSource([], "z = x + iy"), false);
+});
 
 test("plain-text mathematical powers display as proper superscripts", () => {
   assert.equal(formatBoardNotation("x^2 + y^{10} = a^n"), "x² + y¹⁰ = aⁿ");
