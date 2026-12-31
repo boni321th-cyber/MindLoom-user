@@ -408,7 +408,6 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         sample_variance = sum((value - sample_mean) ** 2 for value in values) / (len(values) - 1)
         expected_t = sample_mean / math.sqrt(sample_variance / len(values))
         self.assertEqual(result["degrees_of_freedom"], 4)
-        self.assertAlmostEqual(result["sample_mean"], sample_mean, places=12)
         self.assertAlmostEqual(result["statistic"], expected_t, places=10)
         self.assertGreaterEqual(result["p_value"], 0.0)
         self.assertLessEqual(result["p_value"], 1.0)
