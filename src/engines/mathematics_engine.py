@@ -157,13 +157,16 @@ class MathematicsEngine(SourceGroundedSubjectEngine):
             lambda: _solve, ("equation",), version="1.1.0"))
         self.declare_capability(CapabilitySpec(
             "linear_algebra", "Compute bounded exact matrix rank, determinant, inverse and linear-system solutions",
-            lambda: _linear_algebra, ("matrix",), version="1.0.0"))
+            lambda: _linear_algebra, ("matrix",), version="1.0.0",
+            optional_fields=("vector", "include_eigenvalues")))
         self.declare_capability(CapabilitySpec(
             "symbolic_calculus", "Differentiate or integrate bounded one-variable expressions with a restricted parser",
-            lambda: _symbolic_calculus, ("expression",), version="1.0.0"))
+            lambda: _symbolic_calculus, ("expression",), version="1.0.0",
+            optional_fields=("operation", "order", "lower_limit", "upper_limit")))
         self.declare_capability(CapabilitySpec(
             "numerical_ode", "Numerically solve a bounded scalar first-order initial-value ODE",
-            lambda: _numerical_ode, ("rhs", "x0", "y0", "x_end"), version="1.0.0"))
+            lambda: _numerical_ode, ("rhs", "x0", "y0", "x_end"), version="1.0.0",
+            optional_fields=("samples", "rtol", "atol", "max_step")))
 
 
 def create_engine() -> MathematicsEngine:
