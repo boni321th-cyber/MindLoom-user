@@ -150,7 +150,8 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
     }
     return {
         "ok": True,
-        "status": "parsed_with_findings" if findings else "parsed",
+        "status": "analysis_complete_with_findings" if findings else "analysis_complete",
+        "parser_status": "accepted",
         "dialect": dialect or "sqlglot_default",
         "statement_count": len(statements),
         "statements": statement_summaries,
