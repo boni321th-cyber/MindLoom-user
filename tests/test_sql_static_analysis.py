@@ -87,6 +87,8 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         result = analyze_sql_source({"sql": "SELECT 1", "dialect": "sqlite"})
         self.assertTrue(result["ok"])
         self.assertIn("does not prove", result["analysis_scope"])
+        self.assertIn("not a SQL-injection detector", result["analysis_scope"])
+        self.assertFalse(result["security_guarantee"])
         self.assertNotIn("database_validated", result)
 
 
