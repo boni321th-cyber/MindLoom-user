@@ -74,6 +74,46 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
     assert any(item["status"] == "repaired" for item in result["_generation_attempts"])
 
 
+def test_rejected_lesson_records_bounded_shape_diagnostics_without_raw_text():
+    invalid = {
+        "title": "A lesson title",
+        "steps": [{
+            "s": "A private or long spoken sentence is not retained.",
+            "d": {"t": "text", "c": "alpha beta"},
+            "q": [{"w": "alpha", "p": "alpha", "e": "one fragment"}],
+        }],
+    }
+
+    class InvalidCompletions:
+        def __init__(self):
+            self.responses = [json.dumps(invalid), json.dumps(invalid)]
+
+        def create(self, **kwargs):
+            return SimpleNamespace(
+                choices=[SimpleNamespace(
+                    finish_reason="stop",
+                    message=SimpleNamespace(content=self.responses.pop(0)),
+                )]
+            )
+
+    engine = AIEngine.__new__(AIEngine)
+    engine.client = SimpleNamespace(chat=SimpleNamespace(completions=InvalidCompletions()))
+    engine.models = ["test-model"]
+    result = engine.generate_lesson(
+        "biology", "cell transport", voice_lang="English", level="beginner",
+        reference="", include_diagnostics=True, model_token_budgets={"test-model": 700},
+    )
+
+    attempt = result["_generation_attempts"][0]
+    shape = attempt["validation_shape"]
+    assert attempt["reason"] == "invalid_lesson_or_sequence_contract"
+    assert shape["step_count"] == 1
+    assert shape["expected_step_count"] == 8
+    assert shape["steps"][0]["board_reconstruction_matches"] is False
+    assert shape["steps"][0]["units"][0]["write_token_count"] == 1
+    assert "A private or long spoken sentence" not in repr(shape)
+
+
 def test_truncated_output_does_not_repeat_the_large_prompt_or_raise_its_budget():
     class TruncatedCompletions:
         def __init__(self):
