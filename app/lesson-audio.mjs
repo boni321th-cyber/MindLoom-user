@@ -45,6 +45,20 @@ function buildRevealGroups(pronounce, reveal, write) {
   return groups;
 }
 
+/**
+ * True only when every spoken teaching unit has an exact semantic board-to-speech map.
+ * Provider word timestamps alone do not prove which board fragment a word represents.
+ */
+export function hasCompleteSemanticRevealMapping(steps) {
+  if (!Array.isArray(steps) || steps.length === 0) return false;
+  return steps.every((step) => {
+    const sequence = Array.isArray(step?.sequence) ? step.sequence : [];
+    return sequence.length > 0 && sequence.every((unit) =>
+      buildRevealGroups(unit?.pronounce, unit?.reveal, unit?.write) !== null
+    );
+  });
+}
+
 export function buildTeachingTimeline(steps) {
   const segments = [];
   const stepRanges = [];
