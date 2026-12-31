@@ -210,6 +210,8 @@ def main() -> int:
             "expected_shared_capabilities": sorted(expected_shared),
             "measured_shared_capabilities": sorted(measured_shared),
             "missing_shared_capabilities": sorted(expected_shared - measured_shared),
+            "subject_coverage_complete": expected_subject <= measured_subject,
+            "shared_coverage_complete": expected_shared <= measured_shared,
         },
         "capability_summary": _summarize(records),
         "measurements": records,
