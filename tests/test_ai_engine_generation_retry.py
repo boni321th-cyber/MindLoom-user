@@ -124,6 +124,26 @@ def test_lesson_normalizer_enforces_exact_level_step_count():
         assert AIEngine._normalize(lesson, level=level) is None
 
 
+def test_lesson_normalizer_accepts_compact_json_aliases_without_changing_board_sequence():
+    lesson = _valid_lesson()
+    compact_steps = []
+    for step in lesson["steps"]:
+        compact_units = []
+        for unit in step["sequence"]:
+            compact = {"w": unit["write"], "p": unit["pronounce"], "e": unit["explain"]}
+            if "reveal" in unit:
+                compact["r"] = [{"w": item["write"], "s": item["spoken"]} for item in unit["reveal"]]
+            compact_units.append(compact)
+        compact_steps.append({
+            "s": step["say"],
+            "d": {"t": step["draw"]["type"], "c": step["draw"]["content"]},
+            "q": compact_units,
+        })
+    normalized = AIEngine._normalize({"title": lesson["title"], "steps": compact_steps}, level="beginner")
+    assert normalized is not None
+    assert normalized["steps"] == lesson["steps"]
+
+
 def test_lesson_normalizer_rejects_raw_equations_in_spoken_fields():
     lesson = _valid_lesson()
     lesson["steps"][0]["say"] = "এখন আমরা x + 2 = 5 সমীকরণটি সমাধান করব।"
