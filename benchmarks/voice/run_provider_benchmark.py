@@ -180,6 +180,11 @@ def synthesize_chunk(provider: str, engine: VoiceEngine, text: str, destination:
     if provider == "gemini":
         if not os.getenv("GOOGLE_CLOUD_PROJECT", "").strip():
             raise LookupError("missing_GOOGLE_CLOUD_PROJECT")
+        try:
+            import google.auth
+            google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        except Exception as exc:
+            raise LookupError("missing_google_application_default_credentials") from exc
         audio_path, boundaries, complete = engine._generate_gemini_tts(text, "bn-BD")
         shutil.copyfile(audio_path, destination)
         model, voice, location, style = engine.gemini_tts_settings("bn-BD")
