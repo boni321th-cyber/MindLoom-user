@@ -1008,6 +1008,9 @@ Return only valid JSON matching this compact structure:
                     lesson = None
                     first_failure = None
                     last_parsed = None
+                    repair_source = None
+                    repair_target_indices = []
+                    retry_mode = "full_regeneration"
                     for correction_round in range(2):
                         response_options = model_request_options(model_name)
                         if callable(before_provider_request):
@@ -1036,23 +1039,44 @@ Return only valid JSON matching this compact structure:
                             first_failure = "output_truncated"
                             break
                         parsed = self._parse_json(choice.message.content)
-                        last_parsed = parsed
-                        lesson = self._normalize(parsed, level=level) if parsed is not None else None
+                        if correction_round == 1 and retry_mode == "targeted_step_repair":
+                            repaired_payload = self._apply_step_repairs(
+                                repair_source, parsed, repair_target_indices
+                            ) if parsed is not None else None
+                            last_parsed = repaired_payload if repaired_payload is not None else repair_source
+                            lesson = self._normalize(repaired_payload, level=level) if repaired_payload is not None else None
+                        else:
+                            last_parsed = parsed
+                            lesson = self._normalize(parsed, level=level) if parsed is not None else None
                         if lesson:
                             break
                         first_failure = "invalid_json" if parsed is None else "invalid_lesson_or_sequence_contract"
 
                         if correction_round == 0:
-                            retry_prompt = (
-                                prompt
-                                + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
-                                f"Use exactly {_STEP_RANGE[level][0]} steps. Use compact keys s,d,q and unit keys w,p,e (optional r reveal fragments w,s). "
-                                "Every multi-token board line needs 2-4 ordered units; each w unit is at most 3 tokens. "
-                                "Keep s to one natural sentence and e to at most 8 words. Joined w values must reproduce d.c exactly. "
-                                "A single-token w with one spoken word needs no r; otherwise r must exactly cover board tokens and spoken words. "
-                                "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
-                            )
-                            retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
+                            diagnostics = self._lesson_shape_diagnostics(parsed, level) if parsed is not None else None
+                            targeted_prompt = self._build_step_repair_prompt(
+                                parsed, diagnostics, subject, topic, voice_lang, level
+                            ) if diagnostics is not None else None
+                            if targeted_prompt:
+                                retry_mode = "targeted_step_repair"
+                                repair_source = parsed
+                                repair_target_indices = diagnostics["repairable_steps"]
+                                retry_prompt = targeted_prompt
+                                retry_budget = fit_completion_budget(
+                                    system + "\n" + retry_prompt, min(configured_budget, 1400)
+                                )
+                            else:
+                                retry_mode = "full_regeneration"
+                                retry_prompt = (
+                                    prompt
+                                    + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
+                                    f"Use exactly {_STEP_RANGE[level][0]} steps. Use compact keys s,d,q and unit keys w,p,e (optional r reveal fragments w,s). "
+                                    "Every multi-token board line needs 2-4 ordered units; each w unit is at most 3 tokens. "
+                                    "Keep s to one natural sentence and e to at most 8 words. Joined w values must reproduce d.c exactly. "
+                                    "A single-token w with one spoken word needs no r; otherwise r must exactly cover board tokens and spoken words. "
+                                    "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
+                                )
+                                retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
                             if retry_budget < 256:
                                 break
                     if not lesson:
