@@ -68,10 +68,14 @@ def _narration_from_lesson(lesson: object) -> str:
 
 
 def _request_lesson(api_base_url: str, subject: str, topic: str, level: str) -> dict:
+    level_bn = {
+        "beginner": "নতুন", "intermediate": "মাঝারি স্তরের", "advanced": "উন্নত স্তরের",
+    }[level]
     question = (
-        f"Teach a {level}-level lesson about {topic}. "
-        "Use Bengali as the main teaching language and retain necessary English "
-        "technical terms naturally. Explain each important step and why it works."
+        f"{topic} বিষয়ে একজন {level_bn} শিক্ষার্থীর জন্য একটি পূর্ণাঙ্গ পাঠ শেখাও। "
+        "মূল ব্যাখ্যা প্রাঞ্জল বাংলাদেশি বাংলায় দাও; প্রয়োজনীয় technical terms "
+        "ইংরেজিতে স্বাভাবিকভাবে রাখো। প্রতিটি গুরুত্বপূর্ণ ধাপে কী করছি এবং কেন করছি "
+        "তা বুঝিয়ে দাও।"
     )
     payload = json.dumps({
         "question": question,
