@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .ai_provider_policy import classify_provider_error, fit_completion_budget, model_request_options
+    from .ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options
 except ImportError:  # direct-module compatibility
-    from ai_provider_policy import classify_provider_error, fit_completion_budget, model_request_options
+    from ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options
 
 # Safe .env loader (Works with or without python-dotenv library)
 def _load_env_fallback():
@@ -304,11 +304,7 @@ class AIEngine:
     """
     def __init__(self):
         self.api_key = os.getenv("GROQ_API_KEY", "")
-        self.models = [
-            "openai/gpt-oss-120b",
-            "openai/gpt-oss-20b",
-            "qwen/qwen3.8-27b",
-        ]
+        self.models = configured_groq_models()
         self.client = None
         if self.api_key:
             try:

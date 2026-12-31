@@ -1,0 +1,109 @@
+name: MindLoom voice benchmark lesson capture
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["benchmark/**"]
+    paths:
+      - "benchmarks/voice/**"
+      - ".github/workflows/voice-benchmark-capture.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  capture-real-lessons:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capture-voice-benchmark]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      MINDLOOM_RATE_LIMIT_MODE: off
+      MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS: '{"openai/gpt-oss-120b":3200,"openai/gpt-oss-20b":2800}'
+      MINDLOOM_GROQ_TPM_BUDGET: "8000"
+      MINDLOOM_GROQ_TPM_RESERVE: "700"
+      MINDLOOM_GROQ_MODELS: openai/gpt-oss-120b,openai/gpt-oss-20b
+      GOOGLE_CLOUD_PROJECT: ${{ secrets.GOOGLE_CLOUD_PROJECT }}
+      GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS_JSON }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the real MindLoom API runtime
+        run: python -m pip install -r requirements.txt -r requirements-optional/science-core.txt
+      - name: Require the configured MindLoom AI provider
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "GROQ_API_KEY repository secret is unavailable; no lesson was generated."
+            exit 1
+          fi
+      - name: Start the normal MindLoom lesson API
+        run: |
+          uvicorn api.index:app --host 127.0.0.1 --port 8000 > /tmp/mindloom-api.log 2>&1 &
+          echo $! > /tmp/mindloom-api.pid
+          python - <<'PY'
+          import time
+          from urllib.request import urlopen
+          for attempt in range(60):
+              try:
+                  with urlopen("http://127.0.0.1:8000/api/health", timeout=2) as response:
+                      if response.status == 200:
+                          print("MindLoom API is ready")
+                          break
+              except Exception:
+                  time.sleep(1)
+          else:
+              raise SystemExit("MindLoom API did not become ready; inspect server log")
+          PY
+      - name: Generate actual MindLoom lessons for four subjects
+        run: |
+          python benchmarks/voice/capture_mindloom_lessons.py \
+            --api-base-url http://127.0.0.1:8000 \
+            --output artifacts/voice-benchmark/generated-lessons.jsonl \
+            --delay-seconds 65
+      - name: Print safe MindLoom lesson generation diagnostics
+        if: failure()
+        run: |
+          if [ -f /tmp/mindloom-api.log ]; then
+            grep -E '\[AIEngine Groq Attempt|\[AIEngine .*lesson validation failed|\[MindLoom lesson generation failed\]' /tmp/mindloom-api.log | tail -40 || true
+          fi
+      - name: Validate provenance and record structure
+        if: always()
+        run: |
+          if [ -s artifacts/voice-benchmark/generated-lessons.jsonl ]; then
+            python -m benchmarks.voice.validate_corpus \
+              --corpus artifacts/voice-benchmark/generated-lessons.jsonl
+          else
+            echo "No generated lesson records are available."
+          fi
+      - name: Configure optional Google application credentials
+        if: env.GOOGLE_APPLICATION_CREDENTIALS_JSON != ''
+        run: |
+          credential_file="$RUNNER_TEMP/mindloom-google-service-account.json"
+          printf '%s' "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > "$credential_file"
+          chmod 600 "$credential_file"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$credential_file" >> "$GITHUB_ENV"
+      - name: Run isolated TTS providers on identical MindLoom narration
+        if: success() && hashFiles('artifacts/voice-benchmark/generated-lessons.jsonl') != ''
+        continue-on-error: true
+        run: |
+          python benchmarks/voice/run_provider_benchmark.py \
+            --corpus artifacts/voice-benchmark/generated-lessons.jsonl \
+            --output-dir artifacts/voice-benchmark/provider-runs \
+            --allow-pending-for-smoke-test
+      - name: Upload generated lesson corpus as a workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mindloom-generated-voice-lessons
+          path: artifacts/voice-benchmark/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Stop the local MindLoom API
+        if: always()
+        run: |
+          if [ -f /tmp/mindloom-api.pid ]; then kill "$(cat /tmp/mindloom-api.pid)" || true; fi
