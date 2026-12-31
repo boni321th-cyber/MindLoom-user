@@ -209,11 +209,11 @@ test("invalid semantic map never falls back to positional word-to-board-token gu
     say: "এবার ধাপে ধাপে লিখি।",
     sequence: [{
       write: "longword x",
-      pronounce: "প্রথম শব্দ দ্বিতীয় শব্দ",
+      pronounce: "প্রথম দ্বিতীয়",
       explain: "এটি একটি উদাহরণ।",
       reveal: [
-        { write: "x", spoken: "প্রথম শব্দ" },
-        { write: "longword", spoken: "দ্বিতীয় শব্দ" },
+        { write: "x", spoken: "প্রথম" },
+        { write: "longword", spoken: "দ্বিতীয়" },
       ],
     }],
   }]);
