@@ -234,7 +234,7 @@ The Mathematics additions are deliberately bounded:
   stiff-ODE solver.
 
 SymPy and SciPy remain optional and are imported only when these capabilities
-are invoked. Computer Science now also exposes optional SQL AST static analysis through SQLGlot. Its parser is intentionally lenient and is not a database execution/validation engine; the optional adapter is tested separately from the 58 base capability-matrix calls.
+are invoked. Computer Science now also exposes optional SQL AST static analysis through SQLGlot. The adapter applies a 10,000-character source limit, 40-level lexical nesting limit, 2,000-token limit, 10-statement limit and SQLGlot's parser-time 3,000-node cap. It does not execute SQL or open a database connection. SQLGlot is intentionally lenient and is not a database execution/validation engine; parser acceptance is not proof of SQL correctness or security. The optional adapter is tested separately from the 58 base capability-matrix calls.
 
 ### Implementation references
 
