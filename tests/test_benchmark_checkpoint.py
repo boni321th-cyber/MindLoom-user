@@ -68,7 +68,7 @@ class BenchmarkCheckpointTests(unittest.TestCase):
 
     def test_model_budgets_are_individually_bounded(self):
         budgets = model_token_budgets("beginner")
-        self.assertLessEqual(budgets["qwen/qwen3.8-27b"], 3500)
+        self.assertLessEqual(budgets["qwen/qwen3.8-27b"], 1000)
         self.assertNotEqual(budgets["openai/gpt-oss-120b"], budgets["qwen/qwen3.8-27b"])
 
 
