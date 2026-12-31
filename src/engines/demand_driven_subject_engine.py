@@ -217,7 +217,7 @@ class DemandDrivenSubjectEngine:
             return {"ok": False, "status": "resource_limit",
                     "error": "global_capability_concurrency_limit"}
         if not semaphore.acquire(timeout=profile.admission_wait_seconds):
-            _GLOBAL_CAPABILITY_SEMAPHORE.release()
+            GLOBAL_CAPABILITY_SEMAPHORE.release()
             return {"ok": False, "status": "resource_limit",
                     "error": "capability_concurrency_limit"}
 
@@ -244,7 +244,7 @@ class DemandDrivenSubjectEngine:
                         "error": type(exc).__name__}
             if not isinstance(result, dict) or not isinstance(result.get("ok"), bool):
                 return {"ok": False, "status": "invalid_engine_output"}
-            output_error = _json_resource_error(
+            output_error = json_resource_error(
                 result,
                 max_bytes=profile.max_output_bytes,
                 max_nodes=profile.max_output_nodes,
