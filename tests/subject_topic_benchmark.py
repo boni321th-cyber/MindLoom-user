@@ -497,6 +497,9 @@ def main() -> int:
                         help="Optional comma-separated subject subset for a controlled live pilot.")
     parser.add_argument("--max-rate-limit-wait", type=int,
                         default=int(os.getenv("MINDLOOM_BENCHMARK_MAX_RATE_LIMIT_WAIT_SECONDS", "60")))
+    parser.add_argument("--min-request-interval", type=int,
+                        default=int(os.getenv("MINDLOOM_BENCHMARK_MIN_REQUEST_INTERVAL_SECONDS", "60")),
+                        help="Minimum seconds between live provider lesson requests.")
     args = parser.parse_args()
     if not os.getenv("GROQ_API_KEY"):
         raise SystemExit("GROQ_API_KEY is required; no live benchmark was run.")
@@ -552,14 +555,20 @@ def main() -> int:
     report["cases"].extend(saved_valid.values())
     completed_ids = set(saved_valid)
     blocked_models = set()
+    blocked_daily_quota_models = set()
+    blocked_output_truncation_models = set()
+    truncation_counts = {}
     for saved in saved_valid.values():
         for attempt in saved.get("generation_attempts", []):
             if attempt.get("reason") == "daily_quota_exhausted":
                 blocked_models.add(attempt.get("model"))
+                blocked_daily_quota_models.add(attempt.get("model"))
 
     paused = False
     pause_reason = None
     max_wait = max(0, args.max_rate_limit_wait)
+    min_request_interval = max(0, args.min_request_interval)
+    last_provider_request_at = None
 
     for subject, questions in all_cases.items():
         for index, question in enumerate(questions, 1):
@@ -572,7 +581,7 @@ def main() -> int:
             available_models = [name for name in ai.models if name not in blocked_models]
             if not available_models:
                 paused = True
-                pause_reason = "all_models_daily_quota_exhausted"
+                pause_reason = "all_models_blocked_by_daily_quota_or_repeated_output_truncation"
                 break
 
             started = time.monotonic()
@@ -580,6 +589,11 @@ def main() -> int:
             attempts_for_case = []
             retry_count = 0
             while True:
+                if last_provider_request_at is not None and min_request_interval:
+                    elapsed_since_request = time.monotonic() - last_provider_request_at
+                    wait_for_window = min_request_interval - elapsed_since_request
+                    if wait_for_window > 0:
+                        time.sleep(wait_for_window)
                 lesson = ai.generate_lesson(
                     subject=subject,
                     topic=question,
@@ -592,9 +606,28 @@ def main() -> int:
                     blocked_models=blocked_models,
                 )
                 attempts_for_case = lesson.get("_generation_attempts", lesson.get("generation_attempts", [])) if isinstance(lesson, dict) else []
+                provider_attempted = False
                 for attempt in attempts_for_case:
-                    if attempt.get("reason") == "daily_quota_exhausted":
-                        blocked_models.add(attempt.get("model"))
+                    reason = attempt.get("reason")
+                    model = attempt.get("model")
+                    if reason not in {
+                        "model_quota_blocked", "invalid_model_token_budget",
+                        "prompt_exceeds_safe_tpm_budget",
+                    } and attempt.get("status") != "skipped":
+                        provider_attempted = True
+                    if reason == "daily_quota_exhausted":
+                        blocked_models.add(model)
+                        blocked_daily_quota_models.add(model)
+                    elif reason == "output_truncated" and model:
+                        truncation_counts[model] = truncation_counts.get(model, 0) + 1
+                        # One unusually long question should not disable a model; two
+                        # truncations at the full configured budget are enough evidence
+                        # to stop spending the run's remaining quota on that model.
+                        if truncation_counts[model] >= 2:
+                            blocked_models.add(model)
+                            blocked_output_truncation_models.add(model)
+                if provider_attempted:
+                    last_provider_request_at = time.monotonic()
                 usable = isinstance(lesson, dict) and isinstance(lesson.get("steps"), list)
                 if usable:
                     break
@@ -700,7 +733,10 @@ def main() -> int:
         "sequence_contract_score_max": 2,
         "paused": paused,
         "pause_reason": pause_reason,
-        "blocked_daily_quota_models": sorted(blocked_models),
+        "blocked_daily_quota_models": sorted(blocked_daily_quota_models),
+        "blocked_output_truncation_models": sorted(blocked_output_truncation_models),
+        "output_truncation_counts_by_model": dict(sorted(truncation_counts.items())),
+        "minimum_provider_request_interval_seconds": min_request_interval,
         "model_attempts": {
             "total": len(attempts),
             "accepted": sum(item.get("status") == "accepted" for item in attempts),
