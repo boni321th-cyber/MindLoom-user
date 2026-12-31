@@ -503,6 +503,13 @@ fully implemented subject expertise.
 - The twelve newly added domains are currently routing/retrieval foundations.
   They are not yet complete subject expert systems and do not yet have all
   domain-specific scientific adapters or evaluated teaching capabilities.
+- Correctness evidence: `tests/test_subject_engine_capability_matrix.py` runs
+  58 deterministic capability calls across all 25 registered engines.
+  `tests/test_subject_engine_independent_oracles.py` contains 61 tests that
+  cover all 58 matrix cases with independent expected-value/invariant checks,
+  plus one extra Statistics capability and two parser-safety rejection tests.
+  These are baseline oracles, not exhaustive proof of every capability or
+  teaching quality.
 
 ### Library and dependency work in this batch
 
