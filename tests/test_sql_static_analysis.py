@@ -71,6 +71,18 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         self.assertEqual(unsupported["status"], "unsupported_dialect")
         self.assertEqual(too_long["status"], "invalid_input")
 
+    def test_computer_science_global_core_routes_to_sql_static_analyzer(self):
+        from src.engines.global_core import GlobalCore
+
+        response = GlobalCore().route("computer_science", "sql_static_analysis", {
+            "sql": "SELECT id FROM students WHERE id = ?",
+            "dialect": "sqlite",
+        })
+        self.assertTrue(response.get("ok"), response)
+        self.assertEqual(response.get("status"), "executed")
+        self.assertTrue(response["result"]["ok"])
+        self.assertEqual(response["result"]["tables"], ["students"])
+
     def test_parser_acceptance_is_not_claimed_as_database_validation(self):
         result = analyze_sql_source({"sql": "SELECT 1", "dialect": "sqlite"})
         self.assertTrue(result["ok"])
