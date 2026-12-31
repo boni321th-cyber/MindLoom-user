@@ -22,7 +22,9 @@ class LessonWritingQualityPromptTests(unittest.TestCase):
             "physics", "speed and velocity", "English", "intermediate"
         )
         self.assertIn("exactly one \"say\", one \"draw\", and one \"sequence\"", prompt)
-        self.assertIn("exactly 1 ordered board unit per step", prompt)
+        self.assertIn("1-4 ordered board units per step", prompt)
+        self.assertIn("Join the write values in order with single spaces", prompt)
+        self.assertIn("each unit can be written, pronounced and explained naturally", prompt)
         self.assertIn("PROFESSIONAL WRITING AND EDITORIAL QUALITY", prompt)
 
 
