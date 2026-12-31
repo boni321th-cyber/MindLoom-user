@@ -170,7 +170,7 @@ def main() -> int:
                         help="Running MindLoom API origin, e.g. http://127.0.0.1:8000")
     parser.add_argument("--output", type=Path, default=Path("artifacts/voice-benchmark/generated-lessons.jsonl"))
     parser.add_argument("--level", choices=("beginner", "intermediate", "advanced"), default="beginner")
-    parser.add_argument("--delay-seconds", type=float, default=21.0,
+    parser.add_argument("--delay-seconds", type=float, default=65.0,
                         help="Pause between lesson requests; default respects MindLoom guest limit of 3/minute.")
     parser.add_argument("--topic", action="append", default=[],
                         metavar="SUBJECT=TOPIC",
