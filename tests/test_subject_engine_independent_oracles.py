@@ -27,6 +27,64 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
             self.assertAlmostEqual(root * root - 4.0, 0.0, places=12)
         self.assertEqual(result["degree"], 2)
 
+    def test_linear_algebra_matches_exact_matrix_oracle(self):
+        result = self.execute("mathematics", "linear_algebra", {
+            "matrix": [[1, 2], [3, 4]], "vector": [5, 11], "include_eigenvalues": True,
+        })
+        self.assertEqual(result["shape"], [2, 2])
+        self.assertEqual(result["rank"], 2)
+        self.assertEqual(result["determinant"], "-2")
+        self.assertEqual(result["inverse"], [["-2", "1"], ["3/2", "-1/2"]])
+        self.assertEqual(result["solution"], ["1", "2"])
+        self.assertTrue(result["verification"]["matrix_times_inverse_is_identity"])
+        self.assertTrue(result["verification"]["matrix_times_solution_equals_vector"])
+        self.assertEqual(result["eigenvalues_status"], "computed")
+
+    def test_symbolic_calculus_derivative_and_integrals_match_closed_form(self):
+        derivative = self.execute("mathematics", "symbolic_calculus", {
+            "expression": "x^3 + 2*x", "operation": "differentiate", "order": 1,
+        })
+        self.assertEqual(derivative["result_expression"], "3*x**2 + 2")
+        self.assertIsNone(derivative["verification_passed"])
+        self.assertEqual(3 * 2 ** 2 + 2, 14)
+
+        antiderivative = self.execute("mathematics", "symbolic_calculus", {
+            "expression": "x^2", "operation": "integrate",
+        })
+        self.assertEqual(antiderivative["result_expression"], "x**3/3")
+        self.assertTrue(antiderivative["verification_passed"])
+
+        definite = self.execute("mathematics", "symbolic_calculus", {
+            "expression": "x", "operation": "integrate", "lower_limit": 0, "upper_limit": 1,
+        })
+        self.assertAlmostEqual(definite["numeric_value"], 0.5, places=12)
+
+    def test_numerical_ode_matches_analytic_exponential_solution(self):
+        result = self.execute("mathematics", "numerical_ode", {
+            "rhs": "y", "x0": 0, "y0": 1, "x_end": 1, "samples": 11,
+            "rtol": 1e-9, "atol": 1e-12,
+        })
+        self.assertEqual(len(result["points"]), 11)
+        self.assertAlmostEqual(result["final_value"], math.e, delta=1e-7)
+        self.assertLess(result["function_evaluations"], 20_000)
+        self.assertEqual(result["method"], "SciPy solve_ivp RK45")
+
+    def test_numerical_ode_rejects_code_execution_payloads(self):
+        response = self.core.route("mathematics", "numerical_ode", {
+            "rhs": "__import__('os').system('id')", "x0": 0, "y0": 1, "x_end": 1,
+        })
+        self.assertTrue(response.get("ok"))
+        self.assertFalse(response["result"]["ok"])
+        self.assertEqual(response["result"]["status"], "invalid_input")
+
+    def test_symbolic_calculus_rejects_arbitrary_function_calls(self):
+        response = self.core.route("mathematics", "symbolic_calculus", {
+            "expression": "__import__('os').system('id')", "operation": "differentiate",
+        })
+        self.assertTrue(response.get("ok"))
+        self.assertFalse(response["result"]["ok"])
+        self.assertEqual(response["result"]["status"], "parse_or_compute_error")
+
     def test_descriptive_statistics_match_hand_calculated_values(self):
         result = self.execute("statistics", "descriptive_statistics", {"values": [1, 2, 3, 4, 5]})
         self.assertEqual(result["n"], 5)
