@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -159,6 +160,8 @@ def main() -> int:
                         help="Running MindLoom API origin, e.g. http://127.0.0.1:8000")
     parser.add_argument("--output", type=Path, default=Path("artifacts/voice-benchmark/generated-lessons.jsonl"))
     parser.add_argument("--level", choices=("beginner", "intermediate", "advanced"), default="beginner")
+    parser.add_argument("--delay-seconds", type=float, default=21.0,
+                        help="Pause between lesson requests; default respects MindLoom guest limit of 3/minute.")
     parser.add_argument("--topic", action="append", default=[],
                         metavar="SUBJECT=TOPIC",
                         help="Repeat to override/add topics; defaults cover Mathematics, Physics, Biology and Computer Science.")
@@ -183,7 +186,9 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     records: list[dict] = []
     failures: list[str] = []
-    for subject, topic in topics.items():
+    for index, (subject, topic) in enumerate(topics.items()):
+        if index and args.delay_seconds > 0:
+            time.sleep(args.delay_seconds)
         try:
             result = _request_lesson(args.api_base_url, subject, topic, args.level)
             record = _make_record(result, subject, topic, args.level, args.api_base_url)
