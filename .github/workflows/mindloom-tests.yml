@@ -11,6 +11,11 @@ on:
         description: "Optional comma-separated subject subset for a controlled live pilot; blank runs all 25"
         required: false
         type: string
+      cases_per_subject:
+        description: "Optional bounded number of prompts per selected subject; 0 uses the full selected corpus"
+        required: false
+        default: 0
+        type: number
   pull_request:
     branches: [main]
   push:
@@ -190,10 +195,12 @@ jobs:
           MINDLOOM_GROQ_TPM_RESERVE: "1000"
           MINDLOOM_BENCHMARK_MIN_REQUEST_INTERVAL_SECONDS: "60"
           BENCHMARK_SUBJECTS: ${{ inputs.subjects || (github.ref == 'refs/heads/quality/pilot-five-subjects' && 'mathematics,biology,physics,bangla,computer_science' || '') }}
+          BENCHMARK_CASES_PER_SUBJECT: ${{ inputs.cases_per_subject || (github.ref == 'refs/heads/quality/pilot-five-subjects' && '3' || '') }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY secret is required for live benchmark."; exit 1; fi
           SUBJECT_ARGS=()
           if [ -n "$BENCHMARK_SUBJECTS" ]; then SUBJECT_ARGS+=(--subjects "$BENCHMARK_SUBJECTS"); fi
+          if [ -n "$BENCHMARK_CASES_PER_SUBJECT" ]; then SUBJECT_ARGS+=(--cases-per-subject "$BENCHMARK_CASES_PER_SUBJECT"); fi
           if [ -s resume-artifact/subject-topic-benchmark.json ]; then
             python tests/subject_topic_benchmark.py "${SUBJECT_ARGS[@]}" --resume-from resume-artifact/subject-topic-benchmark.json --output subject-topic-benchmark.json --checkpoint subject-topic-benchmark.checkpoint.json
           else
