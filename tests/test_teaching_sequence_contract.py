@@ -8,8 +8,10 @@ class TeachingSequenceContractTests(unittest.TestCase):
     def lesson(content="x + 2 = 5", sequence=None, draw_type="math"):
         units = sequence if sequence is not None else [
             {"write": "x", "pronounce": "এক্স", "explain": "এটি অজানা মান।"},
-            {"write": "+ 2", "pronounce": "যোগ দুই", "explain": "এটি দুই যোগ বোঝায়।"},
-            {"write": "= 5", "pronounce": "সমান পাঁচ", "explain": "দুই পাশের মান সমান।"},
+            {"write": "+ 2", "pronounce": "যোগ দুই", "explain": "এটি দুই যোগ বোঝায়।",
+             "reveal": [{"write": "+", "spoken": "যোগ"}, {"write": "2", "spoken": "দুই"}]},
+            {"write": "= 5", "pronounce": "সমান পাঁচ", "explain": "দুই পাশের মান সমান।",
+             "reveal": [{"write": "=", "spoken": "সমান"}, {"write": "5", "spoken": "পাঁচ"}]},
         ]
         return {
             "title": "Equation",
@@ -59,10 +61,26 @@ class TeachingSequenceContractTests(unittest.TestCase):
         self.assertIsNone(AIEngine._normalize(self.lesson(sequence=bad_write)))
         self.assertIsNone(AIEngine._normalize(self.lesson(sequence=bad_speech)))
 
-    def test_legacy_sequence_without_reveal_map_remains_valid(self):
+    def test_single_token_one_word_unit_needs_no_reveal_map(self):
         result = AIEngine._normalize(self.lesson())
         self.assertIsNotNone(result)
         self.assertNotIn("reveal", result["steps"][0]["sequence"][0])
+        self.assertIn("reveal", result["steps"][0]["sequence"][1])
+
+    def test_rejects_full_board_line_as_one_write_unit(self):
+        sequence = [{
+            "write": "x + 2 = 5", "pronounce": "এক্স যোগ দুই সমান পাঁচ",
+            "explain": "সমীকরণটি সম্পূর্ণ দেখি।",
+        }]
+        self.assertIsNone(AIEngine._normalize(self.lesson(sequence=sequence)))
+
+    def test_rejects_write_unit_longer_than_three_tokens(self):
+        sequence = [
+            {"write": "x", "pronounce": "এক্স", "explain": "এটি অজানা মান।"},
+            {"write": "+ 2 = 5", "pronounce": "যোগ দুই সমান পাঁচ", "explain": "এই অংশটি খুব বড়।",
+             "reveal": [{"write": "+ 2 = 5", "spoken": "যোগ দুই সমান পাঁচ"}]},
+        ]
+        self.assertIsNone(AIEngine._normalize(self.lesson(sequence=sequence)))
 
     def test_rejects_missing_pronunciation_or_explanation(self):
         sequence = [{"write": "x + 2 = 5", "pronounce": "", "explain": "সমীকরণটি দেখি।"}]
