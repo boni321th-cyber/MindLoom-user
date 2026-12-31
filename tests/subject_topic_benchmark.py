@@ -303,7 +303,7 @@ SEQUENCE_STRESS_CASES = {
 }
 
 
-_LEVEL_STEP_RANGES = {"beginner": (8,11), "intermediate": (6,8), "advanced": (5,7)}
+_LEVEL_STEP_RANGES = {"beginner": (8,8), "intermediate": (6,6), "advanced": (5,5)}
 
 def assess_lesson_structure(lesson, level):
     """Mechanical shape checks only; not a factual or learning-gain score."""
