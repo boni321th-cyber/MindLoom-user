@@ -484,7 +484,11 @@ class StatisticsEngine(SourceGroundedSubjectEngine):
         self.declare_capability(CapabilitySpec(
             "hypothesis_test",
             "Validated parametric and nonparametric tests for means, ranks, proportions, contingency tables and normality",
-            lambda: _hypothesis_test, ("test",), version="1.0.0"))
+            lambda: _hypothesis_test, ("test",), version="1.0.0",
+            optional_fields=("values", "population_mean", "sample_a", "sample_b",
+                             "groups", "observed", "expected", "contingency",
+                             "trials", "successes", "alternative", "equal_var",
+                             "correction", "null_probability", "confidence_level")))
         self.declare_capability(CapabilitySpec(
             "one_sample_t_test",
             "SciPy one-sample t-test with confidence interval and effect-size context",
