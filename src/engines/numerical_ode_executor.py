@@ -27,6 +27,30 @@ def _depth(node: ast.AST) -> int:
     return 1 + max((_depth(child) for child in ast.iter_child_nodes(node)), default=0)
 
 
+def _validate(node: ast.AST) -> None:
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        if not math.isfinite(float(node.value)) or abs(float(node.value)) > _MAX_ABS_VALUE:
+            raise ValueError("numeric_constant_out_of_bounds")
+        return
+    if isinstance(node, ast.Name):
+        if node.id not in {"x", "y", "pi", "e"}:
+            raise ValueError("unsupported_symbol")
+        return
+    if isinstance(node, ast.UnaryOp) and type(node.op) in _ALLOWED_UNARY:
+        _validate(node.operand)
+        return
+    if isinstance(node, ast.BinOp) and type(node.op) in _ALLOWED_BINARY:
+        _validate(node.left)
+        _validate(node.right)
+        return
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        if node.func.id not in _ALLOWED_FUNCTIONS or len(node.args) != 1 or node.keywords:
+            raise ValueError("unsupported_function_call")
+        _validate(node.args[0])
+        return
+    raise ValueError("unsupported_expression_node")
+
+
 def _evaluate(node: ast.AST, x: float, y: float) -> float:
     if isinstance(node, ast.Constant) and type(node.value) in (int, float):
         value = float(node.value)
@@ -104,6 +128,7 @@ class NumericalODEExecutor:
             tree = ast.parse(rhs.strip(), mode="eval")
             if len(list(ast.walk(tree))) > _MAX_AST_NODES or _depth(tree) > _MAX_AST_DEPTH:
                 raise ValueError("rhs_complexity_limit_exceeded")
+            _validate(tree.body)
         except (TypeError, ValueError, OverflowError, SyntaxError, RecursionError) as exc:
             return {"ok": False, "status": "invalid_input", "error": str(exc)[:160]}
 
