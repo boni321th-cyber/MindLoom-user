@@ -1,6 +1,7 @@
 import unittest
 
 from src.engines.engine_registry import EngineCapability, EngineRegistry, build_default_registry
+from src.engines.runtime_admission import CapabilityResourceProfile
 from src.engines.execution_orchestrator import ExecutionOrchestrator
 
 
