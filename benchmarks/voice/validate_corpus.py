@@ -1,4 +1,4 @@
-"""Validate the real MindLoom lesson voice benchmark corpus without third-party dependencies."""
+"""Validate real MindLoom lesson corpora; visible board text and spoken narration are distinct streams."""
 from __future__ import annotations
 
 import argparse
