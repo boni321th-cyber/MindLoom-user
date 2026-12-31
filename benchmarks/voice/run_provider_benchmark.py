@@ -55,7 +55,7 @@ def split_preserving_text(text: str, max_chars: int = MAX_CHUNK_CHARS) -> list[d
     return chunks
 
 
-def load_reviewed_records(path: Path) -> list[dict]:
+def load_reviewed_records(path: Path, allow_pending_smoke: bool = False) -> list[dict]:
     records: list[dict] = []
     for line_number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         if not line.strip():
@@ -64,7 +64,8 @@ def load_reviewed_records(path: Path) -> list[dict]:
         errors = validate_record(record, line_number)
         if errors:
             raise ValueError("; ".join(errors))
-        if record["review"]["status"] != "reviewed":
+        status = record["review"]["status"]
+        if status != "reviewed" and not (allow_pending_smoke and status == "pending"):
             raise ValueError(f"line {line_number}: record {record['id']} is not human-reviewed")
         records.append(record)
     if not records:
@@ -211,6 +212,7 @@ def run_provider(provider: str, records: list[dict], output_dir: Path) -> dict:
                 })
             result["samples"].append({
                 "corpus_id": record["id"],
+                "review_status": record["review"]["status"],
                 "lesson_sha256": record["provenance"]["lesson_sha256"],
                 "source_text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
                 "source_chars": len(text),
@@ -238,14 +240,21 @@ def main() -> int:
     parser.add_argument("--corpus", type=Path, required=True, help="Human-reviewed MindLoom-generated JSONL corpus")
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/voice-benchmark/provider-runs"))
     parser.add_argument("--providers", nargs="+", choices=PROVIDERS, default=list(PROVIDERS))
+    parser.add_argument("--allow-pending-for-smoke-test", action="store_true",
+                        help="Allow pending records for audio smoke tests only; manifest will forbid treating them as scored benchmark results.")
     args = parser.parse_args()
-    records = load_reviewed_records(args.corpus)
+    records = load_reviewed_records(args.corpus, allow_pending_smoke=args.allow_pending_for_smoke_test)
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = {
         "benchmark": "MindLoom Bengali-English TTS matched-text comparison",
         "corpus_sha256": hashlib.sha256(args.corpus.read_bytes()).hexdigest(),
         "corpus_records": len(records),
+        "review_gate": (
+            "unreviewed_smoke_only_not_for_scoring"
+            if any(record["review"]["status"] != "reviewed" for record in records)
+            else "human_reviewed"
+        ),
         "text_policy": "identical source narration, whitespace-preserving 1800-character chunks; no provider-specific rewriting",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "providers": [],
