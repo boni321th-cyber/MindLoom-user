@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, formatBoardNotation, indexTeachingBoundaries, isDuplicateBoardSource, mergeTeachingBoundaries, revealSegmentText, revealedBoardByStep, splitGraphemes } from "./lesson-audio.mjs";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, formatBoardNotation, hasCompleteTeachingAlignment, indexTeachingBoundaries, isDuplicateBoardSource, mergeTeachingBoundaries, revealSegmentText, revealedBoardByStep, splitGraphemes } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
@@ -253,7 +253,8 @@ export default function Home() {
       audio.preload = "auto"; audio.playbackRate = speed;
       audioRef.current = audio; audioUrlRef.current = objectUrl;
       wordBoundariesRef.current = Array.isArray(data.word_boundaries) ? data.word_boundaries : [];
-      alignmentCompleteRef.current = Boolean(data.alignment_complete);
+      alignmentCompleteRef.current = Boolean(data.alignment_complete) &&
+        hasCompleteTeachingAlignment(timeline.segments, wordBoundariesRef.current);
       segmentsRef.current = alignmentCompleteRef.current
         ? indexTeachingBoundaries(timeline.segments, wordBoundariesRef.current)
         : timeline.segments;
@@ -263,6 +264,8 @@ export default function Home() {
           segmentsRef.current = mergeTeachingBoundaries(timeline.segments, wordBoundariesRef.current, audio.duration);
         }
         syncNow();
+        setAudioReady(true);
+        setAudioLoading(false);
       };
       audio.onplay = () => {
         setPlaying(true); setPaused(false);
@@ -289,8 +292,7 @@ export default function Home() {
           setPlaying(false); setPaused(false); setAudioReady(false);
         }
       };
-      setAudioReady(true); setAudioLoading(false);
-      setAlignmentNotice(data.alignment_complete ? "" : "কিছু শব্দের নির্ভুল সময় পাওয়া যায়নি; সেগুলোর লেখা অডিওর মোট সময় ধরে আনুমানিকভাবে মেলানো হচ্ছে।");
+      setAlignmentNotice(alignmentCompleteRef.current ? "" : "কিছু শব্দের নির্ভুল সময় পাওয়া যায়নি; সেগুলোর লেখা অডিওর মোট সময় ধরে আনুমানিকভাবে মেলানো হচ্ছে।");
     };
     prepare().catch((error) => {
       if (cancelled || error?.name === "AbortError") return;
