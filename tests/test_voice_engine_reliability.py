@@ -49,6 +49,14 @@ class VoiceEngineTests(unittest.TestCase):
         self.assertEqual(generate.call_args.args[1], "bn-BD-NabanitaNeural")
 
 
+    def test_english_math_symbols_use_english_pronunciation(self):
+        with patch.object(self.engine, "_generate",
+                          side_effect=lambda text, voice, path: path.write_bytes(b"ID3-audio")) as generate:
+            self.engine.generate_voice("x = 2", "english")
+        self.assertIn("equals", generate.call_args.args[0])
+        self.assertNotIn("সমান", generate.call_args.args[0])
+        self.assertEqual(generate.call_args.args[1], "en-US-AriaNeural")
+
     def test_provider_metadata_is_set_for_edge_tts_fallback(self):
         with patch.object(self.engine, "_generate_with_alignment",
                           side_effect=lambda text, voice, path: (path.write_bytes(b"ID3-audio") and
