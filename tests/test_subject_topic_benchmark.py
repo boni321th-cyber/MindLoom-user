@@ -12,7 +12,8 @@ def valid_lesson():
                 "draw": {"type": "math", "content": "x + 2 = 5"},
                 "sequence": [
                     {"write": "x", "pronounce": "এক্স", "explain": "এটি অজানা মানকে বোঝায়।"},
-                    {"write": " + 2", "pronounce": "যোগ দুই", "explain": "অজানা মানের সঙ্গে দুই যোগ হয়েছে।"},
+                    {"write": " + 2", "pronounce": "যোগ দুই", "explain": "অজানা মানের সঙ্গে দুই যোগ হয়েছে।",
+                     "reveal": [{"write": "+", "spoken": "যোগ"}, {"write": "2", "spoken": "দুই"}]},
                     {"write": " = 5", "pronounce": "সমান পাঁচ", "explain": "বাম পাশের মান পাঁচের সমান।",
                      "reveal": [{"write": "=", "spoken": "সমান"}, {"write": "5", "spoken": "পাঁচ"}]},
                 ],
@@ -25,7 +26,7 @@ def valid_lesson():
 class SubjectTopicBenchmarkContractTests(unittest.TestCase):
     def test_level_structure_requires_exact_beginner_step_count_and_practice_question(self):
         lesson = valid_lesson()
-        lesson["steps"] = lesson["steps"] * 2
+        lesson["steps"] = (lesson["steps"] * 3)[:8]
         lesson["steps"][-1]["say"] = "Which transport requires energy?"
         lesson["steps"][-1]["draw"]["content"] = "Practice: Which transport requires energy?"
         result = assess_lesson_structure(lesson, "beginner")
