@@ -122,7 +122,7 @@ class VoiceEngineTests(unittest.TestCase):
 
         def fake_edge_chunk(text, voice, destination):
             Path(destination).write_bytes(b"edge-chunked-audio" * 20)
-            words = list(re.finditer(r"\\S+", text))
+            words = list(re.finditer(r"\S+", text))
             return [
                 {"text": match.group(), "offset": index * 1_000_000,
                  "duration": 800_000}
