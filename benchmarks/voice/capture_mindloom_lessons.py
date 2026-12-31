@@ -10,7 +10,6 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -164,8 +163,8 @@ def main() -> int:
     args = parser.parse_args()
 
     parsed = urlsplit(args.api_base_url)
-    if parsed.scheme not in {"https", "http"} or not parsed.netloc:
-        parser.error("--api-base-url must be an absolute HTTP(S) origin")
+    if parsed.scheme not in {"https", "http"} or not parsed.netloc or parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
+        parser.error("--api-base-url must be an HTTP(S) origin without a path, query, or fragment")
     if parsed.scheme == "http" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"} and not args.allow_http:
         parser.error("non-loopback HTTP is refused; use HTTPS or explicitly pass --allow-http")
 
