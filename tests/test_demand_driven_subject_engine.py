@@ -160,7 +160,7 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
 
     def test_oversized_string_is_rejected_before_json_serialization(self):
         with patch(
-            "src.engines.demand_driven_subject_engine.json.dumps",
+            "src.engines.runtime_admission.json.dumps",
             side_effect=AssertionError("oversized input must not be serialized"),
         ):
             result = self.engine.execute(
