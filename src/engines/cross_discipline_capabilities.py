@@ -442,7 +442,7 @@ def register_discipline_capabilities(engine: Any) -> None:
         ],
         "law": [
             ("legal_citation_completeness", "Check minimum fields in a user-supplied legal citation record",
-             legal_citation_completeness, ("jurisdiction", "court", "year", "case_name"), ("neutral_citation",)),
+             legal_citation_completeness, ("jurisdiction", "court", "year", "case_name"), ("reporter", "volume", "page", "neutral_citation", "docket_number")),
             ("irac_structure_check", "Check the presence and word counts of user-supplied IRAC sections",
              irac_structure_check, ("issue", "rule", "application", "conclusion")),
         ],
