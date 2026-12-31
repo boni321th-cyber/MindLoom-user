@@ -1038,6 +1038,8 @@ Return only valid JSON matching this compact structure:
                         response_content = choice.message.content or ""
                         finish_reason = getattr(choice, "finish_reason", None)
                         continuation_requests = 0
+                        continuation_fragment_lengths = []
+                        continuation_modes = []
                         parsed = self._parse_json(response_content) if finish_reason == "length" else None
                         if finish_reason == "length" and isinstance(parsed, dict):
                             # A length stop after a complete JSON object is not a truncation
@@ -1081,19 +1083,35 @@ Return only valid JSON matching this compact structure:
                                 )
                                 continuation_choice = continuation_response.choices[0]
                                 continuation_piece = continuation_choice.message.content or ""
-                                response_content += continuation_piece
                                 continuation_requests += 1
                                 model_continuation_requests += 1
+                                continuation_fragment_lengths.append(len(continuation_piece))
+                                if response_content and continuation_piece.startswith(
+                                    response_content[:min(64, len(response_content))]
+                                ):
+                                    # Some chat models restart the JSON instead of continuing
+                                    # at the cursor. Replace the partial response rather than
+                                    # concatenating a duplicate document.
+                                    response_content = continuation_piece
+                                    continuation_modes.append("restarted")
+                                else:
+                                    overlap = min(len(response_content), len(continuation_piece), 512)
+                                    while overlap and not response_content.endswith(continuation_piece[:overlap]):
+                                        overlap -= 1
+                                    response_content += continuation_piece[overlap:]
+                                    continuation_modes.append("overlap" if overlap else "appended")
                                 finish_reason = getattr(continuation_choice, "finish_reason", None)
                                 if finish_reason != "length" or not continuation_piece:
                                     break
-                                continuation_messages.extend([
-                                    {"role": "assistant", "content": continuation_piece},
+                                continuation_messages = [
+                                    {"role": "system", "content": system},
+                                    {"role": "user", "content": retry_prompt},
+                                    {"role": "assistant", "content": response_content},
                                     {"role": "user", "content": (
                                         "Continue the same JSON exactly where it stopped. "
                                         "Do not repeat previous content or add markdown."
                                     )},
-                                ])
+                                ]
                         if finish_reason == "length":
                             first_failure = "output_truncated"
                             truncation_continuations = continuation_requests
@@ -1153,6 +1171,8 @@ Return only valid JSON matching this compact structure:
                             )
                             if truncation_continuations:
                                 attempt["continuation_requests"] = truncation_continuations
+                                attempt["continuation_fragment_lengths"] = continuation_fragment_lengths
+                                attempt["continuation_modes"] = continuation_modes
                         if include_diagnostics and last_parsed is not None:
                             attempt["validation_shape"] = self._lesson_shape_diagnostics(last_parsed, level)
                         attempt["repair_mode"] = retry_mode
@@ -1187,8 +1207,11 @@ Return only valid JSON matching this compact structure:
                     attempts.append({
                         "model": model_name, "status": "accepted",
                         "reason": "lesson_contract_valid",
-                        **({"continuation_requests": model_continuation_requests}
-                           if model_continuation_requests else {}),
+                        **({
+                            "continuation_requests": model_continuation_requests,
+                            "continuation_fragment_lengths": continuation_fragment_lengths,
+                            "continuation_modes": continuation_modes,
+                        } if model_continuation_requests else {}),
                     })
                     # Local-note support is not the same as independent teacher verification.
                     lesson["_source_supported"] = bool(reference)
