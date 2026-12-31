@@ -21,7 +21,7 @@ class LessonWritingQualityPromptTests(unittest.TestCase):
         _, prompt = self.engine._build_prompt(
             "biology", "cell membrane transport", "Bengali", "beginner"
         )
-        self.assertIn("For a one-token write spoken as exactly one word, no reveal field is needed.", prompt)
+        self.assertIn("For one-token w spoken as exactly one word, omit r.", prompt)
         self.assertIn("include an exact reveal array", prompt)
         self.assertNotIn("A reveal map is OPTIONAL", prompt)
 
