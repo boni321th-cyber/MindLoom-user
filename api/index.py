@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
 
 from src.ai_engine import AIEngine, format_engine_context
-from src.ai_provider_policy import model_token_budgets
+from src.ai_provider_policy import GroqTokenPacer, model_token_budgets
 from src.engines.diagnostic_reasoning import diagnose_response_evidence
 from src.api_rate_limit import (
     Limit, assessment_limits, client_ip, guest_bucket, lesson_limits,
@@ -51,6 +51,10 @@ def _ai() -> AIEngine:
 @lru_cache(maxsize=1)
 def _orchestrator() -> ExecutionOrchestrator:
     return ExecutionOrchestrator()
+
+@lru_cache(maxsize=1)
+def _groq_token_pacer() -> GroqTokenPacer:
+    return GroqTokenPacer()
 
 
 @lru_cache(maxsize=1)
@@ -244,7 +248,7 @@ async def health() -> dict[str, Any]:
 def _create_lesson(payload: LessonRequest, token: str | None = None,
                    user: dict[str, Any] | None = None) -> dict[str, Any]:
     ai = _ai()
-    route = QuestionRouter(ai).understand(payload.question)
+    route = QuestionRouter(ai, before_provider_request=_groq_token_pacer().wait).understand(payload.question)
     if not route.get("ok"):
         return {"ok": False, "stage": "question_routing",
                 "error": route.get("error", "প্রশ্নটি বোঝা যায়নি।"),
@@ -280,6 +284,7 @@ def _create_lesson(payload: LessonRequest, token: str | None = None,
         engine_context=format_engine_context(execution),
         include_diagnostics=True,
         model_token_budgets=model_token_budgets(level),
+        before_provider_request=_groq_token_pacer().wait,
     )
     if not isinstance(lesson, dict) or len(lesson.get("steps", [])) < 3:
         attempts = (lesson.get("_generation_attempts") or lesson.get("generation_attempts") or []) if isinstance(lesson, dict) else []
