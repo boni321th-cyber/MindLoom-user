@@ -177,6 +177,25 @@ Each capability is deterministic and input-driven. Tests include reference value
 
 The 2026-12-31 Mathematics expansion adds three calls to this executable matrix, bringing its total to 58 across all 25 engines.
 
+## Independent correctness oracle coverage (2026-12-31)
+
+`tests/test_subject_engine_independent_oracles.py` now contains 54 deterministic
+reference checks spanning all 25 registered engines. In addition to direct
+arithmetic and physics references, the expanded suite independently checks
+midpoint price elasticity, straight-line depreciation, discounted cash flow,
+beam reactions/deflection, propositional truth tables and argument validity,
+Hamilton allocation, Cronbach alpha, Shannon entropy, weekly load summaries,
+calendar intervals, IRAC field counts, cash-conversion-cycle components,
+WCAG palette contrast, inventory turnover, thermal expansion, voter turnout,
+z-score standardization and the pairwise-definition Gini coefficient.
+
+The 54 checks are not a one-to-one oracle for all 58 executable capabilities.
+They provide broader correctness evidence, but the four-capability gap and
+remaining input-boundary/property coverage must stay visible. A deterministic
+oracle is not evidence of generated lesson factuality, subject-expert pedagogy
+or production deployment correctness.
+
+
 
 ## 200-case engine regression suite (2026-12-17)
 
