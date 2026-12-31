@@ -1,6 +1,6 @@
 import unittest
 
-from subject_topic_benchmark import assess_teaching_sequence
+from subject_topic_benchmark import assess_teaching_sequence, build_benchmark_cases
 
 
 def valid_lesson():
@@ -22,6 +22,18 @@ def valid_lesson():
 
 
 class SubjectTopicBenchmarkContractTests(unittest.TestCase):
+    def test_subject_subset_keeps_full_subject_prompt_and_stress_coverage(self):
+        selected = build_benchmark_cases("mathematics,biology")
+        self.assertEqual(set(selected), {"mathematics", "biology"})
+        self.assertEqual(len(selected["mathematics"]), len(selected["biology"]))
+        self.assertGreaterEqual(len(selected["mathematics"]), 10)
+        self.assertTrue(any("বাংলায় শেখাও" in prompt for prompt in selected["mathematics"]))
+        self.assertTrue(any("বাংলায় শেখাও" in prompt for prompt in selected["biology"]))
+
+    def test_subject_subset_rejects_unknown_subject_names(self):
+        with self.assertRaisesRegex(ValueError, "unknown_subjects"):
+            build_benchmark_cases("mathematics,not_a_subject")
+
     def test_accepts_a_complete_sequence_that_reconstructs_the_board(self):
         result = assess_teaching_sequence(valid_lesson())
         self.assertTrue(result["contract_valid"])
