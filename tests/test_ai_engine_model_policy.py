@@ -211,15 +211,15 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         budgets = model_token_budgets("beginner")
         self.assertEqual(budgets["openai/gpt-oss-120b"], 3500)
         self.assertEqual(budgets["openai/gpt-oss-20b"], 3000)
-        self.assertEqual(budgets["qwen/qwen3.8-27b"], 3000)
+        self.assertEqual(budgets["qwen/qwen3.8-27b"], 900)
 
     def test_qwen_uses_a_lesson_sized_budget_within_its_model_ceiling(self):
         for level in ("beginner", "intermediate", "advanced"):
             with self.subTest(level=level):
-                self.assertEqual(model_token_budgets(level)["qwen/qwen3.8-27b"], 3000)
+                self.assertEqual(model_token_budgets(level)["qwen/qwen3.8-27b"], 900)
 
     def test_benchmark_budget_overrides_are_bounded_by_model_specific_ceilings(self):
-        settings = '{"openai/gpt-oss-120b":3200,"openai/gpt-oss-20b":2800,"qwen/qwen3.8-27b":4000}'
+        settings = '{"openai/gpt-oss-120b":3200,"openai/gpt-oss-20b":2800,"qwen/qwen3.8-27b":1200}'
         with patch.dict("os.environ", {"MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS": settings}):
             budgets = model_token_budgets("beginner")
         self.assertEqual(budgets["openai/gpt-oss-120b"], 3200)
