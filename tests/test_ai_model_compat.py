@@ -16,7 +16,7 @@ class ModelRequestCompatibilityTests(unittest.TestCase):
 
     def test_qwen_budget_matches_lesson_sized_shared_tpm_policy(self):
         budgets = model_token_budgets("beginner")
-        self.assertEqual(budgets["qwen/qwen3.8-27b"], 3000)
+        self.assertEqual(budgets["qwen/qwen3.8-27b"], 900)
         self.assertGreaterEqual(budgets["qwen/qwen3.8-27b"], 256)
 
 if __name__ == "__main__":
