@@ -17,6 +17,14 @@ class LessonWritingQualityPromptTests(unittest.TestCase):
         self.assertIn("natural spoken rhythm", prompt)
         self.assertIn("Never add unsupported claims", prompt)
 
+    def test_semantic_reveal_map_is_optional_not_a_generation_blocker(self):
+        _, prompt = self.engine._build_prompt(
+            "biology", "cell membrane transport", "Bengali", "beginner"
+        )
+        self.assertIn("A reveal map is OPTIONAL", prompt)
+        self.assertIn("When a reliable map is unavailable, omit reveal", prompt)
+        self.assertNotIn("Also include reveal:", prompt)
+
     def test_writing_quality_does_not_remove_teaching_contract(self):
         _, prompt = self.engine._build_prompt(
             "physics", "speed and velocity", "English", "intermediate"
