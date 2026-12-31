@@ -69,7 +69,7 @@ class VoiceEngine:
 
         if source_text is None:
             return mapped, prepared_complete
-        original_tokens = list(re.finditer(r"\\S+", str(source_text)))
+        original_tokens = list(re.finditer(r"\S+", str(source_text)))
         complete = bool(original_tokens) and all(
             any(item["source_start"] == token.start() and item["source_end"] == token.end()
                 for item in mapped)
