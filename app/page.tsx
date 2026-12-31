@@ -9,7 +9,7 @@ import { getSupabase } from "../lib/supabase";
 
 const BOARD_WRITE_LEAD_SECONDS = 0.08;
 
-type LessonStep = { say: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string }>; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
+type LessonStep = { say: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string; reveal?: Array<{ write: string; spoken: string }> }>; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
 type Lesson = {
   ok: boolean;
   error?: string;
