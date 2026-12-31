@@ -30,7 +30,8 @@ class LessonWritingQualityPromptTests(unittest.TestCase):
             "physics", "speed and velocity", "English", "intermediate"
         )
         self.assertIn("exactly one \"say\", one \"draw\", and one \"sequence\"", prompt)
-        self.assertIn("1-4 ordered board units per step", prompt)
+        self.assertIn("2-4 small ordered board fragments", prompt)
+        self.assertIn("A write unit may contain at most 3 whitespace-separated tokens", prompt)
         self.assertIn("Join the write values in order with single spaces", prompt)
         self.assertIn("each unit can be written, pronounced and explained naturally", prompt)
         self.assertIn("PROFESSIONAL WRITING AND EDITORIAL QUALITY", prompt)
