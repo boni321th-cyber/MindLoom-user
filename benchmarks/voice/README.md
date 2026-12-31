@@ -28,10 +28,10 @@ Alternatively, run GitHub Actions → **MindLoom voice benchmark lesson capture*
 The default topics are:
 - Mathematics: linear equations and equivalent operations.
 - Physics: Newton's second law.
-- Biology: photosynthesis.
+- Biology: photosynthesis (how plants make food using light).
 - Computer Science: binary search.
 
-These are topic requests, not benchmark narration samples. MindLoom generates the complete lesson through its regular question router, Global Core/orchestrator and AI lesson generator. The capture script extracts the exact ordered `say`, `pronounce` and `explain` fields from each successful API response.
+These are topic requests, not benchmark narration samples. MindLoom generates the complete lesson through its regular question router, Global Core/orchestrator and AI lesson generator. The capture request explicitly asks for natural Bangladesh Bengali in every spoken field, English only for necessary technical terms, no Latin transliteration of Bengali, no repeated wording, and concise six-step lessons. These are learner-facing request constraints—not manually authored lesson content. The capture script extracts the exact ordered `say`, `pronounce` and `explain` fields from each successful API response.
 
 To override a topic or add a second topic for a subject, repeat `--topic`:
 
