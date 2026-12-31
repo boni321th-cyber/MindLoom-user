@@ -23,6 +23,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.engines.speech_plan import detect_language_spans
+from src.engines.lesson_output_quality import evaluate_lesson_quality
 
 
 DEFAULT_TOPICS = {
@@ -186,6 +187,7 @@ def _make_record(result: dict, subject: str, topic: str, level: str, api_base_ur
         "source_permission": "project_owned",
         "visible_text": visible_text,
         "spoken_text": narration,
+        "quality_signals": evaluate_lesson_quality(lesson, subject),
         "language_spans": [
             {"start": span.start, "end": span.end, "language": span.language, "text": span.text}
             for span in spans
