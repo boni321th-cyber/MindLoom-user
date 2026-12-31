@@ -285,6 +285,8 @@ test("partial provider alignment keeps exact times and estimates only missing wo
   }], 12);
   const mergedTarget = partial.find((item) => item.write === "+ 2");
   assert.equal(mergedTarget.boundaries[0].start, exactStart);
+  assert.equal(mergedTarget.startTime, exactStart);
+  assert.equal(activeSegmentAtTime(partial, exactStart + 0.01), mergedTarget);
   assert.ok(mergedTarget.boundaries.length > 1);
   assert.ok(mergedTarget.boundaries.slice(1).every((item) => Number.isFinite(item.start)));
   assert.ok(partial.every((segment) => Number.isFinite(segment.startTime)));
