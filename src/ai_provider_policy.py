@@ -56,12 +56,12 @@ def classify_provider_error(exc: Exception) -> dict:
     }
 
 
-# These are hard per-request completion ceilings, not estimates of the account's
-# remaining minute quota. In particular, Groq rejected Qwen requests above 1,000
-# output tokens per minute, so no environment override may raise that ceiling.
+# These are MindLoom's hard per-request safety ceilings, not the model vendors'
+# published maximums or estimates of the account's remaining minute quota.
+# Qwen is deliberately held at the observed 1,000 output-token/minute account cap.
 _MODEL_OUTPUT_CEILINGS = {
-    "openai/gpt-oss-120b": 1800,
-    "openai/gpt-oss-20b": 1500,
+    "openai/gpt-oss-120b": 3600,
+    "openai/gpt-oss-20b": 3000,
     "qwen/qwen3.8-27b": 1000,
 }
 
