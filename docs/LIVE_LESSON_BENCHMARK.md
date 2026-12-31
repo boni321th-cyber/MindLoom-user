@@ -10,7 +10,7 @@ This is a real-provider evaluation of the shared AIEngine.generate_lesson path. 
 - Set `cases_per_subject=2` to retain the first core question plus the final Bengali notation/number/unit stress case for each subject (50 total); set `cases_per_subject=0` in workflow dispatch to select all 215 prompts.
 - 25 registered subject contexts.
 - 11 prompts each for the original ten contexts and 7 prompts each for the additional fifteen.
-- English and Bengali output are both exercised across every subject.
+- In the full corpus, English and Bengali output are both exercised across every subject; the selected pilot's exact language counts are recorded in `language_distribution`.
 - One Bengali-output stress prompt per subject targets notation, formulae, numerals, units, technical terms or domain-specific reading.
 - Prompts are ephemeral evaluation inputs; they are not added to curriculum, knowledge files or learner records.
 - Requests run sequentially to avoid a benchmark itself creating a burst of provider concurrency.
