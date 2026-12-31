@@ -74,7 +74,7 @@ Use `--strict-coverage` only after human reviewers have tagged the phenomena act
 ## Planned comparison protocol
 
 1. Freeze the reviewed corpus and publish its SHA-256 digest before synthesis.
-2. Pass identical `spoken_text` to Piper, Edge-TTS, Gemini TTS, and Eleven v4. Record exact model/voice IDs, API/library versions, region, generation settings, request timestamp, and failures.
+2. Pass identical `spoken_text` to Piper, Edge-TTS, Gemini TTS, and Eleven v4. Record exact model/voice IDs, API/library versions, Piper model SHA-256, Gemini style hash/region, Edge rate/pitch/volume, Eleven output format, request timestamp, and failures.
 3. Do not let one provider receive corrected or provider-optimized text unless that is a separately labelled experiment.
 4. Randomize opaque sample/provider filenames for blind listening. Keep the key separately.
 5. Use native Bangladesh Bengali listeners for pronunciation, intelligibility, Bangladesh locale fit, code-switch fluency, teacher-like delivery, pace, and long-form coherence. Report individual ratings and disagreement; do not fabricate a MOS.
