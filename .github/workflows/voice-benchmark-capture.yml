@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   capture-real-lessons:
-    if: \${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capture-voice-benchmark]') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capture-voice-benchmark]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
