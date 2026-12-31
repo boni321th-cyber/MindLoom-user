@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options
+    from .ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options, model_token_budgets as provider_model_token_budgets
 except ImportError:  # direct-module compatibility
-    from ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options
+    from ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options, model_token_budgets as provider_model_token_budgets
 
 # Safe .env loader (Works with or without python-dotenv library)
 def _load_env_fallback():
@@ -315,8 +315,9 @@ class AIEngine:
 
     # ------------------------------------------------------------------ prompt
 
-    def _level_rules(self, level: str) -> str:
+    def _level_rules(self, level: str, step_count: int | None = None, compact: bool = False) -> str:
         lo, hi = _STEP_RANGE.get(level, _STEP_RANGE["beginner"])
+        count = step_count if isinstance(step_count, int) and _MIN_STEPS <= step_count <= _MAX_STEPS else lo
         common = (
             "TEACHING RULES FOR EVERY STEP: before any calculation or action, say WHY you are doing it, "
             "not only what you do. Name the idea in plain words. The last step must give the student one "
@@ -326,20 +327,27 @@ class AIEngine:
             "beginner": (
                 "STUDENT LEVEL: complete beginner with no prior knowledge. Define every term in plain words the first "
                 "time it appears. Start with a simple everyday example or comparison before the formal method. "
-                f"One small idea per step. Use exactly {lo} steps. Put a one-line recap just before the practice question."
+                f"One small idea per step. Use exactly {count} steps. Put a one-line recap just before the practice question."
             ),
             "intermediate": (
                 "STUDENT LEVEL: intermediate, knows the basics. Skip basic definitions. Explain the reasoning behind "
-                f"each key step in one sentence and point out one common mistake students make. Use exactly {lo} steps."
+                f"each key step in one sentence and point out one common mistake students make. Use exactly {count} steps."
             ),
             "advanced": (
                 "STUDENT LEVEL: advanced, strong background. Be concise. Focus on the underlying principle, why the "
-                f"method works, an alternative method, and edge cases. Use exactly {lo} steps. End with a challenge question."
+                f"method works, an alternative method, and edge cases. Use exactly {count} steps. End with a challenge question."
             ),
         }
-        return common + levels.get(level, levels["beginner"])
+        profile = (
+            "COMPACT OUTPUT PROFILE: use exactly one sequence unit per step; keep each board unit to at most five "
+            "words, pronounce to at most six words, and explain to one short sentence of at most eight words. "
+            "Combine only closely related lesson-arc elements; preserve the core idea, reasoning, recap and final practice."
+            if compact else
+            "STANDARD OUTPUT PROFILE: use one or two sequence units per step; keep each unit focused and concise."
+        )
+        return common + levels.get(level, levels["beginner"]) + " " + profile
 
-    def _build_prompt(self, subject: str, topic: str, voice_lang: str, level: str, reference=None, intent: str = "explain", engine_context: str = ""):
+    def _build_prompt(self, subject: str, topic: str, voice_lang: str, level: str, reference=None, intent: str = "explain", engine_context: str = "", step_count: int | None = None, compact: bool = False):
         """Returns (system_message, user_prompt)."""
         bengali = "bengali" in voice_lang.lower() or "বাংলা" in voice_lang
         guide = _SUBJECT_GUIDE.get(subject, _GENERIC_GUIDE)
@@ -438,11 +446,11 @@ LESSON ARC
 - For translate, summarize, compare, analyze, create, solve, calculate or prove, prioritize the exact requested task.
 
 OUTPUT CONTRACT
-1. Return {self._level_rules(level)}.
+1. Return {self._level_rules(level, step_count=step_count, compact=compact)}.
 2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
 3. say: 1 concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
 4. draw: a text or math object with concise board content, at most 2 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: 1-4 ordered board units per step. Each unit has write, pronounce and explain. Join the write values in order with single spaces; the result must equal draw.content after whitespace normalization. Also include reveal: an ordered array of 1-12 {{write, spoken}} fragments that explicitly maps each board fragment to the exact spoken word(s) that pronounce it. Joining reveal.write fragments with spaces must reproduce the unit.write tokens exactly; joining reveal.spoken fragments in order must reproduce the pronounce words exactly. Prefer one reveal fragment per spoken word when natural; never invent a mapping or omit a spoken word. Split a multi-part board line only at meaningful teaching boundaries, so each unit can be written, pronounced and explained naturally. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
+5. sequence: 1-2 ordered board units per step (compact profile: exactly one). Each unit has write, pronounce and explain. Join the write values in order with single spaces; the result must equal draw.content after whitespace normalization. Also include reveal: an ordered array of 1-12 [write_fragment, spoken_fragment] pairs that explicitly maps each board fragment to the exact spoken word(s) that pronounce it. Joining each pair's first item with spaces must reproduce unit.write exactly; joining each pair's second item with spaces must reproduce pronounce exactly. Prefer one reveal fragment per spoken word when natural; never invent a mapping or omit a spoken word. Split a multi-part board line only at meaningful teaching boundaries, so each unit can be written, pronounced and explained naturally. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
 6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
 7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
@@ -458,7 +466,7 @@ Return only valid JSON matching this structure:
       "say": "A short natural teacher explanation in the requested language.",
       "draw": {{"type": "text", "content": "Concise board content"}},
       "sequence": [
-        {{"write": "Exact board unit", "pronounce": "Natural spoken form", "explain": "Why this unit matters.", "reveal": [{{"write": "board fragment", "spoken": "matching spoken words"}}]}}
+        {{"write": "Exact board unit", "pronounce": "Natural spoken form", "explain": "Why this unit matters.", "reveal": [["board fragment", "matching spoken words"]]}}
       ]{extra_fields}
     }}
   ]
@@ -551,11 +559,15 @@ Return only valid JSON matching this structure:
                         break
                     reveal, mapped_write, mapped_speech = [], [], []
                     for fragment in raw_reveal:
-                        if not isinstance(fragment, dict):
+                        if isinstance(fragment, dict):
+                            fragment_write = _tidy(fragment.get("write"))
+                            fragment_spoken = _tidy(fragment.get("spoken"))
+                        elif isinstance(fragment, (list, tuple)) and len(fragment) == 2:
+                            fragment_write = _tidy(fragment[0])
+                            fragment_spoken = _tidy(fragment[1])
+                        else:
                             reveal = []
                             break
-                        fragment_write = _tidy(fragment.get("write"))
-                        fragment_spoken = _tidy(fragment.get("spoken"))
                         if (not fragment_write or len(fragment_write) > 80 or
                                 not fragment_spoken or len(fragment_spoken) > 100):
                             reveal = []
@@ -701,7 +713,10 @@ Return only valid JSON matching this structure:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
         attempts = []
-        model_token_budgets = model_token_budgets if isinstance(model_token_budgets, dict) else {}
+        model_token_budgets = (
+            model_token_budgets if isinstance(model_token_budgets, dict) and model_token_budgets
+            else provider_model_token_budgets(level)
+        )
         blocked_models = set(blocked_models or ())
         if level not in _STEP_RANGE:
             level = "beginner"
@@ -713,7 +728,6 @@ Return only valid JSON matching this structure:
         # Without checked notes, factual output is allowed but remains explicitly ungrounded.
         # 1. Groq AI Generation
         if self.client:
-            system, prompt = self._build_prompt(subject, topic, voice_lang, level, reference, intent, engine_context)
             for model_name in self.models:
                 if model_name in blocked_models:
                     attempts.append({"model": model_name, "status": "skipped", "reason": "model_quota_blocked"})
@@ -722,6 +736,12 @@ Return only valid JSON matching this structure:
                 if not isinstance(configured_budget, int) or configured_budget < 256 or configured_budget > 8192:
                     attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_model_token_budget"})
                     continue
+                compact_profile = configured_budget <= 1000
+                step_count = 4 if compact_profile else _STEP_RANGE[level][0]
+                system, prompt = self._build_prompt(
+                    subject, topic, voice_lang, level, reference, intent, engine_context,
+                    step_count=step_count, compact=compact_profile,
+                )
                 retry_prompt = prompt
                 retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
                 if retry_budget < 256:
@@ -760,9 +780,11 @@ Return only valid JSON matching this structure:
                             retry_prompt = (
                                 prompt
                                 + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
-                                "Use the exact level step count; each step needs say, draw and 1-3 sequence units. "
-                                "Keep say to one natural sentence and explain to one concise sentence. "
-                                "Every write unit must join to reproduce draw.content exactly. Include a reveal map whose ordered write fragments reconstruct each unit and whose spoken fragments cover pronounce words in order. "
+                                f"Use exactly {step_count} steps and "
+                                + ("exactly one" if compact_profile else "one or two")
+                                + " sequence units per step. Keep say to one natural sentence and explain concise. "
+                                "Every write unit must join to reproduce draw.content exactly. Use compact reveal pairs "
+                                "[write_fragment, spoken_fragment] in exact order; both sides must reconstruct their source text. "
                                 "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
                             )
                             retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
@@ -773,6 +795,8 @@ Return only valid JSON matching this structure:
                             "model": model_name,
                             "status": "rejected",
                             "reason": first_failure or "invalid_lesson_or_sequence_contract",
+                            "generation_profile": "compact" if compact_profile else "standard",
+                            "step_count": step_count,
                         }
                         if first_failure == "output_truncated":
                             attempt["completion_budget"] = retry_budget
@@ -793,13 +817,19 @@ Return only valid JSON matching this structure:
                                              "problem_count": len(problems)})
                             print(f"[AIEngine {model_name}] lesson rejected, not supported by the notes: " + "; ".join(problems[:4]))
                             continue
-                    attempts.append({"model": model_name, "status": "accepted", "reason": "lesson_contract_valid"})
+                    attempts.append({
+                        "model": model_name, "status": "accepted", "reason": "lesson_contract_valid",
+                        "generation_profile": "compact" if compact_profile else "standard",
+                        "step_count": step_count, "completion_budget": retry_budget,
+                    })
                     # Local-note support is not the same as independent teacher verification.
                     lesson["_source_supported"] = bool(reference)
                     lesson["_grounded"] = False
                     if not lesson["title"]:
                         lesson["title"] = f"{subject.title()}: {topic}"
                     lesson["_model"] = model_name
+                    lesson["_generation_profile"] = "compact" if compact_profile else "standard"
+                    lesson["_generation_step_count"] = step_count
                     if include_diagnostics:
                         lesson["_generation_attempts"] = attempts
                     return lesson
