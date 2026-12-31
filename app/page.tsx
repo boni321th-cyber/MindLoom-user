@@ -7,6 +7,8 @@ import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
 
+const BOARD_WRITE_LEAD_SECONDS = 0.08;
+
 type LessonStep = { say: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string }>; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
 type Lesson = {
   ok: boolean;
@@ -194,7 +196,8 @@ export default function Home() {
         activeSegmentTextRef.current = segment?.text || "";
         activeWriteRef.current = segment?.write || "";
         setRevealedSay((previous) => previous === visible ? previous : visible);
-        const visibleUnits = revealedBoardByStep(segmentsRef.current, audio.currentTime);
+        // Put each board token just ahead of its spoken word, like a teacher writing before saying it.
+        const visibleUnits = revealedBoardByStep(segmentsRef.current, audio.currentTime, BOARD_WRITE_LEAD_SECONDS);
         setRevealedBoardUnits((previous) =>
           JSON.stringify(previous) === JSON.stringify(visibleUnits) ? previous : visibleUnits
         );
