@@ -439,10 +439,10 @@ LESSON ARC
 
 OUTPUT CONTRACT
 1. Return {self._level_rules(level)}.
-2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
-3. say: 1 concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
-4. draw: a text or math object with concise board content, at most 2 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: split every multi-token board line into 2-4 small ordered board fragments; use one unit only when draw.content is a single token. Each unit has write, pronounce and explain. A write unit may contain at most 3 whitespace-separated tokens; never put an entire multi-word board line into one unit. Join write values in order with single spaces; the result must equal draw.content after whitespace normalization. For a one-token write spoken as exactly one word, no reveal field is needed. If write has multiple tokens OR pronounce has multiple words, include an exact reveal array of 1-12 {{write, spoken}} fragments. Joining reveal.write fragments must reproduce unit.write tokens exactly; joining reveal.spoken fragments must reproduce pronounce words exactly. Do not invent mappings. Split formulas and terms into meaningful fragments that can be written and pronounced in order. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 8 words).
+2. Return strictly valid compact JSON. Every step has keys s (spoken sentence), d (draw object), q (ordered sequence units). Keep title and steps keys unchanged.
+3. s: one concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
+4. d: concise board object with t (type: text/math/graph) and c (content), at most 2 short lines. For graph only, add expression, xmin, xmax.
+5. q: split every multi-token board line into 2-4 ordered units; use one unit only when d.c is a single token. Each unit has w (write), p (pronounce) and e (explain). A w unit may contain at most 3 whitespace-separated tokens. Join w values in order; result must equal d.c after whitespace normalization. For one-token w spoken as exactly one word, omit r. If w has multiple tokens OR p has multiple words, include r: an exact array of 1-12 {w, s} fragments. Joined r.w must reproduce w tokens exactly; joined r.s must reproduce p words exactly. Never invent mappings. Keep p brief (at most 8 words) and e to one short sentence (at most 8 words).
 6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
 7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
@@ -450,16 +450,16 @@ OUTPUT CONTRACT
 
 SUBJECT GUIDANCE ({subject}): {guide}
 {ref_block}{engine_block}
-Return only valid JSON matching this structure:
+Return only valid JSON matching this compact structure:
 {{
   "title": "Lesson title",
   "steps": [
     {{
-      "say": "A short natural teacher explanation in the requested language.",
-      "draw": {{"type": "text", "content": "Concise board content"}},
-      "sequence": [
-        {{"write": "x", "pronounce": "এক্স", "explain": "This is the unknown value."}},
-        {{"write": "+ 2", "pronounce": "যোগ দুই", "explain": "We add two to both sides.", "reveal": [{{"write": "+", "spoken": "যোগ"}}, {{"write": "2", "spoken": "দুই"}}]}}
+      "s": "A short natural teacher explanation in the requested language.",
+      "d": {{"t": "text", "c": "Concise board content"}},
+      "q": [
+        {{"w": "x", "p": "এক্স", "e": "This is the unknown value."}},
+        {{"w": "+ 2", "p": "যোগ দুই", "e": "We add two to both sides.", "r": [{{"w": "+", "s": "যোগ"}}, {{"w": "2", "s": "দুই"}}]}}
       ]{extra_fields}
     }}
   ]
@@ -494,15 +494,16 @@ Return only valid JSON matching this structure:
         for raw_step in lesson["steps"]:
             if not isinstance(raw_step, dict):
                 continue
-            say = _tidy(raw_step.get("say"))
-            raw_draw = raw_step.get("draw")
+            # Accept compact model-output aliases as well as the readable legacy schema.
+            say = _tidy(raw_step.get("say", raw_step.get("s")))
+            raw_draw = raw_step.get("draw", raw_step.get("d"))
             if isinstance(raw_draw, str):
                 raw_draw = {"type": "text", "content": raw_draw}
             if not say or _contains_raw_math_notation(say) or not isinstance(raw_draw, dict):
                 continue
             draw = dict(raw_draw)
-            kind = str(draw.get("type") or "text").strip().lower()
-            content = _tidy(draw.get("content"))
+            kind = str(draw.get("type", draw.get("t")) or "text").strip().lower()
+            content = _tidy(draw.get("content", draw.get("c")))
             if not content:
                 continue
             if kind == "graph":
@@ -530,7 +531,7 @@ Return only valid JSON matching this structure:
             else:
                 continue
 
-            raw_sequence = raw_step.get("sequence")
+            raw_sequence = raw_step.get("sequence", raw_step.get("q"))
             if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 4:
                 continue
             board_token_count = len(content.split())
@@ -541,9 +542,9 @@ Return only valid JSON matching this structure:
                 if not isinstance(unit, dict):
                     sequence = []
                     break
-                write = _tidy(unit.get("write"))
-                pronounce = _tidy(unit.get("pronounce"))
-                explain = _tidy(unit.get("explain"))
+                write = _tidy(unit.get("write", unit.get("w")))
+                pronounce = _tidy(unit.get("pronounce", unit.get("p")))
+                explain = _tidy(unit.get("explain", unit.get("e")))
                 write_tokens = write.split()
                 pronounce_words = pronounce.split()
                 if (not write or len(write) > 120 or not pronounce or len(pronounce) > 240
@@ -551,7 +552,7 @@ Return only valid JSON matching this structure:
                     sequence = []
                     break
                 normalized_unit = {"write": write, "pronounce": pronounce, "explain": explain}
-                raw_reveal = unit.get("reveal")
+                raw_reveal = unit.get("reveal", unit.get("r"))
                 if (raw_reveal is None
                         and (len(write_tokens) > 1 or len(pronounce_words) > 1)):
                     sequence = []
@@ -565,8 +566,8 @@ Return only valid JSON matching this structure:
                         if not isinstance(fragment, dict):
                             reveal = []
                             break
-                        fragment_write = _tidy(fragment.get("write"))
-                        fragment_spoken = _tidy(fragment.get("spoken"))
+                        fragment_write = _tidy(fragment.get("write", fragment.get("w")))
+                        fragment_spoken = _tidy(fragment.get("spoken", fragment.get("s")))
                         if (not fragment_write or len(fragment_write) > 80 or
                                 not fragment_spoken or len(fragment_spoken) > 100):
                             reveal = []
@@ -782,9 +783,10 @@ Return only valid JSON matching this structure:
                             retry_prompt = (
                                 prompt
                                 + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
-                                f"Use exactly {_STEP_RANGE[level][0]} steps. Every multi-token board line needs 2-4 ordered units; each write unit is at most 3 tokens. "
-                                "Keep say to one natural sentence and explain to one concise sentence of at most 8 words. "
-                                "Every write unit must join to reproduce draw.content exactly. A single-token write with one spoken word needs no reveal; otherwise include a valid reveal map that exactly covers board tokens and spoken words. "
+                                f"Use exactly {_STEP_RANGE[level][0]} steps. Use compact keys s,d,q and unit keys w,p,e (optional r reveal fragments w,s). "
+                                "Every multi-token board line needs 2-4 ordered units; each w unit is at most 3 tokens. "
+                                "Keep s to one natural sentence and e to at most 8 words. Joined w values must reproduce d.c exactly. "
+                                "A single-token w with one spoken word needs no r; otherwise r must exactly cover board tokens and spoken words. "
                                 "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
                             )
                             retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
