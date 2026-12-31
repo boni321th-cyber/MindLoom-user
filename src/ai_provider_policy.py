@@ -82,11 +82,11 @@ def configured_groq_models() -> list[str]:
 
 # These are MindLoom's hard per-request safety ceilings, not the model vendors'
 # published maximums or estimates of the account's remaining minute quota.
-# Qwen is deliberately held at the observed 1,000 output-token/minute account cap.
+# Qwen's completion cap is bounded by MindLoom's shared TPM envelope, not the model's published maximum.
 _MODEL_OUTPUT_CEILINGS = {
     "openai/gpt-oss-120b": 3600,
     "openai/gpt-oss-20b": 3000,
-    "qwen/qwen3.8-27b": 1000,
+    "qwen/qwen3.8-27b": 3500,
 }
 
 
@@ -97,7 +97,7 @@ def model_token_budgets(level: str) -> dict[str, int]:
     defaults = {
         "openai/gpt-oss-120b": {"beginner": 3500, "intermediate": 3300, "advanced": 3000},
         "openai/gpt-oss-20b": {"beginner": 3000, "intermediate": 2800, "advanced": 2500},
-        "qwen/qwen3.8-27b": {"beginner": 1000, "intermediate": 1000, "advanced": 1000},
+        "qwen/qwen3.8-27b": {"beginner": 3000, "intermediate": 3000, "advanced": 3000},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
     raw = os.getenv("MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS", "").strip()
