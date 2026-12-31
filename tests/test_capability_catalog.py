@@ -74,22 +74,19 @@ class CapabilityCatalogTests(unittest.TestCase):
         self.assertEqual(first["manifest_hash"], second["manifest_hash"])
         self.assertEqual(first["capability_count"], len(first["capabilities"]))
 
-    def test_catalog_exposes_enforced_subject_profiles_and_marks_shared_profiles_unmeasured(self):
+    def test_catalog_exposes_enforced_profiles_for_subject_and_shared_capabilities(self):
         result = capability_catalog("chemistry")
 
         for item in result["capabilities"]:
             self.assertIn("status", item["verification"])
-            if item["scope"] == "subject":
-                profile = item["execution"]["resource_profile"]
-                self.assertEqual(profile["max_input_bytes"], 65_536)
-                self.assertEqual(profile["max_output_bytes"], 262_144)
-                self.assertEqual(
-                    item["execution"]["resource_admission"],
-                    "bounded_json_input_output_and_process_concurrency",
-                )
-                self.assertEqual(item["execution"]["timeout_policy"], "not_enforced")
-            else:
-                self.assertEqual(item["execution"]["resource_profile"], "unmeasured")
+            profile = item["execution"]["resource_profile"]
+            self.assertEqual(profile["max_input_bytes"], 65_536)
+            self.assertEqual(profile["max_output_bytes"], 262_144)
+            self.assertEqual(
+                item["execution"]["resource_admission"],
+                "bounded_json_input_output_and_process_concurrency",
+            )
+            self.assertEqual(item["execution"]["timeout_policy"], "not_enforced")
 
 
 if __name__ == "__main__":
