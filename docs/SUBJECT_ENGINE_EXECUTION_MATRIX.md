@@ -257,5 +257,4 @@ SQLGlot supports many SQL dialects and AST traversal, but explicitly documents
 that its parser is intentionally lenient and that a successful parse does not
 guarantee a target database will execute the query. MindLoom therefore reports
 `parser_accepted`/static findings only and never claims database validation.
-The optional SQL regression suite runs under Python 3.12 and 3.13 in the
-engine-dependency audit workflow.
+Before parsing, the adapter applies a 10,000-character source limit, a 40-level lexical nesting limit, a 2,000-token limit and a 10-statement limit. SQLGlot parsing is additionally capped at 3,000 AST nodes with `max_nodes`. The preflight scanner skips quoted strings, quoted identifiers, line/block comments and valid PostgreSQL dollar-quoted text so delimiters inside literals/comments do not inflate or bypass the bounds. The optional SQL regression suite (16 tests) runs under Python 3.12 and 3.13 in the engine-dependency audit workflow.
