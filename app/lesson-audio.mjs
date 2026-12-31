@@ -22,20 +22,23 @@ export function formatBoardNotation(value) {
 
 function buildRevealGroups(pronounce, reveal) {
   if (!Array.isArray(reveal) || reveal.length === 0) return null;
+  if (reveal.some((fragment) => !fragment || typeof fragment.write !== "string" ||
+      typeof fragment.spoken !== "string" || !fragment.write.trim() || !fragment.spoken.trim())) return null;
   const stripTerminalPunctuation = (value) => String(value ?? "").replace(/[।.!?]+$/u, "");
   const expectedWords = stripTerminalPunctuation(pronounce).match(/\S+/gu) || [];
+  const mappedSpeech = reveal.map((fragment) => fragment.spoken.trim()).join(" ");
+  const mappedWords = stripTerminalPunctuation(mappedSpeech).match(/\S+/gu) || [];
+  if (expectedWords.length !== mappedWords.length ||
+      expectedWords.some((word, index) => word !== mappedWords[index])) return null;
+
   const groups = [];
   let cursor = 0;
   for (const fragment of reveal) {
-    if (!fragment || typeof fragment.write !== "string" || typeof fragment.spoken !== "string") return null;
-    const words = stripTerminalPunctuation(fragment.spoken).match(/\S+/gu) || [];
-    if (!fragment.write.trim() || !words.length) return null;
-    const expected = expectedWords.slice(cursor, cursor + words.length);
-    if (expected.length !== words.length || expected.some((word, index) => word !== words[index])) return null;
+    const words = fragment.spoken.match(/\S+/gu) || [];
     groups.push({ write: fragment.write.trim(), startWordIndex: cursor, endWordIndex: cursor + words.length - 1 });
     cursor += words.length;
   }
-  return cursor === expectedWords.length ? groups : null;
+  return groups;
 }
 
 export function buildTeachingTimeline(steps) {
