@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from src.ai_engine import AIEngine
-from src.ai_provider_policy import configured_groq_models, fit_completion_budget, model_token_budgets
+from src.ai_provider_policy import configured_groq_models, fit_completion_budget, model_request_options, model_token_budgets
 
 
 class FakeMessage:
@@ -186,6 +186,20 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         )
         self.assertIn("কিছুক্ষণ পরে", result["error"])
         self.assertNotIn("১২০ মিনিট", result["error"])
+    def test_gpt_oss_uses_low_reasoning_effort_to_reserve_completion_tokens_for_the_lesson(self):
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            with self.subTest(model=model):
+                self.assertEqual(
+                    model_request_options(model),
+                    {"include_reasoning": False, "reasoning_effort": "low"},
+                )
+
+    def test_qwen_disables_optional_reasoning_tokens_for_structured_lesson_output(self):
+        self.assertEqual(
+            model_request_options("qwen/qwen3.8-27b"),
+            {"reasoning_format": "hidden", "reasoning_effort": "none"},
+        )
+
     def test_default_model_budgets_give_each_fallback_room_for_a_lesson(self):
         budgets = model_token_budgets("beginner")
         self.assertEqual(budgets["openai/gpt-oss-120b"], 3500)
