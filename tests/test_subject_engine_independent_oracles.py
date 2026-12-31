@@ -122,7 +122,7 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         self.assertEqual(result["metrics"]["decision_point_count"], 0)
         self.assertEqual(result["functions"][0]["name"], "add")
         self.assertEqual(result["risk_summary"]["finding_count"], 0)
-        self.assertIn("not executed", result["analysis_scope"].lower())
+        self.assertIn("no imports, execution", result["analysis_scope"].lower())
 
     def test_ohms_law_matches_independent_voltage_current_ratio(self):
         result = self.execute("electronics", "ohms_law", {
