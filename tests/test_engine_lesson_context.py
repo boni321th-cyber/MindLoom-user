@@ -103,7 +103,7 @@ class EngineLessonContextTests(unittest.TestCase):
                     execution = response["engine_execution"]["executions"][0]
                     self.assertEqual(execution["subject"], subject)
                     self.assertEqual(execution["capability"], "domain_query")
-                    self.assertIn('"capability": "domain_query"', ai.generate_lesson.call_args.kwargs["engine_context"])
+                    self.assertEqual(json.loads(ai.generate_lesson.call_args.kwargs["engine_context"])[0]["capability"], "domain_query")
                     self.assertEqual(core.health()["instantiated_subjects"], [subject])
 
     def test_api_passes_validated_engine_context_into_live_lesson_generation(self):
