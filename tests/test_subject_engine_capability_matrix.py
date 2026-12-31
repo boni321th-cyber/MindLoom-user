@@ -50,6 +50,9 @@ class SubjectEngineCapabilityMatrixTests(unittest.TestCase):
             ("ict", "truth_table", {"operator": "XOR"}),
             ("ict", "boolean_expression_truth_table", {"expression": "A AND NOT B"}),
             ("mathematics", "linear_equation", {"equation": "x^2 - 4 = 0"}),
+            ("mathematics", "linear_algebra", {"matrix": [[1, 2], [3, 4]], "vector": [5, 11]}),
+            ("mathematics", "symbolic_calculus", {"expression": "x^3 + 2*x", "operation": "differentiate"}),
+            ("mathematics", "numerical_ode", {"rhs": "y", "x0": 0, "y0": 1, "x_end": 1}),
             ("music", "midi_pitch_frequency", {"midi_note": 69}),
             ("physics", "projectile_motion", {"speed_m_s": 20, "angle_deg": 45}),
             ("physics", "linear_kinematics",
@@ -135,7 +138,7 @@ class SubjectEngineCapabilityMatrixTests(unittest.TestCase):
             ("psychology", "z_score_standardization", {"values": [1, 2, 3]}),
             ("sociology_anthropology", "gini_coefficient", {"values": [0, 0, 10, 10]}),
         ]
-        self.assertEqual(len(cases), 55)
+        self.assertEqual(len(cases), 58)
         for subject, capability, payload in cases:
             with self.subTest(subject=subject, capability=capability):
                 self.execute(subject, capability, payload)
