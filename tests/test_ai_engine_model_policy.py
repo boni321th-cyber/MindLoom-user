@@ -227,10 +227,8 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual(attempt["continuation_requests"], 1)
         self.assertTrue(attempt["continuation_no_progress"])
         self.assertEqual(attempt["continuation_modes"], ["restarted_no_progress"])
-        self.assertEqual(
-            attempt["continuation_fragment_hashes"],
-            [attempt["continuation_fragment_hashes"][0]],
-        )
+        self.assertEqual(len(attempt["continuation_fragment_hashes"]), 1)
+        self.assertEqual(len(attempt["continuation_fragment_hashes"][0]), 16)
         prompt = engine.client.chat.completions.calls[0]["messages"][1]["content"]
         self.assertIn("QWEN LOW-OUTPUT TEACHING MODE", prompt)
         self.assertIn("one short board token per step", prompt)
