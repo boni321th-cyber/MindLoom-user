@@ -19,7 +19,7 @@ ALLOWED_TAGS = {
 ALLOWED_FIELDS = {
     "id", "source_ref_sha256", "source_kind", "source_permission",
     "visible_text", "spoken_text", "language_spans", "language_span_method",
-    "tags", "review", "notes", "provenance",
+    "tags", "review", "notes", "provenance", "quality_signals",
 }
 PROVENANCE_FIELDS = {
     "generator", "api_origin", "api_version", "generator_revision", "lesson_model", "generated_at", "requested_subject",
@@ -63,8 +63,6 @@ def validate_record(record: object, line_number: int) -> list[str]:
     if not isinstance(spoken, str) or len(spoken.strip()) < 100:
         errors.append(f"{prefix}: spoken_text must contain at least 100 characters of lesson narration")
         spoken = ""
-    if visible and spoken and visible != spoken:
-        errors.append(f"{prefix}: matched-provider benchmark requires spoken_text to equal visible_text")
     for field, value in (("visible_text", visible), ("spoken_text", spoken)):
         if EMAIL.search(value) or PHONE.search(value):
             errors.append(f"{prefix}: likely personal contact information found in {field}")
@@ -90,12 +88,12 @@ def validate_record(record: object, line_number: int) -> list[str]:
             )
             if (isinstance(start, bool) or not isinstance(start, int)
                     or isinstance(end, bool) or not isinstance(end, int)
-                    or start < previous_end or end <= start or end > len(visible)):
+                    or start < previous_end or end <= start or end > len(spoken)):
                 errors.append(f"{prefix}: language span {index} has invalid/overlapping source offsets")
                 continue
             if not isinstance(language, str) or language not in {"bn-BD", "en", "und"}:
                 errors.append(f"{prefix}: language span {index} has unsupported language")
-            if not isinstance(span_text, str) or visible[start:end] != span_text:
+            if not isinstance(span_text, str) or spoken[start:end] != span_text:
                 errors.append(f"{prefix}: language span {index} text does not match visible_text offsets")
             previous_end = end
 
@@ -127,6 +125,20 @@ def validate_record(record: object, line_number: int) -> list[str]:
         or any(not isinstance(note, str) for note in record["notes"])
     ):
         errors.append(f"{prefix}: notes must be a list of strings")
+
+    quality_signals = record.get("quality_signals")
+    if quality_signals is not None:
+        required_quality_fields = {
+            "status", "subject", "repetition", "spoken_characters",
+            "visible_characters", "domain_verification",
+            "original_lesson_mutated", "warning",
+        }
+        if not isinstance(quality_signals, dict) or not required_quality_fields.issubset(quality_signals):
+            errors.append(f"{prefix}: quality_signals is malformed")
+        elif (quality_signals.get("status") != "review_required"
+              or quality_signals.get("original_lesson_mutated") is not False
+              or quality_signals.get("domain_verification") != "not_run_without_explicit_structured_claims"):
+            errors.append(f"{prefix}: quality_signals contains unsupported status or mutation claims")
 
     provenance = record["provenance"]
     if not isinstance(provenance, dict) or set(provenance) != PROVENANCE_FIELDS:
