@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–561 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–562 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 562 — D-01 G1-A provider authority evidence mapping and least-privilege role proof matrix**.
+- Next: **Batch 563 — D-01 G1-A provider permission drift, credential rotation and point-of-use revalidation protocol**.
 
 ## Reading order
 
@@ -4461,3 +4461,11 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines append-only revocation/consumption events, expiry, anti-replay nonce, one-time action semantics and DSSE/JWT trust boundaries.
 - No identity setup, keys, approvals, schemas, implementation or provider access.
 - Next: Batch 562 — D-01 G1-A provider authority evidence mapping and least-privilege role proof matrix.
+
+
+## Batch 562 — D-01 Provider Authority and Least-Privilege Role Proof
+
+- [567 — D-01 G1-A Provider Authority Evidence Mapping and Least-Privilege Role Proof Matrix](567-d01-g1a-provider-authority-evidence-least-privilege-role-proof-matrix-batch562.md) maps principal roles, credential scopes, resource allowlists and endpoint permissions for GitHub, Render and Supabase.
+- Rejects GitHub's current push-capable connector identity as a read-only collector; rejects Render's global Read only preset because it exposes environment/group secret values and Postgres credentials; separates Supabase Project/Migrations read from Database Read-only and arbitrary SQL.
+- Defines provider permission receipts, G4/G13 proof, least-privilege constraints and PERM001–PERM022; no credentials or provider resources accessed.
+- Next: Batch 563 — D-01 G1-A provider permission drift, credential rotation and point-of-use revalidation protocol.
