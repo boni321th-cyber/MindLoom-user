@@ -125,9 +125,14 @@ def audit_computer_science_source(code: str) -> dict[str, Any]:
         return {"status": "needs_review", "reason": "invalid_or_oversized_source"}
     try:
         tree = ast.parse(code, mode="exec")
-        nodes = list(ast.walk(tree))
-        if len(nodes) > 20_000:
-            return {"status": "needs_review", "reason": "AST_node_limit_exceeded"}
+        nodes = 0
+        stack = [tree]
+        while stack:
+            node = stack.pop()
+            nodes += 1
+            if nodes > 20_000:
+                return {"status": "needs_review", "reason": "AST_node_limit_exceeded"}
+            stack.extend(ast.iter_child_nodes(node))
     except (SyntaxError, ValueError, MemoryError, RecursionError) as exc:
         return {"status": "mismatch", "reason": "python_syntax_invalid",
                 "detail": getattr(exc, "msg", type(exc).__name__)[:200]}
