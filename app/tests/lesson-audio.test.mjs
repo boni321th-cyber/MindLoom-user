@@ -204,6 +204,35 @@ test("invalid semantic reveal groups fall back to bounded legacy reveal", () => 
   assert.deepEqual(revealedWriteUnits(indexed, 2.1, 0), ["+ 2"]);
 });
 
+test("invalid semantic map never falls back to positional word-to-board-token guessing", () => {
+  const timeline = buildTeachingTimeline([{
+    say: "এবার ধাপে ধাপে লিখি।",
+    sequence: [{
+      write: "longword x",
+      pronounce: "প্রথম শব্দ দ্বিতীয় শব্দ",
+      explain: "এটি একটি উদাহরণ।",
+      reveal: [
+        { write: "x", spoken: "প্রথম শব্দ" },
+        { write: "longword", spoken: "দ্বিতীয় শব্দ" },
+      ],
+    }],
+  }]);
+  const segment = timeline.segments.find((item) => item.write === "longword x");
+  assert.equal(segment.revealGroups, null);
+  assert.equal(segment.semanticRevealInvalid, true);
+  const spoken = [...segment.text.matchAll(/\\S+/gu)].slice(0, 2);
+  const boundaries = spoken.map((match, index) => ({
+    text: match[0],
+    start: 1 + index,
+    end: 1.2 + index,
+    source_start: segment.start + (match.index ?? 0),
+    source_end: segment.start + (match.index ?? 0) + match[0].length,
+  }));
+  const indexed = indexTeachingBoundaries([segment], boundaries);
+  assert.equal(revealedWriteUnits(indexed, 1.1, 0)[0], "longw");
+  assert.notEqual(revealedWriteUnits(indexed, 1.1, 0)[0], "longword");
+});
+
 test("caption text reveals only words whose provider boundaries have started", () => {
   const segment = buildTeachingTimeline(lesson).segments.find((item) => item.write === "x");
   const firstWordEnd = segment.start + "এক্স".length;
