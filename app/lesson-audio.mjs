@@ -70,13 +70,63 @@ export function buildTeachingTimeline(steps) {
   return { text: parts.join("\n"), segments, stepRanges };
 }
 
+/**
+ * Conservative fallback for environments without Intl.Segmenter.
+ * Keeps combining marks, Bengali virama conjuncts, joiners, emoji modifiers,
+ * variation selectors and regional-indicator pairs attached to their base.
+ * It intentionally prefers a larger intact cluster over a broken grapheme.
+ */
+export function splitGraphemesFallback(value) {
+  const characters = Array.from(String(value ?? ""));
+  const clusters = [];
+  const isMark = (character) => /\p{M}/u.test(character);
+  const isVariationSelector = (character) => {
+    const code = character.codePointAt(0);
+    return (code >= 0xfe00 && code <= 0xfe0f) || (code >= 0xe0100 && code <= 0xe01ef);
+  };
+  const isEmojiModifier = (character) => {
+    const code = character.codePointAt(0);
+    return code >= 0x1f3fb && code <= 0x1f3ff;
+  };
+  const isRegionalIndicator = (character) => {
+    const code = character.codePointAt(0);
+    return code >= 0x1f1e6 && code <= 0x1f1ff;
+  };
+  const isJoiner = (character) => character === "\u200d" || character === "\u200c";
+  const isVirama = (character) => /\u09cd|\u094d|\u0acd|\u0b4d|\u0c4d|\u0ccd|\u0d4d|\u0dca/u.test(character);
+
+  for (const character of characters) {
+    const previousCluster = clusters.at(-1);
+    const previousCharacter = previousCluster ? Array.from(previousCluster).at(-1) : "";
+    const regionalCount = previousCluster
+      ? Array.from(previousCluster).filter(isRegionalIndicator).length
+      : 0;
+    const joinsPrevious = Boolean(previousCluster) && (
+      isMark(character) ||
+      isVariationSelector(character) ||
+      isEmojiModifier(character) ||
+      isJoiner(character) ||
+      isJoiner(previousCharacter) ||
+      isVirama(previousCharacter) ||
+      (isRegionalIndicator(character) && isRegionalIndicator(previousCharacter) && regionalCount % 2 === 1) ||
+      (previousCharacter === "\r" && character === "\n")
+    );
+    if (joinsPrevious) clusters[clusters.length - 1] += character;
+    else clusters.push(character);
+  }
+  return clusters;
+}
+
 export function splitGraphemes(value) {
   const text = String(value ?? "");
   try {
-    return Array.from(new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(text), (item) => item.segment);
+    if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+      return Array.from(new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(text), (item) => item.segment);
+    }
   } catch {
-    return Array.from(text);
+    // Fall through to the conservative Unicode-aware fallback.
   }
+  return splitGraphemesFallback(text);
 }
 
 export function indexTeachingBoundaries(segments, boundaries) {
