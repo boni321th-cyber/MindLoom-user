@@ -23,12 +23,12 @@ export function formatBoardNotation(value) {
 function buildRevealGroups(pronounce, reveal) {
   if (!Array.isArray(reveal) || reveal.length === 0) return null;
   const stripTerminalPunctuation = (value) => String(value ?? "").replace(/[।.!?]+$/u, "");
-  const expectedWords = stripTerminalPunctuation(pronounce).match(/\\S+/gu) || [];
+  const expectedWords = stripTerminalPunctuation(pronounce).match(/\S+/gu) || [];
   const groups = [];
   let cursor = 0;
   for (const fragment of reveal) {
     if (!fragment || typeof fragment.write !== "string" || typeof fragment.spoken !== "string") return null;
-    const words = stripTerminalPunctuation(fragment.spoken).match(/\\S+/gu) || [];
+    const words = stripTerminalPunctuation(fragment.spoken).match(/\S+/gu) || [];
     if (!fragment.write.trim() || !words.length) return null;
     const expected = expectedWords.slice(cursor, cursor + words.length);
     if (expected.length !== words.length || expected.some((word, index) => word !== words[index])) return null;
@@ -275,7 +275,7 @@ export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
         .map((group) => group.write)
         .join(" ");
     } else {
-      const writeTokens = segment.write.match(/\\S+/gu) || [];
+      const writeTokens = segment.write.match(/\S+/gu) || [];
       if (writeTokens.length === totalSpokenWords) {
         partial = writeTokens.slice(0, startedWords).join(" ");
       } else {
