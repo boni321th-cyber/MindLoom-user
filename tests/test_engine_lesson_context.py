@@ -90,9 +90,9 @@ class EngineLessonContextTests(unittest.TestCase):
                         "level": "beginner", "intent": "explain",
                     }
                     core = GlobalCore()
-                    with patch("api.index._ai", return_value=ai), \\
-                         patch("api.index.QuestionRouter") as router_class, \\
-                         patch("api.index._orchestrator", return_value=ExecutionOrchestrator()), \\
+                    with patch("api.index._ai", return_value=ai), \
+                         patch("api.index.QuestionRouter") as router_class, \
+                         patch("api.index._orchestrator", return_value=ExecutionOrchestrator()), \
                          patch("src.engines.global_core.get_global_core", return_value=core):
                         router_class.return_value.understand.return_value = route
                         response = _create_lesson(LessonRequest(
