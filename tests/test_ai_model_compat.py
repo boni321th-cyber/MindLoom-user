@@ -16,7 +16,7 @@ class ModelRequestCompatibilityTests(unittest.TestCase):
 
     def test_qwen_budget_leaves_headroom_under_observed_minute_limit(self):
         budgets = model_token_budgets("beginner")
-        self.assertEqual(budgets["qwen/qwen3.8-27b"], 1000)
+        self.assertEqual(budgets["qwen/qwen3.8-27b"], 3000)
         self.assertGreaterEqual(budgets["qwen/qwen3.8-27b"], 256)
 
 if __name__ == "__main__":
