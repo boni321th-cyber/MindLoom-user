@@ -29,13 +29,13 @@ class CapabilityState(str, Enum):
 class CapabilityResourceProfile:
     """Conservative per-capability JSON and concurrency admission limits."""
 
-    max_input_bytes: int = 32_768
-    max_input_nodes: int = 2_048
-    max_input_depth: int = 12
-    max_input_string_chars: int = 10_000
+    max_input_bytes: int = 65_536
+    max_input_nodes: int = 16_384
+    max_input_depth: int = 16
+    max_input_string_chars: int = 16_000
     max_output_bytes: int = 262_144
-    max_output_nodes: int = 8_192
-    max_output_depth: int = 16
+    max_output_nodes: int = 32_768
+    max_output_depth: int = 20
     max_output_string_chars: int = 65_536
     max_concurrency: int = 2
     admission_wait_seconds: float = 0.05
