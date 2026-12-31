@@ -53,13 +53,16 @@
     "provenance": {
       "type": "object", "additionalProperties": false,
       "required": [
-        "generator", "api_origin", "generated_at", "requested_subject",
+        "generator", "api_origin", "api_version", "generator_revision", "lesson_model", "generated_at", "requested_subject",
         "requested_topic", "requested_level", "routed_subject",
         "engine_execution_status", "engine_names", "lesson_title", "lesson_sha256"
       ],
       "properties": {
         "generator": {"const": "MindLoom /api/lesson"},
         "api_origin": {"type": "string", "minLength": 1},
+        "api_version": {"type": "string", "minLength": 1},
+        "generator_revision": {"type": "string", "minLength": 1},
+        "lesson_model": {"type": "string", "minLength": 1},
         "generated_at": {"type": "string", "format": "date-time"},
         "requested_subject": {"type": "string", "minLength": 1},
         "requested_topic": {"type": "string", "minLength": 1},
