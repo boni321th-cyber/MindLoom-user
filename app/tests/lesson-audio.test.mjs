@@ -54,6 +54,7 @@ function boundariesForSegments(segments) {
 test("semantic reveal completeness is separate from provider word-timing completeness", () => {
   const mapped = [{
     say: "এবার অজানা রাশিটি লিখি।",
+    draw: { type: "text", content: "x" },
     sequence: [{
       write: "x",
       pronounce: "এক্স",
@@ -72,6 +73,11 @@ test("semantic reveal completeness is separate from provider word-timing complet
     }],
   }];
   assert.equal(hasCompleteSemanticRevealMapping(invalid), false);
+  const mismatchedBoard = [{
+    ...mapped[0],
+    draw: { type: "text", content: "y" },
+  }];
+  assert.equal(hasCompleteSemanticRevealMapping(mismatchedBoard), false);
   assert.equal(hasCompleteSemanticRevealMapping([]), false);
 });
 
