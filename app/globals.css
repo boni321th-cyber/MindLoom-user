@@ -141,5 +141,4 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .board-option-action.primary{background:var(--green);color:#fff;font-weight:600}
 .board-option-action.primary:hover:not(:disabled){background:var(--green-dark);color:#fff}
 .board-option-separator{height:1px;background:var(--line);margin:5px 3px}
-.board-step-indicator{margin:0 0 12px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.03em}
 .board-writing-placeholder{color:#9aa59c;font-size:13px;font-weight:400}
