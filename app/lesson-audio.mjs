@@ -275,7 +275,7 @@ export function mergeTeachingBoundaries(segments, boundaries, duration) {
     const merged = segment.boundaries.map((item) =>
       exactBySpan.get(`${item.source_start}:${item.source_end}`) ?? item,
     );
-    return { ...segment, boundaries: merged };
+    return { ...segment, startTime: merged[0]?.start ?? segment.startTime, boundaries: merged };
   });
 }
 
