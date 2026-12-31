@@ -564,10 +564,11 @@ class VoiceEngine:
                 result = self._generate_piper_with_alignment(clean)
                 if not result:
                     raise RuntimeError("piper_provider_returned_empty_result")
-                audio_path, raw_boundaries, _provider_complete = result
-                mapped, complete = self._map_prepared_word_boundaries(
+                audio_path, raw_boundaries, provider_complete = result
+                mapped, mapped_complete = self._map_prepared_word_boundaries(
                     clean, speech_plan.source_map, raw_boundaries, raw_source
                 )
+                complete = bool(provider_complete and mapped_complete)
                 if complete:
                     self.last_error = None
                     self.last_provider = "piper"
