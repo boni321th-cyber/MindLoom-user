@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.11  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 560; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.12  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 561; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6710,3 +6710,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds AUTH001–AUTH015 proposed findings and identity/scope/action/gate negative-test requirements.
 - No identity proof, owner confirmation, scope approval or action approval requested/recorded; no provider access, credential, schema, code, test, dependency, workflow, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 561 — D-01 G1-A authority artifact schema, trust binding, revocation and anti-replay field-level contract.
+
+
+## Batch 561 — D-01 Authority Artifact Schema, Trust Binding, Revocation and Anti-Replay
+
+- **Document:** [566 — D-01 G1-A Authority Artifact Schema, Trust Binding, Revocation and Anti-Replay Field-Level Contract](566-d01-g1a-authority-artifact-schema-trust-binding-revocation-antireplay-batch561.md).
+- Defines common issuer/trust fields and field-level contracts for OWNER_IDENTITY_ATTESTATION, OWNER_CONFIRMATION, EVIDENCE_SCOPE_APPROVAL and OWNER_APPROVAL.
+- Separates OIDC ID Token identity validation (only when actually available) from provider-native principal identity and provider-specific role evidence; no provider access token is treated as an ID Token.
+- Defines immutable authority artifacts with append-only revocation/consumption events, expiry, invalidation, nonce replay controls and unknown-outcome handling.
+- Specifies DSSE/JWT trust boundaries, exact payload/type binding, algorithm allowlist, issuer/subject/audience/nonce checks and least-privilege permission boundaries.
+- Adds AUTHORITY_REVOCATION/AUTHORITY_CONSUMPTION artifact proposals and TRU001–TRU018 findings.
+- No identity provider configured, identity authenticated, key/trust root created, approval requested/recorded, schema, code, dependency, test, fixture, workflow, provider, credential, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 562 — D-01 G1-A provider authority evidence mapping and least-privilege role proof matrix.
