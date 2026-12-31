@@ -1,0 +1,262 @@
+"""Run each TTS provider independently on identical, human-reviewed MindLoom narration.
+
+This benchmark runner deliberately bypasses VoiceEngine's production fallback chain.
+It never changes text per provider. Each provider receives the same sequence of
+source-preserving chunks; provider failures are recorded as unavailable/error and
+are never silently replaced by another synthesizer.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import time
+import wave
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from src.engines.voice_engine import VoiceEngine
+from benchmarks.voice.validate_corpus import validate_record
+
+PROVIDERS = ("piper", "edge_tts", "gemini", "eleven_v4")
+MAX_CHUNK_CHARS = 1800
+
+
+def split_preserving_text(text: str, max_chars: int = MAX_CHUNK_CHARS) -> list[dict]:
+    """Split only at whitespace; concatenating chunks must reproduce source exactly."""
+    parts = re.findall(r"\S+\s*", text, flags=re.UNICODE)
+    chunks: list[dict] = []
+    current = ""
+    offset = 0
+    for part in parts:
+        if current and len(current) + len(part) > max_chars:
+            chunks.append({"text": current, "source_start": offset, "source_end": offset + len(current)})
+            offset += len(current)
+            current = ""
+        current += part
+    if current:
+        chunks.append({"text": current, "source_start": offset, "source_end": offset + len(current)})
+    if "".join(item["text"] for item in chunks) != text:
+        raise ValueError("chunking changed the original narration")
+    if any(len(item["text"]) > max_chars for item in chunks):
+        raise ValueError("a single unbroken token exceeds the provider-safe chunk size")
+    return chunks
+
+
+def load_reviewed_records(path: Path) -> list[dict]:
+    records: list[dict] = []
+    for line_number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        errors = validate_record(record, line_number)
+        if errors:
+            raise ValueError("; ".join(errors))
+        if record["review"]["status"] != "reviewed":
+            raise ValueError(f"line {line_number}: record {record['id']} is not human-reviewed")
+        records.append(record)
+    if not records:
+        raise ValueError("reviewed corpus is empty")
+    return records
+
+
+def _write_json(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _duration_seconds(path: Path) -> float | None:
+    try:
+        with wave.open(str(path), "rb") as wav:
+            return wav.getnframes() / float(wav.getframerate())
+    except (wave.Error, OSError, EOFError, ZeroDivisionError):
+        return None
+
+
+def _eleven_v4(engine: VoiceEngine, text: str, destination: Path) -> dict:
+    api_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    voice_id = os.getenv("ELEVENLABS_VOICE_ID", "").strip()
+    if not api_key or not voice_id:
+        raise LookupError("missing_ELEVENLABS_API_KEY_or_ELEVENLABS_VOICE_ID")
+    payload = {
+        "inputs": [{"text": text, "voice_id": voice_id}],
+        "model_id": "eleven_v4",
+    }
+    url = "https://api.elevenlabs.io/v1/text-to-dialogue/with-timestamps?" + urlencode(
+        {"output_format": "mp3_44100_128"}
+    )
+    request = Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json", "xi-api-key": api_key},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=180) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        raise RuntimeError(f"elevenlabs_http_{exc.code}") from exc
+    except (URLError, TimeoutError) as exc:
+        raise RuntimeError(f"elevenlabs_transport_{type(exc).__name__}") from exc
+    encoded = result.get("audio_base64") if isinstance(result, dict) else None
+    if not isinstance(encoded, str) or not encoded:
+        raise RuntimeError("elevenlabs_missing_audio")
+    try:
+        audio = base64.b64decode(encoded, validate=True)
+    except (ValueError, base64.binascii.Error) as exc:
+        raise RuntimeError("elevenlabs_invalid_audio_base64") from exc
+    if len(audio) < 128:
+        raise RuntimeError("elevenlabs_audio_too_small")
+    destination.write_bytes(audio)
+    alignment = result.get("alignment") if isinstance(result, dict) else None
+    character_count = len(alignment.get("characters", [])) if isinstance(alignment, dict) else 0
+    return {
+        "model": "eleven_v4",
+        "voice_id": voice_id,
+        "alignment_type": "character" if character_count else "none",
+        "alignment_character_count": character_count,
+        "alignment": alignment if isinstance(alignment, dict) else None,
+    }
+
+
+def synthesize_chunk(provider: str, engine: VoiceEngine, text: str, destination: Path) -> dict:
+    if provider == "piper":
+        audio_path, boundaries, complete = engine._generate_piper_with_alignment(text)
+        shutil.copyfile(audio_path, destination)
+        return {
+            "model": "bn_BD-google-medium",
+            "voice": os.getenv("PIPER_SPEAKER_ID", "0"),
+            "alignment_type": "phoneme-derived-word",
+            "alignment_complete": bool(complete),
+            "boundaries": boundaries,
+        }
+    if provider == "edge_tts":
+        voice = os.getenv("MINDLOOM_BENCHMARK_EDGE_VOICE", "bn-BD-NabanitaNeural")
+        boundaries = engine._generate_with_alignment(text, voice, destination)
+        if not destination.is_file() or destination.stat().st_size < 128:
+            raise RuntimeError("edge_tts_missing_audio")
+        return {
+            "model": "edge-tts",
+            "voice": voice,
+            "alignment_type": "word-boundary",
+            "alignment_complete": bool(boundaries),
+            "boundaries": boundaries,
+        }
+    if provider == "gemini":
+        if not os.getenv("GOOGLE_CLOUD_PROJECT", "").strip():
+            raise LookupError("missing_GOOGLE_CLOUD_PROJECT")
+        audio_path, boundaries, complete = engine._generate_gemini_tts(text, "bn-BD")
+        shutil.copyfile(audio_path, destination)
+        model, voice, location, _style = engine.gemini_tts_settings("bn-BD")
+        return {
+            "model": model,
+            "voice": voice,
+            "location": location,
+            "alignment_type": "none",
+            "alignment_complete": False,
+            "boundaries": boundaries,
+        }
+    if provider == "eleven_v4":
+        return _eleven_v4(engine, text, destination)
+    raise ValueError(f"unsupported provider: {provider}")
+
+
+def run_provider(provider: str, records: list[dict], output_dir: Path) -> dict:
+    provider_dir = output_dir / provider
+    provider_dir.mkdir(parents=True, exist_ok=True)
+    engine = VoiceEngine(cache_dir=output_dir / ".cache" / provider)
+    started = time.monotonic()
+    result = {
+        "provider": provider,
+        "status": "success",
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "samples": [],
+    }
+    try:
+        for record in records:
+            text = record["spoken_text"]
+            chunks = split_preserving_text(text)
+            sample_dir = provider_dir / record["id"]
+            sample_dir.mkdir(parents=True, exist_ok=True)
+            chunk_results = []
+            for index, chunk in enumerate(chunks, 1):
+                audio_path = sample_dir / f"chunk-{index:03d}.mp3"
+                chunk_started = time.monotonic()
+                metadata = synthesize_chunk(provider, engine, chunk["text"], audio_path)
+                if not audio_path.is_file() or audio_path.stat().st_size < 128:
+                    raise RuntimeError("provider_returned_empty_audio")
+                chunk_results.append({
+                    "chunk_index": index,
+                    "source_start": chunk["source_start"],
+                    "source_end": chunk["source_end"],
+                    "text_sha256": hashlib.sha256(chunk["text"].encode("utf-8")).hexdigest(),
+                    "audio_file": str(audio_path.relative_to(output_dir)),
+                    "audio_bytes": audio_path.stat().st_size,
+                    "duration_seconds": _duration_seconds(audio_path),
+                    "latency_seconds": round(time.monotonic() - chunk_started, 3),
+                    **metadata,
+                })
+            result["samples"].append({
+                "corpus_id": record["id"],
+                "lesson_sha256": record["provenance"]["lesson_sha256"],
+                "source_text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                "source_chars": len(text),
+                "chunks": chunk_results,
+            })
+        result["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    except LookupError as exc:
+        result["status"] = "unavailable"
+        result["reason"] = str(exc)
+        result["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    except Exception as exc:
+        result["status"] = "error"
+        result["reason"] = f"{type(exc).__name__}: {str(exc)[:180]}"
+        result["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    finally:
+        result["finished_at"] = datetime.now(timezone.utc).isoformat()
+    if result["status"] != "success":
+        # Remove partial files so an unavailable provider cannot be mistaken for a complete result.
+        shutil.rmtree(provider_dir, ignore_errors=True)
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--corpus", type=Path, required=True, help="Human-reviewed MindLoom-generated JSONL corpus")
+    parser.add_argument("--output-dir", type=Path, default=Path("artifacts/voice-benchmark/provider-runs"))
+    parser.add_argument("--providers", nargs="+", choices=PROVIDERS, default=list(PROVIDERS))
+    args = parser.parse_args()
+    records = load_reviewed_records(args.corpus)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest = {
+        "benchmark": "MindLoom Bengali-English TTS matched-text comparison",
+        "corpus_sha256": hashlib.sha256(args.corpus.read_bytes()).hexdigest(),
+        "corpus_records": len(records),
+        "text_policy": "identical source narration, whitespace-preserving 1800-character chunks; no provider-specific rewriting",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "providers": [],
+    }
+    for provider in args.providers:
+        result = run_provider(provider, records, args.output_dir)
+        manifest["providers"].append(result)
+        print(f"{provider}: {result['status']} ({result.get('reason', 'completed')})")
+    _write_json(args.output_dir / "manifest.json", manifest)
+    print(f"manifest={args.output_dir / 'manifest.json'}")
+    return 0 if any(item["status"] == "success" for item in manifest["providers"]) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
