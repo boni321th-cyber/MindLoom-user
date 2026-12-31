@@ -151,7 +151,7 @@ payloads and excessive nesting fail before a lazy handler is loaded.
 per-capability semaphore (default two concurrent executions), with a short bounded
 admission wait. The profile is exposed through the canonical capability manifest and
 therefore included in the capability catalogue hash. This is process-local admission;
-it is not a distributed quota or a hard CPU/memory sandbox.
+it is not a distributed quota or a hard CPU/memory sandbox. The guard currently wraps `DemandDrivenSubjectEngine` subject handlers; callable entries in the separate shared `EngineRegistry` still need the same contract before MindLoom can claim universal capability admission.
 
 **Still not implemented:** hard execution deadlines, cooperative cancellation tokens,
 process isolation for untrusted/native code, measured CPU/RSS budgets, and aggregate
