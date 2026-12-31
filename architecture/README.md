@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–556 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–557 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 557 — D-01 G1-A provider snapshot identity, freshness, drift and contradiction adjudication**.
+- Next: **Batch 558 — D-01 G1-A claim-specific freshness matrix, evidence entailment and gate evaluation rules**.
 
 ## Reading order
 
@@ -4417,3 +4417,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Specifies bounded retries/rate limits, immutable Git source pins, Render service/group/deploy anchor rechecks, Supabase read-only query intervals and failure-atomic publication.
 - Separates pagination completion from snapshot coherence and evidence completeness; no provider access or export occurred.
 - Next: Batch 557 — D-01 G1-A provider snapshot identity, freshness, drift and contradiction adjudication.
+
+
+## Batch 557 — D-01 Snapshot Identity, Freshness and Contradiction
+
+- [562 — D-01 G1-A Provider Snapshot Identity, Freshness, Drift and Contradiction Adjudication](562-d01-g1a-provider-snapshot-identity-freshness-drift-contradiction-adjudication-batch557.md) defines typed anchors, claim-specific freshness and contradiction handling.
+- Separates immutable Git object identity from mutable refs/provider state; defines F0–F6 freshness classes and cross-provider coherence.
+- Records a critical Supabase least-privilege finding: the built-in supabase_read_only_user reads all tables and bypasses RLS, so it is not suitable for no-application-row metadata collection.
+- No provider/database access, exports, credentials or implementation changes.
+- Next: Batch 558 — D-01 G1-A claim-specific freshness matrix, evidence entailment and gate evaluation rules.
