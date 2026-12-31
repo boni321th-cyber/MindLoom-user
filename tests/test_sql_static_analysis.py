@@ -19,7 +19,7 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         self.assertEqual(result["columns"], ["id", "name"])
         self.assertEqual(result["parameterization"]["status"], "placeholders_present")
         self.assertEqual(result["findings"], [])
-        self.assertIn("was not executed", result["analysis_scope"])
+        self.assertIn("SQL was not executed", result["analysis_scope"])
 
     def test_delete_and_update_without_where_are_high_severity(self):
         delete = analyze_sql_source({"sql": "DELETE FROM students", "dialect": "sqlite"})
@@ -63,7 +63,7 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         })
         self.assertFalse(result["ok"])
         self.assertEqual(result["status"], "parse_error")
-        self.assertIn("never executed", result["analysis_scope"])
+        self.assertIn("SQL was not executed", result["analysis_scope"])
 
     def test_dialect_and_resource_limits_are_enforced_before_parsing(self):
         unsupported = analyze_sql_source({"sql": "SELECT 1", "dialect": "not-a-real-dialect"})
