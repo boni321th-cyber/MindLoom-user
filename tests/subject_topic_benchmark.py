@@ -586,7 +586,7 @@ def main() -> int:
         ),
         "test_inputs_persisted_as_knowledge": False,
         "checkpoint_semantics": "Benchmark evaluation cache only; never learner lesson history, curriculum or student data.",
-        "model_token_budget_policy": "Per-model caps are supplied to AIEngine; Qwen defaults below the observed 1,000 OTPM account limit. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
+        "model_token_budget_policy": "Per-model caps are supplied to AIEngine; Qwen defaults to a 3,000-token lesson budget under the shared TPM envelope. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
         "concurrency": 1,
         "human_review_rubric": human_review_template(),
         "cases": [],
