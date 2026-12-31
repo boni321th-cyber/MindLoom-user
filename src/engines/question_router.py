@@ -106,7 +106,7 @@ class QuestionRouter:
             "topic should preserve the complete task/question in concise form. "
             "Use clarification_needed=true only when essential information is missing.\n"
             "All twenty-five supported domains have dedicated subject engines. For conceptual questions, select domain_query and copy the complete student question into query. For a calculation, select a capability only when its full required inputs are explicitly present in the student's question; otherwise use domain_query with the complete question. Shared graph, diagram, arithmetic, OCR and document capabilities are global tools and must not be treated as separate subject engines. "
-            "engine_capability must be an exact ID from the contracts below only. "
+            "engine_capability should use an ID from the contracts below; the runtime capability manifest is authoritative and invalid selections fall back to domain_query when available. "
             "engine_payload must contain every required field and only values explicitly present in the question. Never infer missing values. "
             "If no supported calculation applies, use empty engine_capability and empty engine_payload.\n"
             "Registered subject-engine contracts only (do not invent missing values; domain_query query must be the complete original question): " + json.dumps(_ENGINE_CONTRACTS, ensure_ascii=False, default=list) + "\n\n"
@@ -191,10 +191,20 @@ class QuestionRouter:
                     subject = "mathematics"
                 elif subject == "geo":
                     subject = "geography"
-                contracts = _ENGINE_CONTRACTS.get(subject, {})
-                contract = contracts.get(engine_capability)
-                if contract and isinstance(engine_payload, dict):
-                    required, optional = contract
+                # The runtime manifest, not the prompt hint table, is authoritative.
+                from src.engines.capability_catalog import capability_catalog
+                manifest = capability_catalog(subject, include_shared=False)
+                declared = {
+                    item.get("name"): item
+                    for item in manifest.get("capabilities", [])
+                    if isinstance(item, dict) and isinstance(item.get("name"), str)
+                } if manifest.get("ok") else {}
+                selected = declared.get(engine_capability)
+                valid_payload = False
+                if selected and isinstance(engine_payload, dict):
+                    input_schema = selected.get("input_schema") or {}
+                    required = set(input_schema.get("required") or [])
+                    optional = set(input_schema.get("optional") or [])
                     keys = set(engine_payload)
                     valid_payload = required.issubset(keys) and keys.issubset(required | optional)
                     normalized_question = re.sub(r"\s+", "", question).casefold()
@@ -229,10 +239,20 @@ class QuestionRouter:
                             return all(grounded(item) for item in value.values())
                         return False
                     valid_payload = valid_payload and all(grounded(value) for value in engine_payload.values())
-                    if not valid_payload:
+
+                if not valid_payload:
+                    # Keep a source-grounded path for every dedicated subject when
+                    # no exact capability or complete question-grounded inputs exist.
+                    fallback = declared.get("domain_query")
+                    fallback_schema = (fallback or {}).get("input_schema") or {}
+                    fallback_required = set(fallback_schema.get("required") or [])
+                    fallback_optional = set(fallback_schema.get("optional") or [])
+                    fallback_payload = {"query": question}
+                    if (fallback and fallback_required.issubset(fallback_payload)
+                            and set(fallback_payload).issubset(fallback_required | fallback_optional)):
+                        engine_capability, engine_payload = "domain_query", fallback_payload
+                    else:
                         engine_capability, engine_payload = "", {}
-                else:
-                    engine_capability, engine_payload = "", {}
 
                 return {
                     "ok": True,
