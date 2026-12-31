@@ -233,3 +233,9 @@ The Mathematics additions are deliberately bounded:
 
 SymPy and SciPy remain optional and are imported only when these capabilities
 are invoked. Computer Science SQL static analysis remains unimplemented.
+
+### Implementation references
+
+- SciPy `solve_ivp` initial-value solver and RK45 tolerance/step controls: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html
+- SymPy differentiation and integration APIs: https://docs.sympy.org/latest/tutorials/intro-tutorial/calculus.html
+- Python AST expression node model used for the allowlist parser: https://docs.python.org/3/library/ast.html
