@@ -248,8 +248,11 @@ class VoiceEngine:
 
     @staticmethod
     def _normalise_word(value):
-        value=unicodedata.normalize("NFKC",str(value or "")).casefold()
-        return re.sub(r"[^\w]+","",value,flags=re.UNICODE)
+        normalized = unicodedata.normalize("NFKC", str(value or "")).casefold()
+        return "".join(
+            character for character in normalized
+            if character == "_" or unicodedata.category(character)[0] in {"L", "N", "M"}
+        )
     @classmethod
     def _map_word_boundaries(cls,source_text,boundaries):
         """Map provider word events to exact source spans; never invent missing spans."""
