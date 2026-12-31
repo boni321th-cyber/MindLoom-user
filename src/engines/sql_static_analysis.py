@@ -13,18 +13,19 @@ _ALLOWED_DIALECTS = {"", "sqlite", "postgres", "mysql", "duckdb", "bigquery", "s
 
 
 def _preflight_sql(source: str) -> tuple[int, int, int]:
-    """Bound nesting, statements and lexical complexity before recursive parsing."""
+    """Bound nesting, non-empty statements and lexical complexity before parsing."""
     depth = 0
     maximum_depth = 0
     tokens = 0
     statements = 0
+    statement_has_content = False
     index = 0
     length = len(source)
     while index < length:
         char = source[index]
         next_char = source[index + 1] if index + 1 < length else ""
 
-        if char in ("'", '"', "`"):
+        if char in ("'", '"', chr(96)):
             quote = char
             index += 1
             while index < length:
@@ -39,6 +40,7 @@ def _preflight_sql(source: str) -> tuple[int, int, int]:
                     break
                 index += 1
             tokens += 1
+            statement_has_content = True
             continue
 
         if char == "[":
@@ -52,6 +54,7 @@ def _preflight_sql(source: str) -> tuple[int, int, int]:
                     break
                 index += 1
             tokens += 1
+            statement_has_content = True
             continue
 
         if char == "-" and next_char == "-":
@@ -59,8 +62,8 @@ def _preflight_sql(source: str) -> tuple[int, int, int]:
             index = length if newline < 0 else newline + 1
             continue
         if char == "/" and next_char == "*":
-            end = source.find("*/", index + 2)
-            index = length if end < 0 else end + 2
+            end_comment = source.find("*/", index + 2)
+            index = length if end_comment < 0 else end_comment + 2
             continue
 
         if char == "$":
@@ -78,30 +81,38 @@ def _preflight_sql(source: str) -> tuple[int, int, int]:
                     if closing >= 0:
                         index = closing + len(tag)
                         tokens += 1
+                        statement_has_content = True
                         continue
 
         if char == "(":
             depth += 1
             maximum_depth = max(maximum_depth, depth)
             tokens += 1
+            statement_has_content = True
         elif char == ")":
             depth = max(0, depth - 1)
             tokens += 1
+            statement_has_content = True
         elif char == ";":
-            statements += 1
+            if statement_has_content:
+                statements += 1
+            statement_has_content = False
             tokens += 1
         elif char.isalnum() or char in "_.$":
             tokens += 1
+            statement_has_content = True
             while index + 1 < length and (
                 source[index + 1].isalnum() or source[index + 1] in "_.$"
             ):
                 index += 1
         elif not char.isspace() and char not in ",.":
             tokens += 1
+            statement_has_content = True
         index += 1
 
+    if statement_has_content:
+        statements += 1
     return maximum_depth, tokens, statements
-
 
 def _finding(code: str, severity: str, message: str, statement_index: int) -> dict[str, Any]:
     return {
@@ -126,12 +137,12 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
     if dialect not in _ALLOWED_DIALECTS:
         return {"ok": False, "status": "unsupported_dialect", "error": "dialect_not_in_allowlist"}
 
-    nesting_depth, lexical_tokens, semicolon_count = _preflight_sql(source)
+    nesting_depth, lexical_tokens, statement_count = _preflight_sql(source)
     if nesting_depth > _MAX_NESTING_DEPTH:
         return {"ok": False, "status": "invalid_input", "error": "sql_nesting_depth_exceeds_limit"}
     if lexical_tokens > _MAX_LEXICAL_TOKENS:
         return {"ok": False, "status": "invalid_input", "error": "sql_lexical_token_limit_exceeded"}
-    if semicolon_count > _MAX_STATEMENTS:
+    if statement_count > _MAX_STATEMENTS:
         return {"ok": False, "status": "invalid_input", "error": "statement_count_exceeds_limit"}
 
     try:
