@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–574 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–575 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 575 — D-01 G1-A privacy review governance, disclosure approval and external sharing decision protocol**.
+- Next: **Batch 576 — D-01 G1-A disclosure review test catalogue, external release failure injection and withdrawal verification**.
 
 ## Reading order
 
@@ -4573,3 +4573,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines deterministic projection, pseudonymization boundaries, count/timestamp coarsening, safe UI/chat output, download controls and OUT001–OUT016.
 - Canonical evidence remains exact and restricted; no report or public sharing created.
 - Next: Batch 575 — D-01 G1-A privacy review governance, disclosure approval and external sharing decision protocol.
+
+
+## Batch 575 — D-01 Privacy Disclosure and External Sharing Governance
+
+- [580 — D-01 G1-A Privacy Review Governance, Disclosure Approval and External Sharing Decision Protocol](580-d01-g1a-privacy-review-governance-disclosure-approval-external-sharing-protocol-batch575.md) separates owner identity, evidence scope, privacy review and external release approval.
+- Defines R0–R6 disclosure tiers, exact projection/recipient/channel/expiry-bound release approval, share and withdrawal receipts.
+- Proposes G16 Disclosure/External Sharing Gate; G2 evidence scope cannot authorize external sharing; no release created.
+- Adds DISC001–DISC016 and external release/withdrawal negative tests.
+- Next: Batch 576 — D-01 G1-A disclosure review test catalogue, external release failure injection and withdrawal verification.
