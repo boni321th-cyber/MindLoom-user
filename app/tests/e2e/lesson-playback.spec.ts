@@ -8,14 +8,14 @@ const lesson = {
       {
         say: 'প্রথমে অজানা রাশিটিকে চিনে নিই।',
         sequence: [
-          { write: 'x', pronounce: 'এক্স', explain: 'এটি অজানা মান।' },
-          { write: '+ 2', pronounce: 'যোগ দুই', explain: 'এখানে দুই যোগ করা হয়েছে।' },
+          { write: 'x', pronounce: 'এক্স', explain: 'এটি অজানা মান।', reveal: [{ write: 'x', spoken: 'এক্স' }] },
+          { write: '+ 2', pronounce: 'যোগ দুই', explain: 'এখানে দুই যোগ করা হয়েছে।', reveal: [{ write: '+', spoken: 'যোগ' }, { write: '2', spoken: 'দুই' }] },
         ],
       },
       {
         say: 'এবার সমীকরণটি সম্পূর্ণ করি।',
         sequence: [
-          { write: '= 5', pronounce: 'সমান পাঁচ', explain: 'দুই পাশের মান সমান।' },
+          { write: '= 5', pronounce: 'সমান পাঁচ', explain: 'দুই পাশের মান সমান।', reveal: [{ write: '=', spoken: 'সমান' }, { write: '5', spoken: 'পাঁচ' }] },
         ],
       },
     ],
