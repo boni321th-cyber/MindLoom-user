@@ -15,6 +15,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -93,7 +94,19 @@ def _duration_seconds(path: Path) -> float | None:
         with wave.open(str(path), "rb") as wav:
             return wav.getnframes() / float(wav.getframerate())
     except (wave.Error, OSError, EOFError, ZeroDivisionError):
-        return None
+        ffprobe = shutil.which("ffprobe")
+        if not ffprobe:
+            return None
+        try:
+            result = subprocess.run(
+                [ffprobe, "-v", "error", "-show_entries", "format=duration",
+                 "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+                check=True, capture_output=True, text=True, timeout=10,
+            )
+            duration = float(result.stdout.strip())
+            return duration if duration > 0 else None
+        except (OSError, subprocess.SubprocessError, ValueError):
+            return None
 
 
 def _eleven_v4(engine: VoiceEngine, text: str, destination: Path) -> dict:
@@ -226,19 +239,25 @@ def run_provider(provider: str, records: list[dict], output_dir: Path) -> dict:
             for index, chunk in enumerate(chunks, 1):
                 extension = "wav" if provider == "gemini" else "mp3"
                 audio_path = sample_dir / f"chunk-{index:03d}.{extension}"
+                chunk_started_at = datetime.now(timezone.utc).isoformat()
                 chunk_started = time.monotonic()
                 metadata = synthesize_chunk(provider, engine, chunk["text"], audio_path)
                 if not audio_path.is_file() or audio_path.stat().st_size < 128:
                     raise RuntimeError("provider_returned_empty_audio")
+                latency = round(time.monotonic() - chunk_started, 3)
+                duration = _duration_seconds(audio_path)
                 chunk_results.append({
                     "chunk_index": index,
+                    "request_started_at": chunk_started_at,
                     "source_start": chunk["source_start"],
                     "source_end": chunk["source_end"],
                     "text_sha256": hashlib.sha256(chunk["text"].encode("utf-8")).hexdigest(),
                     "audio_file": str(audio_path.relative_to(output_dir)),
+                    "audio_sha256": sha256_file(audio_path),
                     "audio_bytes": audio_path.stat().st_size,
-                    "duration_seconds": _duration_seconds(audio_path),
-                    "latency_seconds": round(time.monotonic() - chunk_started, 3),
+                    "duration_seconds": duration,
+                    "latency_seconds": latency,
+                    "real_time_factor": round(latency / duration, 3) if duration else None,
                     **metadata,
                 })
             result["samples"].append({
