@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.06  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 555; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.07  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 556; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6648,3 +6648,16 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Research references include official GitHub, Render and Supabase documentation. No provider account was queried and no export was requested.
 - No schema, export, credential, query, code, dependency, lockfile, test, fixture, workflow, branch, PR, merge, database or deployment changed.
 - **Next:** Batch 556 — D-01 G1-A provider export intake, pagination receipt and snapshot-consistency protocol.
+
+
+## Batch 556 — D-01 Provider Export Intake, Pagination and Snapshot Consistency
+
+- **Document:** [561 — D-01 G1-A Provider Export Intake, Pagination Receipt and Snapshot-Consistency Protocol](561-d01-g1a-provider-export-intake-pagination-receipts-snapshot-consistency-batch556.md).
+- Separates request completion, pagination completion, identity completeness, snapshot coherence and evidence completeness.
+- Defines immutable acquisition runs and endpoint-specific pagination receipts; GitHub Link-header, Render cursor and Supabase endpoint-specific single-response/pagination semantics are kept distinct.
+- Defines cursor-loop/duplicate identity checks, bounded retry/backoff and provider-specific rate-limit handling.
+- Specifies GitHub immutable commit/tree pinning, Render service/group/deploy anchor rechecks and Supabase read-only catalog/migration observation intervals.
+- Adds quarantine/projection/redaction, failure-atomic publication, immutable run state machine and PAG/SNP/PUB finding families.
+- Research references include official GitHub, Render and Supabase pagination/rate-limit documentation. No provider account was accessed.
+- No export, credential, schema, parser, scanner, test, fixture, dependency, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 557 — D-01 G1-A provider snapshot identity, freshness, drift and contradiction adjudication.
