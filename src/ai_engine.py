@@ -41,7 +41,7 @@ except Exception:  # graph module unavailable: every graph step becomes a text s
 
 # How many steps a lesson of each level should have, and how many output tokens to allow.
 # Reasoning models spend part of the budget on thinking, so these are deliberately generous.
-_STEP_RANGE = {"beginner": (6, 8), "intermediate": (5, 7), "advanced": (4, 6)}
+_STEP_RANGE = {"beginner": (8, 11), "intermediate": (6, 8), "advanced": (5, 7)}
 _TOKEN_BUDGET = {"beginner": 4096, "intermediate": 3584, "advanced": 3072}
 _MIN_STEPS = 3
 _MAX_STEPS = 14
@@ -534,7 +534,8 @@ Return only valid JSON matching this structure:
             if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 4:
                 continue
             board_token_count = len(content.split())
-            if board_token_count > 1 and len(raw_sequence) < 2:
+            is_graph_step = draw.get("type") == "graph"
+            if not is_graph_step and board_token_count > 1 and len(raw_sequence) < 2:
                 continue
             sequence = []
             for unit in raw_sequence:
@@ -546,13 +547,14 @@ Return only valid JSON matching this structure:
                 explain = _tidy(unit.get("explain"))
                 write_tokens = write.split()
                 pronounce_words = pronounce.split()
+                max_write_tokens = 12 if is_graph_step else 3
                 if (not write or len(write) > 120 or not pronounce or len(pronounce) > 240
-                        or not explain or len(explain) > 360 or not 1 <= len(write_tokens) <= 3):
+                        or not explain or len(explain) > 360 or not 1 <= len(write_tokens) <= max_write_tokens):
                     sequence = []
                     break
                 normalized_unit = {"write": write, "pronounce": pronounce, "explain": explain}
                 raw_reveal = unit.get("reveal")
-                if (raw_reveal is None
+                if (not is_graph_step and raw_reveal is None
                         and (len(write_tokens) > 1 or len(pronounce_words) > 1)):
                     sequence = []
                     break
