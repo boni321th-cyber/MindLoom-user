@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio, hashlib, json, math, os, re, tempfile, threading, unicodedata, urllib.request, wave, io
 from pathlib import Path
 
+from .speech_plan import build_speech_plan
+
 class VoiceEngine:
     """Generate Bengali/English audio and preserve provider word timestamps."""
     SYMBOLS={"=":" সমান ","+":" যোগ ","×":" গুণ ","÷":" ভাগ ","−":" বিয়োগ ","²":" বর্গ "}
@@ -535,6 +537,16 @@ class VoiceEngine:
         source_offset = len(raw_source) - len(raw_source.lstrip())
         source = raw_source.strip()
         clean, source_spans = self._prepare_text_with_source_spans(source, source_offset, lang)
+        default_language = "bn-BD" if any(
+            token in str(lang or "").strip().lower()
+            for token in ("bn", "bengali", "bangla", "বাংলা")
+        ) else "en"
+        speech_plan = build_speech_plan(
+            raw_source,
+            spoken_text=clean,
+            source_map=source_spans,
+            default_language=default_language,
+        )
         self.last_provider=None
         self.last_model=None
         if not clean: self.last_error="empty_text"; return None
@@ -552,7 +564,7 @@ class VoiceEngine:
                 if not result:
                     raise RuntimeError("piper_provider_returned_empty_result")
                 audio_path, raw_boundaries, _provider_complete = result
-                mapped, complete = self._map_prepared_word_boundaries(clean, source_spans, raw_boundaries, raw_source)
+                mapped, complete = self._map_prepared_word_boundaries(clean, speech_plan.source_map, raw_boundaries, raw_source)
                 self.last_error=None
                 self.last_provider="piper"
                 self.last_model="bn_BD-google-medium"
@@ -638,7 +650,7 @@ class VoiceEngine:
                         json.dump(raw,stream_file,ensure_ascii=False)
                     os.replace(temporary,target); temporary=None
                     os.replace(meta_temporary,meta_target); meta_temporary=None
-                mapped,complete=self._map_prepared_word_boundaries(clean,source_spans,raw,raw_source)
+                mapped,complete=self._map_prepared_word_boundaries(clean,speech_plan.source_map,raw,raw_source)
                 self.last_error=None
                 if not self.last_provider:
                     self.last_provider="piper" if use_chunked_piper else "edge-tts"
