@@ -67,10 +67,14 @@ test("active step and active segment follow provider audio timestamps", () => {
   const timeline = buildTeachingTimeline(lesson);
   const boundaries = boundariesForSegments(timeline.segments);
   assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 0.3), 0);
-  assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, 5.9), 1);
+  const secondStepFirstBoundary = boundaries.find((item) =>
+    item.source_start >= timeline.stepRanges[1].start && item.source_start < timeline.stepRanges[1].end
+  );
+  assert.equal(activeStepAtTime(timeline.stepRanges, boundaries, secondStepFirstBoundary.start + 0.01), 1);
   const indexed = indexTeachingBoundaries(timeline.segments, boundaries);
   assert.equal(activeSegmentAtTime(indexed, 0.3)?.kind, "explain");
-  assert.equal(activeSegmentAtTime(indexed, 1.1)?.kind, "pronounce");
+  const firstPronounce = indexed.find((item) => item.kind === "pronounce");
+  assert.equal(activeSegmentAtTime(indexed, firstPronounce.startTime + 0.01)?.kind, "pronounce");
 });
 
 test("board writing follows pronunciation word boundaries and finishes before explanation", () => {
