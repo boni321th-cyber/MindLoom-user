@@ -24,6 +24,8 @@ For every step, the report checks:
 4. explain is not a verbatim copy of either write or pronounce.
 5. Each lesson has at least three steps.
 
+Each unit may also include an optional semantic `reveal` map from spoken word(s) to board fragments. The report counts valid, missing and invalid maps. A supplied but invalid map fails the step contract; a missing map remains backward-compatible and is reported as missing rather than counted as semantic synchronization. The report exposes valid-map coverage separately from lesson-generation pass rate.
+
 A live case passes only if generation returns a lesson and every step passes the sequence checks. The workflow exits non-zero if any of the 215 cases fails. It uploads the JSON report even when the benchmark fails. The report also captures each attempted Groq model and its outcome, so a later fallback model cannot hide a rejected first-model response.
 
 ## What this does not prove
@@ -38,13 +40,13 @@ The report therefore leaves human review pending. Bangladeshi educators must rat
 
 ## Run
 
-Use GitHub Actions → MindLoom core tests → Run workflow. The repository must have GROQ_API_KEY configured as an Actions secret. The benchmark job is intentionally workflow_dispatch-only, so ordinary pull-request CI does not spend provider quota.
+Use GitHub Actions → MindLoom core tests → Run workflow. The repository must have GROQ_API_KEY configured as an Actions secret. The benchmark runs on manual workflow_dispatch or a push to a `quality/**` branch whose commit message includes `[run-subject-benchmark]`; ordinary pull-request CI does not spend provider quota.
 
 Artifact name: mindloom-subject-topic-benchmark.
 
 ## Voice outage isolation
 
-Voice synthesis is a separate API request from lesson generation. A regression test verifies that a generated lesson remains readable when the voice provider returns unavailable, while the voice endpoint returns an explicit 503 with a learner-facing message. This test is separate from the live Groq benchmark.
+Voice synthesis is a separate API request from lesson generation. Regression tests verify that a generated lesson remains readable when voice-job creation fails: the text-only path reveals one board unit and its explanation at a time, while the voice endpoint returns an explicit 503 with a learner-facing message. This test is separate from the live Groq benchmark.
 
 
 ## Model-aware budgets, quota scheduling and resumable checkpoints
