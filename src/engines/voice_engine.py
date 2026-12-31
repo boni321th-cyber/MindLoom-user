@@ -54,8 +54,8 @@ class VoiceEngine:
         return clean, spans
 
     @classmethod
-    def _map_prepared_word_boundaries(cls, prepared_text, source_spans, boundaries):
-        mapped, complete = cls._map_word_boundaries(prepared_text, boundaries)
+    def _map_prepared_word_boundaries(cls, prepared_text, source_spans, boundaries, source_text=None):
+        mapped, prepared_complete = cls._map_word_boundaries(prepared_text, boundaries)
         for item in mapped:
             start, end = item.get("source_start"), item.get("source_end")
             if (isinstance(start, int) and not isinstance(start, bool) and
@@ -66,6 +66,15 @@ class VoiceEngine:
             else:
                 item["source_start"] = None
                 item["source_end"] = None
+
+        if source_text is None:
+            return mapped, prepared_complete
+        original_tokens = list(re.finditer(r"\\S+", str(source_text)))
+        complete = bool(original_tokens) and all(
+            any(item["source_start"] == token.start() and item["source_end"] == token.end()
+                for item in mapped)
+            for token in original_tokens
+        )
         return mapped, complete
 
     def prepare_text(self,text,lang="bengali"):
@@ -540,7 +549,7 @@ class VoiceEngine:
                 if not result:
                     raise RuntimeError("piper_provider_returned_empty_result")
                 audio_path, raw_boundaries, _provider_complete = result
-                mapped, complete = self._map_prepared_word_boundaries(clean, source_spans, raw_boundaries)
+                mapped, complete = self._map_prepared_word_boundaries(clean, source_spans, raw_boundaries, raw_source)
                 self.last_error=None
                 self.last_provider="piper"
                 self.last_model="bn_BD-google-medium"
@@ -626,7 +635,7 @@ class VoiceEngine:
                         json.dump(raw,stream_file,ensure_ascii=False)
                     os.replace(temporary,target); temporary=None
                     os.replace(meta_temporary,meta_target); meta_temporary=None
-                mapped,complete=self._map_prepared_word_boundaries(clean,source_spans,raw)
+                mapped,complete=self._map_prepared_word_boundaries(clean,source_spans,raw,raw_source)
                 self.last_error=None
                 if not self.last_provider:
                     self.last_provider="piper" if use_chunked_piper else "edge-tts"
