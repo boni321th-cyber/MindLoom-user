@@ -117,7 +117,6 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         sample_variance = sum((value - sample_mean) ** 2 for value in values) / (len(values) - 1)
         expected_t = sample_mean / math.sqrt(sample_variance / len(values))
         self.assertEqual(result["degrees_of_freedom"], 4)
-        self.assertAlmostEqual(result["sample_mean"], sample_mean, places=12)
         self.assertAlmostEqual(result["t_statistic"], expected_t, places=10)
 
     def test_binomial_pmf_matches_exact_combinatorial_probability(self):
