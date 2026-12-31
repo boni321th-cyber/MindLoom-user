@@ -90,6 +90,14 @@ class GlobalCore:
     def global_ai_subjects(self) -> tuple[str, ...]:
         return _GLOBAL_AI_SUBJECTS
 
+    def resolve_subject(self, subject: str) -> str | None:
+        """Resolve canonical subject IDs and aliases without loading an engine."""
+        raw = str(subject or "").strip().lower()
+        key = _ALIASES.get(raw, raw)
+        if key in _CORE_ENGINE_FACTORIES or key in _GLOBAL_AI_SUBJECTS:
+            return key
+        return None
+
     def capability_manifest(self, subject: str) -> dict[str, Any]:
         """Describe one subject on demand without loading its capability handlers.
 
