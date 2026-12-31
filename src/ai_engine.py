@@ -442,7 +442,7 @@ OUTPUT CONTRACT
 2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
 3. say: 1 concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
 4. draw: a text or math object with concise board content, at most 2 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: 1-4 ordered board units per step. Each unit has write, pronounce and explain. Join the write values in order with single spaces; the result must equal draw.content after whitespace normalization. Also include reveal: an ordered array of 1-12 {{write, spoken}} fragments that explicitly maps each board fragment to the exact spoken word(s) that pronounce it. Joining reveal.write fragments with spaces must reproduce the unit.write tokens exactly; joining reveal.spoken fragments in order must reproduce the pronounce words exactly. Prefer one reveal fragment per spoken word when natural; never invent a mapping or omit a spoken word. Split a multi-part board line only at meaningful teaching boundaries, so each unit can be written, pronounced and explained naturally. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
+5. sequence: 1-4 ordered board units per step. Each unit has write, pronounce and explain. Join the write values in order with single spaces; the result must equal draw.content after whitespace normalization. A reveal map is OPTIONAL: include an ordered array of 1-12 {{write, spoken}} fragments only when you can map every written fragment to the exact spoken word(s) without guessing. If included, joining reveal.write fragments with spaces must reproduce unit.write tokens exactly and joining reveal.spoken fragments must reproduce pronounce words exactly. Do not invent mappings. When a reliable map is unavailable, omit reveal; provider word-alignment may be used separately during playback. Split a multi-part board line only at meaningful teaching boundaries, so each unit can be written, pronounced and explained naturally. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
 6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
 7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
@@ -780,7 +780,13 @@ Return only valid JSON matching this structure:
                                 len(system + "\n" + retry_prompt) / 2.5
                             )
                         attempts.append(attempt)
-                        print(f"[AIEngine {model_name}] lesson validation failed after one correction retry; trying next model")
+                        print(f"[AIEngine {model_name}] lesson validation failed after one correction retry")
+                        # A length-limited response has already consumed a large completion
+                        # budget. Replaying the same long lesson prompt against another
+                        # model can exceed the shared account TPM window without improving
+                        # the prompt. Stop this generation and let a later request retry.
+                        if first_failure == "output_truncated":
+                            break
                         continue
                     if first_failure:
                         attempts.append({"model": model_name, "status": "repaired",
@@ -818,6 +824,10 @@ Return only valid JSON matching this structure:
                     print(f"[AIEngine Groq Attempt with {model_name} failed]: {category}")
                     if category == "daily_quota_exhausted":
                         blocked_models.add(model_name)
+                    if category in {"minute_token_limit", "rate_limit"}:
+                        # Let the caller respect the provider's Retry-After instead of
+                        # immediately issuing more requests against the same account window.
+                        break
                     continue
 
         # A model/provider failure is a failed generation, never a synthetic lesson.

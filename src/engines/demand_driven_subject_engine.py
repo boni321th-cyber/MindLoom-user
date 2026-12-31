@@ -30,6 +30,7 @@ class CapabilitySpec:
     loader: CapabilityLoader
     required_fields: tuple[str, ...] = ()
     version: str = "1.0"
+    optional_fields: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

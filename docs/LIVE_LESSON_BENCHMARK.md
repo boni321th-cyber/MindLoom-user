@@ -51,24 +51,28 @@ Voice synthesis is a separate API request from lesson generation. Regression tes
 
 ## Model-aware budgets, quota scheduling and resumable checkpoints
 
-The benchmark now uses a per-model output-token budget rather than sending the same level budget to every model. Conservative defaults are:
+The benchmark now uses a per-model output-token budget rather than sending the same level budget to every model. Defaults were raised after run 52914126512 showed universal truncation under the previous caps; the revised prompt no longer forces a verbose semantic reveal map on every unit. Current defaults are:
 
 | Model | Beginner | Intermediate | Advanced |
 |---|---:|---:|---:|
-| openai/gpt-oss-120b | 2,800 | 2,400 | 2,000 |
-| openai/gpt-oss-20b | 2,800 | 2,400 | 2,000 |
-| qwen/qwen3.8-27b | 850 | 800 | 700 |
+| openai/gpt-oss-120b | 3,500 | 3,300 | 3,000 |
+| openai/gpt-oss-20b | 3,000 | 2,800 | 2,500 |
+| qwen/qwen3.8-27b | 1,000 | 900 | 800 |
 
-The Qwen cap intentionally leaves headroom below the 1,000 output-tokens-per-minute limit observed in the previous benchmark account. These are request caps, not a guarantee that a model will finish within the cap. A truncated response remains a failed contract case; validation is not weakened. Operators may override known model budgets with the Actions repository variable `MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS`, containing a JSON object keyed by the exact model IDs. Only known model IDs and integer values from 256 through 8,192 are accepted.
+The Qwen cap does not exceed the observed 1,000 output-tokens-per-minute account limit. These are request caps, not a guarantee that a model will finish within the cap. A truncated response remains a failed contract case; validation is not weakened. Operators may override known model budgets with the Actions repository variable `MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS`, containing a JSON object keyed by the exact model IDs. Only known model IDs and integer values from 256 through each model's hard output ceiling are accepted.
 
-Requests remain strictly sequential (concurrency 1). The lesson generator classifies provider failures without persisting raw exception messages. Daily-token quota failures block that model for the rest of the run while allowing fallback to other available models. Minute rate limits use the provider's `Retry-After` header when present. The runner waits only when that value is within the configured safe wait budget (default 60 seconds); if the header is absent, too long, or repeated retries are exhausted, the run stops as **incomplete** rather than guessing a delay or burning quota. A run that stops incomplete exits with code 2; a completed run with any invalid lesson exits with code 1; only all expected valid cases exits with code 0.
+Requests remain strictly sequential (concurrency 1), with a 60-second minimum between live lesson requests to stay below the observed account TPM ceiling. The benchmark job has a six-hour timeout. Output-truncated attempts stop the same-request model fallback chain; a model is blocked for the remainder of the run after two full-budget truncations. Daily-quota exhaustion still permits fallback to another model because the rejected daily-quota request does not consume the completion budget. The lesson generator classifies provider failures without persisting raw exception messages. Daily-token quota failures block that model for the rest of the run while allowing fallback to other available models. Minute rate limits use the provider's `Retry-After` header when present. The runner waits only when that value is within the configured safe wait budget (default 60 seconds); if the header is absent, too long, or repeated retries are exhausted, the run stops as **incomplete** rather than guessing a delay or burning quota. A run that stops incomplete exits with code 2; a completed run with any invalid lesson exits with code 1; only all expected valid cases exits with code 0.
 
 The JSON checkpoint is an evaluation cache, not student lesson history. It stores benchmark case inputs, generated benchmark outputs, validation assessments and bounded provider-attempt metadata. It does not store API keys, raw provider exception text, student identity or learner progress. Writes are atomic after each completed case. On resume, only cases that passed the strict teaching-sequence contract are reused; failed, truncated, unavailable and malformed cases are retried. Thus the previous run's 53 passing cases can be preserved, while its 162 non-passing/incomplete cases are attempted again.
 
 ### Resume an earlier GitHub Actions run
 
-Use **Run workflow** and enter the previous run ID in `resume_run_id`. The workflow downloads the prior `mindloom-subject-topic-benchmark` artifact and seeds the new run from its report. For the first resume, use run ID `50836246532`. The workflow uploads both the human-readable report and the machine-resumable checkpoint, even if the benchmark exits non-zero.
+Use **Run workflow** and enter the previous run ID in `resume_run_id`. The workflow downloads the prior `mindloom-subject-topic-benchmark` artifact and seeds the new run from its report. For a controlled pilot, provide a comma-separated subject list in `subjects` (for example `mathematics,biology,physics,bangla,computer_science`); leave it blank to run the full 25-subject corpus. Resume reuses only cases that passed the strict contract. The first earlier checkpoint used run ID `50836246532`; check its schema and prompt-version compatibility before reusing it. The workflow uploads both the human-readable report and the machine-resumable checkpoint, even if the benchmark exits non-zero.
 
 ### Failure categories
 
 The attempt record uses bounded categories such as `daily_quota_exhausted`, `minute_token_limit`, `rate_limit`, `request_rejected`, `output_truncated`, `invalid_json` and `provider_error`. A generated lesson that fails the sequence contract remains a failed case and is eligible for retry on resume. Structural success is still not proof of factual accuracy, pronunciation quality, semantic correctness, or learning gain.
+
+### Controlled subject pilots
+
+The live workflow accepts an optional comma-separated `subjects` input. Use it to test a representative pilot (for example `mathematics,biology,physics,bangla,computer_science`) before spending quota on all 215 cases. Leaving it blank runs the full corpus. A controlled push-triggered pilot is also configured for branch `quality/pilot-five-subjects` and selects those five subjects. The CLI supports the same selection with `--subjects`. The report records the selected subject contexts and still distinguishes them from actual per-engine capability execution.

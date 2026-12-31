@@ -214,6 +214,10 @@ _ADAPTER_PACKAGE_BINDINGS = {
         {"distribution": "scipy", "import_module": "scipy",
          "activation": "required_on_capability_execution", "fallback": "explicit_unavailable_result"},
     ],
+    "src.engines.sql_static_analysis.analyze_sql_source": [
+        {"distribution": "sqlglot", "import_module": "sqlglot",
+         "activation": "required_on_sql_analysis_execution", "fallback": "explicit_dependency_missing_result"},
+    ],
 }
 
 

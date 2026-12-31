@@ -8,17 +8,17 @@ This section describes the repository code, not an assertion that every change i
 - The API lesson path uses `QuestionRouter`, `TaskPlanner` and `ExecutionOrchestrator`; the orchestrator dispatches declared subject capabilities through `GlobalCore.route`.
 - `AIEngine` remains the shared lesson-generation model. Subject-engine execution and AI-generated teaching quality are separate evidence layers.
 - `tests/test_subject_engine_capability_matrix.py` exercises 58 deterministic capability calls across all 25 registered subject engines.
-- `tests/test_subject_engine_independent_oracles.py` adds 33 independent expected-value/invariant checks across all 25 engines. This is a minimum oracle set, not exhaustive verification of every capability.
+- `tests/test_subject_engine_independent_oracles.py` adds 35 independent expected-value/invariant checks across all 25 engines. This is a minimum oracle set, not exhaustive verification of every capability.
 - The current Mathematics engine exposes polynomial equation solving, bounded exact linear algebra, AST-restricted one-variable symbolic calculus and bounded scalar first-order numerical ODE solving. SymPy/SciPy are optional and lazy-loaded.
-- Computer Science still has Python static analysis but no SQL static-analysis capability.
+- Computer Science has non-executing Python AST analysis plus optional SQLGlot SQL AST analysis. The SQL parser is intentionally lenient; parser acceptance is not database validation, and no query is executed.
 
 ## Live lesson benchmark: scope and status
 
 - `tests/subject_topic_benchmark.py` contains 215 ephemeral lesson-generation prompts across 25 subject contexts.
 - The live prompt loop calls `AIEngine.generate_lesson` with subject context. It does **not** invoke each subject engine directly for every prompt.
 - Direct subject capability execution is tested separately by the 58-call matrix above.
-- The updated benchmark script also records valid/missing/invalid semantic spoken-word-to-board reveal-map coverage. The already-running older workflow was started before that report field was added, so it cannot report the new metric.
-- Live benchmark run [52914126512](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52914126512), on the earlier PR #43 commit, was still in progress at the last check. It is not a pass and must not be described as one until it completes and its artifact is reviewed.
+- The updated benchmark script records valid/missing/invalid semantic spoken-word-to-board reveal-map coverage. The failed run used the earlier prompt that required verbose reveal maps on every unit; the revised prompt makes maps optional when they cannot be mapped without guessing, while preserving strict validation whenever supplied. Provider word-alignment remains a separate playback responsibility.
+- Live benchmark run [52914126512](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52914126512), on the earlier PR #43 commit, completed incomplete/failed: 90/215 cases attempted, 0 valid lessons generated, 90/90 output-truncated, then paused after provider quota/retry limits. Only the first nine subject contexts were reached; the remaining 16 subjects had no live lesson attempts. The artifact was downloaded and reviewed. This is a blocker, not a pass.
 - A completed voice-capture artifact exists from run 52913556732. It is a technical smoke sample, not human-reviewed. In that one sample Piper had 84 mapped boundaries for 130 spoken words and marked alignment incomplete; Edge TTS had 130/130 boundaries and marked alignment complete, with higher latency. This evidence supports an alignment fallback policy only; it is not a voice-naturalness score.
 
 ## Voice-writing work under review
@@ -40,8 +40,8 @@ The browser Supabase client uses the publishable key with PKCE. Database migrati
 
 ## Remaining evidence gates
 
-1. Complete and review the 25-subject live Groq benchmark artifact; retain per-subject results and failures.
-2. Run a new live benchmark against the updated lesson prompt and semantic reveal-map coverage report after the older run completes.
+1. Run a controlled 5-subject live Groq pilot with the revised compact prompt and higher bounded output budgets; review every result and provider attempt.
+2. If the pilot completes validly, resume/expand to all 25 subject contexts and retain per-subject results and failures.
 3. Obtain native Bangla-speaker and subject-expert review of voice naturalness, pronunciation, explanation quality and board timing. Automated timing coverage cannot replace human review.
 4. Expand independent oracle coverage beyond one or a few selected capabilities per subject, especially scientific capabilities that require external references.
 5. Implement SQL static analysis for Computer Science with a reviewed parser/security boundary.

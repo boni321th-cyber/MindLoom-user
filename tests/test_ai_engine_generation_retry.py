@@ -136,3 +136,24 @@ def test_lesson_normalizer_rejects_latin_variables_inside_bengali_speech():
     lesson = _valid_lesson()
     lesson["steps"][0]["say"] = "ধরো তোমার কাছে xটি আপেল আছে।"
     assert AIEngine._normalize(lesson) is None
+
+
+
+def test_lesson_normalizer_keeps_reveal_map_optional_but_validates_maps_when_present():
+    lesson = _valid_lesson()
+    normalized = AIEngine._normalize(lesson)
+    assert normalized is not None
+    assert "reveal" not in normalized["steps"][0]["sequence"][0]
+
+    lesson = _valid_lesson()
+    lesson["steps"][0]["sequence"][0]["reveal"] = [
+        {"write": "x", "spoken": "এক্স"},
+        {"write": "=", "spoken": "সমান"},
+        {"write": "1", "spoken": "1"},
+    ]
+    normalized = AIEngine._normalize(lesson)
+    assert normalized is not None
+    assert normalized["steps"][0]["sequence"][0]["reveal"] == lesson["steps"][0]["sequence"][0]["reveal"]
+
+    lesson["steps"][0]["sequence"][0]["reveal"][0]["spoken"] = "ওয়াই"
+    assert AIEngine._normalize(lesson) is None

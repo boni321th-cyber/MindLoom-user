@@ -1,0 +1,3 @@
+# Optional SQL parsing for the Computer Science static-analysis worker.
+# SQLGlot is pure Python and has no runtime dependencies; keep it out of the base API.
+sqlglot>=30.41,<31

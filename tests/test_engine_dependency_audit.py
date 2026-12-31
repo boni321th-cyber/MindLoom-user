@@ -38,6 +38,7 @@ class EngineDependencyAuditTests(unittest.TestCase):
             ("statistics", "probability_distribution"): {"scipy"},
             ("statistics", "hypothesis_test"): {"scipy"},
             ("statistics", "one_sample_t_test"): {"scipy"},
+            ("computer_science", "sql_static_analysis"): {"sqlglot"},
         }
         for (subject, capability), distributions in expected.items():
             with self.subTest(subject=subject, capability=capability):
@@ -55,7 +56,7 @@ class EngineDependencyAuditTests(unittest.TestCase):
             for capability in subject["capabilities"]
             for binding in capability["package_bindings"]
         ]
-        self.assertEqual(len(bindings), 9)
+        self.assertEqual(len(bindings), 10)
         for binding in bindings:
             with self.subTest(distribution=binding["distribution"]):
                 self.assertEqual(binding["requirement_status"], "declared")
@@ -82,6 +83,7 @@ class EngineDependencyAuditTests(unittest.TestCase):
             ("chemistry", "molecule_analysis"): "tests/test_chemistry_optional_adapters.py",
             ("chemistry", "chemical_equilibrium"): "tests/test_chemistry_optional_adapters.py",
             ("mathematics", "linear_equation"): "tests/test_subject_engine_capability_matrix.py",
+            ("computer_science", "sql_static_analysis"): "tests/test_sql_static_analysis.py",
             ("statistics", "probability_distribution"): "tests/test_subject_engine_capability_matrix.py",
             ("statistics", "hypothesis_test"): "tests/test_subject_engine_capability_matrix.py",
             ("biology", "dna_sequence_analysis"): "tests/test_engine_edge_cases.py",

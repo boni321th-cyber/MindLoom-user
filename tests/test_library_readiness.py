@@ -25,6 +25,15 @@ class LibraryReadinessTests(unittest.TestCase):
         self.assertIn("learning-science", result["groups"])
         self.assertIn("multimodal-models", result["groups"])
 
+    def test_sqlglot_is_scoped_to_optional_computer_science_group(self):
+        result = library_readiness("computer_science")
+        self.assertIn("computer-science", result["groups"])
+        self.assertEqual(
+            result["groups"]["computer-science"]["packages"]["sqlglot"]["module"],
+            "sqlglot",
+        )
+        self.assertNotIn("computer-science", library_readiness("mathematics")["groups"])
+
     def test_learning_science_inventory_is_available_to_all_subjects(self):
         result = library_readiness("history")
         self.assertIn("learning-science", result["groups"])

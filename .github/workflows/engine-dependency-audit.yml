@@ -74,6 +74,10 @@ jobs:
             group: language-nlp
             imports: "spacy nltk rapidfuzz language_tool_python"
             tests: "tests.test_engine_edge_cases"
+          - python-version: "3.12"
+            group: computer-science
+            imports: "sqlglot"
+            tests: "tests.test_sql_static_analysis"
           - python-version: "3.13"
             group: science-core
             imports: "numpy scipy sympy pint pymunk z3"
@@ -86,6 +90,10 @@ jobs:
             group: language-nlp
             imports: "spacy nltk rapidfuzz language_tool_python"
             tests: "tests.test_engine_edge_cases"
+          - python-version: "3.13"
+            group: computer-science
+            imports: "sqlglot"
+            tests: "tests.test_sql_static_analysis"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

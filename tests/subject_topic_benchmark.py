@@ -454,6 +454,28 @@ def assess_teaching_sequence(lesson):
     }
 
 
+def build_benchmark_cases(subjects=None):
+    """Return the full ephemeral benchmark corpus or a validated subject subset."""
+    combined = {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}
+    all_cases = {
+        subject: questions + [SEQUENCE_STRESS_CASES[subject]]
+        for subject, questions in combined.items()
+    }
+    if subjects is None or not str(subjects).strip():
+        return all_cases
+    requested = {
+        item.strip().lower()
+        for item in str(subjects).split(",")
+        if item.strip()
+    }
+    if not requested:
+        raise ValueError("at_least_one_subject_is_required")
+    unknown = sorted(requested - set(all_cases))
+    if unknown:
+        raise ValueError("unknown_subjects: " + ", ".join(unknown))
+    return {subject: questions for subject, questions in all_cases.items() if subject in requested}
+
+
 def human_review_template():
     return {"scale":"0=unacceptable, 1=weak, 2=partial, 3=good, 4=excellent",
       "scores_0_to_4":{k:None for k in (
@@ -471,8 +493,13 @@ def main() -> int:
     parser.add_argument("--checkpoint", default="subject-topic-benchmark.checkpoint.json")
     parser.add_argument("--resume-from", default=None,
                         help="Resume only mechanically valid cases from a prior report or checkpoint.")
+    parser.add_argument("--subjects", default=None,
+                        help="Optional comma-separated subject subset for a controlled live pilot.")
     parser.add_argument("--max-rate-limit-wait", type=int,
                         default=int(os.getenv("MINDLOOM_BENCHMARK_MAX_RATE_LIMIT_WAIT_SECONDS", "60")))
+    parser.add_argument("--min-request-interval", type=int,
+                        default=int(os.getenv("MINDLOOM_BENCHMARK_MIN_REQUEST_INTERVAL_SECONDS", "60")),
+                        help="Minimum seconds between live provider lesson requests.")
     args = parser.parse_args()
     if not os.getenv("GROQ_API_KEY"):
         raise SystemExit("GROQ_API_KEY is required; no live benchmark was run.")
@@ -481,20 +508,26 @@ def main() -> int:
         raise SystemExit("Groq client initialization failed; no live benchmark was run.")
 
     core = GlobalCore()
-    all_cases = {
-        subject: questions + [SEQUENCE_STRESS_CASES[subject]]
-        for subject, questions in {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}.items()
-    }
+    try:
+        all_cases = build_benchmark_cases(args.subjects)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
     expected_total = sum(len(questions) for questions in all_cases.values())
     checkpoint = load_checkpoint(args.resume_from)
-    saved_valid = reusable_cases(checkpoint)
+    # A selected-subject pilot must not silently import valid cases from subjects
+    # outside its declared scope; retain them in the checkpoint for later full runs.
+    saved_valid = {
+        identifier: case
+        for identifier, case in reusable_cases(checkpoint).items()
+        if case.get("subject") in all_cases
+    }
     checkpoint["cases"] = checkpoint.get("cases", {})
     for identifier, saved_case in saved_valid.items():
         checkpoint["cases"][identifier] = saved_case
     atomic_write_json(args.checkpoint, checkpoint)
     report = {
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "benchmark_version": "5.0",
+        "benchmark_version": "5.1",
         "mode": "live_groq_model_aware_resumable_teaching_sequence_contract",
         "prompt_count": expected_total,
         "sequence_stress_cases": len(SEQUENCE_STRESS_CASES),
@@ -505,7 +538,11 @@ def main() -> int:
         "registered_engine_count": len(core.subjects),
         "registered_engines": list(core.subjects),
         "lesson_generator": "AIEngine.generate_lesson",
-        "scope_note": "This measures real Groq-backed shared lesson generation across all 25 subject contexts. Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth.",
+        "scope_note": (
+            "This measures real Groq-backed shared lesson generation across the selected subject contexts. "
+            "Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain "
+            "schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth."
+        ),
         "test_inputs_persisted_as_knowledge": False,
         "checkpoint_semantics": "Benchmark evaluation cache only; never learner lesson history, curriculum or student data.",
         "model_token_budget_policy": "Per-model caps are supplied to AIEngine; Qwen defaults below the observed 1,000 OTPM account limit. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
@@ -518,14 +555,20 @@ def main() -> int:
     report["cases"].extend(saved_valid.values())
     completed_ids = set(saved_valid)
     blocked_models = set()
+    blocked_daily_quota_models = set()
+    blocked_output_truncation_models = set()
+    truncation_counts = {}
     for saved in saved_valid.values():
         for attempt in saved.get("generation_attempts", []):
             if attempt.get("reason") == "daily_quota_exhausted":
                 blocked_models.add(attempt.get("model"))
+                blocked_daily_quota_models.add(attempt.get("model"))
 
     paused = False
     pause_reason = None
     max_wait = max(0, args.max_rate_limit_wait)
+    min_request_interval = max(0, args.min_request_interval)
+    last_provider_request_at = None
 
     for subject, questions in all_cases.items():
         for index, question in enumerate(questions, 1):
@@ -538,7 +581,7 @@ def main() -> int:
             available_models = [name for name in ai.models if name not in blocked_models]
             if not available_models:
                 paused = True
-                pause_reason = "all_models_daily_quota_exhausted"
+                pause_reason = "all_models_blocked_by_daily_quota_or_repeated_output_truncation"
                 break
 
             started = time.monotonic()
@@ -546,6 +589,11 @@ def main() -> int:
             attempts_for_case = []
             retry_count = 0
             while True:
+                if last_provider_request_at is not None and min_request_interval:
+                    elapsed_since_request = time.monotonic() - last_provider_request_at
+                    wait_for_window = min_request_interval - elapsed_since_request
+                    if wait_for_window > 0:
+                        time.sleep(wait_for_window)
                 lesson = ai.generate_lesson(
                     subject=subject,
                     topic=question,
@@ -558,9 +606,28 @@ def main() -> int:
                     blocked_models=blocked_models,
                 )
                 attempts_for_case = lesson.get("_generation_attempts", lesson.get("generation_attempts", [])) if isinstance(lesson, dict) else []
+                provider_attempted = False
                 for attempt in attempts_for_case:
-                    if attempt.get("reason") == "daily_quota_exhausted":
-                        blocked_models.add(attempt.get("model"))
+                    reason = attempt.get("reason")
+                    model = attempt.get("model")
+                    if reason not in {
+                        "model_quota_blocked", "invalid_model_token_budget",
+                        "prompt_exceeds_safe_tpm_budget",
+                    } and attempt.get("status") != "skipped":
+                        provider_attempted = True
+                    if reason == "daily_quota_exhausted":
+                        blocked_models.add(model)
+                        blocked_daily_quota_models.add(model)
+                    elif reason == "output_truncated" and model:
+                        truncation_counts[model] = truncation_counts.get(model, 0) + 1
+                        # One unusually long question should not disable a model; two
+                        # truncations at the full configured budget are enough evidence
+                        # to stop spending the run's remaining quota on that model.
+                        if truncation_counts[model] >= 2:
+                            blocked_models.add(model)
+                            blocked_output_truncation_models.add(model)
+                if provider_attempted:
+                    last_provider_request_at = time.monotonic()
                 usable = isinstance(lesson, dict) and isinstance(lesson.get("steps"), list)
                 if usable:
                     break
@@ -666,7 +733,10 @@ def main() -> int:
         "sequence_contract_score_max": 2,
         "paused": paused,
         "pause_reason": pause_reason,
-        "blocked_daily_quota_models": sorted(blocked_models),
+        "blocked_daily_quota_models": sorted(blocked_daily_quota_models),
+        "blocked_output_truncation_models": sorted(blocked_output_truncation_models),
+        "output_truncation_counts_by_model": dict(sorted(truncation_counts.items())),
+        "minimum_provider_request_interval_seconds": min_request_interval,
         "model_attempts": {
             "total": len(attempts),
             "accepted": sum(item.get("status") == "accepted" for item in attempts),

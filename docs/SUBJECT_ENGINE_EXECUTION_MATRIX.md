@@ -215,8 +215,7 @@ The injectable browser speech controller has regression coverage for voice selec
 
 ## Independent correctness oracle coverage (2026-12-31)
 
-`tests/test_subject_engine_independent_oracles.py` contains 33 deterministic
-checks across all 25 subject engines. These compare selected outputs with
+`tests/test_subject_engine_independent_oracles.py` contains 35 deterministic checks across all 25 subject engines. These compare selected outputs with
 independent calculations, conservation laws, accepted reference values or
 explicit structural invariants. They are a minimum oracle layer, not exhaustive
 verification of every capability or proof of teaching quality.
@@ -232,10 +231,33 @@ The Mathematics additions are deliberately bounded:
   stiff-ODE solver.
 
 SymPy and SciPy remain optional and are imported only when these capabilities
-are invoked. Computer Science SQL static analysis remains unimplemented.
+are invoked. Computer Science now also exposes optional SQL AST static analysis through SQLGlot. The adapter applies a 10,000-character source limit, 40-level lexical nesting limit, 2,000-token limit, 10-statement limit and SQLGlot's parser-time 3,000-node cap. It does not execute SQL or open a database connection. SQLGlot is intentionally lenient and is not a database execution/validation engine; parser acceptance is not proof of SQL correctness or security. The optional adapter is tested separately from the 58 base capability-matrix calls.
 
 ### Implementation references
 
 - SciPy `solve_ivp` initial-value solver and RK45 tolerance/step controls: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html
 - SymPy differentiation and integration APIs: https://docs.sympy.org/latest/tutorials/intro-tutorial/calculus.html
 - Python AST expression node model used for the allowlist parser: https://docs.python.org/3/library/ast.html
+- SQLGlot parser, dialect and AST API: https://sqlglot.com/sqlglot.html
+- SQLGlot 30.41.0 PyPI metadata and pure-Python wheel: https://pypi.org/project/sqlglot/30.41.0/
+
+### Optional SQL static-analysis adapter
+
+Computer Science also declares `sql_static_analysis`, backed by SQLGlot from
+`requirements-optional/computer-science.txt`. The package is pure Python and
+has no runtime dependencies; it is not installed in the base API. The analyzer
+reports statement/table/column shape, placeholders, and heuristic findings for
+unbounded destructive statements, schema changes, multiple statements and
+`SELECT *`. It never opens a database connection or executes SQL.
+
+SQLGlot supports many SQL dialects and AST traversal, but explicitly documents
+that its parser is intentionally lenient and that a successful parse does not
+guarantee a target database will execute the query. MindLoom therefore reports
+`parser_accepted`/static findings only and never claims database validation.
+The optional SQL regression suite runs under Python 3.12 and 3.13 in the
+engine-dependency audit workflow.
+
+SQL static-analysis design references:
+- SQLGlot parser API and its parser-time `max_nodes` option: https://sqlglot.com/sqlglot/parser.html
+- SQLGlot parser API, including forwarding parser options through `sqlglot.parse`: https://sqlglot.com/
+- SQLFluff security notes on bounding parse depth and parse-node counts: https://docs.sqlfluff.com/en/stable/usage/security.html
