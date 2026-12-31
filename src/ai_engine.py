@@ -1041,11 +1041,16 @@ Return only valid JSON matching this compact structure:
                         continuation_requests = 0
                         continuation_fragment_lengths = []
                         continuation_modes = []
+                        prevalidated_lesson = None
                         parsed = self._parse_json(response_content) if finish_reason == "length" else None
                         if finish_reason == "length" and isinstance(parsed, dict):
-                            # A length stop after a complete JSON object is not a truncation
-                            # failure; the object still must pass the full lesson contract.
-                            finish_reason = "stop"
+                            # A length stop after a complete, contract-valid lesson is not
+                            # truncation. A merely parseable partial object must still continue.
+                            prevalidated_lesson = self._normalize(parsed, level=level)
+                            if prevalidated_lesson is not None:
+                                finish_reason = "stop"
+                            else:
+                                parsed = None
                         if finish_reason == "length" and model_name == "qwen/qwen3.8-27b" and response_content:
                             # Qwen's account-specific output-token/minute limit is lower than
                             # a complete lesson. Continue the same JSON in separately paced,
@@ -1130,7 +1135,9 @@ Return only valid JSON matching this compact structure:
                             lesson = self._normalize(repaired_payload, level=level) if repaired_payload is not None else None
                         else:
                             last_parsed = parsed
-                            lesson = self._normalize(parsed, level=level) if parsed is not None else None
+                            lesson = prevalidated_lesson or (
+                                self._normalize(parsed, level=level) if parsed is not None else None
+                            )
                         if lesson:
                             break
                         first_failure = "invalid_json" if parsed is None else "invalid_lesson_or_sequence_contract"
