@@ -105,6 +105,21 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["statement_count"], 1)
 
+    def test_preflight_counts_statements_after_line_comment_ends(self):
+        sql = "SELECT 1 -- ignored ; (((\\n" + "; ".join("SELECT 1" for _ in range(10))
+        result = analyze_sql_source({"sql": sql, "dialect": "sqlite"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "invalid_input")
+        self.assertEqual(result["error"], "statement_count_exceeds_limit")
+
+    def test_preflight_ignores_semicolons_inside_postgres_dollar_quoted_text(self):
+        result = analyze_sql_source({
+            "sql": "SELECT $ ; ; ; ; ; ; ; ; ; ; ((( $ AS sample",
+            "dialect": "postgres",
+        })
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["statement_count"], 1)
+
     def test_parser_acceptance_is_not_claimed_as_database_validation(self):
         result = analyze_sql_source({"sql": "SELECT 1", "dialect": "sqlite"})
         self.assertTrue(result["ok"])
