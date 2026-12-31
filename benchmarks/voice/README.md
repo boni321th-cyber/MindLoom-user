@@ -46,7 +46,7 @@ The backend must have its normal `GROQ_API_KEY` configured. Each topic is a real
 Each generated record stores:
 - a SHA-256 fingerprint of the canonical lesson output, not a student/account identifier;
 - source kind `mindloom_generated_lesson` and permission `project_owned`;
-- generator endpoint, API origin, timestamp, requested subject/topic/level;
+- generator endpoint, API origin, API version, exact generator revision (GitHub commit when run in Actions), lesson model ID, timestamp, requested subject/topic/level;
 - the subject actually selected by the router, orchestration status and reported engine names;
 - lesson title and content hash;
 - exact narration text and source offsets for provisional Bengali/Latin script spans.
