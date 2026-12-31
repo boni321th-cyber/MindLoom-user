@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.35  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 584; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.36  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 585; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6991,3 +6991,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines channel profile receipt, selection algorithm, CHN001–CHN018 and conformance tests; no channel selected or integrated.
 - No recipient, report, share link, credential, provider account, personal data, secret, env value, DB row, log, schema, adapter, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 585 — D-01 G1-A release channel threat model, access-control failure injection and recipient isolation test matrix.
+
+
+## Batch 585 — D-01 Release Channel Threat Model, Access-Control Failure Injection and Recipient Isolation
+
+- **Document:** [590 — D-01 G1-A Release Channel Threat Model, Access-Control Failure Injection and Recipient Isolation Test Matrix](590-d01-g1a-release-channel-threat-model-access-control-failure-recipient-isolation-batch585.md).
+- Defines 24 channel threats across bearer-link leakage, recipient impersonation, cross-recipient access, inherited ACLs, expiry/revocation, caches, downloads/forwarding, event forgery/replay, audit gaps and retention.
+- Defines synthetic offline failure-injection cases CH-FI-001–040 and recipient-isolation model across listed/unlisted/revoked/expired recipients.
+- Specifies channel rejection by R4/R5/R6, revocation propagation and access-log completeness; unknown access is NOT_VISIBLE, not proof of no access.
+- Requires R5 channels to meet recipient binding/authentication, exact ACL, expiry, logs, revocation, idempotency/event ordering and copy/retention limits.
+- No channel/account/recipient inspected or used; no report, link, credential, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 586 — D-01 G1-A channel profile evidence, provider capability verification and R4/R5/R6 release decision matrix.
