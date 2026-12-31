@@ -454,6 +454,28 @@ def assess_teaching_sequence(lesson):
     }
 
 
+def build_benchmark_cases(subjects=None):
+    """Return the full ephemeral benchmark corpus or a validated subject subset."""
+    combined = {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}
+    all_cases = {
+        subject: questions + [SEQUENCE_STRESS_CASES[subject]]
+        for subject, questions in combined.items()
+    }
+    if subjects is None or not str(subjects).strip():
+        return all_cases
+    requested = {
+        item.strip().lower()
+        for item in str(subjects).split(",")
+        if item.strip()
+    }
+    if not requested:
+        raise ValueError("at_least_one_subject_is_required")
+    unknown = sorted(requested - set(all_cases))
+    if unknown:
+        raise ValueError("unknown_subjects: " + ", ".join(unknown))
+    return {subject: questions for subject, questions in all_cases.items() if subject in requested}
+
+
 def human_review_template():
     return {"scale":"0=unacceptable, 1=weak, 2=partial, 3=good, 4=excellent",
       "scores_0_to_4":{k:None for k in (
@@ -471,6 +493,8 @@ def main() -> int:
     parser.add_argument("--checkpoint", default="subject-topic-benchmark.checkpoint.json")
     parser.add_argument("--resume-from", default=None,
                         help="Resume only mechanically valid cases from a prior report or checkpoint.")
+    parser.add_argument("--subjects", default=None,
+                        help="Optional comma-separated subject subset for a controlled live pilot.")
     parser.add_argument("--max-rate-limit-wait", type=int,
                         default=int(os.getenv("MINDLOOM_BENCHMARK_MAX_RATE_LIMIT_WAIT_SECONDS", "60")))
     args = parser.parse_args()
@@ -481,10 +505,10 @@ def main() -> int:
         raise SystemExit("Groq client initialization failed; no live benchmark was run.")
 
     core = GlobalCore()
-    all_cases = {
-        subject: questions + [SEQUENCE_STRESS_CASES[subject]]
-        for subject, questions in {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}.items()
-    }
+    try:
+        all_cases = build_benchmark_cases(args.subjects)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
     expected_total = sum(len(questions) for questions in all_cases.values())
     checkpoint = load_checkpoint(args.resume_from)
     saved_valid = reusable_cases(checkpoint)
@@ -494,7 +518,7 @@ def main() -> int:
     atomic_write_json(args.checkpoint, checkpoint)
     report = {
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "benchmark_version": "5.0",
+        "benchmark_version": "5.1",
         "mode": "live_groq_model_aware_resumable_teaching_sequence_contract",
         "prompt_count": expected_total,
         "sequence_stress_cases": len(SEQUENCE_STRESS_CASES),
@@ -505,7 +529,11 @@ def main() -> int:
         "registered_engine_count": len(core.subjects),
         "registered_engines": list(core.subjects),
         "lesson_generator": "AIEngine.generate_lesson",
-        "scope_note": "This measures real Groq-backed shared lesson generation across all 25 subject contexts. Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth.",
+        "scope_note": (
+            "This measures real Groq-backed shared lesson generation across the selected subject contexts. "
+            "Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain "
+            "schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth."
+        ),
         "test_inputs_persisted_as_knowledge": False,
         "checkpoint_semantics": "Benchmark evaluation cache only; never learner lesson history, curriculum or student data.",
         "model_token_budget_policy": "Per-model caps are supplied to AIEngine; Qwen defaults below the observed 1,000 OTPM account limit. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
