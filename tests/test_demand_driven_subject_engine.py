@@ -1,7 +1,8 @@
 import unittest
+from threading import Event, Thread
 
 from src.engines.demand_driven_subject_engine import (
-    CapabilitySpec, DemandDrivenSubjectEngine,
+    CapabilityResourceProfile, CapabilitySpec, DemandDrivenSubjectEngine,
 )
 
 
@@ -134,6 +135,104 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
     def test_non_dict_input_is_rejected(self):
         result = self.engine.execute("concept_explanation", [])
         self.assertEqual(result["status"], "invalid_input")
+
+    def test_manifest_exposes_the_canonical_resource_profile(self):
+        profile = self.engine.capability_manifest()[0]["resource_profile"]
+        self.assertEqual(profile["max_input_bytes"], 65_536)
+        self.assertEqual(profile["max_output_bytes"], 262_144)
+        self.assertEqual(profile["max_concurrency"], 2)
+
+    def test_oversized_input_is_rejected_before_loading_handler(self):
+        engine = DemandDrivenSubjectEngine("chemistry", "Chemistry")
+        loads = []
+        engine.declare_capability(CapabilitySpec(
+            "bounded_input", "Bounded input",
+            lambda: (loads.append("loaded") or _handler),
+            required_fields=("value",),
+            resource_profile=CapabilityResourceProfile(max_input_bytes=32),
+        ))
+        result = engine.execute("bounded_input", {"value": "x" * 100})
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["error"], "payload_too_large")
+        self.assertEqual(loads, [])
+
+    def test_nested_input_is_rejected_before_loading_handler(self):
+        engine = DemandDrivenSubjectEngine("physics", "Physics")
+        engine.declare_capability(CapabilitySpec(
+            "bounded_depth", "Bounded depth", lambda: _handler,
+            required_fields=("value",),
+            resource_profile=CapabilityResourceProfile(max_input_depth=2),
+        ))
+        result = engine.execute("bounded_depth", {"value": {"a": {"b": 1}}})
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["error"], "payload_nesting_exceeds_limit")
+
+    def test_excessive_input_nodes_are_rejected_before_loading_handler(self):
+        engine = DemandDrivenSubjectEngine("statistics", "Statistics")
+        engine.declare_capability(CapabilitySpec(
+            "bounded_nodes", "Bounded nodes", lambda: _handler,
+            required_fields=("value",),
+            resource_profile=CapabilityResourceProfile(max_input_nodes=3),
+        ))
+        result = engine.execute("bounded_nodes", {"value": [1, 2]})
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["error"], "payload_node_limit_exceeded")
+
+    def test_non_finite_and_non_json_inputs_fail_closed(self):
+        result = self.engine.execute("concept_explanation", {"value": float("nan")})
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["error"], "payload_not_json_compatible")
+
+    def test_oversized_engine_output_is_rejected(self):
+        engine = DemandDrivenSubjectEngine("geography", "Geography")
+        engine.declare_capability(CapabilitySpec(
+            "large_output", "Bounded output",
+            lambda: lambda _: {"ok": True, "content": "x" * 100},
+            resource_profile=CapabilityResourceProfile(max_output_bytes=64),
+        ))
+        result = engine.execute("large_output", {})
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["error"], "capability_output_payload_too_large")
+
+    def test_per_capability_concurrency_is_bounded_and_released(self):
+        entered = Event()
+        release = Event()
+        engine = DemandDrivenSubjectEngine("ict", "ICT")
+
+        def slow_handler(payload):
+            entered.set()
+            release.wait(timeout=2)
+            return {"ok": True, "value": payload["value"]}
+
+        engine.declare_capability(CapabilitySpec(
+            "bounded_concurrency", "Bounded concurrency",
+            lambda: slow_handler, required_fields=("value",),
+            resource_profile=CapabilityResourceProfile(
+                max_concurrency=1, admission_wait_seconds=0.01,
+            ),
+        ))
+        first_result = []
+        worker = Thread(target=lambda: first_result.append(
+            engine.execute("bounded_concurrency", {"value": 1})
+        ))
+        worker.start()
+        self.assertTrue(entered.wait(timeout=1))
+        second = engine.execute("bounded_concurrency", {"value": 2})
+        self.assertEqual(second["status"], "resource_limit")
+        self.assertEqual(second["error"], "capability_concurrency_limit")
+        release.set()
+        worker.join(timeout=2)
+        self.assertFalse(worker.is_alive())
+        self.assertTrue(first_result[0]["ok"])
+        self.assertTrue(engine.execute("bounded_concurrency", {"value": 3})["ok"])
+
+    def test_resource_profile_rejects_invalid_limits(self):
+        with self.assertRaises(ValueError):
+            CapabilityResourceProfile(max_input_bytes=0)
+        with self.assertRaises(ValueError):
+            CapabilityResourceProfile(max_concurrency=True)
+        with self.assertRaises(ValueError):
+            CapabilityResourceProfile(admission_wait_seconds=10)
 
     def test_invalid_handler_output_is_rejected(self):
         bad = DemandDrivenSubjectEngine("ict", "ICT")
