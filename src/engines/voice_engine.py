@@ -558,34 +558,41 @@ class VoiceEngine:
                 self.last_error=f"Gemini TTS {type(exc).__name__}: {str(exc)[:180]}"
         is_bengali = any(x in str(lang or "").lower() for x in ("bn","bengali","bangla","বাংলা"))
         piper_max_chars = max(200, int(os.getenv("PIPER_MAX_TEXT_CHARS", "900")))
+        piper_fallback = None
         if is_bengali and len(clean) <= piper_max_chars:
             try:
-                result=self._generate_piper_with_alignment(clean)
+                result = self._generate_piper_with_alignment(clean)
                 if not result:
                     raise RuntimeError("piper_provider_returned_empty_result")
                 audio_path, raw_boundaries, _provider_complete = result
-                mapped, complete = self._map_prepared_word_boundaries(clean, speech_plan.source_map, raw_boundaries, raw_source)
-                self.last_error=None
-                self.last_provider="piper"
-                self.last_model="bn_BD-google-medium"
-                return audio_path, mapped, complete
+                mapped, complete = self._map_prepared_word_boundaries(
+                    clean, speech_plan.source_map, raw_boundaries, raw_source
+                )
+                if complete:
+                    self.last_error = None
+                    self.last_provider = "piper"
+                    self.last_model = "bn_BD-google-medium"
+                    return audio_path, mapped, True
+                # Keep the fast local audio as a safe fallback, but try Edge TTS
+                # before accepting estimated board timing for a lesson.
+                piper_fallback = (audio_path, mapped, False)
+                self.last_error = "piper_alignment_incomplete; trying_edge_tts_for_exact_boundaries"
             except Exception as exc:
-                self.last_error=f"Piper {type(exc).__name__}: {str(exc)[:200]}"
+                self.last_error = f"Piper {type(exc).__name__}: {str(exc)[:200]}"
         elif is_bengali:
-            # Keep long lessons responsive on small instances; the Bengali neural
-            # Edge voice supplies exact word events while Piper remains preferred
-            # for short passages where its on-device synthesis is fast.
-            self.last_error="piper_skipped_for_long_narration"
-        voice=self._language_voice(lang)
+            # Long lessons use chunked Edge TTS directly: the local Piper path
+            # is retained for short passages only when its word alignment is complete.
+            self.last_error = "piper_skipped_for_long_narration"
+
+        voice = self._language_voice(lang)
         use_chunked_edge = len(clean) > piper_max_chars
-        use_chunked_piper = is_bengali and use_chunked_edge
-        edge_generator = self._generate_chunked_piper_with_alignment if use_chunked_piper else (
-            self._generate_chunked_edge_with_alignment if use_chunked_edge else self._generate_with_alignment
+        edge_generator = (
+            self._generate_chunked_edge_with_alignment if use_chunked_edge
+            else self._generate_with_alignment
         )
         generator_version = (
-            "piper-chunked-v1" if use_chunked_piper else
-            "edge-tts-chunked-v1" if use_chunked_edge else
-            "edge-tts-word-boundary-v1"
+            "edge-tts-chunked-v2" if use_chunked_edge
+            else "edge-tts-word-boundary-v2"
         )
         identity="\0".join((clean,voice,self.rate,self.pitch,self.volume,generator_version))
         key=hashlib.sha256(identity.encode("utf-8")).hexdigest()
@@ -603,22 +610,7 @@ class VoiceEngine:
                     results=[]; errors=[]; timed_out=threading.Event()
                     def worker():
                         try:
-                            try:
-                                if use_chunked_piper:
-                                    # Piper's chunked generator accepts (text, destination);
-                                    # Edge generators additionally require the selected voice.
-                                    results.append(edge_generator(clean,temporary))
-                                    self.last_provider="piper"
-                                    self.last_model="bn_BD-google-medium"
-                                else:
-                                    results.append(edge_generator(clean,voice,temporary))
-                            except Exception as piper_exc:
-                                if not use_chunked_piper:
-                                    raise
-                                self.last_error=f"Piper chunk fallback: {type(piper_exc).__name__}: {str(piper_exc)[:160]}"
-                                results.append(self._generate_chunked_edge_with_alignment(clean,voice,temporary))
-                                self.last_provider="edge-tts"
-                                self.last_model=voice
+                            results.append(edge_generator(clean, voice, temporary))
                         except Exception as exc:
                             errors.append(exc)
                         finally:
@@ -628,10 +620,7 @@ class VoiceEngine:
                     thread=threading.Thread(target=worker,name="mindloom-edge-tts-aligned",daemon=True)
                     thread.start()
                     if use_chunked_edge:
-                        configured_chunk_chars = (
-                            os.getenv("PIPER_CHUNK_CHARS", "350")
-                            if use_chunked_piper else os.getenv("EDGE_TTS_CHUNK_CHARS", "600")
-                        )
+                        configured_chunk_chars = os.getenv("EDGE_TTS_CHUNK_CHARS", "600")
                         chunk_size = max(250, int(configured_chunk_chars))
                         chunk_count = len(self._split_narration_chunks(clean, max_chars=chunk_size))
                     else:
@@ -639,8 +628,21 @@ class VoiceEngine:
                     generation_timeout = min(300, max(self.timeout, self.timeout * min(chunk_count, 6)))
                     thread.join(generation_timeout)
                     if thread.is_alive():
-                        timed_out.set(); self.last_error="voice_generation_timeout"; return None
-                    if errors: raise RuntimeError(f"{type(errors[0]).__name__}: {str(errors[0])[:200]}")
+                        timed_out.set()
+                        if piper_fallback:
+                            self.last_provider = "piper"
+                            self.last_model = "bn_BD-google-medium"
+                            self.last_error = "edge_tts_timeout_after_incomplete_piper_alignment"
+                            return piper_fallback
+                        self.last_error = "voice_generation_timeout"
+                        return None
+                    if errors:
+                        if piper_fallback:
+                            self.last_provider = "piper"
+                            self.last_model = "bn_BD-google-medium"
+                            self.last_error = "edge_tts_fallback_failed_after_incomplete_piper_alignment"
+                            return piper_fallback
+                        raise RuntimeError(f"{type(errors[0]).__name__}: {str(errors[0])[:200]}")
                     if not results or not temporary.is_file() or temporary.stat().st_size==0:
                         raise RuntimeError("voice_provider_returned_empty_audio")
                     raw=results[0]
@@ -650,13 +652,19 @@ class VoiceEngine:
                         json.dump(raw,stream_file,ensure_ascii=False)
                     os.replace(temporary,target); temporary=None
                     os.replace(meta_temporary,meta_target); meta_temporary=None
-                mapped,complete=self._map_prepared_word_boundaries(clean,speech_plan.source_map,raw,raw_source)
-                self.last_error=None
-                if not self.last_provider:
-                    self.last_provider="piper" if use_chunked_piper else "edge-tts"
-                    self.last_model="bn_BD-google-medium" if use_chunked_piper else voice
-                return target,mapped,complete
+                mapped, complete = self._map_prepared_word_boundaries(
+                    clean, speech_plan.source_map, raw, raw_source
+                )
+                self.last_provider = "edge-tts"
+                self.last_model = voice
+                self.last_error = None if complete else "edge_tts_alignment_incomplete"
+                return target, mapped, complete
             except Exception as exc:
+                if piper_fallback:
+                    self.last_provider = "piper"
+                    self.last_model = "bn_BD-google-medium"
+                    self.last_error = f"edge_tts_fallback_failed_after_incomplete_piper_alignment: {type(exc).__name__}"
+                    return piper_fallback
                 self.last_error=f"{type(exc).__name__}: {str(exc)[:240]}"
                 return None
             finally:
