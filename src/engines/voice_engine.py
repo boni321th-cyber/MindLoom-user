@@ -1,4 +1,4 @@
-"""Cached Edge-TTS narration with real word-boundary metadata."""
+"""Cached multilingual lesson narration with provider-derived source-aligned word timing."""
 from __future__ import annotations
 import asyncio, hashlib, json, math, os, re, tempfile, threading, unicodedata, urllib.request, wave, io
 from pathlib import Path
