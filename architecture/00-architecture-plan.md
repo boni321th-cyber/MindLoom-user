@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.18  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 567; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.19  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 568; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6795,3 +6795,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds U01–U20 unknown-scope adversarial catalogue and CA-013–CA-020 corrective actions; Documents 560/561/563/567/571 updated for Render direct/group key export correction.
 - No provider endpoint/account/credential/database role accessed; no adapter, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 568 — D-01 G1-A evidence export sanitization, owner-supplied manifest and redaction receipt conformance protocol.
+
+
+## Batch 568 — D-01 Evidence Export Sanitization, Owner-Supplied Manifest and Redaction Receipt
+
+- **Document:** [573 — D-01 G1-A Evidence Export Sanitization, Owner-Supplied Manifest and Redaction Receipt Conformance Protocol](573-d01-g1a-evidence-export-sanitization-owner-manifest-redaction-receipt-conformance-batch568.md).
+- Defines owner-controlled sanitized exports for GitHub branch policy/CI metadata, Render direct/group key names and Supabase catalog/security metadata.
+- Requires source values to be removed before serialization/transfer; no Render direct/group env endpoint use, no GitHub raw logs/artifacts, no Supabase application rows/secrets.
+- Defines common export manifest, source provenance, completeness/pagination, owner attestation, redaction receipt, digest and reviewer conformance.
+- Corrects redaction digest boundary in Document 559: never persist raw digest for secret-bearing source artifacts; use source event reference and digest only the sanitized projection.
+- Adds EXP001–EXP020 and export acceptance requirements; no export requested/generated/received.
+- No provider account, credential, DB role, secret, env value, log, application row, schema, exporter, scanner, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 569 — D-01 G1-A owner export authenticity, completeness attestation and independent reproduction protocol.
