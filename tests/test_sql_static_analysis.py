@@ -106,7 +106,7 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         self.assertEqual(result["statement_count"], 1)
 
     def test_preflight_counts_statements_after_line_comment_ends(self):
-        sql = "SELECT 1 -- ignored ; (((\n" + "; ".join("SELECT 1" for _ in range(11))
+        sql = "SELECT 1 -- ignored ; (((\n" + "; ".join("SELECT 1" for _ in range(12))
         result = analyze_sql_source({"sql": sql, "dialect": "sqlite"})
         self.assertFalse(result["ok"])
         self.assertEqual(result["status"], "invalid_input")
@@ -119,6 +119,19 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         })
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["statement_count"], 1)
+
+    def test_ten_statements_with_trailing_semicolon_are_within_the_limit(self):
+        sql = "; ".join("SELECT 1" for _ in range(10)) + ";"
+        result = analyze_sql_source({"sql": sql, "dialect": "sqlite"})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["statement_count"], 10)
+
+    def test_numeric_dollar_delimiter_is_not_treated_as_postgres_dollar_quote(self):
+        sql = "SELECT $1$ " + "; ".join("SELECT 1" for _ in range(12))
+        result = analyze_sql_source({"sql": sql, "dialect": "postgres"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "invalid_input")
+        self.assertEqual(result["error"], "statement_count_exceeds_limit")
 
     def test_parser_acceptance_is_not_claimed_as_database_validation(self):
         result = analyze_sql_source({"sql": "SELECT 1", "dialect": "sqlite"})
