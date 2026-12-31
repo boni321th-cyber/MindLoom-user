@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.26  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 575; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.27  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 576; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6888,3 +6888,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Defines recipient-bound release/withdrawal, re-identification and onward-use conditions, DISC001–DISC016 and negative tests.
 - No report, share link, external release, recipient access or approval created; no real data, provider access, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 576 — D-01 G1-A disclosure review test catalogue, external release failure injection and withdrawal verification.
+
+
+## Batch 576 — D-01 Disclosure Review Tests, External Release Failure Injection and Withdrawal Verification
+
+- **Document:** [581 — D-01 G1-A Disclosure Review Test Catalogue, External Release Failure Injection and Withdrawal Verification](581-d01-g1a-disclosure-review-test-catalogue-external-release-failure-withdrawal-verification-batch576.md).
+- Defines deterministic synthetic test catalogues for disclosure artifacts, R0–R6 audience escalation, projection privacy failures, share-channel security, withdrawal/deletion and G16 gate outcomes.
+- Requires exact projection/recipient/channel/expiry binding, no open/public links by default, no prohibited content, no real recipients/data, and zero external network calls in tests.
+- Distinguishes platform link revocation from recipient-side copy deletion; withdrawal cannot claim all-copy erasure without proof.
+- Adds DSH-COM/DSH-AUD/DSH-CH/DSH-WD/DSH-G16 cases and DFX001–DFX016; no test fixtures or reports created.
+- No real data, recipient, external channel, share link, release, withdrawal, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 577 — D-01 G1-A external disclosure risk scoring, recipient trust and release tier calibration.
