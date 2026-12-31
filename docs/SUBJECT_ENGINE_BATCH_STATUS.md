@@ -5,7 +5,7 @@
 This section describes the repository code, not an assertion that every change is already running in production.
 
 - `GlobalCore` registers 25 topic-independent subject engines and loads engine implementations lazily.
-- The API lesson path uses `QuestionRouter`, `TaskPlanner` and `ExecutionOrchestrator`; the orchestrator dispatches declared subject capabilities through `GlobalCore.route`.
+- The API lesson path uses `QuestionRouter`, `TaskPlanner` and `ExecutionOrchestrator`. `QuestionRouter` derives subject IDs/aliases from `GlobalCore`, classifies first, then sends only the selected subject's live manifest to a second low-token capability-selection call for structured tasks; conceptual questions skip that call and use `domain_query`. The orchestrator dispatches only manifest-declared capabilities through `GlobalCore.route`.
 - `AIEngine` remains the shared lesson-generation model. Subject-engine execution and AI-generated teaching quality are separate evidence layers.
 - `tests/test_subject_engine_capability_matrix.py` exercises 58 deterministic capability calls across all 25 registered subject engines.
 - `tests/test_subject_engine_independent_oracles.py` contains 61 tests: independent expected-value/invariant checks cover all 58 capability-matrix entries plus the separate Statistics `one_sample_t_test`; two additional tests reject arbitrary code execution at expression-parser boundaries.
