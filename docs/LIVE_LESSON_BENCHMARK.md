@@ -67,7 +67,7 @@ The JSON checkpoint is an evaluation cache, not student lesson history. It store
 
 ### Resume an earlier GitHub Actions run
 
-Use **Run workflow** and enter the previous run ID in `resume_run_id`. The workflow downloads the prior `mindloom-subject-topic-benchmark` artifact and seeds the new run from its report. For the first resume, use run ID `50836246532`. The workflow uploads both the human-readable report and the machine-resumable checkpoint, even if the benchmark exits non-zero.
+Use **Run workflow** and enter the previous run ID in `resume_run_id`. The workflow downloads the prior `mindloom-subject-topic-benchmark` artifact and seeds the new run from its report. For a controlled pilot, provide a comma-separated subject list in `subjects` (for example `mathematics,biology,physics,bangla,computer_science`); leave it blank to run the full 25-subject corpus. Resume reuses only cases that passed the strict contract. The first earlier checkpoint used run ID `50836246532`; check its schema and prompt-version compatibility before reusing it. The workflow uploads both the human-readable report and the machine-resumable checkpoint, even if the benchmark exits non-zero.
 
 ### Failure categories
 
