@@ -115,7 +115,7 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
         engine.client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
         engine.models = ["test-model"]
         result = engine.generate_lesson(
-            "biology", "cell transport", voice_lang="Bengali", level="beginner",
+            "mathematics", "linear equations", voice_lang="English", level="beginner",
             reference="", include_diagnostics=True, model_token_budgets={"test-model": 700},
         )
 
@@ -162,7 +162,7 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
         engine.client = SimpleNamespace(chat=SimpleNamespace(completions=InvalidCompletions()))
         engine.models = ["test-model"]
         result = engine.generate_lesson(
-            "biology", "cell transport", voice_lang="English", level="beginner",
+            "mathematics", "linear equations", voice_lang="English", level="beginner",
             reference="", include_diagnostics=True, model_token_budgets={"test-model": 700},
         )
 
