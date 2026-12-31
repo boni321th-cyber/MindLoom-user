@@ -94,15 +94,41 @@ Piper phoneme-derived boundaries and Edge word events are provider metadata. Gem
 | Google Gemini TTS | Google Cloud documents bn-BD as GA for Gemini-TTS. Current repository default model is gemini-3.8-flash-tts. | Existing adapter has no word timestamps. Record voice, location, model, style prompt, billing and request metadata. |
 | Eleven v4 | ElevenLabs documents Bengali among v4's supported languages; Text-to-Dialogue supports timestamped output. | Verify account/API access, exact model/voice IDs, endpoint compatibility and commercial terms before implementation. Character alignment must be mapped and validated; no voice quality claim follows from language listing. |
 
+## Provider-isolated matched-text runner
+
+After real MindLoom lessons have been captured and a Bangladesh Bengali reviewer has marked the records `reviewed`, run:
+
+    python benchmarks/voice/run_provider_benchmark.py --corpus benchmarks/voice/corpus.jsonl
+
+The runner refuses pending/rejected records. It calls each provider directly and bypasses the production `generate_voice_with_alignment` fallback chain. Thus a Piper failure cannot silently turn into Edge audio, and every provider result has its own explicit status.
+
+All providers receive the same source narration. To stay within the Eleven v4 Text-to-Dialogue API's documented 2,000-character request limit, the runner splits only at whitespace into identical source-preserving chunks (maximum 1,800 characters). Concatenating the chunks exactly reproduces the original narration. This is a matched-chunk comparison, not a claim that any provider retained full-document prosodic context. Each chunk records source offsets and a text hash.
+
+Credentials and configuration:
+- Piper: no API credential; the official `bn_BD-google-medium` model is downloaded into the ignored artifact cache.
+- Edge-TTS: no API credential; uses the repository's existing `bn-BD-NabanitaNeural` voice by default. The upstream community client/service caveat still applies.
+- Gemini: requires `GOOGLE_CLOUD_PROJECT` and working Google Application Default Credentials; model/voice/region/style use the same `VoiceEngine.gemini_tts_settings()` configuration as MindLoom.
+- Eleven v4: requires `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`; calls the timestamped Text-to-Dialogue endpoint directly with `model_id=eleven_v4`.
+
+A missing credential is `unavailable`; a configured provider that fails at runtime is `error`. The runner never falls back to another provider or rewrites narration. Gemini audio is kept as WAV; Piper, Edge and Eleven output MP3. All audio, provider cache files and manifests are written under the ignored `artifacts/voice-benchmark/` directory. The manifest records corpus hash, identical text hashes, model/voice metadata, latency, file sizes and available alignment data. Eleven character-level alignment is not silently relabelled as word alignment.
+
+Example with an explicit output directory:
+
+    python benchmarks/voice/run_provider_benchmark.py --corpus benchmarks/voice/corpus.jsonl --output-dir artifacts/voice-benchmark/provider-runs
+
+The runner may incur provider charges. Run it only after reviewing the corpus and confirming the intended provider credentials/budget.
+
 ## Current status and next batch
 
-The capture mechanism is now in the repository, but no real lesson has been generated from a running MindLoom backend in this work session. The canonical corpus is intentionally still empty, and all four TTS providers remain unscored.
+The first capture workflow successfully started the normal MindLoom API and confirmed the Groq secret was present, but lesson generation returned `stage=lesson_generation` for all four subject requests. No lesson records or artifacts were created. The failure is being diagnosed from MindLoom's redacted provider diagnostics; no sample is being fabricated.
+
+The provider-isolated runner is implemented, but it has not yet been run because there is no reviewed real lesson corpus. The canonical corpus remains empty and all four TTS providers remain unscored.
 
 Next:
-- run the capture script against a live local or deployed MindLoom backend with its existing AI configuration;
-- review the four generated outputs and correct only annotation metadata, never the narration;
-- freeze the reviewed corpus;
-- implement a benchmark-only provider runner that bypasses the production fallback chain, so each provider's success/failure and audio are measured independently;
+- resolve the normal MindLoom lesson-generation failure and capture real lessons through the regular API;
+- review narration, language spans and pronunciation-sensitive terms;
+- freeze the reviewed corpus and its SHA-256 digest;
+- run the isolated matched-text provider comparison;
 - collect blind human listening results;
 - only then design Teacher Prosody Planner controls from observed errors and supported provider capabilities.
 
