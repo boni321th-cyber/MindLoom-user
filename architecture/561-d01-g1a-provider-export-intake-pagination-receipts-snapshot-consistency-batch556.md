@@ -120,7 +120,7 @@ Protocol:
 6. Detect repeated cursor, cursor cycle, empty page with a cursor, duplicate item ID and page with no forward progress.
 7. Terminal state is accepted only when the provider response contains no further cursor/continuation indication under the endpoint's documented response shape.
 8. Do not infer that one page is complete merely because it contains fewer than limit items unless endpoint documentation explicitly defines that behavior.
-9. Preserve direct service environment-variable pagination and linked environment-group metadata pagination as separate receipts. Owner-sanitized group key-name exports use a separate export-attestation receipt; there is no verified key-name-only group-variable API cursor in the current evidence boundary.
+9. Do not paginate the direct service environment-variable endpoint because it returns values and is outside the approved no-secret scope. Linked environment-group metadata has its own API cursor receipt. Owner-sanitized direct-service and group key-name exports use separate export-attestation receipts; there is no verified key-name-only variable API for either source.
 
 ### 4.3 Supabase Management API
 
