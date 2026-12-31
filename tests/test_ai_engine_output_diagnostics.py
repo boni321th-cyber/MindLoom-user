@@ -53,6 +53,7 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
 
     def test_rejected_lesson_records_bounded_shape_diagnostics_without_raw_text(self):
         invalid = {
+            "PRIVATE SENTENCE SHOULD NOT LEAK": "secret payload",
             "title": "A lesson title",
             "steps": [{
                 "s": "A private or long spoken sentence is not retained.",
@@ -89,6 +90,8 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
         self.assertFalse(shape["steps"][0]["board_reconstruction_matches"])
         self.assertEqual(shape["steps"][0]["units"][0]["write_token_count"], 1)
         self.assertNotIn("A private or long spoken sentence", repr(shape))
+        self.assertNotIn("PRIVATE SENTENCE SHOULD NOT LEAK", repr(shape))
+        self.assertNotIn("secret payload", repr(shape))
 
 
 if __name__ == "__main__":
