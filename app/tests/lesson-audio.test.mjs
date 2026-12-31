@@ -127,7 +127,7 @@ test("explicit semantic reveal groups map spoken words to exact board fragments"
     { write: "+", startWordIndex: 0, endWordIndex: 0 },
     { write: "2", startWordIndex: 1, endWordIndex: 1 },
   ]);
-  const boundaries = [...segment.text.matchAll(/\\S+/gu)].map((match, index) => ({
+  const boundaries = [...segment.text.matchAll(/\S+/gu)].map((match, index) => ({
     text: match[0],
     start: 1 + index,
     end: 1.2 + index,
@@ -155,7 +155,7 @@ test("invalid semantic reveal groups fall back to bounded legacy reveal", () => 
   }]);
   const segment = timeline.segments.find((item) => item.write === "+ 2");
   assert.equal(segment.revealGroups, null);
-  const boundaries = [...segment.text.matchAll(/\\S+/gu)].map((match, index) => ({
+  const boundaries = [...segment.text.matchAll(/\S+/gu)].map((match, index) => ({
     text: match[0],
     start: 1 + index,
     end: 1.2 + index,
