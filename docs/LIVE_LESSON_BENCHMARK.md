@@ -16,17 +16,18 @@ This is a real-provider evaluation of the shared AIEngine.generate_lesson path. 
 
 ## Mechanical pass criteria
 
-For every step, the report checks:
+For every lesson and step, the report checks:
 
-1. A sequence exists and contains 1–12 units.
-2. Every unit has non-empty bounded write, pronounce and explain strings.
-3. Joining write units reconstructs the step's board content after whitespace normalization.
-4. explain is not a verbatim copy of either write or pronounce.
-5. Each lesson has at least three steps.
+1. The lesson has the exact level-specific step count and the final step contains one practice question.
+2. Each step has 1–4 ordered units; a multi-token board line must have at least two units.
+3. Each write unit contains at most three tokens, so a full board line cannot be revealed as one oversized unit.
+4. Every unit has non-empty bounded write, pronounce and explain strings; explain is not a verbatim copy of write or pronounce.
+5. A single written token spoken as one word may use the deterministic one-to-one mapping. If write or pronounce has multiple words, a valid explicit semantic reveal map is required.
+6. Joining write units reconstructs the step's board content after whitespace normalization.
 
 Each unit may also include an optional semantic `reveal` map from spoken word(s) to board fragments. The report counts valid, missing and invalid maps. A supplied but invalid map fails the step contract; a missing map remains backward-compatible and is reported as missing rather than counted as semantic synchronization. The report exposes valid-map coverage separately from lesson-generation pass rate.
 
-A live case passes only if generation returns a lesson and every step passes the sequence checks. The workflow exits non-zero if any of the 215 cases fails. It uploads the JSON report even when the benchmark fails. The report also captures each attempted Groq model and its outcome, so a later fallback model cannot hide a rejected first-model response.
+A live case passes only if generation returns a lesson and every step passes the sequence checks. The workflow exits non-zero if any of the 215 cases fails. It uploads the JSON report even when the benchmark fails. The report also captures each attempted Groq model and its outcome, so a later fallback model cannot hide a rejected first-model response. A lesson is not counted as complete unless both the exact level/recap/practice structure and the granular board-writing contract pass.
 
 ## What this does not prove
 
