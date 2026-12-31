@@ -776,7 +776,7 @@ independent 0–4 expert-review rubric covering factual accuracy, completeness,
 reasoning, level fit, examples, misconceptions, active recall, spoken
 language, board/visual quality and source honesty.
 
-Unit tests assert that benchmark prompt coverage exactly matches the 25 registered subject-engine names, that all 145 prompts are assigned once, and that malformed lesson shapes fail safely. The report explicitly marks that student learning gain is not measured.
+Unit tests assert that benchmark prompt coverage exactly matches the 25 registered subject-engine names, that all 215 prompts are assigned once, and that malformed lesson shapes fail safely. The report explicitly marks that student learning gain is not measured.
 Demonstrating learning effectiveness requires expert review and controlled
 student pre/post assessment (ideally with a comparison group), not only a
 successful model response. Run with
