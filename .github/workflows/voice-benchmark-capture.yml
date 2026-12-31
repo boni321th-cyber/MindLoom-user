@@ -21,6 +21,10 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       MINDLOOM_RATE_LIMIT_MODE: off
       MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS: '{"openai/gpt-oss-120b":3200,"openai/gpt-oss-20b":2800}'
+      GOOGLE_CLOUD_PROJECT: \${{ secrets.GOOGLE_CLOUD_PROJECT }}
+      GOOGLE_APPLICATION_CREDENTIALS_JSON: \${{ secrets.GOOGLE_APPLICATION_CREDENTIALS_JSON }}
+      ELEVENLABS_API_KEY: \${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: \${{ secrets.ELEVENLABS_VOICE_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -73,12 +77,27 @@ jobs:
           else
             echo "No generated lesson records are available."
           fi
+      - name: Configure optional Google application credentials
+        if: env.GOOGLE_APPLICATION_CREDENTIALS_JSON != ''
+        run: |
+          credential_file="$RUNNER_TEMP/mindloom-google-service-account.json"
+          printf '%s' "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > "$credential_file"
+          chmod 600 "$credential_file"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$credential_file" >> "$GITHUB_ENV"
+      - name: Run isolated TTS providers on identical MindLoom narration
+        if: success() && hashFiles('artifacts/voice-benchmark/generated-lessons.jsonl') != ''
+        continue-on-error: true
+        run: |
+          python benchmarks/voice/run_provider_benchmark.py \
+            --corpus artifacts/voice-benchmark/generated-lessons.jsonl \
+            --output-dir artifacts/voice-benchmark/provider-runs \
+            --allow-pending-for-smoke-test
       - name: Upload generated lesson corpus as a workflow artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mindloom-generated-voice-lessons
-          path: artifacts/voice-benchmark/generated-lessons.jsonl
+          path: artifacts/voice-benchmark/
           if-no-files-found: warn
       - name: Stop the local MindLoom API
         if: always()
