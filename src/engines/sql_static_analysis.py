@@ -67,7 +67,7 @@ def _preflight_sql(source: str) -> tuple[int, int, int]:
             delimiter_end = source.find("$", index + 1)
             if delimiter_end >= 0:
                 tag = source[index:delimiter_end + 1]
-                if all(part.replace("_", "a").isalnum() for part in (tag[1:-1],)) or tag == "$":
+                if all(part.replace("_", "a").isalnum() for part in (tag[1:-1],)) or len(tag) == 2:
                     closing = source.find(tag, delimiter_end + 1)
                     if closing >= 0:
                         index = closing + len(tag)
