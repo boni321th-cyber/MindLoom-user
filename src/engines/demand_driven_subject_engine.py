@@ -6,9 +6,11 @@ are never generated and executed automatically in production.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import Enum
-from threading import RLock
+import json
+from math import isfinite
+from threading import BoundedSemaphore, RLock
 from typing import Any, Callable
 
 
@@ -24,6 +26,78 @@ class CapabilityState(str, Enum):
 
 
 @dataclass(frozen=True)
+class CapabilityResourceProfile:
+    """Conservative per-capability JSON and concurrency admission limits."""
+
+    max_input_bytes: int = 32_768
+    max_input_nodes: int = 2_048
+    max_input_depth: int = 12
+    max_input_string_chars: int = 10_000
+    max_output_bytes: int = 262_144
+    max_output_nodes: int = 8_192
+    max_output_depth: int = 16
+    max_output_string_chars: int = 65_536
+    max_concurrency: int = 2
+    admission_wait_seconds: float = 0.05
+
+    def __post_init__(self) -> None:
+        integer_fields = (
+            "max_input_bytes", "max_input_nodes", "max_input_depth",
+            "max_input_string_chars", "max_output_bytes", "max_output_nodes",
+            "max_output_depth", "max_output_string_chars", "max_concurrency",
+        )
+        for field_name in integer_fields:
+            value = getattr(self, field_name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field_name} must be a positive integer.")
+        wait = self.admission_wait_seconds
+        if isinstance(wait, bool) or not isinstance(wait, (int, float)) or not isfinite(wait) or wait < 0 or wait > 5:
+            raise ValueError("admission_wait_seconds must be between 0 and 5 seconds.")
+
+
+_GLOBAL_CAPABILITY_SEMAPHORE = BoundedSemaphore(6)
+
+
+def _json_resource_error(
+    value: Any, *, max_bytes: int, max_nodes: int, max_depth: int, max_string_chars: int
+) -> str | None:
+    """Bound JSON-compatible structures without importing or executing adapters."""
+    try:
+        encoded = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        return "payload_not_json_compatible"
+    if len(encoded) > max_bytes:
+        return "payload_too_large"
+
+    stack: list[tuple[Any, int]] = [(value, 0)]
+    node_count = 0
+    while stack:
+        current, depth = stack.pop()
+        node_count += 1
+        if node_count > max_nodes:
+            return "payload_node_limit_exceeded"
+        if depth > max_depth:
+            return "payload_nesting_exceeds_limit"
+        if isinstance(current, str):
+            if len(current) > max_string_chars:
+                return "payload_string_limit_exceeded"
+        elif isinstance(current, dict):
+            for key, item in current.items():
+                if not isinstance(key, str):
+                    return "payload_not_json_compatible"
+                if len(key) > max_string_chars:
+                    return "payload_string_limit_exceeded"
+                stack.append((item, depth + 1))
+        elif isinstance(current, list):
+            stack.extend((item, depth + 1) for item in current)
+        elif current is None or isinstance(current, (bool, int, float)):
+            continue
+        else:
+            return "payload_not_json_compatible"
+    return None
+
+
+@dataclass(frozen=True)
 class CapabilitySpec:
     capability_id: str
     description: str
@@ -31,6 +105,7 @@ class CapabilitySpec:
     required_fields: tuple[str, ...] = ()
     version: str = "1.0"
     optional_fields: tuple[str, ...] = ()
+    resource_profile: CapabilityResourceProfile = CapabilityResourceProfile()
 
 
 @dataclass(frozen=True)
@@ -61,6 +136,7 @@ class DemandDrivenSubjectEngine:
         self._specs: dict[str, CapabilitySpec] = {}
         self._loaded: dict[str, CapabilityHandler] = {}
         self._disabled: set[str] = set()
+        self._semaphores: dict[str, BoundedSemaphore] = {}
         self._lock = RLock()
 
     def declare_capability(self, spec: CapabilitySpec) -> None:
@@ -91,6 +167,8 @@ class DemandDrivenSubjectEngine:
             raise ValueError("required_fields and optional_fields must be disjoint.")
         if not isinstance(spec.version, str) or not spec.version.strip():
             raise ValueError("version must be non-empty text.")
+        if not isinstance(spec.resource_profile, CapabilityResourceProfile):
+            raise TypeError("resource_profile must be a CapabilityResourceProfile.")
         with self._lock:
             if key in self._specs:
                 raise ValueError(f"Capability already declared: {key}")
@@ -126,7 +204,7 @@ class DemandDrivenSubjectEngine:
                 return f"{module}.{qualified}"
         return "unresolved"
 
-    def capability_manifest(self) -> list[dict[str, str]]:
+    def capability_manifest(self) -> list[dict[str, Any]]:
         with self._lock:
             rows = []
             for key, spec in sorted(self._specs.items()):
@@ -137,6 +215,7 @@ class DemandDrivenSubjectEngine:
                              "version": spec.version, "description": spec.description,
                              "required_fields": list(spec.required_fields),
                              "optional_fields": list(spec.optional_fields),
+                             "resource_profile": asdict(spec.resource_profile),
                              "adapter_binding": self._resolve_adapter_binding(spec.loader)})
             return rows
 
@@ -171,6 +250,7 @@ class DemandDrivenSubjectEngine:
         if not isinstance(payload, dict):
             return {"ok": False, "status": "invalid_input",
                     "error": "Capability input must be an object."}
+
         with self._lock:
             if key in self._disabled:
                 return {"ok": False, "status": "capability_disabled"}
@@ -185,28 +265,69 @@ class DemandDrivenSubjectEngine:
             if unexpected:
                 return {"ok": False, "status": "invalid_input",
                         "unexpected_fields": unexpected}
-            handler = self._loaded.get(key)
-            if handler is None:
-                try:
-                    candidate = spec.loader()
-                    if not callable(candidate):
-                        return {"ok": False, "status": "load_failed",
-                                "error": "Loader did not return a callable handler."}
-                    self._loaded[key] = candidate
-                    handler = candidate
-                except Exception as exc:
-                    return {"ok": False, "status": "load_failed",
-                            "error": type(exc).__name__}
+            profile = spec.resource_profile
+            semaphore = self._semaphores.get(key)
+            if semaphore is None:
+                semaphore = BoundedSemaphore(profile.max_concurrency)
+                self._semaphores[key] = semaphore
+
+        input_error = _json_resource_error(
+            payload,
+            max_bytes=profile.max_input_bytes,
+            max_nodes=profile.max_input_nodes,
+            max_depth=profile.max_input_depth,
+            max_string_chars=profile.max_input_string_chars,
+        )
+        if input_error:
+            return {"ok": False, "status": "resource_limit", "error": input_error}
+
+        if not _GLOBAL_CAPABILITY_SEMAPHORE.acquire(timeout=profile.admission_wait_seconds):
+            return {"ok": False, "status": "resource_limit",
+                    "error": "global_capability_concurrency_limit"}
+        if not semaphore.acquire(timeout=profile.admission_wait_seconds):
+            _GLOBAL_CAPABILITY_SEMAPHORE.release()
+            return {"ok": False, "status": "resource_limit",
+                    "error": "capability_concurrency_limit"}
+
         try:
-            result = handler(payload)
-        except Exception as exc:
-            return {"ok": False, "status": "execution_error",
-                    "error": type(exc).__name__}
-        if not isinstance(result, dict) or not isinstance(result.get("ok"), bool):
-            return {"ok": False, "status": "invalid_engine_output"}
-        return {"ok": result["ok"], "status": "executed" if result["ok"] else "execution_failed",
-                "subject": self.subject_id, "subject_version": self.version,
-                "capability": key, "capability_version": spec.version, "result": result}
+            with self._lock:
+                if key in self._disabled:
+                    return {"ok": False, "status": "capability_disabled"}
+                handler = self._loaded.get(key)
+                if handler is None:
+                    try:
+                        candidate = spec.loader()
+                        if not callable(candidate):
+                            return {"ok": False, "status": "load_failed",
+                                    "error": "Loader did not return a callable handler."}
+                        self._loaded[key] = candidate
+                        handler = candidate
+                    except Exception as exc:
+                        return {"ok": False, "status": "load_failed",
+                                "error": type(exc).__name__}
+            try:
+                result = handler(payload)
+            except Exception as exc:
+                return {"ok": False, "status": "execution_error",
+                        "error": type(exc).__name__}
+            if not isinstance(result, dict) or not isinstance(result.get("ok"), bool):
+                return {"ok": False, "status": "invalid_engine_output"}
+            output_error = _json_resource_error(
+                result,
+                max_bytes=profile.max_output_bytes,
+                max_nodes=profile.max_output_nodes,
+                max_depth=profile.max_output_depth,
+                max_string_chars=profile.max_output_string_chars,
+            )
+            if output_error:
+                return {"ok": False, "status": "resource_limit",
+                        "error": "capability_output_" + output_error}
+            return {"ok": result["ok"], "status": "executed" if result["ok"] else "execution_failed",
+                    "subject": self.subject_id, "subject_version": self.version,
+                    "capability": key, "capability_version": spec.version, "result": result}
+        finally:
+            semaphore.release()
+            _GLOBAL_CAPABILITY_SEMAPHORE.release()
 
     def disable(self, capability_id: str) -> None:
         if not isinstance(capability_id, str) or not capability_id.strip():
