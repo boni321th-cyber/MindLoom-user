@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.29  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 578; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.30  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 579; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6922,3 +6922,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds G16-001–G16-016 and gate-cycle/release lifecycle acceptance tests; G16 remains a proposal pending design freeze.
 - No release, report, recipient, link, approval or risk acceptance created; no provider data, credentials, personal data, schema, gate engine, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 579 — D-01 G1-A G16 gate coverage audit, cross-gate dependency cycle detection and release lifecycle consistency review.
+
+
+## Batch 579 — D-01 G16 Gate Coverage and Cross-Gate Consistency Audit
+
+- **Document:** [584 — D-01 G1-A G16 Gate Coverage Audit, Cross-Gate Dependency Cycle Detection and Release Lifecycle Consistency Review](584-d01-g1a-g16-gate-coverage-crossgate-cycle-release-lifecycle-consistency-audit-batch579.md).
+- Audits G16 against G0–G15, 54 current claims and ControlArtifact/EvidenceRecord contracts; identifies missing finite DISC claim family and RISK_ACCEPTANCE artifact.
+- Defines proposed DISC-001–DISC-005 for privacy review, owner release approval, share event, withdrawal/copy status and residual risk acceptance; adoption would change claim count 54→59 and gate count 16→17.
+- Defines non-circular dependency order: G9 freezes canonical package, G11 reviews it, then projection/review/release approval/G16, then share/withdrawal receipts.
+- Corrects Batch 578: G16 APPROVED is distinct from RELEASED; gate decision and release lifecycle states are separate; action gates G12–G15 are conditional only when the projection makes action-related claims.
+- Prevents self-referential digest by keeping disclosure/release artifacts separate and append-only; distinguishes platform access revocation from recipient-copy deletion.
+- No claim registry, gate engine, schema, report, release, recipient, share link or risk acceptance created; no provider/data access, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 580 — D-01 G1-A DISC claim registry and disclosure ControlArtifact field-level contract.
