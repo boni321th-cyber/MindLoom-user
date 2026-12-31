@@ -27,6 +27,7 @@ assets/audio_cache/
 # Generated exports and reports
 exports/
 reports/
+artifacts/voice-benchmark/
 
 # Local experiments and generated output
 voice_test/
