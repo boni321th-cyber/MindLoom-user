@@ -143,7 +143,7 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
 def model_request_options(model_name: str) -> dict:
     """Return only reasoning parameters supported by the selected Groq model."""
     if model_name in {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}:
-        return {"include_reasoning": False}
+        return {"include_reasoning": False, "reasoning_effort": "low"}
     if model_name == "qwen/qwen3.8-27b":
-        return {"reasoning_format": "hidden", "reasoning_effort": "medium"}
+        return {"reasoning_format": "hidden", "reasoning_effort": "none"}
     return {}
