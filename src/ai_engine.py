@@ -415,18 +415,6 @@ class AIEngine:
             "create": "Create the requested artifact or example and make its purpose and important choices clear.",
             "other": "Address the student's actual request directly; do not force it into an unrelated subject template.",
         }.get(intent, "Address the student's actual request directly.")
-        intent_guidance = {
-            "explain": "Explain the requested idea from first principles, with a concrete example and a clear recap.",
-            "solve": "Solve the exact problem the student submitted. Show each justified step and verify the result when possible.",
-            "calculate": "Perform the requested calculation. Show the formula, substitutions, units where relevant, and an independent check.",
-            "prove": "Build a logically valid proof. State assumptions, justify each inference, and identify the conclusion.",
-            "compare": "Compare the requested items using meaningful shared criteria; state similarities, differences, and when each matters.",
-            "analyze": "Analyze the specific material or situation in the question. Separate observations, reasoning, and conclusions.",
-            "summarize": "Summarize only the supplied or reliably established material. Preserve the central points and avoid adding unsupported details.",
-            "translate": "Translate the requested text faithfully into the requested language. Preserve meaning, tone, names, numbers, and technical terms.",
-            "create": "Create the requested artifact or example and make its purpose and important choices clear.",
-            "other": "Address the student's actual request directly; do not force it into an unrelated subject template.",
-        }.get(intent, "Address the student's actual request directly.")
         user = f"""
 Create a clear, accurate lesson for the student's exact request.
 Subject: {subject}
