@@ -7,7 +7,94 @@ from typing import Any
 _MAX_SQL_LENGTH = 10_000
 _MAX_STATEMENTS = 10
 _MAX_AST_NODES = 3_000
+_MAX_NESTING_DEPTH = 40
+_MAX_LEXICAL_TOKENS = 2_000
 _ALLOWED_DIALECTS = {"", "sqlite", "postgres", "mysql", "duckdb", "bigquery", "snowflake", "tsql"}
+
+
+def _preflight_sql(source: str) -> tuple[int, int, int]:
+    """Bound nesting, statements and lexical complexity before recursive parsing."""
+    depth = 0
+    maximum_depth = 0
+    tokens = 0
+    statements = 0
+    index = 0
+    length = len(source)
+    while index < length:
+        char = source[index]
+        next_char = source[index + 1] if index + 1 < length else ""
+
+        if char in ("'", '"', "`"):
+            quote = char
+            index += 1
+            while index < length:
+                if source[index] == "\\":
+                    index += 2
+                    continue
+                if source[index] == quote:
+                    if index + 1 < length and source[index + 1] == quote:
+                        index += 2
+                        continue
+                    index += 1
+                    break
+                index += 1
+            tokens += 1
+            continue
+
+        if char == "[":
+            index += 1
+            while index < length:
+                if source[index] == "]":
+                    if index + 1 < length and source[index + 1] == "]":
+                        index += 2
+                        continue
+                    index += 1
+                    break
+                index += 1
+            tokens += 1
+            continue
+
+        if char == "-" and next_char == "-":
+            newline = source.find("\\n", index + 2)
+            index = length if newline < 0 else newline + 1
+            continue
+        if char == "/" and next_char == "*":
+            end = source.find("*/", index + 2)
+            index = length if end < 0 else end + 2
+            continue
+
+        if char == "$":
+            delimiter_end = source.find("$", index + 1)
+            if delimiter_end >= 0:
+                tag = source[index:delimiter_end + 1]
+                if all(part.replace("_", "a").isalnum() for part in (tag[1:-1],)) or tag == "$":
+                    closing = source.find(tag, delimiter_end + 1)
+                    if closing >= 0:
+                        index = closing + len(tag)
+                        tokens += 1
+                        continue
+
+        if char == "(":
+            depth += 1
+            maximum_depth = max(maximum_depth, depth)
+            tokens += 1
+        elif char == ")":
+            depth = max(0, depth - 1)
+            tokens += 1
+        elif char == ";":
+            statements += 1
+            tokens += 1
+        elif char.isalnum() or char in "_.$":
+            tokens += 1
+            while index + 1 < length and (
+                source[index + 1].isalnum() or source[index + 1] in "_.$"
+            ):
+                index += 1
+        elif not char.isspace() and char not in ",.":
+            tokens += 1
+        index += 1
+
+    return maximum_depth, tokens, statements
 
 
 def _finding(code: str, severity: str, message: str, statement_index: int) -> dict[str, Any]:
@@ -33,6 +120,14 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
     if dialect not in _ALLOWED_DIALECTS:
         return {"ok": False, "status": "unsupported_dialect", "error": "dialect_not_in_allowlist"}
 
+    nesting_depth, lexical_tokens, semicolon_count = _preflight_sql(source)
+    if nesting_depth > _MAX_NESTING_DEPTH:
+        return {"ok": False, "status": "invalid_input", "error": "sql_nesting_depth_exceeds_limit"}
+    if lexical_tokens > _MAX_LEXICAL_TOKENS:
+        return {"ok": False, "status": "invalid_input", "error": "sql_lexical_token_limit_exceeded"}
+    if semicolon_count >= _MAX_STATEMENTS:
+        return {"ok": False, "status": "invalid_input", "error": "statement_count_exceeds_limit"}
+
     try:
         import sqlglot
         from sqlglot import exp
@@ -41,7 +136,7 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "status": "dependency_missing", "dependency": "sqlglot"}
 
     try:
-        parsed = sqlglot.parse(source, read=dialect or None)
+        parsed = sqlglot.parse(source, read=dialect or None, max_nodes=_MAX_AST_NODES)
     except ParseError as exc:
         parser_errors = getattr(exc, "errors", []) or []
         return {
@@ -54,6 +149,10 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
             ] or [{"description": str(exc)[:160]}],
             "analysis_scope": "Static parser only; SQL was not executed and no database connection was opened.",
         }
+    except RecursionError:
+        return {"ok": False, "status": "invalid_input", "error": "sql_parser_recursion_limit_exceeded"}
+    except MemoryError:
+        return {"ok": False, "status": "resource_limit", "error": "sql_parser_memory_limit_exceeded"}
     except (ValueError, TypeError) as exc:
         return {"ok": False, "status": "parser_configuration_error", "error": str(exc)[:160]}
 
