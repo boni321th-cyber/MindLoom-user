@@ -6,6 +6,7 @@ from pathlib import Path
 class VoiceEngine:
     """Generate Bengali/English audio and preserve provider word timestamps."""
     SYMBOLS={"=":" সমান ","+":" যোগ ","×":" গুণ ","÷":" ভাগ ","−":" বিয়োগ ","²":" বর্গ "}
+    ENGLISH_SYMBOLS={"=":" equals ","+":" plus ","×":" times ","÷":" divided by ","−":" minus ","²":" squared "}
     PRONUNCIATION={"বিয়োগ":"বিয়োগ","বিয়োগ":"বিয়োগ"}
     def __init__(self, cache_dir="cache/audio", timeout=45):
         self.cache_dir=Path(cache_dir).expanduser()
@@ -39,11 +40,17 @@ class VoiceEngine:
                 cursor += 1
         return "".join(output), mapped
 
-    def _prepare_text_with_source_spans(self, source, source_offset=0):
+    def _prepare_text_with_source_spans(self, source, source_offset=0, lang="bengali"):
         clean = str(source or "")
         spans = [(source_offset + index, source_offset + index + 1) for index in range(len(clean))]
-        for old, new in (*self.SYMBOLS.items(), *self.PRONUNCIATION.items()):
+        language = str(lang or "bengali").strip().lower()
+        is_bengali = any(token in language for token in ("bn", "bengali", "bangla", "বাংলা"))
+        replacements = self.SYMBOLS if is_bengali else self.ENGLISH_SYMBOLS
+        for old, new in replacements.items():
             clean, spans = self._replace_with_source_spans(clean, spans, old, new)
+        if is_bengali:
+            for old, new in self.PRONUNCIATION.items():
+                clean, spans = self._replace_with_source_spans(clean, spans, old, new)
         return clean, spans
 
     @classmethod
@@ -61,9 +68,9 @@ class VoiceEngine:
                 item["source_end"] = None
         return mapped, complete
 
-    def prepare_text(self,text):
+    def prepare_text(self,text,lang="bengali"):
         clean = str(text or "").strip()
-        return self._prepare_text_with_source_spans(clean)[0]
+        return self._prepare_text_with_source_spans(clean, lang=lang)[0]
     def _lock_for(self,key):
         with self._guard:
             lock=self._key_locks.get(key)
@@ -515,7 +522,7 @@ class VoiceEngine:
         raw_source = str(text or "")
         source_offset = len(raw_source) - len(raw_source.lstrip())
         source = raw_source.strip()
-        clean, source_spans = self._prepare_text_with_source_spans(source, source_offset)
+        clean, source_spans = self._prepare_text_with_source_spans(source, source_offset, lang)
         self.last_provider=None
         self.last_model=None
         if not clean: self.last_error="empty_text"; return None
@@ -635,7 +642,7 @@ class VoiceEngine:
                             try: candidate.unlink(missing_ok=True)
                             except OSError: pass
     def generate_voice(self,text:str,lang:str="bengali")->Path|None:
-        clean=self.prepare_text(text)
+        clean=self.prepare_text(text, lang)
         if not clean: self.last_error="empty_text"; return None
         voice=self._language_voice(lang)
         key=hashlib.sha256("\0".join((clean,voice,self.rate,self.pitch,self.volume,"edge-tts-v1")).encode("utf-8")).hexdigest()
