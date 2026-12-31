@@ -13,6 +13,40 @@ class EngineRegistryTests(unittest.TestCase):
         })
         self.assertTrue(all(item["executable"] for item in registry.list_capabilities()))
 
+    def test_registry_rejects_oversized_input_before_calling_handler(self):
+        calls = []
+        registry = EngineRegistry()
+        registry.register(EngineCapability(
+            "bounded", "1.0", "Bounded input", (), ("value",), ("result",),
+            lambda payload: calls.append(payload) or {"ok": True},
+            resource_profile=CapabilityResourceProfile(max_input_bytes=32),
+        ))
+        result = registry.execute("bounded", {"value": "x" * 100})
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["error"], "payload_too_large")
+        self.assertEqual(calls, [])
+
+    def test_registry_rejects_oversized_output(self):
+        registry = EngineRegistry()
+        registry.register(EngineCapability(
+            "large_output", "1.0", "Bounded output", (), (), ("content",),
+            lambda payload: {"ok": True, "content": "x" * 100},
+            resource_profile=CapabilityResourceProfile(max_output_bytes=64),
+        ))
+        result = registry.execute("large_output", {})
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["error"], "capability_output_payload_too_large")
+
+    def test_registry_manifest_includes_the_resource_profile(self):
+        registry = EngineRegistry()
+        registry.register(EngineCapability(
+            "bounded", "1.0", "Bounded profile", (), (), ("ok",),
+            lambda payload: {"ok": True},
+        ))
+        profile = registry.list_capabilities()[0]["resource_profile"]
+        self.assertEqual(profile["max_input_bytes"], 65_536)
+        self.assertEqual(profile["max_output_bytes"], 262_144)
+
     def test_duplicate_registration_is_rejected(self):
         registry = EngineRegistry()
         item = EngineCapability("demo", "1", "demo", (), (), (), lambda _: {"ok": True})
