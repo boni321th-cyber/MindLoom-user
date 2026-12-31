@@ -19,13 +19,14 @@ This section describes the repository code, not an assertion that every change i
 - Direct subject capability execution is tested separately by the 58-call matrix above.
 - The updated benchmark script records valid/missing/invalid semantic spoken-word-to-board reveal-map coverage. The failed run used the earlier prompt that required verbose reveal maps on every unit; the revised prompt makes maps optional when they cannot be mapped without guessing, while preserving strict validation whenever supplied. Provider word-alignment remains a separate playback responsibility.
 - Live benchmark run [52914126512](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52914126512), on the earlier PR #43 commit, completed incomplete/failed: 90/215 cases attempted, 0 valid lessons generated, 90/90 output-truncated, then paused after provider quota/retry limits. Only the first nine subject contexts were reached; the remaining 16 subjects had no live lesson attempts. The artifact was downloaded and reviewed. This is a blocker, not a pass.
+- The later controlled five-subject pilot [52931084363](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52931084363) also stopped incomplete after 3/51 cases, with 0 valid lessons: GPT-OSS 120B truncated once, GPT-OSS 120B/20B then hit daily-token quota, and Qwen truncated twice. The report and checkpoint artifact were downloaded and inspected. A compact JSON output schema and the full 1,000-token Qwen ceiling at every level have since been added, while the normalized lesson schema and exact step/board/write-pronounce-explain constraints remain unchanged. Effectiveness is not yet established; a new controlled pilot is required.
 - A completed voice-capture artifact exists from run 52913556732. It is a technical smoke sample, not human-reviewed. In that one sample Piper had 84 mapped boundaries for 130 spoken words and marked alignment incomplete; Edge TTS had 130/130 boundaries and marked alignment complete, with higher latency. This evidence supports an alignment fallback policy only; it is not a voice-naturalness score.
 
 ## Voice-writing work under review
 
 - PR #44 adds grapheme-safe fallback, optional semantic reveal maps and paced text-only teaching when voice is unavailable.
 - PR #45 gates Bengali Piper use on complete provider and source-word alignment, attempts Edge TTS when short Piper alignment is incomplete, and uses chunked Edge TTS for long Bengali narration.
-- PR #46 adds the independent subject-engine correctness oracles and bounded Mathematics capabilities; PR #47 adds optional SQL static analysis; PR #48 adds semantic voice-to-board reveal maps and model-specific reasoning-budget controls.
+- PR #46 adds the independent subject-engine correctness oracles and bounded Mathematics capabilities; PR #47 adds optional SQL static analysis; PR #48 adds semantic voice-to-board reveal maps, model-specific reasoning-budget controls, and compact model-facing lesson JSON that normalizes to the unchanged canonical teaching schema.
 - These PRs are stacked on working branches. They have not been merged to `main`; no production deployment was performed.
 
 ## Deployment configuration
@@ -40,8 +41,8 @@ The browser Supabase client uses the publishable key with PKCE. Database migrati
 
 ## Remaining evidence gates
 
-1. Review the full 25-subject live Groq run [52980973762](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52980973762), including its final report, checkpoint, per-subject pass/fail counts and every provider attempt. It is currently in progress; no pass is claimed yet.
-2. If the run stops incomplete or contains failed cases, inspect its artifact and resume from the checkpoint without discarding valid cases; retain per-subject results and provider failure categories.
+1. Complete and review the existing full 25-subject run [52980973762](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52980973762), including its final artifact and provider attempts. It is not a pass until the artifact is reviewed.
+2. Run the revised five-subject pilot with compact model-facing JSON and inspect whether valid lesson generation improves before spending quota on the full 215-case corpus. Resume only validated cases and preserve per-subject failures.
 3. Obtain native Bangla-speaker and subject-expert review of voice naturalness, pronunciation, explanation quality and board timing. Automated timing coverage cannot replace human review.
 4. Extend oracle depth beyond the current 58-capability matrix and add independently sourced factual oracles for science, history and other source-grounded subjects; current arithmetic/structural checks do not validate all domain claims.
 5. Expand SQL dialect, adversarial-input and schema-aware static-analysis coverage; keep the explicit non-execution and no-security-proof limitations.
