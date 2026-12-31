@@ -164,9 +164,25 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertNotIn("১২০ মিনিট", result["error"])
     def test_default_model_budgets_give_each_fallback_room_for_a_lesson(self):
         budgets = model_token_budgets("beginner")
-        self.assertEqual(budgets["openai/gpt-oss-120b"], 1800)
-        self.assertEqual(budgets["openai/gpt-oss-20b"], 1500)
+        self.assertEqual(budgets["openai/gpt-oss-120b"], 2700)
+        self.assertEqual(budgets["openai/gpt-oss-20b"], 2300)
         self.assertEqual(budgets["qwen/qwen3.8-27b"], 1000)
+
+    def test_qwen_budget_selects_compact_profile_and_standard_models_keep_full_profile(self):
+        engine = AIEngine()
+        _, compact_prompt = engine._build_prompt(
+            "mathematics", "linear equations", "Bengali", "beginner",
+            step_count=4, compact=True,
+        )
+        _, standard_prompt = engine._build_prompt(
+            "mathematics", "linear equations", "Bengali", "beginner",
+            step_count=6, compact=False,
+        )
+        self.assertIn("Use exactly 4 steps", compact_prompt)
+        self.assertIn("COMPACT OUTPUT PROFILE", compact_prompt)
+        self.assertIn("exactly one sequence unit per step", compact_prompt)
+        self.assertIn("Use exactly 6 steps", standard_prompt)
+        self.assertIn("STANDARD OUTPUT PROFILE", standard_prompt)
 
     def test_benchmark_budget_overrides_are_bounded_by_model_specific_ceilings(self):
         settings = '{"openai/gpt-oss-120b":3200,"openai/gpt-oss-20b":2800,"qwen/qwen3.8-27b":1200}'
