@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import importlib.metadata
 import json
 import os
 import re
@@ -125,6 +126,9 @@ def _eleven_v4(engine: VoiceEngine, text: str, destination: Path) -> dict:
     character_count = len(alignment.get("characters", [])) if isinstance(alignment, dict) else 0
     return {
         "model": "eleven_v4",
+        "endpoint": "https://api.elevenlabs.io/v1/text-to-dialogue/with-timestamps",
+        "client_version": "urllib-stdlib",
+        "output_format": "mp3_44100_128",
         "voice_id": voice_id,
         "alignment_type": "character" if character_count else "none",
         "alignment_character_count": character_count,
@@ -136,9 +140,14 @@ def synthesize_chunk(provider: str, engine: VoiceEngine, text: str, destination:
     if provider == "piper":
         audio_path, boundaries, complete = engine._generate_piper_with_alignment(text)
         shutil.copyfile(audio_path, destination)
+        model_path = engine.cache_dir / "models" / "bn_BD-google-medium.onnx"
+        model_digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
         return {
             "model": "bn_BD-google-medium",
+            "model_sha256": model_digest,
+            "client_version": importlib.metadata.version("piper-tts"),
             "voice": os.getenv("PIPER_SPEAKER_ID", "0"),
+            "length_scale": os.getenv("PIPER_LENGTH_SCALE", "1.12"),
             "alignment_type": "phoneme-derived-word",
             "alignment_complete": bool(complete),
             "boundaries": boundaries,
@@ -150,7 +159,11 @@ def synthesize_chunk(provider: str, engine: VoiceEngine, text: str, destination:
             raise RuntimeError("edge_tts_missing_audio")
         return {
             "model": "edge-tts",
+            "client_version": importlib.metadata.version("edge-tts"),
             "voice": voice,
+            "rate": engine.rate,
+            "pitch": engine.pitch,
+            "volume": engine.volume,
             "alignment_type": "word-boundary",
             "alignment_complete": bool(boundaries),
             "boundaries": boundaries,
@@ -163,8 +176,10 @@ def synthesize_chunk(provider: str, engine: VoiceEngine, text: str, destination:
         model, voice, location, _style = engine.gemini_tts_settings("bn-BD")
         return {
             "model": model,
+            "client_version": importlib.metadata.version("google-genai"),
             "voice": voice,
             "location": location,
+            "style_sha256": hashlib.sha256(os.getenv("MINDLOOM_GEMINI_TTS_STYLE", "").encode("utf-8")).hexdigest(),
             "alignment_type": "none",
             "alignment_complete": False,
             "boundaries": boundaries,
