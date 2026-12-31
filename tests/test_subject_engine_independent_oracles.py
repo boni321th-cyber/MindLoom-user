@@ -132,5 +132,165 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         self.assertAlmostEqual(result["voltage_v"], result["current_a"] * result["resistance_ohm"], places=12)
 
 
+    def test_ict_base_conversion_matches_integer_arithmetic(self):
+        result = self.execute("ict", "base_conversion", {
+            "value": "101101", "source_base": 2, "target_base": 10,
+        })
+        self.assertEqual(result["decimal"], 45)
+        self.assertEqual(result["result"], "45")
+
+    def test_geography_haversine_matches_one_degree_equatorial_reference(self):
+        result = self.execute("geography", "great_circle_distance", {
+            "lat1": 0, "lon1": 0, "lat2": 0, "lon2": 1,
+        })
+        expected_km = 6_371_008.8 * math.pi / 180 / 1000
+        self.assertAlmostEqual(result["great_circle_distance_km"], expected_km, places=8)
+
+    def test_music_midi_a4_matches_concert_pitch(self):
+        result = self.execute("music", "midi_pitch_frequency", {"midi_note": 69})
+        self.assertEqual(result["note_name"], "A4")
+        self.assertAlmostEqual(result["frequency_hz"], 440.0, places=12)
+
+    def test_economics_linear_market_equilibrium_matches_algebra(self):
+        result = self.execute("economics", "market_equilibrium", {
+            "demand_intercept": 100, "demand_slope": 2,
+            "supply_intercept": 10, "supply_slope": 1,
+        })
+        self.assertAlmostEqual(result["equilibrium_price"], 30.0, places=12)
+        self.assertAlmostEqual(result["equilibrium_quantity"], 40.0, places=12)
+        self.assertAlmostEqual(result["consumer_surplus"], 400.0, places=12)
+        self.assertAlmostEqual(result["producer_surplus"], 800.0, places=12)
+
+    def test_accounting_ratios_match_independent_statement_arithmetic(self):
+        result = self.execute("accounting_finance", "financial_ratios", {
+            "current_assets": 200, "current_liabilities": 100,
+            "total_liabilities": 300, "total_equity": 150,
+            "revenue": 1000, "cost_of_goods_sold": 600,
+            "operating_income": 100, "net_income": 80,
+        })
+        ratios = result["ratios"]
+        self.assertAlmostEqual(ratios["current_ratio"], 2.0, places=12)
+        self.assertAlmostEqual(ratios["debt_to_equity"], 2.0, places=12)
+        self.assertAlmostEqual(ratios["gross_margin"], 0.4, places=12)
+        self.assertAlmostEqual(ratios["operating_margin"], 0.1, places=12)
+        self.assertAlmostEqual(ratios["net_margin"], 0.08, places=12)
+
+    def test_arts_design_black_white_contrast_matches_wcag_reference(self):
+        result = self.execute("arts_design", "color_contrast", {
+            "foreground": "#000000", "background": "#FFFFFF",
+        })
+        self.assertAlmostEqual(result["contrast_ratio"], 21.0, places=4)
+        self.assertTrue(result["wcag_aaa_normal_text"])
+
+    def test_business_break_even_matches_contribution_margin_arithmetic(self):
+        result = self.execute("business_management", "break_even_analysis", {
+            "fixed_cost": 1000, "price_per_unit": 25, "variable_cost_per_unit": 15,
+        })
+        self.assertAlmostEqual(result["contribution_per_unit"], 10.0, places=12)
+        self.assertAlmostEqual(result["break_even_units_exact"], 100.0, places=12)
+        self.assertEqual(result["break_even_units_whole"], 100)
+        self.assertAlmostEqual(result["break_even_revenue_at_whole_units"], 2500.0, places=12)
+
+    def test_engineering_axial_member_matches_stress_strain_oracle(self):
+        result = self.execute("engineering", "axial_member_analysis", {
+            "axial_force_n": 10000, "cross_section_area_mm2": 100,
+            "length_mm": 1000, "youngs_modulus_gpa": 200,
+            "yield_strength_mpa": 250,
+        })
+        expected_stress_mpa = 10000 / 100
+        expected_strain = expected_stress_mpa / (200 * 1000)
+        self.assertAlmostEqual(result["axial_stress_mpa"], expected_stress_mpa, places=12)
+        self.assertAlmostEqual(result["engineering_strain"], expected_strain, places=12)
+        self.assertAlmostEqual(result["axial_extension_mm"], expected_strain * 1000, places=12)
+        self.assertAlmostEqual(result["yield_safety_factor"], 2.5, places=12)
+
+    def test_health_sports_session_load_matches_duration_times_rpe(self):
+        result = self.execute("health_sports_science", "session_training_load", {
+            "sessions": [{"duration_minutes": 60, "session_rpe": 5}],
+        })
+        self.assertEqual(result["session_count"], 1)
+        self.assertAlmostEqual(result["total_session_load_arbitrary_units"], 300.0, places=12)
+
+    def test_history_chronology_sorts_supplied_dates_without_claiming_fact_check(self):
+        result = self.execute("history", "chronology_audit", {
+            "events": [
+                {"label": "Later event", "date": "2020-01-01", "source": "User-supplied source"},
+                {"label": "Earlier event", "date": "2019-12-31", "source": "User-supplied source"},
+            ],
+        })
+        self.assertEqual([event["label"] for event in result["events"]], ["Earlier event", "Later event"])
+        self.assertEqual(result["duplicate_dates"], [])
+        self.assertIn("does not verify", result["limitations"])
+
+    def test_law_citation_tool_checks_fields_not_legal_authority(self):
+        result = self.execute("law", "legal_citation_completeness", {
+            "jurisdiction": "Example", "court": "Example Court", "year": "2020",
+            "case_name": "A v B", "neutral_citation": "2020 EX 1",
+        })
+        self.assertEqual(result["completeness"], "minimum_fields_present")
+        self.assertEqual(result["citation_record"]["neutral_citation"], "2020 EX 1")
+        self.assertIn("does not", result["limitations"])
+
+    def test_philosophy_argument_tool_checks_structure_not_validity(self):
+        result = self.execute("philosophy_ethics", "argument_structure", {
+            "premises": ["P1"], "conclusion": "C", "inferential_link": "P1 supports C",
+        })
+        self.assertTrue(result["structure_complete"])
+        self.assertEqual(result["premise_count"], 1)
+        self.assertIn("does not establish", result["limitations"])
+
+    def test_dhondt_allocation_matches_highest_averages_sequence(self):
+        result = self.execute("political_science", "dhondt_seat_allocation", {
+            "parties": [{"name": "A", "votes": 100}, {"name": "B", "votes": 80}],
+            "seats": 3,
+        })
+        seats = {row["name"]: row["seats"] for row in result["results"]}
+        self.assertEqual(seats, {"A": 2, "B": 1})
+        self.assertEqual([item["party"] for item in result["allocation_order"]], ["A", "B", "A"])
+
+    def test_psychology_likert_reverse_scoring_matches_scale_arithmetic(self):
+        result = self.execute("psychology", "likert_scale_score", {
+            "items": [
+                {"label": "Direct item", "response": 4},
+                {"label": "Reverse item", "response": 4, "reverse": True},
+            ],
+        })
+        self.assertEqual([item["score"] for item in result["scored_items"]], [4, 2])
+        self.assertEqual(result["total_score"], 6)
+        self.assertAlmostEqual(result["mean_score"], 3.0, places=12)
+        self.assertIn("not a validated", result["limitations"])
+
+    def test_sociology_crosstab_matches_independent_category_counts(self):
+        result = self.execute("sociology_anthropology", "categorical_crosstab", {
+            "row_field": "group", "column_field": "choice",
+            "records": [
+                {"group": "A", "choice": "yes"},
+                {"group": "A", "choice": "no"},
+                {"group": "B", "choice": "yes"},
+            ],
+        })
+        self.assertEqual(result["total_records"], 3)
+        rows = {row["category"]: row for row in result["rows"]}
+        self.assertEqual(rows["A"]["cells"], {"no": 1, "yes": 1})
+        self.assertEqual(rows["B"]["cells"], {"no": 0, "yes": 1})
+        self.assertAlmostEqual(rows["A"]["row_percentages"]["yes"], 50.0, places=12)
+
+    def test_english_text_profile_matches_independent_token_count(self):
+        result = self.execute("english", "text_profile", {
+            "text": "Clear explanations help learners understand ideas.",
+        })
+        self.assertEqual(result["word_count"], 6)
+        self.assertEqual(result["sentence_count"], 1)
+        self.assertEqual(result["unique_word_count"], 6)
+
+    def test_bangla_text_profile_matches_unicode_word_count(self):
+        result = self.execute("bangla", "text_profile", {
+            "text": "বাংলা ভাষা সুন্দর। বাংলা শেখা আনন্দের।",
+        })
+        self.assertEqual(result["bangla_word_count"], 6)
+        self.assertEqual(result["sentence_count"], 2)
+        self.assertEqual(result["unique_word_count"], 5)
+
+
 if __name__ == "__main__":
     unittest.main()
