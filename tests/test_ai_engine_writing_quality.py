@@ -22,7 +22,7 @@ class LessonWritingQualityPromptTests(unittest.TestCase):
             "biology", "cell membrane transport", "Bengali", "beginner"
         )
         self.assertIn("For one-token w spoken as exactly one word, omit r.", prompt)
-        self.assertIn("include an exact reveal array", prompt)
+        self.assertIn("include r:", prompt)
         self.assertNotIn("A reveal map is OPTIONAL", prompt)
 
     def test_writing_quality_does_not_remove_teaching_contract(self):
@@ -30,9 +30,9 @@ class LessonWritingQualityPromptTests(unittest.TestCase):
             "physics", "speed and velocity", "English", "intermediate"
         )
         self.assertIn("exactly one \"say\", one \"draw\", and one \"sequence\"", prompt)
-        self.assertIn("2-4 small ordered board fragments", prompt)
-        self.assertIn("A write unit may contain at most 3 whitespace-separated tokens", prompt)
-        self.assertIn("Join write values in order with single spaces", prompt)
+        self.assertIn("2-4 ordered units", prompt)
+        self.assertIn("A w unit may contain at most 3 whitespace-separated tokens", prompt)
+        self.assertIn("Join w values in order", prompt)
         self.assertIn("Split formulas and terms into meaningful fragments", prompt)
         self.assertIn("PROFESSIONAL WRITING AND EDITORIAL QUALITY", prompt)
 
