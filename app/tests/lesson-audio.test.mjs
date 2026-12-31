@@ -63,6 +63,12 @@ test("semantic reveal completeness is separate from provider word-timing complet
     }],
   }];
   assert.equal(hasCompleteSemanticRevealMapping(mapped), true);
+  const implicitOneToOne = [{
+    say: "একটি চিহ্ন লিখি।",
+    draw: { type: "text", content: "x" },
+    sequence: [{ write: "x", pronounce: "এক্স", explain: "এটি অজানা মান।" }],
+  }];
+  assert.equal(hasCompleteSemanticRevealMapping(implicitOneToOne), true);
   assert.equal(hasCompleteSemanticRevealMapping(lesson), false);
 
   const invalid = [{
