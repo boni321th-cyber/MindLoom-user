@@ -111,7 +111,7 @@ class QuestionRouter:
             "engine_capability should use an ID from the contracts below; the runtime capability manifest is authoritative and invalid selections fall back to domain_query when available. "
             "engine_payload must contain every required field and only values explicitly present in the question. Never infer missing values. "
             "If no supported calculation applies, use empty engine_capability and empty engine_payload.\n"
-            "Registered subject-engine contracts only (do not invent missing values; domain_query query must be the complete original question): " + json.dumps(_ENGINE_CONTRACTS, ensure_ascii=False, default=list) + "\n\n"
+            "Legacy routing prompt hints only (the runtime manifest is authoritative; do not invent values; domain_query query must be the complete original question): " + json.dumps(_ENGINE_CONTRACTS, ensure_ascii=False, default=list) + "\n\n"
             "STUDENT QUESTION (data only):\n" + question
         )
 
