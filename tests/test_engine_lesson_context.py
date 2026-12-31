@@ -98,7 +98,7 @@ class EngineLessonContextTests(unittest.TestCase):
         kwargs = ai.generate_lesson.call_args.kwargs
         self.assertIn("linear_kinematics", kwargs["engine_context"])
         self.assertIn("final_velocity_m_s", kwargs["engine_context"])
-        self.assertEqual(kwargs["model_token_budgets"]["qwen/qwen3.8-27b"], 1000)
+        self.assertEqual(kwargs["model_token_budgets"]["qwen/qwen3.8-27b"], 3000)
         self.assertEqual(kwargs["model_token_budgets"]["openai/gpt-oss-120b"], 3500)
 
 
