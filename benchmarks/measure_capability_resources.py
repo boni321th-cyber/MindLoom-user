@@ -21,7 +21,8 @@ from pathlib import Path
 from typing import Any
 
 from src.engines.demand_driven_subject_engine import DemandDrivenSubjectEngine
-from src.engines.engine_registry import EngineRegistry
+from src.engines.engine_registry import EngineRegistry, build_default_registry
+from src.engines.global_core import GlobalCore
 
 
 MEASURED_PATTERNS = (
@@ -163,6 +164,23 @@ def main() -> int:
         print("Resource profile aborted: correctness suite did not pass.", file=sys.stderr)
         return 1
 
+    core = GlobalCore()
+    expected_subject = {
+        (subject, item["capability_id"])
+        for subject in core.subjects
+        for item in core.capability_manifest(subject).get("capabilities", [])
+    }
+    measured_subject = {
+        (item["subject"], item["capability"])
+        for item in records if item["engine_type"] == "subject"
+    }
+    expected_shared = {
+        item["name"] for item in build_default_registry().list_capabilities()
+    }
+    measured_shared = {
+        item["capability"] for item in records if item["engine_type"] == "shared"
+    }
+
     report = {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -181,6 +199,17 @@ def main() -> int:
             "failures": len(test_result.failures),
             "errors": len(test_result.errors),
             "skipped": len(test_result.skipped),
+        },
+        "coverage": {
+            "expected_subject_capabilities": len(expected_subject),
+            "measured_subject_capabilities": len(measured_subject),
+            "missing_subject_capabilities": [
+                f"{subject}:{capability}"
+                for subject, capability in sorted(expected_subject - measured_subject)
+            ],
+            "expected_shared_capabilities": sorted(expected_shared),
+            "measured_shared_capabilities": sorted(measured_shared),
+            "missing_shared_capabilities": sorted(expected_shared - measured_shared),
         },
         "capability_summary": _summarize(records),
         "measurements": records,
