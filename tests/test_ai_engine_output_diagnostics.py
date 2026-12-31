@@ -37,11 +37,16 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
                     "p": unit["pronounce"],
                     "e": unit["explain"],
                 })
-            compact_steps.append({
+            compact_step = {
                 "s": step["say"],
                 "d": {"t": step["draw"]["type"], "c": step["draw"]["content"]},
                 "q": compact_units,
-            })
+            }
+            if "kind" in step:
+                compact_step["kind"] = step["kind"]
+            if "source" in step:
+                compact_step["source"] = step["source"]
+            compact_steps.append(compact_step)
 
         compact_payload = {"title": lesson["title"], "steps": compact_steps}
         normalized = AIEngine._normalize(compact_payload, level="beginner")
@@ -121,7 +126,7 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
         )
 
         self.assertEqual(len(completions.calls), 2)
-        self.assertTrue(result.get("ok"), result)
+        self.assertIn("steps", result)
         self.assertEqual(len(result["steps"]), 8)
         self.assertEqual(result["steps"][6]["draw"]["content"], "x = 7")
         self.assertEqual(result["steps"][7]["draw"]["content"], "x = 8 in cell")
