@@ -83,6 +83,28 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         self.assertTrue(response["result"]["ok"])
         self.assertEqual(response["result"]["tables"], ["students"])
 
+    def test_preflight_rejects_excessive_parenthesis_nesting_before_parser(self):
+        nested = "(" * 41 + "SELECT 1" + ")" * 41
+        result = analyze_sql_source({"sql": nested, "dialect": "sqlite"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "invalid_input")
+        self.assertEqual(result["error"], "sql_nesting_depth_exceeds_limit")
+
+    def test_preflight_rejects_excessive_lexical_tokens_before_parser(self):
+        sql = "SELECT " + ", ".join(f"column_{index}" for index in range(2_100)) + " FROM students"
+        result = analyze_sql_source({"sql": sql, "dialect": "sqlite"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "invalid_input")
+        self.assertEqual(result["error"], "sql_lexical_token_limit_exceeded")
+
+    def test_preflight_ignores_parentheses_and_semicolons_inside_literals_and_comments(self):
+        result = analyze_sql_source({
+            "sql": "SELECT '( ; ((( )' AS sample /* ; ((( */ FROM students -- ; (((\\n",
+            "dialect": "sqlite",
+        })
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["statement_count"], 1)
+
     def test_parser_acceptance_is_not_claimed_as_database_validation(self):
         result = analyze_sql_source({"sql": "SELECT 1", "dialect": "sqlite"})
         self.assertTrue(result["ok"])
