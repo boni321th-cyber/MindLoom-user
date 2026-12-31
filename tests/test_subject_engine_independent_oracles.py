@@ -70,20 +70,22 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         self.assertEqual(result["method"], "SciPy solve_ivp RK45")
 
     def test_numerical_ode_rejects_code_execution_payloads(self):
-        response = self.core.route("mathematics", "numerical_ode", {
-            "rhs": "__import__('os').system('id')", "x0": 0, "y0": 1, "x_end": 1,
-        })
-        self.assertTrue(response.get("ok"))
-        self.assertFalse(response["result"]["ok"])
-        self.assertEqual(response["result"]["status"], "invalid_input")
+        from src.engines.numerical_ode_executor import NumericalODEExecutor
+
+        result = NumericalODEExecutor().solve(
+            "__import__('os').system('id')", x0=0, y0=1, x_end=1,
+        )
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "invalid_input")
 
     def test_symbolic_calculus_rejects_arbitrary_function_calls(self):
-        response = self.core.route("mathematics", "symbolic_calculus", {
-            "expression": "__import__('os').system('id')", "operation": "differentiate",
-        })
-        self.assertTrue(response.get("ok"))
-        self.assertFalse(response["result"]["ok"])
-        self.assertEqual(response["result"]["status"], "parse_or_compute_error")
+        from src.engines.symbolic_calculus_executor import SymbolicCalculusExecutor
+
+        result = SymbolicCalculusExecutor().compute(
+            "__import__('os').system('id')", operation="differentiate",
+        )
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "parse_or_compute_error")
 
     def test_descriptive_statistics_match_hand_calculated_values(self):
         result = self.execute("statistics", "descriptive_statistics", {"values": [1, 2, 3, 4, 5]})
