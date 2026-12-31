@@ -458,7 +458,7 @@ OUTPUT CONTRACT
 2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
 3. say: 1 concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
 4. draw: a text or math object with concise board content, at most 2 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: exactly 1 ordered board unit per step. It has exactly write, pronounce and explain. Its write value must equal draw.content after whitespace normalization. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words). Do not split one board line into multiple units.
+5. sequence: 1-4 ordered board units per step. Each unit has exactly write, pronounce and explain. Join the write values in order with single spaces; the result must equal draw.content after whitespace normalization. Split a multi-part board line only at meaningful teaching boundaries, so each unit can be written, pronounced and explained naturally. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
 6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
 7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
