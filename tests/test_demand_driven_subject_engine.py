@@ -1,5 +1,5 @@
 import unittest
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 from unittest.mock import patch
 
 from src.engines.demand_driven_subject_engine import (
@@ -238,6 +238,47 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
         self.assertFalse(worker.is_alive())
         self.assertTrue(first_result[0]["ok"])
         self.assertTrue(engine.execute("bounded_concurrency", {"value": 3})["ok"])
+
+    def test_process_wide_concurrency_is_bounded_across_subject_engines(self):
+        all_entered = Event()
+        release = Event()
+        counter_lock = Lock()
+        entered_count = [0]
+        engines = []
+
+        def blocking_handler(payload):
+            with counter_lock:
+                entered_count[0] += 1
+                if entered_count[0] == 6:
+                    all_entered.set()
+            release.wait(timeout=2)
+            return {"ok": True}
+
+        profile = CapabilityResourceProfile(
+            max_concurrency=1, admission_wait_seconds=0.01,
+        )
+        for index in range(7):
+            engine = DemandDrivenSubjectEngine(f"subject_{index}", f"Subject {index}")
+            engine.declare_capability(CapabilitySpec(
+                "blocking", "Bounded process work", lambda: blocking_handler,
+                resource_profile=profile,
+            ))
+            engines.append(engine)
+
+        workers = [
+            Thread(target=engine.execute, args=("blocking", {}))
+            for engine in engines[:6]
+        ]
+        for worker in workers:
+            worker.start()
+        self.assertTrue(all_entered.wait(timeout=1))
+        seventh = engines[6].execute("blocking", {})
+        self.assertEqual(seventh["status"], "resource_limit")
+        self.assertEqual(seventh["error"], "global_capability_concurrency_limit")
+        release.set()
+        for worker in workers:
+            worker.join(timeout=2)
+            self.assertFalse(worker.is_alive())
 
     def test_resource_profile_rejects_invalid_limits(self):
         with self.assertRaises(ValueError):
