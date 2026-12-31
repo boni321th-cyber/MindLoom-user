@@ -8,7 +8,7 @@ This section describes the repository code, not an assertion that every change i
 - The API lesson path uses `QuestionRouter`, `TaskPlanner` and `ExecutionOrchestrator`; the orchestrator dispatches declared subject capabilities through `GlobalCore.route`.
 - `AIEngine` remains the shared lesson-generation model. Subject-engine execution and AI-generated teaching quality are separate evidence layers.
 - `tests/test_subject_engine_capability_matrix.py` exercises 58 deterministic capability calls across all 25 registered subject engines.
-- `tests/test_subject_engine_independent_oracles.py` adds 33 independent expected-value/invariant checks across all 25 engines. This is a minimum oracle set, not exhaustive verification of every capability.
+- `tests/test_subject_engine_independent_oracles.py` contains 61 tests: independent expected-value/invariant checks cover all 58 capability-matrix entries plus the separate Statistics `one_sample_t_test`; two additional tests reject arbitrary code execution at expression-parser boundaries.
 - The current Mathematics engine exposes polynomial equation solving, bounded exact linear algebra, AST-restricted one-variable symbolic calculus and bounded scalar first-order numerical ODE solving. SymPy/SciPy are optional and lazy-loaded.
 - Computer Science has non-executing Python AST analysis plus optional SQLGlot SQL AST analysis. The SQL parser is intentionally lenient; parser acceptance is not database validation, and no query is executed.
 
@@ -25,7 +25,7 @@ This section describes the repository code, not an assertion that every change i
 
 - PR #44 adds grapheme-safe fallback, optional semantic reveal maps and paced text-only teaching when voice is unavailable.
 - PR #45 gates Bengali Piper use on complete provider and source-word alignment, attempts Edge TTS when short Piper alignment is incomplete, and uses chunked Edge TTS for long Bengali narration.
-- PR #46 adds the independent subject-engine correctness oracles and the bounded Mathematics capabilities described above.
+- PR #46 adds the independent subject-engine correctness oracles and bounded Mathematics capabilities; PR #47 adds optional SQL static analysis; PR #48 adds semantic voice-to-board reveal maps and model-specific reasoning-budget controls.
 - These PRs are stacked on working branches. They have not been merged to `main`; no production deployment was performed.
 
 ## Deployment configuration
@@ -43,6 +43,6 @@ The browser Supabase client uses the publishable key with PKCE. Database migrati
 1. Run a controlled 5-subject live Groq pilot with the revised compact prompt and higher bounded output budgets; review every result and provider attempt.
 2. If the pilot completes validly, resume/expand to all 25 subject contexts and retain per-subject results and failures.
 3. Obtain native Bangla-speaker and subject-expert review of voice naturalness, pronunciation, explanation quality and board timing. Automated timing coverage cannot replace human review.
-4. Expand independent oracle coverage beyond one or a few selected capabilities per subject, especially scientific capabilities that require external references.
-5. Implement SQL static analysis for Computer Science with a reviewed parser/security boundary.
+4. Extend oracle depth beyond the current 58-capability matrix and add independently sourced factual oracles for science, history and other source-grounded subjects; current arithmetic/structural checks do not validate all domain claims.
+5. Expand SQL dialect, adversarial-input and schema-aware static-analysis coverage; keep the explicit non-execution and no-security-proof limitations.
 6. Verify the actual production deployment and run staged load tests before any production promotion.
