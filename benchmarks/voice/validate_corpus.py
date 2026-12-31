@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import re
@@ -15,7 +16,11 @@ ALLOWED_TAGS = {
     "mathematical_notation", "question_intonation", "explanatory_emphasis",
     "correction", "recap", "multi_sentence", "long_form",
 }
-PHONE = re.compile(r"(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)")
+ALLOWED_FIELDS = {
+    "id", "source_ref_sha256", "source_kind", "source_permission",
+    "visible_text", "spoken_text", "language_spans", "tags", "review", "notes",
+}
+PHONE = re.compile(r"(?<!\d)(?:\+?880|0)1[3-9](?:[\s-]?\d){8}(?!\d)")
 EMAIL = re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b")
 
 
@@ -25,18 +30,19 @@ def validate_record(record: object, line_number: int) -> list[str]:
     if not isinstance(record, dict):
         return [f"{prefix}: record must be a JSON object"]
 
-    required = {
-        "id", "source_ref_sha256", "source_kind", "source_permission",
-        "visible_text", "spoken_text", "language_spans", "tags", "review",
-    }
-    missing = sorted(required - record.keys())
+    missing = sorted(ALLOWED_FIELDS - {"notes"} - record.keys())
+    unknown = sorted(record.keys() - ALLOWED_FIELDS)
     if missing:
         errors.append(f"{prefix}: missing required fields: {', '.join(missing)}")
+    if unknown:
+        errors.append(f"{prefix}: unsupported fields: {', '.join(unknown)}")
+    if missing:
         return errors
 
-    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,63}", str(record["id"])):
+    if not isinstance(record["id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,63}", record["id"]):
         errors.append(f"{prefix}: invalid corpus-local id")
-    if not re.fullmatch(r"[a-f0-9]{64}", str(record["source_ref_sha256"])):
+    fingerprint = record["source_ref_sha256"]
+    if not isinstance(fingerprint, str) or not re.fullmatch(r"[a-f0-9]{64}", fingerprint):
         errors.append(f"{prefix}: source_ref_sha256 must be a lowercase SHA-256 hex digest")
     if record["source_kind"] not in {"mindloom_generated_lesson", "mindloom_curated_lesson"}:
         errors.append(f"{prefix}: source_kind is not an approved real-lesson source")
@@ -46,10 +52,10 @@ def validate_record(record: object, line_number: int) -> list[str]:
     visible = record["visible_text"]
     spoken = record["spoken_text"]
     if not isinstance(visible, str) or len(visible.strip()) < 12:
-        errors.append(f"{prefix}: visible_text must contain at least 12 real characters")
+        errors.append(f"{prefix}: visible_text must contain at least 12 characters")
         visible = ""
     if not isinstance(spoken, str) or len(spoken.strip()) < 12:
-        errors.append(f"{prefix}: spoken_text must contain at least 12 real characters")
+        errors.append(f"{prefix}: spoken_text must contain at least 12 characters")
         spoken = ""
     for field, value in (("visible_text", visible), ("spoken_text", spoken)):
         if EMAIL.search(value) or PHONE.search(value):
@@ -64,8 +70,11 @@ def validate_record(record: object, line_number: int) -> list[str]:
             if not isinstance(span, dict):
                 errors.append(f"{prefix}: language span {index} must be an object")
                 continue
-            start, end, language, text = (
-                span.get("start"), span.get("end"), span.get("language"), span.get("text")
+            if set(span) != {"start", "end", "language", "text"}:
+                errors.append(f"{prefix}: language span {index} has missing or unsupported fields")
+                continue
+            start, end, language, span_text = (
+                span["start"], span["end"], span["language"], span["text"]
             )
             if (isinstance(start, bool) or not isinstance(start, int)
                     or isinstance(end, bool) or not isinstance(end, int)
@@ -74,22 +83,38 @@ def validate_record(record: object, line_number: int) -> list[str]:
                 continue
             if language not in {"bn-BD", "en", "und"}:
                 errors.append(f"{prefix}: language span {index} has unsupported language")
-            if not isinstance(text, str) or visible[start:end] != text:
+            if not isinstance(span_text, str) or visible[start:end] != span_text:
                 errors.append(f"{prefix}: language span {index} text does not match visible_text offsets")
             previous_end = end
 
     tags = record["tags"]
-    if not isinstance(tags, list) or any(tag not in ALLOWED_TAGS for tag in tags):
+    if (not isinstance(tags, list) or
+            any(not isinstance(tag, str) or tag not in ALLOWED_TAGS for tag in tags)):
         errors.append(f"{prefix}: tags must contain only recognized observed phenomena")
     elif len(tags) != len(set(tags)):
         errors.append(f"{prefix}: tags must be unique")
 
     review = record["review"]
-    if not isinstance(review, dict) or review.get("status") not in {"pending", "reviewed", "rejected"}:
+    if not isinstance(review, dict) or set(review) - {
+        "status", "reviewed_on", "reviewer_code", "pronunciation_notes"
+    }:
+        errors.append(f"{prefix}: review must be an object with supported fields")
+    elif review.get("status") not in {"pending", "reviewed", "rejected"}:
         errors.append(f"{prefix}: review.status must be pending, reviewed, or rejected")
     elif review["status"] == "reviewed":
-        if not review.get("reviewed_on") or not review.get("reviewer_code"):
-            errors.append(f"{prefix}: reviewed records require reviewed_on and reviewer_code")
+        date = review.get("reviewed_on")
+        reviewer = review.get("reviewer_code")
+        try:
+            dt.date.fromisoformat(date) if isinstance(date, str) else None
+        except ValueError:
+            date = None
+        if not date or not isinstance(reviewer, str) or not re.fullmatch(r"[a-z0-9_-]{3,40}", reviewer):
+            errors.append(f"{prefix}: reviewed records require a valid date and reviewer_code")
+    if "notes" in record and (
+        not isinstance(record["notes"], list)
+        or any(not isinstance(note, str) for note in record["notes"])
+    ):
+        errors.append(f"{prefix}: notes must be a list of strings")
     return errors
 
 
@@ -106,11 +131,17 @@ def main() -> int:
 
     raw = args.corpus.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
+    try:
+        source = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        print("Corpus must be valid UTF-8.", file=sys.stderr)
+        return 2
+
     records = []
     errors = []
     seen_ids = set()
     seen_sources = set()
-    for line_number, line in enumerate(raw.decode("utf-8-sig").splitlines(), 1):
+    for line_number, line in enumerate(source.splitlines(), 1):
         if not line.strip():
             continue
         try:
@@ -121,13 +152,14 @@ def main() -> int:
         line_errors = validate_record(record, line_number)
         errors.extend(line_errors)
         if isinstance(record, dict):
-            if record.get("id") in seen_ids:
+            identifier = record.get("id")
+            fingerprint = record.get("source_ref_sha256")
+            if identifier in seen_ids:
                 errors.append(f"line {line_number}: duplicate corpus id")
-            seen_ids.add(record.get("id"))
-            source = record.get("source_ref_sha256")
-            if source in seen_sources:
+            if fingerprint in seen_sources:
                 errors.append(f"line {line_number}: duplicate source lesson fingerprint")
-            seen_sources.add(source)
+            seen_ids.add(identifier)
+            seen_sources.add(fingerprint)
             if not line_errors:
                 records.append(record)
 
