@@ -40,8 +40,8 @@ The browser Supabase client uses the publishable key with PKCE. Database migrati
 
 ## Remaining evidence gates
 
-1. Run a controlled 5-subject live Groq pilot with the revised compact prompt and higher bounded output budgets; review every result and provider attempt.
-2. If the pilot completes validly, resume/expand to all 25 subject contexts and retain per-subject results and failures.
+1. Review the full 25-subject live Groq run [52980973762](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52980973762), including its final report, checkpoint, per-subject pass/fail counts and every provider attempt. It is currently in progress; no pass is claimed yet.
+2. If the run stops incomplete or contains failed cases, inspect its artifact and resume from the checkpoint without discarding valid cases; retain per-subject results and provider failure categories.
 3. Obtain native Bangla-speaker and subject-expert review of voice naturalness, pronunciation, explanation quality and board timing. Automated timing coverage cannot replace human review.
 4. Extend oracle depth beyond the current 58-capability matrix and add independently sourced factual oracles for science, history and other source-grounded subjects; current arithmetic/structural checks do not validate all domain claims.
 5. Expand SQL dialect, adversarial-input and schema-aware static-analysis coverage; keep the explicit non-execution and no-security-proof limitations.
