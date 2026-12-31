@@ -91,7 +91,7 @@ class SQLStaticAnalysisTests(unittest.TestCase):
         self.assertEqual(result["error"], "sql_nesting_depth_exceeds_limit")
 
     def test_preflight_rejects_excessive_lexical_tokens_before_parser(self):
-        sql = "SELECT " + ", ".join(f"column_{index}" for index in range(2_100)) + " FROM students"
+        sql = "SELECT " + ",".join("a" for _ in range(2_100)) + " FROM students"
         result = analyze_sql_source({"sql": sql, "dialect": "sqlite"})
         self.assertFalse(result["ok"])
         self.assertEqual(result["status"], "invalid_input")
