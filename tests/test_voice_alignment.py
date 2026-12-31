@@ -60,6 +60,21 @@ class VoiceAlignmentTests(unittest.TestCase):
         self.assertEqual(mapped[0]["source_start"], 0)
         self.assertEqual(mapped[2]["source_start"], 4)
 
+    def test_bengali_vowel_marks_are_preserved_when_matching_provider_words(self):
+        self.assertNotEqual(
+            VoiceEngine._normalise_word("কলা"),
+            VoiceEngine._normalise_word("কুলা"),
+        )
+        self.assertNotEqual(
+            VoiceEngine._normalise_word("বাংলা"),
+            VoiceEngine._normalise_word("বাঙলা"),
+        )
+        mapped, complete = VoiceEngine._map_word_boundaries("কলা কুলা", [
+            {"text": "কুলা", "offset": 100, "duration": 50},
+        ])
+        self.assertFalse(complete)
+        self.assertEqual((mapped[0]["source_start"], mapped[0]["source_end"]), (4, 8))
+
     def test_prepared_math_symbols_keep_exact_original_source_spans(self):
         engine = VoiceEngine(tempfile.mkdtemp())
         source = "x = 2"
