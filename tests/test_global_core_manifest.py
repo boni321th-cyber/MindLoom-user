@@ -38,6 +38,15 @@ class GlobalCoreManifestTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["subject"], "mathematics")
 
+    def test_subject_resolution_uses_canonical_registry_and_aliases_without_loading(self):
+        core = GlobalCore()
+        self.assertEqual(core.resolve_subject("math"), "mathematics")
+        self.assertEqual(core.resolve_subject("geo"), "geography")
+        self.assertEqual(core.resolve_subject("science"), "science")
+        self.assertEqual(core.resolve_subject("general"), "general")
+        self.assertIsNone(core.resolve_subject("not-a-subject"))
+        self.assertEqual(core.health()["instantiated_subjects"], [])
+
     def test_unknown_subject_fails_closed_without_factory_execution(self):
         core = GlobalCore()
         with patch("src.engines.global_core._CORE_ENGINE_FACTORIES", {}):
