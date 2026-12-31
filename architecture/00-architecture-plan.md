@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.19  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 568; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.20  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 569; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6807,3 +6807,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds EXP001–EXP020 and export acceptance requirements; no export requested/generated/received.
 - No provider account, credential, DB role, secret, env value, log, application row, schema, exporter, scanner, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 569 — D-01 G1-A owner export authenticity, completeness attestation and independent reproduction protocol.
+
+
+## Batch 569 — D-01 Owner Export Authenticity, Completeness and Independent Reproduction
+
+- **Document:** [574 — D-01 G1-A Owner Export Authenticity, Completeness Attestation and Independent Reproduction Protocol](574-d01-g1a-owner-export-authenticity-completeness-independent-reproduction-batch569.md).
+- Defines evidence-origin subtypes without inventing new E0–E6 classes; distinguishes direct provider API, owner-sanitized API/UI export, manual transcription, screenshot and verifier-derived evidence.
+- Defines independent reviewer duties for identity, scope, source, completeness, pagination/counts, redaction, digest and provenance without receiving secrets/logs/application rows.
+- Adds reproduction receipt, X0–X5 export confidence/disposition grades, provider-specific review procedures, manual export constraints and dispute/reissue workflow.
+- Requires reviewer to preserve limitations and not promote E2 owner exports into E4/E5 merely by signing; E6 is acceptance of exact package digest.
+- Adds REP001–REP020 findings and independent reproduction acceptance tests.
+- No owner export requested/received/reviewed; no provider account, credential, database role, secret, environment value, log, application row, schema, reviewer tool, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 570 — D-01 G1-A evidence export conformance fixtures, independent reviewer test matrix and redaction failure injection plan.
