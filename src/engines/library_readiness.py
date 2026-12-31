@@ -10,6 +10,11 @@ from typing import Any
 
 
 _LIBRARY_GROUPS: dict[str, dict[str, Any]] = {
+    "computer-science": {
+        "subjects": ["computer_science"],
+        "packages": {"sqlglot": "sqlglot"},
+        "location": "python_worker",
+    },
     "science-core": {
         "subjects": ["mathematics", "physics", "electronics"],
         "packages": {"sympy": "sympy", "numpy": "numpy", "scipy": "scipy",
