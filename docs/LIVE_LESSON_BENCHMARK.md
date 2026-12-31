@@ -51,7 +51,7 @@ Voice synthesis is a separate API request from lesson generation. Regression tes
 
 ## Model-aware budgets, quota scheduling and resumable checkpoints
 
-The benchmark now uses a per-model output-token budget rather than sending the same level budget to every model. Conservative defaults are:
+The benchmark now uses a per-model output-token budget rather than sending the same level budget to every model. Defaults were raised after run 52914126512 showed universal truncation under the previous caps; the revised prompt no longer forces a verbose semantic reveal map on every unit. Current defaults are:
 
 | Model | Beginner | Intermediate | Advanced |
 |---|---:|---:|---:|
@@ -72,3 +72,7 @@ Use **Run workflow** and enter the previous run ID in `resume_run_id`. The workf
 ### Failure categories
 
 The attempt record uses bounded categories such as `daily_quota_exhausted`, `minute_token_limit`, `rate_limit`, `request_rejected`, `output_truncated`, `invalid_json` and `provider_error`. A generated lesson that fails the sequence contract remains a failed case and is eligible for retry on resume. Structural success is still not proof of factual accuracy, pronunciation quality, semantic correctness, or learning gain.
+
+### Controlled subject pilots
+
+The live workflow accepts an optional comma-separated `subjects` input. Use it to test a representative pilot (for example `mathematics,biology,physics,bangla,computer_science`) before spending quota on all 215 cases. Leaving it blank runs the full corpus. The CLI supports the same selection with `--subjects`. The report records the selected subject contexts and still distinguishes them from actual per-engine capability execution.
