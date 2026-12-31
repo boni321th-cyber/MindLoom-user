@@ -164,8 +164,8 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertNotIn("১২০ মিনিট", result["error"])
     def test_default_model_budgets_give_each_fallback_room_for_a_lesson(self):
         budgets = model_token_budgets("beginner")
-        self.assertEqual(budgets["openai/gpt-oss-120b"], 2200)
-        self.assertEqual(budgets["openai/gpt-oss-20b"], 1800)
+        self.assertEqual(budgets["openai/gpt-oss-120b"], 3500)
+        self.assertEqual(budgets["openai/gpt-oss-20b"], 3000)
         self.assertEqual(budgets["qwen/qwen3.8-27b"], 1000)
 
     def test_benchmark_budget_overrides_are_bounded_by_model_specific_ceilings(self):
