@@ -442,7 +442,7 @@ OUTPUT CONTRACT
 2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
 3. say: 1 concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
 4. draw: a text or math object with concise board content, at most 2 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: 1-4 ordered board units per step. Each unit has exactly write, pronounce and explain. Join the write values in order with single spaces; the result must equal draw.content after whitespace normalization. Split a multi-part board line only at meaningful teaching boundaries, so each unit can be written, pronounced and explained naturally. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
+5. sequence: 1-4 ordered board units per step. Each unit has write, pronounce and explain. Also include reveal: an ordered array of 1-12 {write, spoken} fragments that explicitly maps each board fragment to the exact spoken word(s) that pronounce it. Joining reveal.write fragments with spaces must reproduce the unit.write tokens exactly; joining reveal.spoken fragments in order must reproduce the pronounce words exactly. Prefer one reveal fragment per spoken word when natural; never invent a mapping or omit a spoken word. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
 6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
 7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
@@ -458,7 +458,7 @@ Return only valid JSON matching this structure:
       "say": "A short natural teacher explanation in the requested language.",
       "draw": {{"type": "text", "content": "Concise board content"}},
       "sequence": [
-        {{"write": "Exact board unit", "pronounce": "Natural spoken form", "explain": "Why this unit matters."}}
+        {{"write": "Exact board unit", "pronounce": "Natural spoken form", "explain": "Why this unit matters.", "reveal": [{{"write": "board fragment", "spoken": "matching spoken words"}}]}}
       ]{extra_fields}
     }}
   ]
@@ -543,10 +543,38 @@ Return only valid JSON matching this structure:
                 if not write or len(write) > 120 or not pronounce or len(pronounce) > 240 or not explain or len(explain) > 360:
                     sequence = []
                     break
-                sequence.append({"write": write, "pronounce": pronounce, "explain": explain})
+                normalized_unit = {"write": write, "pronounce": pronounce, "explain": explain}
+                raw_reveal = unit.get("reveal")
+                if raw_reveal is not None:
+                    if not isinstance(raw_reveal, list) or not 1 <= len(raw_reveal) <= 12:
+                        sequence = []
+                        break
+                    reveal, mapped_write, mapped_speech = [], [], []
+                    for fragment in raw_reveal:
+                        if not isinstance(fragment, dict):
+                            reveal = []
+                            break
+                        fragment_write = _tidy(fragment.get("write"))
+                        fragment_spoken = _tidy(fragment.get("spoken"))
+                        if (not fragment_write or len(fragment_write) > 80 or
+                                not fragment_spoken or len(fragment_spoken) > 100):
+                            reveal = []
+                            break
+                        reveal.append({"write": fragment_write, "spoken": fragment_spoken})
+                        mapped_write.extend(fragment_write.split())
+                        mapped_speech.extend(fragment_spoken.split())
+                    if (not reveal or mapped_write != write.split() or
+                            mapped_speech != pronounce.split()):
+                        sequence = []
+                        break
+                    normalized_unit["reveal"] = reveal
+                sequence.append(normalized_unit)
             if not sequence or any(
                 _contains_raw_math_notation(unit[field])
                 for unit in sequence for field in ("pronounce", "explain")
+            ) or any(
+                _contains_raw_math_notation(fragment["spoken"])
+                for unit in sequence for fragment in unit.get("reveal", [])
             ):
                 continue
             expected_board = " ".join(content.split())
@@ -734,7 +762,7 @@ Return only valid JSON matching this structure:
                                 + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
                                 "Use the exact level step count; each step needs say, draw and 1-3 sequence units. "
                                 "Keep say to one natural sentence and explain to one concise sentence. "
-                                "Every write unit must join to reproduce draw.content exactly. "
+                                "Every write unit must join to reproduce draw.content exactly. Include a reveal map whose ordered write fragments reconstruct each unit and whose spoken fragments cover pronounce words in order. "
                                 "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
                             )
                             retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
