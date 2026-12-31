@@ -442,7 +442,7 @@ OUTPUT CONTRACT
 2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
 3. say: 1 concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
 4. draw: a text or math object with concise board content, at most 2 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: 1-4 ordered board units per step. Each unit has write, pronounce and explain. Join the write values in order with single spaces; the result must equal draw.content after whitespace normalization. A reveal map is OPTIONAL: include an ordered array of 1-12 {{write, spoken}} fragments only when you can map every written fragment to the exact spoken word(s) without guessing. If included, joining reveal.write fragments with spaces must reproduce unit.write tokens exactly and joining reveal.spoken fragments must reproduce pronounce words exactly. Do not invent mappings. When a reliable map is unavailable, omit reveal; provider word-alignment may be used separately during playback. Split a multi-part board line only at meaningful teaching boundaries, so each unit can be written, pronounced and explained naturally. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
+5. sequence: split every multi-token board line into 2-4 small ordered board fragments; use one unit only when draw.content is a single token. Each unit has write, pronounce and explain. A write unit may contain at most 3 whitespace-separated tokens; never put an entire multi-word board line into one unit. Join write values in order with single spaces; the result must equal draw.content after whitespace normalization. For a one-token write spoken as exactly one word, no reveal field is needed. If write has multiple tokens OR pronounce has multiple words, include an exact reveal array of 1-12 {{write, spoken}} fragments. Joining reveal.write fragments must reproduce unit.write tokens exactly; joining reveal.spoken fragments must reproduce pronounce words exactly. Do not invent mappings. Split formulas and terms into meaningful fragments that can be written and pronounced in order. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 8 words).
 6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
 7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
@@ -458,7 +458,8 @@ Return only valid JSON matching this structure:
       "say": "A short natural teacher explanation in the requested language.",
       "draw": {{"type": "text", "content": "Concise board content"}},
       "sequence": [
-        {{"write": "Exact board unit", "pronounce": "Natural spoken form", "explain": "Why this unit matters.", "reveal": [{{"write": "board fragment", "spoken": "matching spoken words"}}]}}
+        {{"write": "x", "pronounce": "এক্স", "explain": "This is the unknown value."}},
+        {{"write": "+ 2", "pronounce": "যোগ দুই", "explain": "We add two to both sides.", "reveal": [{{"write": "+", "spoken": "যোগ"}}, {{"write": "2", "spoken": "দুই"}}]}}
       ]{extra_fields}
     }}
   ]
@@ -485,8 +486,8 @@ Return only valid JSON matching this structure:
         return None
 
     @staticmethod
-    def _normalize(lesson):
-        """Validate lesson content and its explicit write/pronounce/explain sequence."""
+    def _normalize(lesson, level=None):
+        """Validate exact lesson length and granular write/pronounce/explain units."""
         if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
             return None
         steps, graphs = [], 0
@@ -532,6 +533,9 @@ Return only valid JSON matching this structure:
             raw_sequence = raw_step.get("sequence")
             if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 4:
                 continue
+            board_token_count = len(content.split())
+            if board_token_count > 1 and len(raw_sequence) < 2:
+                continue
             sequence = []
             for unit in raw_sequence:
                 if not isinstance(unit, dict):
@@ -540,11 +544,18 @@ Return only valid JSON matching this structure:
                 write = _tidy(unit.get("write"))
                 pronounce = _tidy(unit.get("pronounce"))
                 explain = _tidy(unit.get("explain"))
-                if not write or len(write) > 120 or not pronounce or len(pronounce) > 240 or not explain or len(explain) > 360:
+                write_tokens = write.split()
+                pronounce_words = pronounce.split()
+                if (not write or len(write) > 120 or not pronounce or len(pronounce) > 240
+                        or not explain or len(explain) > 360 or not 1 <= len(write_tokens) <= 3):
                     sequence = []
                     break
                 normalized_unit = {"write": write, "pronounce": pronounce, "explain": explain}
                 raw_reveal = unit.get("reveal")
+                if (raw_reveal is None
+                        and (len(write_tokens) > 1 or len(pronounce_words) > 1)):
+                    sequence = []
+                    break
                 if raw_reveal is not None:
                     if not isinstance(raw_reveal, list) or not 1 <= len(raw_reveal) <= 12:
                         sequence = []
@@ -591,6 +602,10 @@ Return only valid JSON matching this structure:
             steps.append(step_out)
         if len(steps) < _MIN_STEPS:
             return None
+        if level is not None:
+            expected_steps = _STEP_RANGE.get(str(level).strip().lower(), _STEP_RANGE["beginner"])[0]
+            if len(steps) != expected_steps:
+                return None
         if len(steps) > _MAX_STEPS:
             steps = steps[:_MAX_STEPS - 1] + [steps[-1]]
         title = str(lesson.get("title") or "").strip()
@@ -751,7 +766,7 @@ Return only valid JSON matching this structure:
                             first_failure = "output_truncated"
                             break
                         parsed = self._parse_json(choice.message.content)
-                        lesson = self._normalize(parsed) if parsed is not None else None
+                        lesson = self._normalize(parsed, level=level) if parsed is not None else None
                         if lesson:
                             break
                         first_failure = "invalid_json" if parsed is None else "invalid_lesson_or_sequence_contract"
@@ -760,9 +775,9 @@ Return only valid JSON matching this structure:
                             retry_prompt = (
                                 prompt
                                 + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
-                                "Use the exact level step count; each step needs say, draw and 1-3 sequence units. "
-                                "Keep say to one natural sentence and explain to one concise sentence. "
-                                "Every write unit must join to reproduce draw.content exactly. Include a reveal map whose ordered write fragments reconstruct each unit and whose spoken fragments cover pronounce words in order. "
+                                f"Use exactly {_STEP_RANGE[level][0]} steps. Every multi-token board line needs 2-4 ordered units; each write unit is at most 3 tokens. "
+                                "Keep say to one natural sentence and explain to one concise sentence of at most 8 words. "
+                                "Every write unit must join to reproduce draw.content exactly. A single-token write with one spoken word needs no reveal; otherwise include a valid reveal map that exactly covers board tokens and spoken words. "
                                 "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
                             )
                             retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
