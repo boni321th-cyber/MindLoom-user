@@ -120,7 +120,7 @@ The runner may incur provider charges. Run it only after reviewing the corpus an
 
 ## Current status and next batch
 
-The first capture workflow successfully started the normal MindLoom API and confirmed the Groq secret was present, but lesson generation returned `stage=lesson_generation` for all four subject requests. No lesson records or artifacts were created. The failure is being diagnosed from MindLoom's redacted provider diagnostics; no sample is being fabricated.
+The first capture workflow started the normal MindLoom API and confirmed the Groq secret was present, but generated no lesson records. The focused Mathematics diagnostic showed the GPT-OSS 120B and 20B requests were truncated at the repository's former 1,800/1,500-token output budgets; the Qwen fallback then hit the account's observed 1,000 output-tokens/minute limit while other capture requests were running. The capture workflow now uses bounded, benchmark-only GPT-OSS budgets (3,200/2,800 tokens), leaves production defaults unchanged, and waits 65 seconds between subject requests. Qwen's cap remains unchanged. These are mitigations to verify, not proof that lesson generation now succeeds.
 
 The provider-isolated runner is implemented, but it has not yet been run because there is no reviewed real lesson corpus. The canonical corpus remains empty and all four TTS providers remain unscored.
 
@@ -144,4 +144,4 @@ Next:
 - ElevenLabs v4 model overview and Bengali support: https://elevenlabs.io/docs/overview/models
 - ElevenLabs Text-to-Dialogue API: https://elevenlabs.io/docs/overview/capabilities/text-to-dialogue
 - ElevenLabs timestamped Text-to-Dialogue API response: https://elevenlabs.io/docs/api-reference/text-to-dialogue/convert-with-timestamps
-- ElevenLabs API pricing: https://elevenlabs.io/pricing/api
+- ElevenLabs API pricing: https://elevenlabs.io/pricing/api\n- Groq supported-model table, including documented model completion limits and Developer-plan rate limits: https://console.groq.com/docs/models\n- Groq API reference and model-specific reasoning options: https://console.groq.com/docs/api-reference\n
