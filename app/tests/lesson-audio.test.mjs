@@ -6,6 +6,7 @@ import {
   buildTeachingTimeline,
   estimateTeachingBoundaries,
   formatBoardNotation,
+  hasCompleteSemanticRevealMapping,
   hasCompleteTeachingAlignment,
   indexTeachingBoundaries,
   isDuplicateBoardSource,
@@ -49,6 +50,30 @@ function boundariesForSegments(segments) {
     return boundary;
   }));
 }
+
+test("semantic reveal completeness is separate from provider word-timing completeness", () => {
+  const mapped = [{
+    say: "এবার অজানা রাশিটি লিখি।",
+    sequence: [{
+      write: "x",
+      pronounce: "এক্স",
+      explain: "এটি অজানা মান।",
+      reveal: [{ write: "x", spoken: "এক্স" }],
+    }],
+  }];
+  assert.equal(hasCompleteSemanticRevealMapping(mapped), true);
+  assert.equal(hasCompleteSemanticRevealMapping(lesson), false);
+
+  const invalid = [{
+    ...mapped[0],
+    sequence: [{
+      ...mapped[0].sequence[0],
+      reveal: [{ write: "x", spoken: "ওয়াই" }],
+    }],
+  }];
+  assert.equal(hasCompleteSemanticRevealMapping(invalid), false);
+  assert.equal(hasCompleteSemanticRevealMapping([]), false);
+});
 
 test("timeline preserves the spoken introduction and ordered write/pronounce/explain units", () => {
   const timeline = buildTeachingTimeline(lesson);
