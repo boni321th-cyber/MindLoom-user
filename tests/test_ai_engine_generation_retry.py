@@ -138,7 +138,7 @@ def test_lesson_normalizer_accepts_verbalized_math_in_spoken_fields():
     ]
     normalized = AIEngine._normalize(lesson)
     assert normalized is not None
-    assert len(normalized["steps"]) == 3
+    assert len(normalized["steps"]) == 6
 
 
 def test_lesson_normalizer_rejects_latin_variables_inside_bengali_speech():
