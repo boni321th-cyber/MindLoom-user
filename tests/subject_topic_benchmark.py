@@ -591,6 +591,15 @@ def main() -> int:
     min_request_interval = max(0, args.min_request_interval)
     last_provider_request_at = None
 
+    def wait_for_provider_window():
+        nonlocal last_provider_request_at
+        if last_provider_request_at is not None and min_request_interval:
+            elapsed_since_request = time.monotonic() - last_provider_request_at
+            wait_for_window = min_request_interval - elapsed_since_request
+            if wait_for_window > 0:
+                time.sleep(wait_for_window)
+        last_provider_request_at = time.monotonic()
+
     for subject, questions in all_cases.items():
         for index, question in enumerate(questions, 1):
             level = ("beginner", "intermediate", "advanced")[(index - 1) % 3]
@@ -610,11 +619,6 @@ def main() -> int:
             attempts_for_case = []
             retry_count = 0
             while True:
-                if last_provider_request_at is not None and min_request_interval:
-                    elapsed_since_request = time.monotonic() - last_provider_request_at
-                    wait_for_window = min_request_interval - elapsed_since_request
-                    if wait_for_window > 0:
-                        time.sleep(wait_for_window)
                 lesson = ai.generate_lesson(
                     subject=subject,
                     topic=question,
@@ -625,17 +629,12 @@ def main() -> int:
                     include_diagnostics=True,
                     model_token_budgets=model_token_budgets(level),
                     blocked_models=blocked_models,
+                    before_provider_request=wait_for_provider_window,
                 )
                 attempts_for_case = lesson.get("_generation_attempts", lesson.get("generation_attempts", [])) if isinstance(lesson, dict) else []
-                provider_attempted = False
                 for attempt in attempts_for_case:
                     reason = attempt.get("reason")
                     model = attempt.get("model")
-                    if reason not in {
-                        "model_quota_blocked", "invalid_model_token_budget",
-                        "prompt_exceeds_safe_tpm_budget",
-                    } and attempt.get("status") != "skipped":
-                        provider_attempted = True
                     if reason == "daily_quota_exhausted":
                         blocked_models.add(model)
                         blocked_daily_quota_models.add(model)
@@ -647,8 +646,6 @@ def main() -> int:
                         if truncation_counts[model] >= 2:
                             blocked_models.add(model)
                             blocked_output_truncation_models.add(model)
-                if provider_attempted:
-                    last_provider_request_at = time.monotonic()
                 usable = isinstance(lesson, dict) and isinstance(lesson.get("steps"), list)
                 if usable:
                     break
