@@ -18,7 +18,7 @@ This is a real-provider evaluation of the shared AIEngine.generate_lesson path. 
 
 For every lesson and step, the report checks:
 
-1. The lesson has the exact level-specific step count and the final step contains one practice question.
+1. The lesson has exactly 8 beginner, 6 intermediate or 5 advanced steps, and the final step contains one practice question.
 2. Each step has 1–4 ordered units; a multi-token board line must have at least two units.
 3. Each write unit contains at most three tokens, so a full board line cannot be revealed as one oversized unit.
 4. Every unit has non-empty bounded write, pronounce and explain strings; explain is not a verbatim copy of write or pronounce.
