@@ -68,6 +68,33 @@ def _narration_from_lesson(lesson: object) -> str:
     return narration
 
 
+def _visible_text_from_lesson(lesson: object) -> str:
+    """Extract the actual visible lesson title and board content, not narration."""
+    if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
+        raise ValueError("API response did not contain a lesson step list")
+    visible_parts: list[str] = []
+    title = lesson.get("title")
+    if isinstance(title, str) and title.strip():
+        visible_parts.append(title.strip())
+    for step in lesson["steps"]:
+        if not isinstance(step, dict):
+            raise ValueError("lesson contains a malformed step")
+        draw = step.get("draw")
+        if isinstance(draw, str):
+            content = draw
+        elif isinstance(draw, dict):
+            content = draw.get("content")
+        else:
+            content = None
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("lesson step is missing visible draw.content")
+        visible_parts.append(content.strip())
+    visible_text = " ".join(visible_parts)
+    if len(visible_text) < 12:
+        raise ValueError("visible lesson content is unexpectedly short")
+    return visible_text
+
+
 def _request_api_health(api_base_url: str) -> dict:
     request = Request(api_base_url.rstrip("/") + "/api/health",
                       headers={"Accept": "application/json"}, method="GET")
@@ -132,6 +159,7 @@ def _request_lesson(api_base_url: str, subject: str, topic: str, level: str) -> 
 def _make_record(result: dict, subject: str, topic: str, level: str, api_base_url: str, api_health: dict, generator_revision: str) -> dict:
     lesson = result["lesson"]
     narration = _narration_from_lesson(lesson)
+    visible_text = _visible_text_from_lesson(lesson)
     lesson_model = lesson.get("_model")
     if not isinstance(lesson_model, str) or not lesson_model.strip():
         raise ValueError("MindLoom lesson omitted its model identifier; refusing incomplete provenance")
@@ -156,7 +184,7 @@ def _make_record(result: dict, subject: str, topic: str, level: str, api_base_ur
         "source_ref_sha256": source_ref,
         "source_kind": "mindloom_generated_lesson",
         "source_permission": "project_owned",
-        "visible_text": narration,
+        "visible_text": visible_text,
         "spoken_text": narration,
         "language_spans": [
             {"start": span.start, "end": span.end, "language": span.language, "text": span.text}
@@ -166,7 +194,8 @@ def _make_record(result: dict, subject: str, topic: str, level: str, api_base_ur
         "tags": [],
         "review": {"status": "pending"},
         "notes": [
-            "Narration is extracted verbatim from the normal MindLoom /api/lesson response.",
+            "Visible text is extracted from the actual lesson title and per-step draw.content fields.",
+            "Spoken text is extracted verbatim from the ordered say/pronounce/explain fields of the normal MindLoom /api/lesson response.",
             "Language spans are provisional script-based labels, not human-verified pronunciation annotations.",
             "The same spoken_text must be sent unchanged to each TTS provider.",
         ],
