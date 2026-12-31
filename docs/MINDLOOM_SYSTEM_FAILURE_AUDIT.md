@@ -186,3 +186,32 @@ The initial Critical finding about the planner/executor mismatch has now receive
 - The planner no longer schedules both the subject's `linear_equation` capability and the shared `symbolic_math` capability for the same equation route.
 
 Regression coverage was added for real safe-arithmetic execution, route/plan mismatch, omitted actions, inconsistent declarations, and the legacy call path. This code change is not yet CI-verified at the latest branch head. It does not yet bind plans to a manifest hash/version or add aggregate budgets, cancellation, timeouts or retry enforcement; those remain open.
+
+---
+
+## Follow-up evidence verification — 2026-12-31
+
+This addendum supersedes earlier statements below where current source code now provides stronger evidence. It does not imply that production has been deployed or that every architecture gate is complete.
+
+### Verified improvements in the current working stack
+
+1. **Planner output is now consumed and revalidated.** The API lesson path passes both the route and the generated plan into `ExecutionOrchestrator.execute(route, plan=plan)`. The orchestrator checks plan shape, manifest hash, selected capability, and permitted candidate actions before execution. This resolves the earlier observation that the plan was generated but ignored by the execution boundary.
+2. **Capability declarations now expose required and optional input names.** `CapabilitySpec` publishes both lists in the manifest. The demand-driven engine rejects missing required inputs and undeclared extra keys before loading a handler.
+3. **Router validation now uses the selected subject's actual manifest.** After subject classification, `QuestionRouter` calls `capability_catalog(subject, include_shared=False)`; it validates the selected capability and payload against that one subject's declaration. Missing, unknown or malformed capability selections fall back to that subject's declared `domain_query` when available. This keeps the catalogue demand-driven rather than scanning all 25 engines.
+4. **Optional input contracts were added where handlers accept optional fields**, including Physics, Chemistry, Statistics, Music and cross-discipline tools. The regression suite exercises those boundaries.
+5. **The 58-capability execution matrix now has independent oracle coverage.** The working branch contains 61 deterministic tests: all 58 matrix entries have independent expected-value/invariant checks, plus one additional Statistics capability and two unsafe-expression rejection tests.
+6. **Computer Science SQL analysis has bounded parsing.** SQLGlot is optional and lazy-loaded. Preflight and parser limits are applied before/while parsing; no SQL is executed.
+
+### Remaining architecture gaps
+
+- `QuestionRouter` still contains a legacy static prompt-hint table. It is no longer authoritative for runtime validation, but it is still a second descriptive list. The next architecture step is to remove it by using a two-stage route: classify the subject first, then provide only that selected subject's live manifest to the capability-selection step. This avoids eager loading of all engines and eliminates the duplicate capability list.
+- Input contracts currently declare field names, not complete JSON types, units, numeric ranges, cross-field constraints or output schemas. `capability_catalog` honestly reports field types/output schemas as undeclared where they are not implemented.
+- Resource profiles remain `unmeasured`. The orchestrator's thread timeout/cancellation path does not provide hard termination of already-running Python work. Per-capability CPU/memory budgets, process isolation, admission control and reliable cancellation remain unfinished.
+- The current 58 independent oracles validate selected deterministic capability behavior. They do not verify every scientific fact, external reference, clinical claim, legal conclusion or generated lesson.
+- The full live benchmark is a shared `AIEngine.generate_lesson` test with 25 subject contexts; it does not execute every subject capability during each teaching prompt. Run [52980973762](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52980973762) is in progress and has no reviewed result yet.
+- Bangladeshi educator/native-speaker review and subject-specialist review remain pending.
+- Repository source code and deployment configuration do not prove which commit is serving the live Render/Vercel projects. Production health, deployed commit, Supabase policies and guest access still require read-only verification against the correct user-owned accounts before any release.
+
+### Release boundary
+
+All work in this addendum is on working branches. `main` has not been merged or deployed by this batch.
