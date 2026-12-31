@@ -70,3 +70,18 @@ After the real corpus is admitted:
 - capture provider-specific metadata and audio artifacts outside Git;
 - collect blind human listening results;
 - only then design Teacher Prosody Planner controls from observed errors and supported provider capabilities.
+
+
+## References
+
+- Piper Bangladesh Bengali model card: https://huggingface.co/rhasspy/piper-voices/blob/main/bn/bn_BD/google/medium/MODEL_CARD
+- Piper CLI and voice model usage: https://github.com/hawkhai/piper-tts/blob/main/docs/CLI.md
+- Edge-TTS upstream client and supported command/API behavior: https://github.com/rany2/edge-tts
+- Edge-TTS PyPI release/version: https://pypi.org/project/edge-tts/
+- Google Cloud Gemini-TTS language support and model guide: https://docs.cloud.google.com/text-to-speech/docs/gemini-tts
+- Google Cloud Gemini 3.8 Flash TTS model details: https://docs.cloud.google.com/gemini/platform/models/gemini/3-8-flash-tts
+- Google Cloud TTS pricing: https://cloud.google.com/text-to-speech/pricing
+- ElevenLabs v4 model overview and Bengali support: https://elevenlabs.io/docs/overview/models
+- ElevenLabs Text-to-Dialogue API: https://elevenlabs.io/docs/overview/capabilities/text-to-dialogue
+- ElevenLabs timestamped Text-to-Dialogue API response: https://elevenlabs.io/docs/api-reference/text-to-dialogue/convert-with-timestamps
+- ElevenLabs API pricing: https://elevenlabs.io/pricing/api
