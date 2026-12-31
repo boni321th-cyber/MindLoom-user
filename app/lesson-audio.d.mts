@@ -18,6 +18,7 @@ export function formatBoardNotation(value: unknown): string;
 export function splitGraphemes(value: unknown): string[];
 export function buildTeachingTimeline(steps: Array<{ say?: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string }> }>): TeachingTimeline;
 export function indexTeachingBoundaries(segments: LessonTimelineSegment[], boundaries: LessonWordBoundary[]): LessonTimelineSegment[];
+export function hasCompleteTeachingAlignment(segments: LessonTimelineSegment[], boundaries: LessonWordBoundary[]): boolean;
 export function activeStepAtTime(stepRanges: LessonStepRange[], boundaries: LessonWordBoundary[], currentTime: number, leadSeconds?: number): number;
 export function activeSegmentAtTime(segments: LessonTimelineSegment[], currentTime: number, leadSeconds?: number): LessonTimelineSegment | null;
 export function revealSegmentText(segment: LessonTimelineSegment, currentTime: number, leadSeconds?: number): string;
