@@ -215,8 +215,7 @@ The injectable browser speech controller has regression coverage for voice selec
 
 ## Independent correctness oracle coverage (2026-12-31)
 
-`tests/test_subject_engine_independent_oracles.py` contains 33 deterministic
-checks across all 25 subject engines. These compare selected outputs with
+`tests/test_subject_engine_independent_oracles.py` contains 35 deterministic checks across all 25 subject engines. These compare selected outputs with
 independent calculations, conservation laws, accepted reference values or
 explicit structural invariants. They are a minimum oracle layer, not exhaustive
 verification of every capability or proof of teaching quality.
