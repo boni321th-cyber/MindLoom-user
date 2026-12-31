@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.ai_engine import AIEngine
+from src.ai_engine import AIEngine, _STEP_RANGE
 from src.engines.global_core import GlobalCore
 from benchmark_checkpoint import atomic_write_json, case_id, load_checkpoint, reusable_cases
 from src.ai_provider_policy import model_token_budgets
@@ -303,13 +303,18 @@ SEQUENCE_STRESS_CASES = {
 }
 
 
-_LEVEL_STEP_RANGES = {"beginner": (8,11), "intermediate": (6,8), "advanced": (5,7)}
+_LEVEL_STEP_RANGES = _STEP_RANGE
 
 def assess_lesson_structure(lesson, level):
     """Mechanical shape checks only; not a factual or learning-gain score."""
     if level not in _LEVEL_STEP_RANGES:
         raise ValueError("unsupported_level")
-    low, high = _LEVEL_STEP_RANGES[level]
+    profile = lesson.get("_generation_profile", "standard") if isinstance(lesson, dict) else "standard"
+    if profile == "compact":
+        requested_count = lesson.get("_generation_step_count")
+        low = high = requested_count if isinstance(requested_count, int) and 3 <= requested_count <= 14 else 4
+    else:
+        low, high = _LEVEL_STEP_RANGES[level]
     steps = lesson.get("steps", []) if isinstance(lesson, dict) else []
     if not isinstance(steps, list):
         steps = []
@@ -326,7 +331,7 @@ def assess_lesson_structure(lesson, level):
     }
     return {"checks":checks,"score":sum(checks.values()),"max_score":5,
             "score_semantics":"structure_only_not_factual_accuracy_or_learning_gain",
-            "step_count":len(steps)}
+            "step_count":len(steps),"generation_profile":profile}
 
 def _semantic_reveal_map_status(unit):
     """Report optional semantic board/speech mapping without rejecting legacy lessons."""
@@ -471,6 +476,8 @@ def main() -> int:
     parser.add_argument("--checkpoint", default="subject-topic-benchmark.checkpoint.json")
     parser.add_argument("--resume-from", default=None,
                         help="Resume only mechanically valid cases from a prior report or checkpoint.")
+    parser.add_argument("--preflight", action="store_true",
+                        help="Run three representative model/output-contract checks before the full 25-subject benchmark.")
     parser.add_argument("--max-rate-limit-wait", type=int,
                         default=int(os.getenv("MINDLOOM_BENCHMARK_MAX_RATE_LIMIT_WAIT_SECONDS", "60")))
     args = parser.parse_args()
@@ -481,21 +488,34 @@ def main() -> int:
         raise SystemExit("Groq client initialization failed; no live benchmark was run.")
 
     core = GlobalCore()
-    all_cases = {
+    full_cases = {
         subject: questions + [SEQUENCE_STRESS_CASES[subject]]
         for subject, questions in {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}.items()
     }
+    preflight_subjects = ("mathematics", "biology", "bangla")
+    all_cases = (
+        {subject: [full_cases[subject][0]] for subject in preflight_subjects}
+        if args.preflight else full_cases
+    )
     expected_total = sum(len(questions) for questions in all_cases.values())
     checkpoint = load_checkpoint(args.resume_from)
-    saved_valid = reusable_cases(checkpoint)
+    saved_valid_all = reusable_cases(checkpoint)
+    allowed_case_ids = {
+        case_id(subject, index, question,
+                ("beginner", "intermediate", "advanced")[(index - 1) % 3],
+                "Bengali" if subject == "bangla" or (not args.preflight and index == len(questions)) or index % 2 == 0 else "English")
+        for subject, questions in all_cases.items()
+        for index, question in enumerate(questions, 1)
+    }
+    saved_valid = {key: value for key, value in saved_valid_all.items() if key in allowed_case_ids}
     checkpoint["cases"] = checkpoint.get("cases", {})
     for identifier, saved_case in saved_valid.items():
         checkpoint["cases"][identifier] = saved_case
     atomic_write_json(args.checkpoint, checkpoint)
     report = {
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "benchmark_version": "5.0",
-        "mode": "live_groq_model_aware_resumable_teaching_sequence_contract",
+        "benchmark_version": "5.1",
+        "mode": "preflight" if args.preflight else "live_groq_round_robin_model_aware_teaching_sequence_contract",
         "prompt_count": expected_total,
         "sequence_stress_cases": len(SEQUENCE_STRESS_CASES),
         "language_coverage": "Each subject includes English and Bengali-output prompts; one Bengali notation/number/unit stress case is included per subject.",
@@ -508,7 +528,7 @@ def main() -> int:
         "scope_note": "This measures real Groq-backed shared lesson generation across all 25 subject contexts. Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth.",
         "test_inputs_persisted_as_knowledge": False,
         "checkpoint_semantics": "Benchmark evaluation cache only; never learner lesson history, curriculum or student data.",
-        "model_token_budget_policy": "Per-model caps are supplied to AIEngine; Qwen defaults below the observed 1,000 OTPM account limit. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
+        "model_token_budget_policy": "GPT-OSS budgets use safe remaining TPM headroom; Qwen remains at its observed 1,000 output-token cap and receives a compact four-step profile. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
         "concurrency": 1,
         "human_review_rubric": human_review_template(),
         "cases": [],
@@ -527,10 +547,14 @@ def main() -> int:
     pause_reason = None
     max_wait = max(0, args.max_rate_limit_wait)
 
-    for subject, questions in all_cases.items():
-        for index, question in enumerate(questions, 1):
+    max_rounds = max((len(questions) for questions in all_cases.values()), default=0)
+    for index in range(1, max_rounds + 1):
+        for subject, questions in all_cases.items():
+            if index > len(questions):
+                continue
+            question = questions[index - 1]
             level = ("beginner", "intermediate", "advanced")[(index - 1) % 3]
-            language = "Bengali" if subject == "bangla" or index == len(questions) or index % 2 == 0 else "English"
+            language = "Bengali" if subject == "bangla" or (not args.preflight and index == len(questions)) or index % 2 == 0 else "English"
             identifier = case_id(subject, index, question, level, language)
             if identifier in completed_ids:
                 print(f"[{subject} {index}/{len(questions)}] RESUME SKIP (validated checkpoint)", flush=True)
@@ -622,6 +646,8 @@ def main() -> int:
                 "fallback_or_unavailable": not usable,
                 "failure_classes": failure_classes,
                 "model": lesson.get("_model") if usable else None,
+                "generation_profile": lesson.get("_generation_profile") if usable else None,
+                "generation_step_count": lesson.get("_generation_step_count") if usable else None,
                 "source_supported": bool(lesson.get("_source_supported", False)) if usable else False,
                 "grounded": bool(lesson.get("_grounded", False)) if usable else False,
                 "structure_assessment": assessment,
@@ -655,11 +681,15 @@ def main() -> int:
         "completed": sum(bool(case.get("lesson_generated")) for case in cases),
         "generated": sum(bool(case.get("lesson_generated")) for case in cases),
         "failed": sum(not case.get("lesson_generated") for case in cases),
-        "pending": max(0, expected_total - sum(
-            1 for case in cases if case.get("teaching_sequence_contract_valid") is True
-        )),
+        "attempted": len(cases),
+        "pending": max(0, expected_total - len(cases)),
         "sequence_contract_passed": sum(case.get("teaching_sequence_contract_valid") is True for case in cases),
         "sequence_contract_failed": sum(case.get("teaching_sequence_contract_valid") is not True for case in cases),
+        "sequence_contract_pending": max(0, expected_total - len(cases)),
+        "generation_profiles": {
+            profile: sum(case.get("generation_profile") == profile for case in cases)
+            for profile in ("standard", "compact")
+        },
         "fallback_or_unavailable": sum(bool(case.get("fallback_or_unavailable")) for case in cases),
         "average_structure_score": round(sum(case["structure_assessment"]["score"] for case in cases) / len(cases), 3) if cases else 0,
         "average_sequence_contract_score": round(sum(case["teaching_sequence_assessment"]["score"] for case in cases) / len(cases), 3) if cases else 0,
@@ -688,7 +718,9 @@ def main() -> int:
         "learning_gain_measured": False,
         "per_subject": {
             subject: {
+                "expected": len(all_cases[subject]),
                 "total": sum(case.get("subject") == subject for case in cases),
+                "pending": max(0, len(all_cases[subject]) - sum(case.get("subject") == subject for case in cases)),
                 "generated": sum(case.get("subject") == subject and case.get("lesson_generated") for case in cases),
                 "sequence_contract_passed": sum(case.get("subject") == subject and case.get("teaching_sequence_contract_valid") is True for case in cases),
                 "sequence_contract_failed": sum(case.get("subject") == subject and case.get("teaching_sequence_contract_valid") is not True for case in cases),
@@ -701,7 +733,7 @@ def main() -> int:
         "pass_semantics": "Exit code 0 requires all expected live lessons to generate and pass mechanical sequence-contract checks. This does not certify pronunciation, factual accuracy, teaching quality, voice resilience or learning gain.",
     }
     report["summary"] = summary
-    report["incomplete"] = paused or summary["sequence_contract_passed"] < expected_total
+    report["incomplete"] = paused or summary["pending"] > 0 or summary["sequence_contract_passed"] < expected_total
     report["checkpoint_file"] = args.checkpoint
     atomic_write_json(args.output, report)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
