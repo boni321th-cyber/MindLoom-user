@@ -780,7 +780,13 @@ Return only valid JSON matching this structure:
                                 len(system + "\n" + retry_prompt) / 2.5
                             )
                         attempts.append(attempt)
-                        print(f"[AIEngine {model_name}] lesson validation failed after one correction retry; trying next model")
+                        print(f"[AIEngine {model_name}] lesson validation failed after one correction retry")
+                        # A length-limited response has already consumed a large completion
+                        # budget. Replaying the same long lesson prompt against another
+                        # model can exceed the shared account TPM window without improving
+                        # the prompt. Stop this generation and let a later request retry.
+                        if first_failure == "output_truncated":
+                            break
                         continue
                     if first_failure:
                         attempts.append({"model": model_name, "status": "repaired",
@@ -818,6 +824,10 @@ Return only valid JSON matching this structure:
                     print(f"[AIEngine Groq Attempt with {model_name} failed]: {category}")
                     if category == "daily_quota_exhausted":
                         blocked_models.add(model_name)
+                    if category in {"minute_token_limit", "rate_limit"}:
+                        # Let the caller respect the provider's Retry-After instead of
+                        # immediately issuing more requests against the same account window.
+                        break
                     continue
 
         # A model/provider failure is a failed generation, never a synthetic lesson.
