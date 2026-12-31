@@ -8,10 +8,12 @@ are not stored as curriculum, source passages, or learner records.
 
 ## Implemented capability execution
 
-The integration matrix now exercises 55 deterministic capability calls across
-all 25 registered subject engines. The calls include the previous 24
-capabilities plus 23 calls across the eleven previously source-only engines:
+The integration matrix now exercises 58 deterministic capability calls across
+all 25 registered subject engines. The matrix includes the three new
+Mathematics capabilities described below, alongside the existing cross-domain
+and subject-specific tools:
 
+- Mathematics: polynomial equation solving, bounded exact linear algebra, AST-restricted symbolic calculus and bounded scalar first-order numerical ODE.
 - Accounting & Finance: financial ratios and straight-line depreciation.
 - Arts & Design: WCAG contrast and HSL colour harmonies.
 - Business & Management: break-even, simplified unit economics and discounted cash flow (NPV).
@@ -173,7 +175,28 @@ The eight previously expanded disciplines now include one more bounded tool each
 
 Each capability is deterministic and input-driven. Tests include reference values, malformed values and degenerate boundaries. Outputs remain descriptive or mathematical: they do not verify election data, establish legal/clinical conclusions, certify engineering designs, or explain social causes. No sample curriculum or learner records are stored.
 
-The 2026-12-17 expansion adds eight more calls to this executable matrix, bringing its total to 55 across all 25 engines.
+The 2026-12-31 Mathematics expansion adds three calls to this executable matrix, bringing its total to 58 across all 25 engines.
+
+## Independent correctness oracle coverage (2026-12-31)
+
+`tests/test_subject_engine_independent_oracles.py` now contains 61 deterministic
+reference checks spanning all 25 registered engines. In addition to direct
+arithmetic and physics references, the expanded suite independently checks
+midpoint price elasticity, straight-line depreciation, discounted cash flow,
+beam reactions/deflection, propositional truth tables and argument validity,
+Hamilton allocation, Cronbach alpha, Shannon entropy, weekly load summaries,
+calendar intervals, IRAC field counts, cash-conversion-cycle components,
+WCAG palette contrast, inventory turnover, thermal expansion, voter turnout,
+z-score standardization and the pairwise-definition Gini coefficient.
+
+The 61 checks cover all 58 capabilities in the deterministic execution matrix;
+two checks add a second independent reference for already-covered paths.
+One additional oracle covers the separate one-sample-t-test wrapper. This is
+capability-level reference coverage, not exhaustive input-boundary or
+property-based coverage. A deterministic
+oracle is not evidence of generated lesson factuality, subject-expert pedagogy
+or production deployment correctness.
+
 
 
 ## 200-case engine regression suite (2026-12-17)
@@ -210,3 +233,30 @@ The Next.js lesson player uses a tested pure mapping helper to pair the current 
 The general writing response contract now enforces actual text values for titles, prose, table headers/cells, list items and code-language labels, and a boolean type for `source_supported`. It rejects malformed values rather than coercing arbitrary objects into display strings. Negative tests cover these cases. This is structural validation only, not factual or pedagogical verification.
 
 The injectable browser speech controller has regression coverage for voice selection, playback state transitions, completion, provider errors and late callbacks from canceled utterances. Late events from an older step must not reset the state or error status of the currently active step.
+
+## Independent correctness oracle coverage (2026-12-31)
+
+`tests/test_subject_engine_independent_oracles.py` contains 33 deterministic
+checks across all 25 subject engines. These compare selected outputs with
+independent calculations, conservation laws, accepted reference values or
+explicit structural invariants. They are a minimum oracle layer, not exhaustive
+verification of every capability or proof of teaching quality.
+
+The Mathematics additions are deliberately bounded:
+- `linear_algebra`: exact matrix rank, determinant, inverse and linear-system
+  solutions for matrices up to 8x8; optional eigenvalues are limited to 5x5.
+- `symbolic_calculus`: one-variable derivatives and integrals using SymPy
+  behind a restricted AST allowlist; no `eval`, `exec` or SymPy string parser.
+- `numerical_ode`: scalar first-order initial-value problems using SciPy
+  `solve_ivp` RK45, with bounded expression syntax, input interval, tolerances,
+  output samples and function-evaluation count. It is not a general system or
+  stiff-ODE solver.
+
+SymPy and SciPy remain optional and are imported only when these capabilities
+are invoked. Computer Science SQL static analysis remains unimplemented.
+
+### Implementation references
+
+- SciPy `solve_ivp` initial-value solver and RK45 tolerance/step controls: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html
+- SymPy differentiation and integration APIs: https://docs.sympy.org/latest/tutorials/intro-tutorial/calculus.html
+- Python AST expression node model used for the allowlist parser: https://docs.python.org/3/library/ast.html
