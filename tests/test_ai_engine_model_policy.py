@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from src.ai_engine import AIEngine
-from src.ai_provider_policy import configured_groq_models, fit_completion_budget, model_request_options, model_token_budgets
+from src.ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options, model_token_budgets
 
 
 class FakeMessage:
@@ -118,6 +118,12 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-a"])
         self.assertEqual(result["generation_attempts"][0]["reason"], "minute_token_limit")
+
+    def test_provider_org_identifier_is_redacted_from_benchmark_error_metadata(self):
+        result = classify_provider_error(FakeError("TPD tokens per day quota exceeded for org_secret123"))
+        self.assertEqual(result["reason"], "daily_quota_exhausted")
+        self.assertNotIn("org_secret123", result["provider_message"])
+        self.assertIn("[REDACTED_ORG]", result["provider_message"])
 
     def test_daily_quota_is_classified_and_fallback_continues(self):
         engine = configured_engine(
