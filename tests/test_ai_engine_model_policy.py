@@ -168,6 +168,27 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual(budgets["openai/gpt-oss-20b"], 2300)
         self.assertEqual(budgets["qwen/qwen3.8-27b"], 1000)
 
+    def test_generate_lesson_selects_compact_profile_only_for_qwen_budget(self):
+        qwen = configured_engine(["qwen/qwen3.8-27b"])
+        qwen_calls = []
+        qwen._build_prompt = lambda *args, **kwargs: (qwen_calls.append(kwargs) or ("system", "prompt"))
+        qwen_result = qwen.generate_lesson(
+            "mathematics", "runtime input", model_token_budgets={"qwen/qwen3.8-27b": 1000},
+        )
+        self.assertEqual(qwen_calls[0]["step_count"], 4)
+        self.assertTrue(qwen_calls[0]["compact"])
+        self.assertEqual(qwen_result["_generation_profile"], "compact")
+
+        full = configured_engine(["openai/gpt-oss-120b"])
+        full_calls = []
+        full._build_prompt = lambda *args, **kwargs: (full_calls.append(kwargs) or ("system", "prompt"))
+        full_result = full.generate_lesson(
+            "mathematics", "runtime input", model_token_budgets={"openai/gpt-oss-120b": 2700},
+        )
+        self.assertEqual(full_calls[0]["step_count"], 6)
+        self.assertFalse(full_calls[0]["compact"])
+        self.assertEqual(full_result["_generation_profile"], "standard")
+
     def test_qwen_budget_selects_compact_profile_and_standard_models_keep_full_profile(self):
         engine = AIEngine()
         _, compact_prompt = engine._build_prompt(
