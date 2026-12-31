@@ -20,6 +20,24 @@ export function formatBoardNotation(value) {
   );
 }
 
+function buildRevealGroups(pronounce, reveal) {
+  if (!Array.isArray(reveal) || reveal.length === 0) return null;
+  const stripTerminalPunctuation = (value) => String(value ?? "").replace(/[।.!?]+$/u, "");
+  const expectedWords = stripTerminalPunctuation(pronounce).match(/\\S+/gu) || [];
+  const groups = [];
+  let cursor = 0;
+  for (const fragment of reveal) {
+    if (!fragment || typeof fragment.write !== "string" || typeof fragment.spoken !== "string") return null;
+    const words = stripTerminalPunctuation(fragment.spoken).match(/\\S+/gu) || [];
+    if (!fragment.write.trim() || !words.length) return null;
+    const expected = expectedWords.slice(cursor, cursor + words.length);
+    if (expected.length !== words.length || expected.some((word, index) => word !== words[index])) return null;
+    groups.push({ write: fragment.write.trim(), startWordIndex: cursor, endWordIndex: cursor + words.length - 1 });
+    cursor += words.length;
+  }
+  return cursor === expectedWords.length ? groups : null;
+}
+
 export function buildTeachingTimeline(steps) {
   const segments = [];
   const stepRanges = [];
@@ -51,7 +69,8 @@ export function buildTeachingTimeline(steps) {
         const pronounceEnd = segmentStart + spokenPronounce.length;
         const pronounceWords = (spokenPronounce.match(/\S+/gu) || []).length;
         segments.push({ kind: "pronounce", text: value, start: segmentStart, end, stepIndex, unitIndex,
-          write: unit.write, pronounceEnd, pronounceWords, startTime: null, boundaries: [] });
+          write: unit.write, revealGroups: buildRevealGroups(spokenPronounce, unit.reveal),
+          pronounceEnd, pronounceWords, startTime: null, boundaries: [] });
         parts.push(value);
         cursor = end + 1;
       });
@@ -249,14 +268,21 @@ export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
         .reduce((seen, item) => seen.add(item.source_start), new Set()).size);
     if (startedWords === 0) continue;
 
-    const writeTokens = segment.write.match(/\S+/gu) || [];
     let partial;
-    if (writeTokens.length === totalSpokenWords) {
-      partial = writeTokens.slice(0, startedWords).join(" ");
+    if (Array.isArray(segment.revealGroups) && segment.revealGroups.length) {
+      partial = segment.revealGroups
+        .filter((group) => group.endWordIndex < startedWords)
+        .map((group) => group.write)
+        .join(" ");
     } else {
-      const glyphs = splitGraphemes(segment.write);
-      const count = Math.min(glyphs.length, Math.ceil(glyphs.length * startedWords / totalSpokenWords));
-      partial = glyphs.slice(0, count).join("");
+      const writeTokens = segment.write.match(/\\S+/gu) || [];
+      if (writeTokens.length === totalSpokenWords) {
+        partial = writeTokens.slice(0, startedWords).join(" ");
+      } else {
+        const glyphs = splitGraphemes(segment.write);
+        const count = Math.min(glyphs.length, Math.ceil(glyphs.length * startedWords / totalSpokenWords));
+        partial = glyphs.slice(0, count).join("");
+      }
     }
     partial = partial.trimEnd();
     if (!partial) continue;
