@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.24  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 573; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.25  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 574; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6865,3 +6865,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds PRVY001–PRVY018 and privacy acceptance tests; cites NIST SP 800-188 and SP 800-226.
 - No real personal/provider data, environment keys, database objects, accounts, credentials, pseudonym keys, alias maps, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment accessed/created/changed.
 - **Next:** Batch 574 — D-01 G1-A metadata disclosure review matrix, report projection contract and safe UI output rules.
+
+
+## Batch 574 — D-01 Metadata Disclosure Review, Report Projection and Safe UI Output
+
+- **Document:** [579 — D-01 G1-A Metadata Disclosure Review Matrix, Report Projection Contract and Safe UI Output Rules](579-d01-g1a-metadata-disclosure-report-projection-safe-ui-output-rules-batch574.md).
+- Defines A0–A5 audience classes (custodian, owner, reviewer, operator, general user, public) and one exact canonical evidence record with purpose-bound projections.
+- Adds field-level disclosure matrix for GitHub/Render/Supabase metadata, aliases, key names, role/schema details, principal IDs, timestamps, counts and findings.
+- Defines scoped alias/tokenization, count/timestamp coarsening, safe UI/chat rendering, untrusted provider text handling, download controls and projection validation.
+- Ensures projections cannot promote canonical claim/gate status; no public sharing/report generation is authorized.
+- Adds OUT001–OUT016 and projection acceptance tests; no report generator, alias map, key, real data, provider access, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 575 — D-01 G1-A privacy review governance, disclosure approval and external sharing decision protocol.
