@@ -202,7 +202,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual(len(engine.client.chat.completions.calls), 1)
         self.assertNotIn("continuation_requests", result["_generation_attempts"][-1])
 
-    def test_qwen_truncation_stops_after_two_bounded_continuations(self):
+    def test_qwen_repeated_truncation_stops_after_one_no_progress_continuation(self):
         def response(content):
             message = type("Message", (), {"content": content})()
             choice = type("Choice", (), {"message": message, "finish_reason": "length"})()
@@ -212,8 +212,8 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         engine._parse_json = lambda content: None
         engine.client.chat.completions.responses = [
             response('{"steps":['),
-            response('{"partial":1'),
-            response(',"more":2'),
+            response('{"steps":['),
+            response('{"steps":['),
         ]
         result = engine.generate_lesson(
             "mathematics", "runtime input", include_diagnostics=True,
@@ -221,9 +221,20 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         )
         self.assertFalse(result["ok"])
         self.assertEqual([call["model"] for call in engine.client.chat.completions.calls],
-                         ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b", "qwen/qwen3.8-27b"])
-        self.assertEqual(result["generation_attempts"][0]["reason"], "output_truncated")
-        self.assertEqual(result["generation_attempts"][0]["continuation_requests"], 2)
+                         ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"])
+        attempt = result["generation_attempts"][0]
+        self.assertEqual(attempt["reason"], "output_truncated")
+        self.assertEqual(attempt["continuation_requests"], 1)
+        self.assertTrue(attempt["continuation_no_progress"])
+        self.assertEqual(attempt["continuation_modes"], ["restarted_no_progress"])
+        self.assertEqual(
+            attempt["continuation_fragment_hashes"],
+            [attempt["continuation_fragment_hashes"][0]],
+        )
+        prompt = engine.client.chat.completions.calls[0]["messages"][1]["content"]
+        self.assertIn("QWEN LOW-OUTPUT TEACHING MODE", prompt)
+        self.assertIn("one short board token per step", prompt)
+        self.assertEqual(engine.client.chat.completions.calls[0]["temperature"], 0.0)
 
     def test_rate_limit_stops_fallback_until_retry_after_is_respected(self):
         engine = configured_engine(
