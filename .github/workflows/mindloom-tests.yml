@@ -166,6 +166,7 @@ jobs:
   topic-benchmark:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/quality/') && contains(github.event.head_commit.message, '[run-subject-benchmark]')) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -185,6 +186,9 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS: ${{ vars.MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS }}
+          MINDLOOM_GROQ_TPM_BUDGET: "7000"
+          MINDLOOM_GROQ_TPM_RESERVE: "1000"
+          MINDLOOM_BENCHMARK_MIN_REQUEST_INTERVAL_SECONDS: "60"
           BENCHMARK_SUBJECTS: ${{ inputs.subjects || (github.ref == 'refs/heads/quality/pilot-five-subjects' && 'mathematics,biology,physics,bangla,computer_science' || '') }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY secret is required for live benchmark."; exit 1; fi
