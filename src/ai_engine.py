@@ -1009,6 +1009,8 @@ Return only valid JSON matching this compact structure:
                     first_failure = None
                     last_parsed = None
                     model_continuation_requests = 0
+                    model_continuation_fragment_lengths = []
+                    model_continuation_modes = []
                     truncation_continuations = 0
                     repair_source = None
                     repair_target_indices = []
@@ -1086,6 +1088,7 @@ Return only valid JSON matching this compact structure:
                                 continuation_requests += 1
                                 model_continuation_requests += 1
                                 continuation_fragment_lengths.append(len(continuation_piece))
+                                model_continuation_fragment_lengths.append(len(continuation_piece))
                                 if response_content and continuation_piece.startswith(
                                     response_content[:min(64, len(response_content))]
                                 ):
@@ -1094,12 +1097,15 @@ Return only valid JSON matching this compact structure:
                                     # concatenating a duplicate document.
                                     response_content = continuation_piece
                                     continuation_modes.append("restarted")
+                                    model_continuation_modes.append("restarted")
                                 else:
                                     overlap = min(len(response_content), len(continuation_piece), 512)
                                     while overlap and not response_content.endswith(continuation_piece[:overlap]):
                                         overlap -= 1
                                     response_content += continuation_piece[overlap:]
-                                    continuation_modes.append("overlap" if overlap else "appended")
+                                    mode = "overlap" if overlap else "appended"
+                                    continuation_modes.append(mode)
+                                    model_continuation_modes.append(mode)
                                 finish_reason = getattr(continuation_choice, "finish_reason", None)
                                 if finish_reason != "length" or not continuation_piece:
                                     break
@@ -1169,10 +1175,10 @@ Return only valid JSON matching this compact structure:
                             attempt["estimated_prompt_tokens"] = math.ceil(
                                 len(system + "\n" + retry_prompt) / 2.5
                             )
-                            if truncation_continuations:
-                                attempt["continuation_requests"] = truncation_continuations
-                                attempt["continuation_fragment_lengths"] = continuation_fragment_lengths
-                                attempt["continuation_modes"] = continuation_modes
+                        if model_continuation_requests:
+                            attempt["continuation_requests"] = model_continuation_requests
+                            attempt["continuation_fragment_lengths"] = model_continuation_fragment_lengths
+                            attempt["continuation_modes"] = model_continuation_modes
                         if include_diagnostics and last_parsed is not None:
                             attempt["validation_shape"] = self._lesson_shape_diagnostics(last_parsed, level)
                         attempt["repair_mode"] = retry_mode
@@ -1209,8 +1215,8 @@ Return only valid JSON matching this compact structure:
                         "reason": "lesson_contract_valid",
                         **({
                             "continuation_requests": model_continuation_requests,
-                            "continuation_fragment_lengths": continuation_fragment_lengths,
-                            "continuation_modes": continuation_modes,
+                            "continuation_fragment_lengths": model_continuation_fragment_lengths,
+                            "continuation_modes": model_continuation_modes,
                         } if model_continuation_requests else {}),
                     })
                     # Local-note support is not the same as independent teacher verification.
