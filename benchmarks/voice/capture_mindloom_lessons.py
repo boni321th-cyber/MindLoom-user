@@ -237,21 +237,25 @@ def main() -> int:
     for index, (subject, topic) in enumerate(topics):
         if index and args.delay_seconds > 0:
             time.sleep(args.delay_seconds)
+        print(f"GENERATING subject={subject} level={args.level} topic={topic}", flush=True)
         try:
             result = _request_lesson(args.api_base_url, subject, topic, args.level)
-            record = _make_record(result, subject, topic, args.level, args.api_base_url, api_health, generator_revision)
+            record = _make_record(
+                result, subject, topic, args.level, args.api_base_url, api_health, generator_revision
+            )
+            with args.output.open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+                handle.flush()
             records.append(record)
-            print(f"CAPTURED subject={subject} chars={len(record['visible_text'])} "
-                  f"lesson_sha256={record['provenance']['lesson_sha256']}")
+            print(
+                f"CAPTURED subject={subject} chars={len(record['visible_text'])} "
+                f"model={record['provenance']['lesson_model']} id={record['id']}",
+                flush=True,
+            )
         except Exception as exc:
             failures.append(f"{subject}: {exc}")
-            print(f"UNAVAILABLE subject={subject}: {exc}", file=sys.stderr)
+            print(f"UNAVAILABLE subject={subject}: {exc}", file=sys.stderr, flush=True)
 
-    if records:
-        with args.output.open("a", encoding="utf-8", newline="\n") as handle:
-            for record in records:
-                handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
-        print(f"wrote_records={len(records)} output={args.output}")
     print(f"unavailable_subjects={len(failures)}")
     if failures:
         print("No placeholder or substitute record was written for failed generation.")
