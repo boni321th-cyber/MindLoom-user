@@ -160,5 +160,5 @@ class ChemistryEngine(SourceGroundedSubjectEngine):
         super().__init__("chemistry","Chemistry",version="0.2.0")
         self.declare_capability(CapabilitySpec("molecule_analysis","SMILES molecule formula and descriptors",lambda:_rdkit,("smiles",)))
         self.declare_capability(CapabilitySpec("reaction_balance","Balance a chemical reaction using ChemPy",lambda:_chempy,("reactants","products")))
-        self.declare_capability(CapabilitySpec("chemical_equilibrium","Calculate gas equilibrium using Cantera",lambda:_cantera,("temperature_k","pressure_atm","composition")))
+        self.declare_capability(CapabilitySpec("chemical_equilibrium","Calculate gas equilibrium using Cantera",lambda:_cantera,("temperature_k","pressure_atm","composition"),optional_fields=("mechanism",)))
 def create_engine()->ChemistryEngine: return ChemistryEngine()
