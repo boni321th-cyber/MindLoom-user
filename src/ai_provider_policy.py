@@ -92,8 +92,8 @@ def model_token_budgets(level: str) -> dict[str, int]:
     if level not in ("beginner", "intermediate", "advanced"):
         level = "beginner"
     defaults = {
-        "openai/gpt-oss-120b": {"beginner": 1800, "intermediate": 1650, "advanced": 1450},
-        "openai/gpt-oss-20b": {"beginner": 1500, "intermediate": 1350, "advanced": 1200},
+        "openai/gpt-oss-120b": {"beginner": 2200, "intermediate": 2000, "advanced": 1800},
+        "openai/gpt-oss-20b": {"beginner": 1800, "intermediate": 1650, "advanced": 1500},
         "qwen/qwen3.8-27b": {"beginner": 1000, "intermediate": 900, "advanced": 800},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
