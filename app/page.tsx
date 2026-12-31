@@ -199,7 +199,7 @@ export default function Home() {
           JSON.stringify(previous) === JSON.stringify(visibleUnits) ? previous : visibleUnits
         );
       }
-      if (!audio.paused && !audio.ended) {
+      if (!audio.paused && !audio.ended && !document.hidden) {
         animationFrameRef.current = window.requestAnimationFrame(sync);
       }
     };
@@ -210,6 +210,17 @@ export default function Home() {
       }
       sync();
     };
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (animationFrameRef.current !== null) {
+          window.cancelAnimationFrame(animationFrameRef.current);
+          animationFrameRef.current = null;
+        }
+      } else {
+        syncNow();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const prepare = async () => {
       const headers = {
@@ -272,7 +283,7 @@ export default function Home() {
       audio.onplay = () => {
         setPlaying(true); setPaused(false);
         if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
-        animationFrameRef.current = window.requestAnimationFrame(sync);
+        if (!document.hidden) animationFrameRef.current = window.requestAnimationFrame(sync);
       };
       audio.onpause = () => {
         syncNow();
@@ -303,6 +314,7 @@ export default function Home() {
     });
     return () => {
       cancelled = true; controller.abort();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
       if (audio) {
         audio.pause();
