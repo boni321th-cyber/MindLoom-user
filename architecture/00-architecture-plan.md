@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.08  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 557; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.09  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 558; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6673,3 +6673,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Important security finding: Supabase documents built-in supabase_read_only_user as reading all tables through pg_read_all_data and bypassing RLS; it is incompatible with the no-application-row evidence policy. Use a narrower approved role or sanitized metadata export; otherwise leave claims PARTIAL.
 - No provider account/resource, DB role, credential, migration, export, schema, query, code, dependency, test, fixture, workflow, branch, PR, merge or deployment changed.
 - **Next:** Batch 558 — D-01 G1-A claim-specific freshness matrix, evidence entailment and gate evaluation rules.
+
+
+## Batch 558 — D-01 Claim-Specific Freshness Matrix and Gate Evaluation
+
+- **Document:** [563 — D-01 G1-A Claim-Specific Freshness Matrix, Evidence Entailment and Gate Evaluation Rules](563-d01-g1a-claim-specific-freshness-matrix-evidence-entailment-gate-evaluation-batch558.md).
+- Operationalizes all 54 registered claims across REP, CI, RND, DB, LINK and EVI families with minimum evidence, F0–F6 freshness class, anchor, dependencies and gate closure.
+- Preserves Batch 533 initial TTL proposals (60-second main-ref preflight, 5-minute credential/service/deploy state, 15-minute database identity/schema, immutable artifacts no expiry) as unmeasured/unapproved values.
+- Defines claim-state semantics, registered entailment rules, G0–G15 mandatory claim groups, fail-closed gate closure, S0–S3 contradiction severity and dependency invalidation.
+- Explicitly blocks prohibited inference and ACCEPTED_RISK gate bypass; adds ENT/FRS/GAT findings and 54-claim positive/negative test requirements.
+- Reconciles the Supabase broad read-only-role prohibition and Render direct/group inventory split with claim closure requirements.
+- No machine-readable registry, schema, verifier, freshness/gate engine, provider access, export, credential, code, dependency, test, fixture, workflow, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 559 — D-01 G1-A claim registry consistency audit, gate coverage and contradiction/freshness rule validation.
