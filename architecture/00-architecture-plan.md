@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.20  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 569; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.21  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 570; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6819,3 +6819,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds REP001–REP020 findings and independent reproduction acceptance tests.
 - No owner export requested/received/reviewed; no provider account, credential, database role, secret, environment value, log, application row, schema, reviewer tool, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 570 — D-01 G1-A evidence export conformance fixtures, independent reviewer test matrix and redaction failure injection plan.
+
+
+## Batch 570 — D-01 Evidence Export Conformance, Reviewer Tests and Redaction Failure Injection
+
+- **Document:** [575 — D-01 G1-A Evidence Export Conformance Fixtures, Independent Reviewer Test Matrix and Redaction Failure Injection Plan](575-d01-g1a-export-conformance-fixtures-reviewer-test-matrix-redaction-failure-injection-batch570.md).
+- Defines offline synthetic non-secret fixture catalogues for common manifests, GitHub policy/CI, Render direct/group key exports and Supabase catalog/security exports.
+- Defines source-side sanitizer, collector quarantine, independent reviewer and output-channel failure injection; includes 16 redaction injection cases and 20 common manifest conformance cases.
+- Requires 0 canary values in logs/errors/telemetry/artifacts/final packages, 100% blocking of prohibited-field cases, and no real credentials/application rows in fixtures.
+- Clarifies synthetic conformance tests prove only defined sanitizer/verifier behavior, not live provider export truth/completeness.
+- No fixture/test/scanner/sanitizer/exporter/schema/code/workflow created; no provider account, credential, secret, env value, log or application row accessed; no dependency/source/branch/PR/database/merge/deployment changed.
+- **Next:** Batch 571 — D-01 G1-A export retention, quarantine deletion, data minimization and privacy lifecycle rules.
