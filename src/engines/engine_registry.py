@@ -45,8 +45,6 @@ class EngineRegistry:
         name = capability.name.strip()
         if not name or name != capability.name:
             raise ValueError("Capability name must be non-empty and normalized.")
-        if name in self._engines:
-            raise ValueError(f"Capability already registered: {name}")
         if not callable(capability.handler):
             raise TypeError("An executable capability requires a callable handler.")
         if not isinstance(capability.resource_profile, CapabilityResourceProfile):
