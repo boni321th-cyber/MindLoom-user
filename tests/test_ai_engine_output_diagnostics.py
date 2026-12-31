@@ -51,6 +51,82 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
         compact_size = len(json.dumps(compact_payload, ensure_ascii=False, separators=(",", ":")))
         self.assertLess(compact_size, verbose_size)
 
+    def test_targeted_step_repair_repairs_only_invalid_steps_and_preserves_valid_lesson(self):
+        original = canonical_lesson()
+        invalid = json.loads(json.dumps(original, ensure_ascii=False))
+        invalid["steps"][6]["sequence"][-1]["write"] = "8"
+        invalid["steps"][7]["draw"]["content"] = "x = 8 in cell"
+        invalid["steps"][7]["sequence"] = [{
+            "write": "x = 8 in cell",
+            "pronounce": "এক্স সমান আট ইন সেল",
+            "explain": "This is too much for one writing unit.",
+        }]
+
+        repair = {
+            "repairs": [
+                {
+                    "i": 7,
+                    "step": {
+                        "s": original["steps"][6]["say"],
+                        "d": {"t": "text", "c": "x = 7"},
+                        "q": [
+                            {"w": "x", "p": "এক্স", "e": "This is the unknown value."},
+                            {"w": "=", "p": "সমান", "e": "Both sides have equal value."},
+                            {"w": "7", "p": "সাত", "e": "This is the stated value."},
+                        ],
+                    },
+                },
+                {
+                    "i": 8,
+                    "step": {
+                        "s": original["steps"][7]["say"],
+                        "d": {"t": "text", "c": "x = 8 in cell"},
+                        "q": [
+                            {
+                                "w": "x =", "p": "এক্স সমান", "e": "Name the variable and relation.",
+                                "r": [{"w": "x", "s": "এক্স"}, {"w": "=", "s": "সমান"}],
+                            },
+                            {
+                                "w": "8 in cell", "p": "আট ইন সেল", "e": "Finish the short board phrase.",
+                                "r": [{"w": "8", "s": "আট"}, {"w": "in", "s": "ইন"}, {"w": "cell", "s": "সেল"}],
+                            },
+                        ],
+                    },
+                },
+            ]
+        }
+
+        class RepairCompletions:
+            def __init__(self):
+                self.responses = [json.dumps(invalid, ensure_ascii=False), json.dumps(repair, ensure_ascii=False)]
+                self.calls = []
+
+            def create(self, **kwargs):
+                self.calls.append(kwargs)
+                return SimpleNamespace(
+                    choices=[SimpleNamespace(
+                        finish_reason="stop",
+                        message=SimpleNamespace(content=self.responses.pop(0)),
+                    )]
+                )
+
+        engine = AIEngine.__new__(AIEngine)
+        completions = RepairCompletions()
+        engine.client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+        engine.models = ["test-model"]
+        result = engine.generate_lesson(
+            "biology", "cell transport", voice_lang="Bengali", level="beginner",
+            reference="", include_diagnostics=True, model_token_budgets={"test-model": 700},
+        )
+
+        self.assertEqual(len(completions.calls), 2)
+        self.assertEqual(len(result["steps"]), 8)
+        self.assertEqual(result["steps"][6]["draw"]["content"], "x = 7")
+        self.assertEqual(result["steps"][7]["draw"]["content"], "x = 8 in cell")
+        self.assertEqual(len(result["steps"][7]["sequence"]), 2)
+        self.assertEqual(result["_generation_attempts"][0]["status"], "repaired")
+        self.assertIn("Repair only invalid lesson steps", completions.calls[1]["messages"][1]["content"])
+
     def test_rejected_lesson_records_bounded_shape_diagnostics_without_raw_text(self):
         invalid = {
             "PRIVATE SENTENCE SHOULD NOT LEAK": "secret payload",
