@@ -74,11 +74,12 @@ def _work_energy(p: dict[str, Any]) -> dict[str, Any]:
 class PhysicsEngine(SourceGroundedSubjectEngine):
     def __init__(self):
         super().__init__("physics","Physics",version="0.2.0")
-        self.declare_capability(CapabilitySpec("projectile_motion","Ideal projectile motion with explicit assumptions",lambda:_projectile,("speed_m_s","angle_deg")))
+        self.declare_capability(CapabilitySpec("projectile_motion","Ideal projectile motion with explicit assumptions",lambda:_projectile,("speed_m_s","angle_deg"),optional_fields=("gravity_m_s2","initial_height_m")))
         self.declare_capability(CapabilitySpec(
             "linear_kinematics", "One-dimensional constant-acceleration motion",
             lambda: _kinematics, ("initial_velocity_m_s", "acceleration_m_s2", "time_s")))
         self.declare_capability(CapabilitySpec(
             "work_and_energy", "Work by a constant force and translational kinetic energy",
-            lambda: _work_energy, ("force_n", "displacement_m", "mass_kg", "speed_m_s")))
+            lambda: _work_energy, ("force_n", "displacement_m", "mass_kg", "speed_m_s"),
+            optional_fields=("angle_deg",)))
 def create_engine()->PhysicsEngine: return PhysicsEngine()
