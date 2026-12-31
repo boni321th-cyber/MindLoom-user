@@ -70,7 +70,7 @@ class VoiceAlignmentTests(unittest.TestCase):
             {"text": "সমান", "offset": 10, "duration": 10},
             {"text": "2", "offset": 20, "duration": 10},
         ]
-        mapped, complete = engine._map_prepared_word_boundaries(prepared, spans, raw)
+        mapped, complete = engine._map_prepared_word_boundaries(prepared, spans, raw, source)
         self.assertTrue(complete)
         self.assertEqual(
             [(item["source_start"], item["source_end"]) for item in mapped],
@@ -91,6 +91,22 @@ class VoiceAlignmentTests(unittest.TestCase):
         self.assertEqual(
             [(item["source_start"], item["source_end"]) for item in mapped],
             [(0, 1), (2, 3), (4, 5)],
+        )
+
+    def test_expanded_speech_for_unspaced_formula_is_not_claimed_exact(self):
+        engine = VoiceEngine(tempfile.mkdtemp())
+        source = "x=2"
+        prepared, spans = engine._prepare_text_with_source_spans(source)
+        raw = [
+            {"text": "x", "offset": 0, "duration": 10},
+            {"text": "সমান", "offset": 10, "duration": 10},
+            {"text": "2", "offset": 20, "duration": 10},
+        ]
+        mapped, complete = engine._map_prepared_word_boundaries(prepared, spans, raw, source)
+        self.assertFalse(complete)
+        self.assertEqual(
+            [(item["source_start"], item["source_end"]) for item in mapped],
+            [(0, 1), (1, 2), (2, 3)],
         )
 
     def test_prepared_boundary_offsets_preserve_leading_source_whitespace(self):
