@@ -206,7 +206,7 @@ Rules:
 
 ### 4.4 RENDER_ENV_NAMES record
 
-The direct service environment-variable endpoint and linked environment-group metadata endpoint must be acquired separately. The group metadata endpoint establishes group identity/linkage only; it does not expose a verified key-name-only variable inventory.
+The direct service environment-variable endpoint is sensitive because it returns environment variable values; it must not be called under the no-secret-value evidence scope. The linked environment-group list endpoint establishes group identity/linkage only. It may omit variable/secret-file arrays when the caller lacks permission to read values; this omission is NOT_VISIBLE, not an empty list. Neither endpoint is a safe key-name-only inventory.
 
 Required fields per item:
 - source_kind: DIRECT_SERVICE or LINKED_GROUP;
@@ -218,14 +218,14 @@ Required fields per item:
 - value_captured = false.
 
 Rules:
-- Render documents that listing a service's environment variables returns only variables belonging directly to that service and excludes variables from linked environment groups.
-- The list-environment-groups endpoint exposes group metadata, not a verified key-name-only variable inventory.
-- Group variable/secret-file APIs may return values/content. Do not call them with broader secret-value permissions merely to enumerate names.
-- Group key names require an owner-generated sanitized export containing key names and presence/secret booleans only; otherwise mark group key inventory PARTIAL.
+- Render documents that listing a service's environment variables returns only variables belonging directly to that service and excludes variables from linked environment groups; the response includes variable values. Do not call this endpoint under the current no-secret-value evidence scope.
+- The list-environment-groups endpoint exposes group metadata; its response omits envVars/secretFiles unless the caller has permission to read their values. It is not a key-name-only inventory.
+- Do not call service/group variable endpoints with broader secret-value permissions merely to enumerate names.
+- Direct-service and linked-group key names require separate owner-generated sanitized exports containing key names and presence/secret booleans only; otherwise each corresponding claim remains PARTIAL.
 - Store no variable value, plaintext preview, value hash, length, prefix, suffix or reversible representation.
 - Store secret-file names only if the provider exposes them and owner scope allows it; never capture contents.
 - If a provider response unexpectedly includes values, discard them before logging, hashing, exception reporting or persistence.
-- If group key-name export is unavailable, record NOT_VISIBLE/PARTIAL; do not infer an empty group environment.
+- If either direct-service or group key-name export is unavailable, record NOT_VISIBLE/PARTIAL for that source; do not infer an empty environment.
 - Duplicate key names across direct/group scopes must remain separate records with source identity. Effective precedence/override behavior must be established from provider documentation or a separately approved read-only observation; never assume it from list order.
 - A key-name inventory is not proof of the runtime value, value precedence, deployment consumption or secret correctness.
 
@@ -234,7 +234,7 @@ Rules:
 - Use cursor-based pagination exactly as documented for each endpoint.
 - Record requested limit, every cursor transition, duplicate-cursor detection, page count and terminal cursor state.
 - A cursor repeated without progress is a failure, not successful completion.
-- Direct service env vars, group metadata, services, deploys and workspaces have independent pagination receipts. Owner-sanitized group key-name exports have a separate export-attestation receipt, not a provider API cursor receipt.
+- Service env-variable API pagination is not used because it exposes values. Group metadata, services, deploys and workspaces have independent API pagination receipts. Owner-sanitized direct-service and group key-name exports each have separate export-attestation receipts, not provider API cursor receipts.
 - Any endpoint failure or permission-limited linked group makes the combined environment inventory PARTIAL.
 - Rate-limit response metadata may guide retry scheduling; do not retry indefinitely.
 
@@ -377,7 +377,7 @@ Rules:
 | RENDER_WORKSPACE | Workspaces/services/group inventory | workspace ID, service IDs, group IDs | terminal cursors per endpoint | target inventory |
 | RENDER_SERVICE | Service detail | service ID/type, repo link, branch, runtime, region, plan | service response and observed revision | deployed service config |
 | RENDER_DEPLOY | Deploy list/detail | deploy ID, commit SHA, status, lifecycle times | terminal cursor and explicit deploy state | deploy state |
-| RENDER_ENV_NAMES | Direct service env vars + group metadata + owner-sanitized group-key export | key name, source kind, group ID, secret flag, value_captured=false | API cursors for direct vars/group metadata; export attestation for group key names | environment key inventory |
+| RENDER_ENV_NAMES | Owner-sanitized direct-service and group-key exports + group metadata | key name, source kind, group ID, secret flag, value_captured=false | separate export attestations; API cursor only for group metadata | environment key inventory |
 | SUPABASE_PROJECT | Management API project list/detail | project ref, region, status, DB version | authenticated scope and project response | DB target identity |
 | SUPABASE_MIGRATIONS | Management API migration history + Git migration files | version/name + source blob SHA/SHA-256 | provider response + source tree | migration history alignment |
 | SUPABASE_CATALOG | Approved read-only catalog query set | schemas/objects/counts/fingerprint | query-set digest + permission visibility | live schema inventory |
@@ -480,9 +480,9 @@ Future tests only; no fixtures created in this batch.
 - duplicate page/cursor or incomplete pagination blocks COMPLETE.
 
 ### Render
-- direct env list excludes linked group variables;
+- direct env endpoint is not called because it returns values;
 - linked group metadata is independently fetched and scoped;
-- group key names come only from owner-sanitized export or remain PARTIAL;
+- both direct and group key names come only from owner-sanitized exports or remain PARTIAL;
 - duplicate key names across service/group remain distinct;
 - unexpected values are discarded before logs/hash/errors;
 - secret-file contents never captured;
