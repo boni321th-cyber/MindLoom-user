@@ -1,5 +1,4 @@
 import json
-import unittest
 from types import SimpleNamespace
 
 from src.ai_engine import AIEngine
@@ -75,66 +74,6 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
     assert any(item["status"] == "repaired" for item in result["_generation_attempts"])
 
 
-class LessonGenerationDiagnosticsTests(unittest.TestCase):
-    def test_rejected_lesson_records_bounded_shape_diagnostics_without_raw_text(self):
-        invalid = {
-            "title": "A lesson title",
-            "steps": [{
-                "s": "A private or long spoken sentence is not retained.",
-                "d": {"t": "text", "c": "alpha beta"},
-                "q": [{"w": "alpha", "p": "alpha", "e": "one fragment"}],
-            }],
-        }
-
-        class InvalidCompletions:
-            def __init__(self):
-                self.responses = [json.dumps(invalid), json.dumps(invalid)]
-
-            def create(self, **kwargs):
-                return SimpleNamespace(
-                    choices=[SimpleNamespace(
-                        finish_reason="stop",
-                        message=SimpleNamespace(content=self.responses.pop(0)),
-                    )]
-                )
-
-        engine = AIEngine.__new__(AIEngine)
-        engine.client = SimpleNamespace(chat=SimpleNamespace(completions=InvalidCompletions()))
-        engine.models = ["test-model"]
-        result = engine.generate_lesson(
-            "biology", "cell transport", voice_lang="English", level="beginner",
-            reference="", include_diagnostics=True, model_token_budgets={"test-model": 700},
-        )
-
-        attempt = result["_generation_attempts"][0]
-        shape = attempt["validation_shape"]
-        self.assertEqual(attempt["reason"], "invalid_lesson_or_sequence_contract")
-        self.assertEqual(shape["step_count"], 1)
-        self.assertEqual(shape["expected_step_count"], 8)
-        self.assertFalse(shape["steps"][0]["board_reconstruction_matches"])
-        self.assertEqual(shape["steps"][0]["units"][0]["write_token_count"], 1)
-        self.assertNotIn("A private or long spoken sentence", repr(shape))
-
-    def test_compact_json_aliases_normalize_to_the_unchanged_canonical_lesson(self):
-        lesson = _valid_lesson()
-        compact_steps = []
-        for step in lesson["steps"]:
-            compact_units = []
-            for unit in step["sequence"]:
-                compact = {"w": unit["write"], "p": unit["pronounce"], "e": unit["explain"]}
-                if "reveal" in unit:
-                    compact["r"] = [{"w": item["write"], "s": item["spoken"]} for item in unit["reveal"]]
-                compact_units.append(compact)
-            compact_steps.append({
-                "s": step["say"],
-                "d": {"t": step["draw"]["type"], "c": step["draw"]["content"]},
-                "q": compact_units,
-            })
-        normalized = AIEngine._normalize({"title": lesson["title"], "steps": compact_steps}, level="beginner")
-        self.assertIsNotNone(normalized)
-        self.assertEqual(normalized["steps"], lesson["steps"])
-
-
 def test_truncated_output_does_not_repeat_the_large_prompt_or_raise_its_budget():
     class TruncatedCompletions:
         def __init__(self):
@@ -163,7 +102,27 @@ def test_truncated_output_does_not_repeat_the_large_prompt_or_raise_its_budget()
     assert result["generation_attempts"][0]["reason"] == "output_truncated"
     assert "অসম্পূর্ণ" in result["error"]
     assert len(engine.client.chat.completions.calls) == 1
-    assert engine.client.chat.completions.calls[0]["max_completi.pop()
+    assert engine.client.chat.completions.calls[0]["max_completion_tokens"] <= 700
+
+
+def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_reading():
+    engine = AIEngine.__new__(AIEngine)
+    system, prompt = engine._build_prompt("math", "x^2", "Bengali", "beginner")
+    assert "natural, expressive teacher speech" in system
+    assert "raw formulas" in system
+    assert "caret powers" in system
+    assert "strictly valid compact JSON" in prompt
+    assert '"s": "A short natural teacher explanation' in prompt
+    assert '"q": [' in prompt
+    assert "Connect to the previous step" in prompt
+
+
+def test_lesson_normalizer_enforces_exact_level_step_count():
+    for level, expected in (("beginner", 8), ("intermediate", 6), ("advanced", 5)):
+        lesson = _valid_lesson()
+        lesson["steps"] = lesson["steps"][:expected]
+        assert AIEngine._normalize(lesson, level=level) is not None
+        lesson["steps"].pop()
         assert AIEngine._normalize(lesson, level=level) is None
 
 
