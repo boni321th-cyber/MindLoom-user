@@ -28,7 +28,7 @@ from src.engines.speech_plan import detect_language_spans
 DEFAULT_TOPICS = {
     "mathematics": "linear equations and why the same operation must be applied to both sides",
     "physics": "Newton's second law and the relationship between force, mass and acceleration",
-    "biology": "photosynthesis and how plants convert light energy into chemical energy",
+    "biology": "photosynthesis: how plants make food using light",
     "computer_science": "binary search and why a sorted list makes searching faster",
 }
 ALLOWED_SUBJECTS = set(DEFAULT_TOPICS)
@@ -89,9 +89,12 @@ def _request_lesson(api_base_url: str, subject: str, topic: str, level: str) -> 
     }[level]
     question = (
         f"{topic} বিষয়ে একজন {level_bn} শিক্ষার্থীর জন্য একটি পূর্ণাঙ্গ পাঠ শেখাও। "
-        "মূল ব্যাখ্যা প্রাঞ্জল বাংলাদেশি বাংলায় দাও; প্রয়োজনীয় technical terms "
-        "ইংরেজিতে স্বাভাবিকভাবে রাখো। প্রতিটি গুরুত্বপূর্ণ ধাপে কী করছি এবং কেন করছি "
-        "তা বুঝিয়ে দাও।"
+        "সব say, pronounce ও explain বাক্য প্রাঞ্জল বাংলাদেশি বাংলায় লিখবে। "
+        "শুধু অপরিহার্য technical terms, proper nouns, variables, formulas ও code ইংরেজিতে থাকবে; "
+        "কোনো English explanatory sentence বা বাংলা শব্দের Latin transliteration লিখবে না। "
+        "প্রতিটি ধাপে একটিমাত্র নতুন ধারণা শেখাবে, একই শব্দ/বাক্য পুনরাবৃত্তি করবে না। "
+        "সম্ভব হলে ৬টি সংক্ষিপ্ত ধাপ রাখবে এবং প্রতি ধাপে একটি sequence unit ব্যবহার করবে। "
+        "প্রতিটি ধাপে কী করছি এবং কেন করছি তা সহজ ভাষায় বুঝিয়ে দাও।"
     )
     payload = json.dumps({
         "question": question,
