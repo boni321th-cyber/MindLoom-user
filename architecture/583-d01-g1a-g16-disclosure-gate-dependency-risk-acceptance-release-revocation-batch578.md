@@ -278,7 +278,7 @@ If a new source observation does not materially alter the released historical cl
 | G12 action approval revoked | no direct G16 effect unless projection describes that approval | G12 revoked |
 | G16 owner release approval revoked | REVOKED/WITHDRAWAL_PENDING | G12 unaffected |
 | Re-identification incident | INCIDENT/REVOKED | privacy review and possible package reclassification |
-| Recipient copy deletion unknown | WITHDRAWN_ACCESS, not WITHDRAWN_CONFIRMED | retention/deletion claim PARTIAL |
+| Recipient copy deletion unknown | PLATFORM_ACCESS_REVOKED, RECIPIENT_COPY_DELETION_UNKNOWN | retention/deletion claim PARTIAL |
 
 ## 11. Proposed findings
 
@@ -312,7 +312,7 @@ Future tests only; no tests or fixtures created.
 - HIGH/CRITICAL/UNKNOWN risk cannot bypass hard-stop rules;
 - release outcome unknown does not trigger duplicate share;
 - expired/revoked approval blocks access;
-- link revocation results in WITHDRAWN_ACCESS, not automatic WITHDRAWN_CONFIRMED;
+- link revocation results in PLATFORM_ACCESS_REVOKED, not automatic RECIPIENT_COPY_DELETION_ATTESTED;
 - recipient copy deletion needs separate evidence;
 - source claim becomes conflicted after release and triggers projection re-evaluation;
 - G16 cannot authorize provider mutation;
