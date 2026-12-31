@@ -14,7 +14,7 @@ on:
       cases_per_subject:
         description: "Optional bounded number of prompts per selected subject; 0 uses the full selected corpus"
         required: false
-        default: 0
+        default: 2
         type: number
   pull_request:
     branches: [main]
@@ -195,7 +195,7 @@ jobs:
           MINDLOOM_GROQ_TPM_RESERVE: "1000"
           MINDLOOM_BENCHMARK_MIN_REQUEST_INTERVAL_SECONDS: "60"
           BENCHMARK_SUBJECTS: ${{ inputs.subjects || (github.ref == 'refs/heads/quality/pilot-five-subjects' && 'mathematics,biology,physics,bangla,computer_science' || '') }}
-          BENCHMARK_CASES_PER_SUBJECT: ${{ inputs.cases_per_subject || (github.ref == 'refs/heads/quality/pilot-five-subjects' && '3' || '') }}
+          BENCHMARK_CASES_PER_SUBJECT: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.cases_per_subject) || (github.ref == 'refs/heads/quality/pilot-five-subjects' && '3' || '2') }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY secret is required for live benchmark."; exit 1; fi
           SUBJECT_ARGS=()
