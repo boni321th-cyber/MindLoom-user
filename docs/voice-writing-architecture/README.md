@@ -204,7 +204,7 @@ Establish baseline distributions before setting pass thresholds. Do not invent a
 - Added tests/test_speech_plan.py for language spans, mixed-script ambiguity, contextual numerals, Unicode text, pronunciation overrides, invalid maps, and intent/pace validation.
 - Existing provider routing, cache behavior, and public API remain unchanged.
 - Acceptance for this batch: transformations require explicit source mapping; unknown tokens are not rewritten; provider selection is not inferred from script spans.
-- Current Actions run: 669 Python unit tests passed, migration validation passed, browser playback and board-caption E2E passed; Next.js build is still running. Topic benchmark is skipped by the workflow.
+- GitHub Actions run 52904612836: all required jobs passed — 669 Python unit tests, migration validation, browser playback and board-caption E2E, and Next.js production build. Topic benchmark was skipped by workflow.
 
 ### Batch 2 — Real Bengali-English benchmark corpus
 - Derive reviewed cases from actual MindLoom lesson patterns and record expected pronunciations.
