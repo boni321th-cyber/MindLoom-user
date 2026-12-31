@@ -399,7 +399,7 @@ def register_discipline_capabilities(engine: Any) -> None:
                                 "operating_income", "net_income")),
             ("straight_line_depreciation", "Calculate straight-line depreciation from supplied asset assumptions",
              straight_line_depreciation, ("asset_cost", "salvage_value", "useful_life_years")),
-            ("cash_conversion_cycle", "Estimate cash conversion cycle from supplied average working-capital balances", cash_conversion_cycle, ("net_credit_sales", "cost_of_goods_sold", "average_receivables", "average_inventory", "average_payables")),
+            ("cash_conversion_cycle", "Estimate cash conversion cycle from supplied average working-capital balances", cash_conversion_cycle, ("net_credit_sales", "cost_of_goods_sold", "average_receivables", "average_inventory", "average_payables"), ("period_days",)),
         ],
         "arts_design": [
             ("color_contrast", "Calculate WCAG relative-luminance contrast for two supplied RGB colours",
@@ -418,7 +418,7 @@ def register_discipline_capabilities(engine: Any) -> None:
                               "monthly_customer_churn_rate")),
             ("discounted_cash_flow", "Calculate NPV for supplied end-of-period cash flows and discount rate",
              discounted_cash_flow, ("initial_investment", "cash_flows", "discount_rate")),
-            ("inventory_turnover", "Calculate inventory turnover and days inventory outstanding from supplied balances", inventory_turnover, ("cost_of_goods_sold", "opening_inventory", "closing_inventory")),
+            ("inventory_turnover", "Calculate inventory turnover and days inventory outstanding from supplied balances", inventory_turnover, ("cost_of_goods_sold", "opening_inventory", "closing_inventory"), ("period_days",)),
         ],
         "engineering": [
             ("axial_member_analysis", "Calculate linear-elastic axial stress, strain, extension and yield safety factor",
@@ -442,7 +442,7 @@ def register_discipline_capabilities(engine: Any) -> None:
         ],
         "law": [
             ("legal_citation_completeness", "Check minimum fields in a user-supplied legal citation record",
-             legal_citation_completeness, ("jurisdiction", "court", "year", "case_name")),
+             legal_citation_completeness, ("jurisdiction", "court", "year", "case_name"), ("neutral_citation",)),
             ("irac_structure_check", "Check the presence and word counts of user-supplied IRAC sections",
              irac_structure_check, ("issue", "rule", "application", "conclusion")),
         ],
@@ -458,11 +458,11 @@ def register_discipline_capabilities(engine: Any) -> None:
              dhondt_seat_allocation, ("parties", "seats")),
             ("largest_remainder_allocation", "Allocate seats using Hamilton largest-remainder quotas",
              largest_remainder_allocation, ("parties", "seats")),
-            ("voter_turnout", "Calculate turnout and valid-ballot percentages from supplied election counts", voter_turnout, ("eligible_voters", "ballots_cast")),
+            ("voter_turnout", "Calculate turnout and valid-ballot percentages from supplied election counts", voter_turnout, ("eligible_voters", "ballots_cast"), ("invalid_ballots",)),
         ],
         "psychology": [
             ("likert_scale_score", "Score supplied Likert responses with optional reverse-keyed items and missing values",
-             likert_scale_score, ("items",)),
+             likert_scale_score, ("items",), ("minimum", "maximum")),
             ("cronbach_alpha", "Calculate sample internal-consistency alpha from a complete respondent-by-item matrix",
              cronbach_alpha, ("responses",)),
             ("z_score_standardization", "Standardize supplied observations using their population mean and deviation", z_score_standardization, ("values",)),
@@ -475,10 +475,13 @@ def register_discipline_capabilities(engine: Any) -> None:
             ("gini_coefficient", "Calculate descriptive Gini coefficient for supplied nonnegative observations", gini_coefficient, ("values",)),
         ],
     }
-    for capability_id, description, handler, required_fields in capabilities.get(engine.subject_id, []):
+    for capability in capabilities.get(engine.subject_id, []):
+        capability_id, description, handler, required_fields, *optional = capability
+        optional_fields = optional[0] if optional else ()
         engine.declare_capability(CapabilitySpec(
             capability_id, description, lambda handler=handler: handler,
-            required_fields=required_fields, version="1.0.0",
+            required_fields=required_fields, optional_fields=optional_fields,
+            version="1.0.0",
         ))
 
 
