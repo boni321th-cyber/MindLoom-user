@@ -1,6 +1,6 @@
 import unittest
 
-from subject_topic_benchmark import assess_teaching_sequence, build_benchmark_cases
+from subject_topic_benchmark import assess_lesson_structure, assess_teaching_sequence, build_benchmark_cases
 
 
 def valid_lesson():
@@ -23,6 +23,27 @@ def valid_lesson():
 
 
 class SubjectTopicBenchmarkContractTests(unittest.TestCase):
+    def test_level_structure_requires_exact_beginner_step_count_and_practice_question(self):
+        lesson = valid_lesson()
+        lesson["steps"] = lesson["steps"] * 2
+        lesson["steps"][-1]["say"] = "Which transport requires energy?"
+        lesson["steps"][-1]["draw"]["content"] = "Practice: Which transport requires energy?"
+        result = assess_lesson_structure(lesson, "beginner")
+        self.assertTrue(result["checks"]["level_step_count"])
+        self.assertTrue(result["checks"]["final_step_is_question"])
+
+        lesson["steps"].pop()
+        result = assess_lesson_structure(lesson, "beginner")
+        self.assertFalse(result["checks"]["level_step_count"])
+
+    def test_benchmark_unit_limit_matches_generation_contract(self):
+        lesson = valid_lesson()
+        for step in lesson["steps"]:
+            step["sequence"] = step["sequence"] * 2
+        result = assess_teaching_sequence(lesson)
+        self.assertFalse(result["contract_valid"])
+        self.assertFalse(result["step_results"][0]["checks"]["sequence_present_and_bounded"])
+
     def test_subject_subset_keeps_full_subject_prompt_and_stress_coverage(self):
         selected = build_benchmark_cases("mathematics,biology")
         self.assertEqual(set(selected), {"mathematics", "biology"})
