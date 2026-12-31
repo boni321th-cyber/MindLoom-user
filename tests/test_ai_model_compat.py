@@ -14,7 +14,7 @@ class ModelRequestCompatibilityTests(unittest.TestCase):
             "reasoning_format": "hidden", "reasoning_effort": "none",
         })
 
-    def test_qwen_budget_leaves_headroom_under_observed_minute_limit(self):
+    def test_qwen_budget_matches_lesson_sized_shared_tpm_policy(self):
         budgets = model_token_budgets("beginner")
         self.assertEqual(budgets["qwen/qwen3.8-27b"], 3000)
         self.assertGreaterEqual(budgets["qwen/qwen3.8-27b"], 256)
