@@ -98,7 +98,13 @@ def _request_lesson(api_base_url: str, subject: str, topic: str, level: str) -> 
         raise RuntimeError(f"MindLoom lesson API unavailable: {exc}") from exc
     if not isinstance(result, dict) or result.get("ok") is not True:
         stage = result.get("stage", "unknown") if isinstance(result, dict) else "invalid_response"
-        raise RuntimeError(f"MindLoom did not generate a lesson (stage={stage}); no record written")
+        reason = result.get("reason", "unspecified") if isinstance(result, dict) else "invalid_response"
+        diagnostic = result.get("diagnostic_summary", []) if isinstance(result, dict) else []
+        safe_diagnostic = ",".join(str(item)[:64] for item in diagnostic[:8] if isinstance(item, str))
+        suffix = f"; reason={reason}"
+        if safe_diagnostic:
+            suffix += f"; provider_diagnostics={safe_diagnostic}"
+        raise RuntimeError(f"MindLoom did not generate a lesson (stage={stage}{suffix}); no record written")
     if not isinstance(result.get("lesson"), dict):
         raise RuntimeError("MindLoom API response has no lesson object")
     return result
