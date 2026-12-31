@@ -1,6 +1,6 @@
 import unittest
 
-from subject_topic_benchmark import assess_lesson_structure, assess_teaching_sequence, build_benchmark_cases
+from subject_topic_benchmark import assess_lesson_structure, assess_teaching_sequence, benchmark_language, build_benchmark_cases
 
 
 def valid_lesson():
@@ -78,6 +78,25 @@ class SubjectTopicBenchmarkContractTests(unittest.TestCase):
             self.assertEqual(questions[0], full[subject][0])
             self.assertEqual(questions[1], full[subject][-1])
             self.assertIn("বাংলায় শেখাও", questions[1])
+
+    def test_single_case_pilot_alternates_core_question_language_across_subjects(self):
+        full = build_benchmark_cases()
+        languages = [
+            benchmark_language(subject, subject_index, 1, questions[0])
+            for subject_index, (subject, questions) in enumerate(full.items())
+        ]
+        self.assertIn("English", languages)
+        self.assertIn("Bengali", languages)
+        self.assertEqual(languages[0], "English")
+        self.assertEqual(languages[1], "Bengali")
+
+    def test_final_notation_stress_case_is_always_bengali(self):
+        full = build_benchmark_cases()
+        for subject_index, (subject, questions) in enumerate(full.items()):
+            self.assertEqual(
+                benchmark_language(subject, subject_index, len(questions), questions[-1]),
+                "Bengali",
+            )
 
     def test_case_limit_applies_when_all_subjects_are_selected(self):
         selected = build_benchmark_cases(cases_per_subject=3)
