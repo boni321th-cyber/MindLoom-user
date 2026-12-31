@@ -92,8 +92,11 @@ def model_token_budgets(level: str) -> dict[str, int]:
     if level not in ("beginner", "intermediate", "advanced"):
         level = "beginner"
     defaults = {
-        "openai/gpt-oss-120b": {"beginner": 1800, "intermediate": 1650, "advanced": 1450},
-        "openai/gpt-oss-20b": {"beginner": 1500, "intermediate": 1350, "advanced": 1200},
+        # Use the safe TPM headroom rather than the old 1,800/1,500-token caps
+        # that caused every lesson response in the 2026-12-31 live run to truncate.
+        "openai/gpt-oss-120b": {"beginner": 2700, "intermediate": 2500, "advanced": 2200},
+        "openai/gpt-oss-20b": {"beginner": 2300, "intermediate": 2100, "advanced": 1900},
+        # Qwen remains at the observed account output-token cap; AIEngine uses a compact profile.
         "qwen/qwen3.8-27b": {"beginner": 1000, "intermediate": 900, "advanced": 800},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
