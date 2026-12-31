@@ -77,9 +77,11 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .board-math{max-width:100%;overflow-x:auto;padding:4px 0;font-size:clamp(20px,1.6vw,23px);color:#202820}
 .board-math .katex-display{margin:0;text-align:left}
 .board-writing{display:flex;align-items:baseline;gap:.18em;flex-wrap:wrap;min-height:1.5em;padding:4px 0;color:#202820;font-size:clamp(18px,1.45vw,21px);line-height:1.6;white-space:pre-wrap}
-.board-writing span{animation:write-in .22s ease both}
+.board-writing .writing-unit{white-space:pre-wrap}
+.board-writing .writing-char{display:inline-block;animation:chalk-write .12s ease-out both}
 .active-line .line-body p{color:#17271c}
 @keyframes write-in{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes chalk-write{from{opacity:.15;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
 .board-controls{max-width:1000px;margin:16px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .playback-controls,.lesson-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .control-button{border:1px solid #dfe6df;border-radius:9px;background:#fff;color:#4d5b51;padding:9px 12px;font-size:11px}
