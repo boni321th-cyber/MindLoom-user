@@ -374,7 +374,7 @@ def assess_teaching_sequence(lesson):
         draw = step.get("draw") if isinstance(step, dict) else None
         board = draw.get("content") if isinstance(draw, dict) else None
         sequence = step.get("sequence") if isinstance(step, dict) else None
-        valid_units = isinstance(sequence, list) and 1 <= len(sequence) <= 12
+        valid_units = isinstance(sequence, list) and 1 <= len(sequence) <= 4
         unit_checks = []
         reveal_map_statuses = []
         if valid_units:
