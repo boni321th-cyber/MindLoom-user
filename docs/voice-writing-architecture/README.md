@@ -191,17 +191,20 @@ Establish baseline distributions before setting pass thresholds. Do not invent a
 
 ## 7. Implementation batches and acceptance criteria
 
-### Batch 0 — Baseline and contract (this document)
-- Confirm current provider routes, settings, cache identity, and browser timing.
-- Record tests and known gaps.
+### Batch 0 — Baseline and contract (completed)
+- Audited active provider routes, settings, cache identity, and browser timing.
+- Recorded current behavior and known gaps above.
 - No provider switch, model download, or production deployment.
 
-### Batch 1 — Speech-plan contract and deterministic normalization
-- Introduce a typed, validated provider-neutral speech-plan contract.
-- Implement language-span and pronunciation-override structures with source maps.
-- Add deterministic tests for Bengali Unicode, mixed-script tokens, numbers, symbols, units, punctuation.
-- Preserve current API compatibility and provider behavior.
-- Acceptance: every transformed spoken span maps to a valid original span; unknown tokens unchanged; no false exact-timing claim.
+### Batch 1 — Speech-plan contract (implemented; CI verification underway)
+- Added src/engines/speech_plan.py with immutable SpeechPlan, LanguageSpan, and PronunciationOverride contracts.
+- Added conservative Bengali/Latin language-span detection; mixed-script tokens remain undetermined rather than guessed.
+- Added source-map validation and explicit pronunciation override support.
+- Integrated the plan into VoiceEngine before provider synthesis; existing source-span mapping now consumes the validated plan map.
+- Added tests/test_speech_plan.py for language spans, mixed-script ambiguity, contextual numerals, Unicode text, pronunciation overrides, invalid maps, and intent/pace validation.
+- Existing provider routing, cache behavior, and public API remain unchanged.
+- Acceptance for this batch: transformations require explicit source mapping; unknown tokens are not rewritten; provider selection is not inferred from script spans.
+- Current Actions run: 669 Python unit tests passed, migration validation passed, browser playback and board-caption E2E passed; Next.js build is still running. Topic benchmark is skipped by the workflow.
 
 ### Batch 2 — Real Bengali-English benchmark corpus
 - Derive reviewed cases from actual MindLoom lesson patterns and record expected pronunciations.
