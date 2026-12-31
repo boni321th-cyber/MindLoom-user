@@ -166,8 +166,10 @@ def analyze_sql_source(payload: dict[str, Any]) -> dict[str, Any]:
             "finding_count": len(findings),
             "severity_counts": severity_counts,
         },
+        "security_guarantee": False,
         "analysis_scope": (
             "Static SQL AST inspection only. SQL was never executed and no database connection was opened. "
-            "SQLGlot is intentionally lenient: parser acceptance does not prove the target database will execute it."
+            "SQLGlot is intentionally lenient: parser acceptance does not prove the target database will execute it. "
+            "Findings are heuristic and not exhaustive; this is not a SQL-injection detector or security boundary."
         ),
     }
