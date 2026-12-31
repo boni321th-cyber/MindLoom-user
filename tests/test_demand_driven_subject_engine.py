@@ -1,5 +1,6 @@
 import unittest
 from threading import Event, Thread
+from unittest.mock import patch
 
 from src.engines.demand_driven_subject_engine import (
     CapabilityResourceProfile, CapabilitySpec, DemandDrivenSubjectEngine,
@@ -155,6 +156,18 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "resource_limit")
         self.assertEqual(result["error"], "payload_too_large")
         self.assertEqual(loads, [])
+
+    def test_oversized_string_is_rejected_before_json_serialization(self):
+        with patch(
+            "src.engines.demand_driven_subject_engine.json.dumps",
+            side_effect=AssertionError("oversized input must not be serialized"),
+        ):
+            result = self.engine.execute(
+                "concept_explanation", {"value": "x" * 20_000}
+            )
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["error"], "payload_string_limit_exceeded")
+        self.assertEqual(self.loads, [])
 
     def test_nested_input_is_rejected_before_loading_handler(self):
         engine = DemandDrivenSubjectEngine("physics", "Physics")
