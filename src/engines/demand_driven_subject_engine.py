@@ -81,6 +81,14 @@ class DemandDrivenSubjectEngine:
             raise TypeError("required_fields must be a tuple of non-empty text fields.")
         if len(set(spec.required_fields)) != len(spec.required_fields):
             raise ValueError("required_fields must not contain duplicates.")
+        if (not isinstance(spec.optional_fields, tuple)
+            or any(not isinstance(field, str) or not field.strip()
+                   for field in spec.optional_fields)):
+            raise TypeError("optional_fields must be a tuple of non-empty text fields.")
+        if len(set(spec.optional_fields)) != len(spec.optional_fields):
+            raise ValueError("optional_fields must not contain duplicates.")
+        if set(spec.required_fields) & set(spec.optional_fields):
+            raise ValueError("required_fields and optional_fields must be disjoint.")
         if not isinstance(spec.version, str) or not spec.version.strip():
             raise ValueError("version must be non-empty text.")
         with self._lock:
@@ -128,6 +136,7 @@ class DemandDrivenSubjectEngine:
                 rows.append({"capability_id": key, "state": state.value,
                              "version": spec.version, "description": spec.description,
                              "required_fields": list(spec.required_fields),
+                             "optional_fields": list(spec.optional_fields),
                              "adapter_binding": self._resolve_adapter_binding(spec.loader)})
             return rows
 
@@ -171,6 +180,11 @@ class DemandDrivenSubjectEngine:
             missing = [name for name in spec.required_fields if name not in payload]
             if missing:
                 return {"ok": False, "status": "invalid_input", "missing_fields": missing}
+            allowed_fields = set(spec.required_fields) | set(spec.optional_fields)
+            unexpected = sorted(set(payload) - allowed_fields)
+            if unexpected:
+                return {"ok": False, "status": "invalid_input",
+                        "unexpected_fields": unexpected}
             handler = self._loaded.get(key)
             if handler is None:
                 try:

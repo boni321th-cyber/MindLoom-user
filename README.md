@@ -125,15 +125,15 @@ SLOs are not claimed as implemented or achieved.
 
 ## Benchmarking
 
-The live lesson benchmark covers 215 real Groq-generated lesson prompts across all 25 registered subject contexts (11 prompts for each of the original ten contexts and 7 for each of the additional fifteen). Each subject also receives one Bengali-output notation/number/unit stress case, while the remaining prompts alternate English and Bengali output. Run it manually from GitHub Actions → **MindLoom core tests** → **Run workflow**; it requires the repository secret `GROQ_API_KEY`. The benchmark now fails unless every generated lesson passes the mechanical `write → pronounce → explain` sequence contract and exact board reconstruction. It records per-step failures and per-subject results, plus valid/missing/invalid semantic voice-to-board reveal-map coverage. It also records every provider-model attempt (accepted, rejected, truncated, malformed JSON, grounding rejection or provider error), so fallback success does not hide a primary-model contract failure. This tests the shared lesson generator, not subject-engine execution. It cannot judge native pronunciation, semantic teaching quality or factual truth; those still require Bangladeshi educator review and independent subject oracles. Voice-provider failure isolation is covered by a separate API regression test, not by the live generation benchmark. The full benchmark protocol and limitations are in [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md).
+The full live lesson benchmark contains 215 real Groq-generated prompts across all 25 registered subject contexts (11 prompts for each of the original ten contexts and 7 for each of the additional fifteen). To respect free-tier daily token quotas, the default CI/manual pilot runs one core question per subject (25 total), alternating English and Bengali by subject. Set `cases_per_subject` to `2` to add each subject's Bengali notation/number/unit stress case (50 total), or `0` to run the full 215-case corpus. A previous run ID can resume validated cases. It requires the repository secret `GROQ_API_KEY`. The benchmark now fails unless every generated lesson passes the mechanical `write → pronounce → explain` sequence contract and exact board reconstruction. It records per-step failures and per-subject results, plus valid/missing/invalid semantic voice-to-board reveal-map coverage. It also records every provider-model attempt (accepted, rejected, truncated, malformed JSON, grounding rejection or provider error), so fallback success does not hide a primary-model contract failure. This tests the shared lesson generator, not subject-engine execution. It cannot judge native pronunciation, semantic teaching quality or factual truth; those still require Bangladeshi educator review and independent subject oracles. Voice-provider failure isolation is covered by a separate API regression test, not by the live generation benchmark. The full benchmark protocol and limitations are in [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md).
 
 ### Independent subject-engine correctness oracles
 
-`tests/test_subject_engine_independent_oracles.py` adds 35 deterministic correctness checks across all 25 registered subject engines. The checks compare outputs with independent arithmetic, conservation laws, accepted reference values or explicit structural invariants; they do not pass merely because a capability returned `ok=true`. Inputs are ephemeral test payloads and do not seed engine curriculum or knowledge.
+`tests/test_subject_engine_independent_oracles.py` contains 61 deterministic tests: 59 distinct capability checks cover all 58 entries in the 58-capability execution matrix plus the separately exposed `one_sample_t_test`; two additional negative tests verify that symbolic-calculus and numerical-ODE expression parsers reject arbitrary code-execution payloads. The checks compare outputs with independent arithmetic, conservation laws, accepted reference values or explicit structural invariants; they do not pass merely because a capability returned `ok=true`. Inputs are ephemeral test payloads and do not seed engine curriculum or knowledge.
 
 Coverage includes polynomial roots, exact linear algebra, symbolic derivatives/integrals, bounded numerical ODE solving, descriptive statistics, frequency tables, Pearson correlation, one-sample t statistics, binomial probabilities, kinematics/projectile motion, reaction atom balance, DNA base counts, Kepler period, non-executing Python AST analysis, Ohm's law, number-base conversion, great-circle distance, MIDI pitch, linear market equilibrium, financial ratios, WCAG contrast, break-even analysis, axial stress/strain, session-RPE load, chronology sorting, citation-field completeness, argument structure, D'Hondt allocation, reverse-scored Likert arithmetic, categorical cross-tabs, and Bangla/English text profiles.
 
-This is a minimum one-capability-per-engine oracle set, not proof that every capability or every lesson is correct. The optional SQL static-analysis adapter has its own parser/security regression suite in `tests/test_sql_static_analysis.py` and is exercised by the Python 3.12/3.13 optional-dependency workflow. It does not establish native-speaker pronunciation, subject-expert pedagogy, historical/legal factual truth, clinical validity or SQL safety. Mathematics now exposes polynomial equation solving, bounded exact linear algebra, AST-restricted one-variable symbolic calculus, and bounded scalar first-order numerical ODE solving. The calculus/linear-algebra tools lazy-load optional SymPy; ODE solving lazy-loads optional SciPy and uses an AST allowlist with bounded inputs. Computer Science now has non-executing Python AST analysis and optional SQLGlot SQL AST analysis. SQLGlot stays in `requirements-optional/computer-science.txt`, not the base API; parser acceptance is not database validation and no query is executed. The adapter bounds SQL input to 10,000 characters, lexical nesting to 40, tokens to 2,000, statements to 10 and parser AST nodes to 3,000 before/while parsing. These are resource guardrails, not a security proof.
+All 58 capability-matrix entries now have at least one independent expected-value or invariant oracle. This is not proof that every possible topic, every engine extension or every generated lesson is correct. The optional SQL static-analysis adapter has its own parser/security regression suite in `tests/test_sql_static_analysis.py` and is exercised by the Python 3.12/3.13 optional-dependency workflow. It does not establish native-speaker pronunciation, subject-expert pedagogy, historical/legal factual truth, clinical validity or SQL safety. Mathematics now exposes polynomial equation solving, bounded exact linear algebra, AST-restricted one-variable symbolic calculus, and bounded scalar first-order numerical ODE solving. The calculus/linear-algebra tools lazy-load optional SymPy; ODE solving lazy-loads optional SciPy and uses an AST allowlist with bounded inputs. Computer Science now has non-executing Python AST analysis and optional SQLGlot SQL AST analysis. SQLGlot stays in `requirements-optional/computer-science.txt`, not the base API; parser acceptance is not database validation and no query is executed. The adapter bounds SQL input to 10,000 characters, lexical nesting to 40, tokens to 2,000, statements to 10 and parser AST nodes to 3,000 before/while parsing. These are resource guardrails, not a security proof.
 
 
 ## Supabase migration and environment
@@ -503,6 +503,13 @@ fully implemented subject expertise.
 - The twelve newly added domains are currently routing/retrieval foundations.
   They are not yet complete subject expert systems and do not yet have all
   domain-specific scientific adapters or evaluated teaching capabilities.
+- Correctness evidence: `tests/test_subject_engine_capability_matrix.py` runs
+  58 deterministic capability calls across all 25 registered engines.
+  `tests/test_subject_engine_independent_oracles.py` contains 61 tests that
+  cover all 58 matrix cases with independent expected-value/invariant checks,
+  plus one extra Statistics capability and two parser-safety rejection tests.
+  These are baseline oracles, not exhaustive proof of every capability or
+  teaching quality.
 
 ### Library and dependency work in this batch
 
@@ -762,16 +769,22 @@ science-core dependency for the Render API.
 
 ## Learning-quality benchmark (2026-12-16)
 
-The live lesson benchmark evaluates all 25 subject contexts with 190 distinct
-ephemeral prompts (at least six per subject). It calls
+The live lesson benchmark evaluates all 25 subject contexts with 215 distinct
+ephemeral prompts. It uses eight beginner, six intermediate and five advanced
+steps as the exact level-specific lesson lengths. It calls
 `AIEngine.generate_lesson`, the actual shared lesson-generation path, rather
 than the generic response API. Subject-engine registration is reported
 separately and is explicitly not represented as subject-engine execution.
 
-Each generated lesson receives five mechanical checks: title, level-specific
-step count, spoken explanation on every step, board content on every step,
-and a final question inviting a student response. This is a structural score
-only, not a factual-accuracy or learning score. Every case includes an
+Each generated lesson receives a five-part structure assessment (title, exact
+level-specific step count, spoken explanation on every step, board content on
+every step, and a final practice question) plus per-step sequence checks. The
+sequence checks require 1–4 ordered units, 2–4 fragments for multi-token board
+lines, no more than three tokens per write unit, exact board reconstruction,
+non-echo explanations, and semantic reveal maps whenever a written or spoken
+fragment contains multiple words. Single-token/single-word pairs use a
+deterministic one-to-one mapping. These are structural checks only, not
+factual-accuracy or learning scores. Every case includes an
 independent 0–4 expert-review rubric covering factual accuracy, completeness,
 reasoning, level fit, examples, misconceptions, active recall, spoken
 language, board/visual quality and source honesty.
@@ -1188,6 +1201,9 @@ The live Groq benchmark is a separate, manually dispatched evaluation—not a pr
 
 The benchmark runs sequentially, uses per-model output-token caps, blocks models whose daily quota is exhausted, and respects a provider `Retry-After` value only within a bounded wait window. An incomplete quota-paused run is reported separately from a completed run with invalid lessons. It never weakens the lesson sequence validator to improve the pass rate.
 
-The first full live attempt, [run 52914126512](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52914126512), attempted 90 of 215 cases and generated 0 valid lessons; all 90 were rejected as output-truncated before provider quota/retry limits paused the run. Only the first nine subject contexts were reached. This is a confirmed blocker, not a pass. The prompt has since been reduced by making semantic reveal maps optional when they cannot be mapped without guessing, while retaining strict validation for maps that are supplied. Model-specific output budgets were raised within provider/TPM ceilings.
+The first full live attempt, [run 52914126512](https://github.com/boni321th-cyber/MindLoom-user/actions/runs/52914126512), attempted 90 of 215 cases and generated 0 valid lessons; all 90 were rejected as output-truncated before provider quota/retry limits paused the run. Only the first nine subject contexts were reached. This is a confirmed blocker, not a pass. The prompt now requires explicit semantic reveal maps whenever a board unit or its pronunciation contains multiple tokens; the validator rejects missing or mismatched maps rather than guessing. Model-specific output budgets were raised within the shared TPM envelope, including 900-token Qwen chunks with up to two separately paced continuations per lesson.
 
 See [docs/LIVE_LESSON_BENCHMARK.md](docs/LIVE_LESSON_BENCHMARK.md) for the exact budgets, resume procedure, failure categories and limitations. The checkpoint is not learner-facing lesson persistence.
+
+
+Lesson generation now requires granular 2–4-unit writing for multi-token board lines, exact semantic maps for multi-word pronunciation fragments, and the exact level-specific step count; the live benchmark checks these rules rather than accepting slide-like one-unit board dumps.

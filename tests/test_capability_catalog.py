@@ -31,6 +31,24 @@ class CapabilityCatalogTests(unittest.TestCase):
         self.assertTrue(all(item["scope"] == "shared"
                             for item in result["capabilities"]))
 
+    def test_manifest_declares_optional_fields_for_subject_capabilities(self):
+        result = capability_catalog("physics", include_shared=False)
+        projectile = next(
+            item for item in result["capabilities"]
+            if item["name"] == "projectile_motion"
+        )
+        work_energy = next(
+            item for item in result["capabilities"]
+            if item["name"] == "work_and_energy"
+        )
+        self.assertEqual(
+            projectile["input_schema"]["required"], ["speed_m_s", "angle_deg"]
+        )
+        self.assertEqual(
+            projectile["input_schema"]["optional"], ["gravity_m_s2", "initial_height_m"]
+        )
+        self.assertEqual(work_energy["input_schema"]["optional"], ["angle_deg"])
+
     def test_catalog_can_exclude_shared_capabilities(self):
         result = capability_catalog("mathematics", include_shared=False)
 

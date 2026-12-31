@@ -120,12 +120,15 @@ class TaskPlannerTests(unittest.TestCase):
 
         lesson_json = (
             '{"title":"Photosynthesis","steps":['
-            '{"say":"Plants use light energy to make food.","draw":{"type":"text","content":"Photosynthesis"},'
-            '"sequence":[{"write":"Photosynthesis","pronounce":"photo synthesis","explain":"The name describes how plants make food."}]},'
-            '{"say":"Chlorophyll absorbs light in green plant cells.","draw":{"type":"text","content":"Chlorophyll"},'
-            '"sequence":[{"write":"Chlorophyll","pronounce":"chlorophyll","explain":"This pigment absorbs light."}]},'
-            '{"say":"The process supports plant growth.","draw":{"type":"text","content":"Plant growth"},'
-            '"sequence":[{"write":"Plant growth","pronounce":"plant growth","explain":"The process supports plant growth."}]}]}'
+            + ",".join(
+                '{"say":"Plants use light energy to make food.","draw":{"type":"text","content":"' + word + '"},'
+                '"sequence":[{"write":"' + word + '","pronounce":"' + spoken + '","explain":"This is one small teaching step."}]}'
+                for word, spoken in [
+                    ("Plants", "plants"), ("use", "use"), ("light", "light"), ("energy", "energy"),
+                    ("to", "to"), ("make", "make"), ("food", "food"), ("Practice?", "practice"),
+                ]
+            )
+            + ']}'
         )
         message = SimpleNamespace(content=lesson_json)
         choice = SimpleNamespace(message=message, finish_reason="stop")
@@ -142,7 +145,7 @@ class TaskPlannerTests(unittest.TestCase):
         self.assertEqual(result.get("_reason"), None)
         self.assertFalse(result.get("_grounded"))
         self.assertFalse(result.get("_source_supported"))
-        self.assertEqual(len(result["steps"]), 3)
+        self.assertEqual(len(result["steps"]), 8)
 
     def test_ai_failure_does_not_return_unrelated_hard_coded_example(self):
         engine = AIEngine.__new__(AIEngine)

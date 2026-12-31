@@ -480,15 +480,21 @@ class StatisticsEngine(SourceGroundedSubjectEngine):
         self.declare_capability(CapabilitySpec(
             "probability_distribution",
             "PDF/PMF, CDF, survival, quantile, moments and intervals for common discrete and continuous distributions",
-            lambda: _probability_distribution, ("distribution", "parameters", "operation"), version="1.0.0"))
+            lambda: _probability_distribution, ("distribution", "parameters", "operation"), version="1.0.0",
+            optional_fields=("x", "q", "confidence_level")))
         self.declare_capability(CapabilitySpec(
             "hypothesis_test",
             "Validated parametric and nonparametric tests for means, ranks, proportions, contingency tables and normality",
-            lambda: _hypothesis_test, ("test",), version="1.0.0"))
+            lambda: _hypothesis_test, ("test",), version="1.0.0",
+            optional_fields=("values", "population_mean", "sample_a", "sample_b",
+                             "groups", "observed", "expected", "contingency",
+                             "trials", "successes", "alternative", "equal_var",
+                             "correction", "null_probability", "confidence_level")))
         self.declare_capability(CapabilitySpec(
             "one_sample_t_test",
             "SciPy one-sample t-test with confidence interval and effect-size context",
-            lambda: _one_sample_t_test, ("values", "population_mean"), version="1.0.0"))
+            lambda: _one_sample_t_test, ("values", "population_mean"), version="1.0.0",
+            optional_fields=("alternative", "confidence_level")))
 
 
 def create_engine() -> StatisticsEngine:

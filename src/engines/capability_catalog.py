@@ -34,6 +34,7 @@ def _subject_declarations(subject: str) -> tuple[str, str, tuple[dict[str, Any],
         if not isinstance(capability_id, str) or not capability_id.strip():
             continue
         required = item.get("required_fields", [])
+        optional = item.get("optional_fields", [])
         rows.append({
             "id": f"{canonical_subject}:{capability_id}",
             "name": capability_id,
@@ -46,6 +47,7 @@ def _subject_declarations(subject: str) -> tuple[str, str, tuple[dict[str, Any],
             "input_schema": {
                 "type": "object",
                 "required": list(required) if isinstance(required, list) else [],
+                "optional": list(optional) if isinstance(optional, list) else [],
                 "field_types": "not_declared",
             },
             "output_schema": {"type": "not_declared"},

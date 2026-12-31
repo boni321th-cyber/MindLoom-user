@@ -45,6 +45,28 @@ function buildRevealGroups(pronounce, reveal, write) {
   return groups;
 }
 
+/**
+ * True only when every spoken teaching unit has an exact semantic board-to-speech map.
+ * Provider word timestamps alone do not prove which board fragment a word represents.
+ */
+export function hasCompleteSemanticRevealMapping(steps) {
+  if (!Array.isArray(steps) || steps.length === 0) return false;
+  return steps.every((step) => {
+    const sequence = Array.isArray(step?.sequence) ? step.sequence : [];
+    const board = typeof step?.draw?.content === "string" ? step.draw.content : "";
+    if (!sequence.length || !board.trim()) return false;
+    const reconstructed = sequence.map((unit) => String(unit?.write ?? "")).join(" ");
+    const normalize = (value) => String(value ?? "").trim().split(/\s+/u).join(" ");
+    if (normalize(reconstructed) !== normalize(board)) return false;
+    return sequence.every((unit) => {
+      const writeWords = String(unit?.write ?? "").trim().split(/\s+/u).filter(Boolean);
+      const spokenWords = String(unit?.pronounce ?? "").trim().split(/\s+/u).filter(Boolean);
+      if (unit?.reveal == null && writeWords.length === 1 && spokenWords.length === 1) return true;
+      return buildRevealGroups(unit?.pronounce, unit?.reveal, unit?.write) !== null;
+    });
+  });
+}
+
 export function buildTeachingTimeline(steps) {
   const segments = [];
   const stepRanges = [];
@@ -75,8 +97,10 @@ export function buildTeachingTimeline(steps) {
         const end = segmentStart + value.length;
         const pronounceEnd = segmentStart + spokenPronounce.length;
         const pronounceWords = (spokenPronounce.match(/\S+/gu) || []).length;
+        const revealGroups = buildRevealGroups(spokenPronounce, unit.reveal, unit.write);
         segments.push({ kind: "pronounce", text: value, start: segmentStart, end, stepIndex, unitIndex,
-          write: unit.write, revealGroups: buildRevealGroups(spokenPronounce, unit.reveal, unit.write),
+          write: unit.write, revealGroups,
+          semanticRevealInvalid: unit.reveal != null && revealGroups === null,
           pronounceEnd, pronounceWords, startTime: null, boundaries: [] });
         parts.push(value);
         cursor = end + 1;
@@ -251,7 +275,7 @@ export function mergeTeachingBoundaries(segments, boundaries, duration) {
     const merged = segment.boundaries.map((item) =>
       exactBySpan.get(`${item.source_start}:${item.source_end}`) ?? item,
     );
-    return { ...segment, boundaries: merged };
+    return { ...segment, startTime: merged[0]?.start ?? segment.startTime, boundaries: merged };
   });
 }
 
@@ -283,9 +307,11 @@ export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
         .join(" ");
     } else {
       const writeTokens = segment.write.match(/\S+/gu) || [];
-      if (writeTokens.length === totalSpokenWords) {
-        partial = writeTokens.slice(0, startedWords).join(" ");
+      if (!segment.semanticRevealInvalid && writeTokens.length === 1 && totalSpokenWords === 1) {
+        partial = writeTokens[0];
       } else {
+        // Without a valid semantic map, do not guess that spoken word N means board token N.
+        // Advance conservatively through graphemes until the model supplies a verified map.
         const glyphs = splitGraphemes(segment.write);
         const count = Math.min(glyphs.length, Math.ceil(glyphs.length * startedWords / totalSpokenWords));
         partial = glyphs.slice(0, count).join("");

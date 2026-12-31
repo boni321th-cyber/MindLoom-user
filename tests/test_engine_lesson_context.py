@@ -63,6 +63,49 @@ class EngineLessonContextTests(unittest.TestCase):
         )
         self.assertIn("needs_review", prompt)
         self.assertIn("not been independently verified", prompt)
+    def test_explicit_subject_selection_executes_each_of_the_25_engines_before_lesson_generation(self):
+        from unittest.mock import Mock, patch
+        from api.index import LessonRequest, _create_lesson
+        from src.engines.execution_orchestrator import ExecutionOrchestrator
+        from src.engines.global_core import GlobalCore, _CORE_ENGINE_FACTORIES
+
+        lesson = {
+            "title": "Domain lesson",
+            "steps": [
+                {"say": "First.", "draw": {"type": "text", "content": "First"}},
+                {"say": "Next.", "draw": {"type": "text", "content": "Next"}},
+                {"say": "Try it.", "draw": {"type": "text", "content": "Practice"}},
+            ],
+        }
+        question = "Explain one foundational idea."
+        with patch("src.engines.rag_knowledge_base.RAGKnowledgeBase") as rag_class:
+            rag_class.return_value.retrieve.return_value = {"matches": [], "status": "empty"}
+            for subject in _CORE_ENGINE_FACTORIES:
+                with self.subTest(subject=subject):
+                    ai = Mock()
+                    ai.generate_lesson.return_value = dict(lesson)
+                    route = {
+                        "ok": True, "subject": subject, "topic": question,
+                        "original_question": question, "language": "English",
+                        "level": "beginner", "intent": "explain",
+                    }
+                    core = GlobalCore()
+                    with patch("api.index._ai", return_value=ai), \
+                         patch("api.index.QuestionRouter") as router_class, \
+                         patch("api.index._orchestrator", return_value=ExecutionOrchestrator()), \
+                         patch("src.engines.global_core.get_global_core", return_value=core):
+                        router_class.return_value.understand.return_value = route
+                        response = _create_lesson(LessonRequest(
+                            question=question, subject=subject, level="beginner",
+                        ))
+                    self.assertTrue(response["ok"], response)
+                    self.assertEqual(response["engine_execution"]["status"], "executed")
+                    execution = response["engine_execution"]["executions"][0]
+                    self.assertEqual(execution["subject"], subject)
+                    self.assertEqual(execution["capability"], "domain_query")
+                    self.assertEqual(json.loads(ai.generate_lesson.call_args.kwargs["engine_context"])[0]["capability"], "domain_query")
+                    self.assertEqual(core.health()["instantiated_subjects"], [subject])
+
     def test_api_passes_validated_engine_context_into_live_lesson_generation(self):
         from unittest.mock import Mock, patch
         from api.index import LessonRequest, _create_lesson
@@ -98,7 +141,7 @@ class EngineLessonContextTests(unittest.TestCase):
         kwargs = ai.generate_lesson.call_args.kwargs
         self.assertIn("linear_kinematics", kwargs["engine_context"])
         self.assertIn("final_velocity_m_s", kwargs["engine_context"])
-        self.assertEqual(kwargs["model_token_budgets"]["qwen/qwen3.8-27b"], 1000)
+        self.assertEqual(kwargs["model_token_budgets"]["qwen/qwen3.8-27b"], 900)
         self.assertEqual(kwargs["model_token_budgets"]["openai/gpt-oss-120b"], 3500)
 
 

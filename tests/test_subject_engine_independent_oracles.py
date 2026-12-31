@@ -352,5 +352,277 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         self.assertEqual(result["unique_word_count"], 5)
 
 
+    def test_price_elasticity_matches_independent_midpoint_formula(self):
+        result = self.execute("economics", "price_elasticity", {
+            "quantity_initial": 100, "quantity_final": 80,
+            "price_initial": 10, "price_final": 12,
+        })
+        expected = ((80 - 100) / ((100 + 80) / 2)) / ((12 - 10) / ((10 + 12) / 2))
+        self.assertAlmostEqual(expected, -11 / 9, places=12)
+        self.assertAlmostEqual(result["arc_price_elasticity"], expected, places=12)
+        self.assertEqual(result["classification"], "elastic")
+
+    def test_spherical_polygon_area_matches_independent_one_degree_rectangle(self):
+        result = self.execute("geography", "spherical_polygon_area", {
+            "coordinates": [[0, 0], [0, 1], [1, 1], [1, 0]],
+        })
+        radius = 6_371_008.8
+        expected = radius ** 2 * math.radians(1) * math.sin(math.radians(1))
+        self.assertAlmostEqual(result["area_m2"], expected, delta=1.0)
+        self.assertAlmostEqual(result["area_km2"], expected / 1_000_000, places=8)
+
+    def test_ict_xor_truth_table_matches_boolean_definition(self):
+        result = self.execute("ict", "truth_table", {"operator": "XOR"})
+        self.assertEqual(
+            [(row["A"], row["B"], row["Y"]) for row in result["rows"]],
+            [(0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 0)],
+        )
+        for row in result["rows"]:
+            self.assertEqual(bool(row["Y"]), bool(row["A"]) != bool(row["B"]))
+
+    def test_ict_expression_truth_table_matches_independent_assignments(self):
+        result = self.execute("ict", "boolean_expression_truth_table", {
+            "expression": "A AND NOT B",
+        })
+        self.assertEqual(result["variables"], ["A", "B"])
+        self.assertEqual(result["row_count"], 4)
+        self.assertEqual(
+            [(row["A"], row["B"], row["Y"]) for row in result["rows"]],
+            [(0, 0, 0), (0, 1, 0), (1, 0, 1), (1, 1, 0)],
+        )
+
+    def test_work_and_energy_match_independent_mechanical_definitions(self):
+        result = self.execute("physics", "work_and_energy", {
+            "force_n": 10, "displacement_m": 5, "mass_kg": 2, "speed_m_s": 3,
+        })
+        self.assertAlmostEqual(result["work_j"], 50.0, places=12)
+        self.assertAlmostEqual(result["kinetic_energy_j"], 9.0, places=12)
+        self.assertAlmostEqual(result["work_j"], 10 * 5 * math.cos(0), places=12)
+        self.assertAlmostEqual(result["kinetic_energy_j"], 0.5 * 2 * 3 ** 2, places=12)
+
+    def test_hypothesis_test_route_matches_independent_one_sample_t_statistic(self):
+        values = [2, 3, 4, 5, 6]
+        result = self.execute("statistics", "hypothesis_test", {
+            "test": "one_sample_t", "values": values, "population_mean": 0,
+        })
+        sample_mean = sum(values) / len(values)
+        sample_variance = sum((value - sample_mean) ** 2 for value in values) / (len(values) - 1)
+        expected_t = sample_mean / math.sqrt(sample_variance / len(values))
+        self.assertEqual(result["degrees_of_freedom"], 4)
+        self.assertAlmostEqual(result["statistic"], expected_t, places=10)
+        self.assertGreaterEqual(result["p_value"], 0.0)
+        self.assertLessEqual(result["p_value"], 1.0)
+
+    def test_unit_economics_matches_independent_cac_ltv_and_payback(self):
+        result = self.execute("business_management", "unit_economics", {
+            "acquisition_spend": 1000, "new_customers": 100,
+            "monthly_revenue_per_customer": 20,
+            "monthly_variable_cost_per_customer": 8,
+            "monthly_customer_churn_rate": 0.1,
+        })
+        self.assertAlmostEqual(result["customer_acquisition_cost"], 10.0, places=12)
+        self.assertAlmostEqual(result["monthly_contribution_per_customer"], 12.0, places=12)
+        self.assertAlmostEqual(result["simple_steady_state_ltv"], 120.0, places=12)
+        self.assertAlmostEqual(result["ltv_to_cac_ratio"], 12.0, places=12)
+        self.assertAlmostEqual(result["payback_months"], 10 / 12, places=12)
+
+    def test_straight_line_depreciation_matches_cost_residual_and_life(self):
+        result = self.execute("accounting_finance", "straight_line_depreciation", {
+            "asset_cost": 10000, "salvage_value": 1000, "useful_life_years": 3,
+        })
+        self.assertEqual(result["depreciable_amount"], 9000)
+        self.assertAlmostEqual(result["annual_depreciation"], 3000.0, places=12)
+        self.assertAlmostEqual(result["monthly_depreciation"], 250.0, places=12)
+
+    def test_hsl_harmony_matches_primary_color_rotations(self):
+        result = self.execute("arts_design", "hsl_color_harmony", {"color": "#FF0000"})
+        self.assertEqual(result["input"], "#FF0000")
+        self.assertEqual(result["hsl"], {
+            "hue_degrees": 0.0, "saturation_percent": 100.0, "lightness_percent": 50.0,
+        })
+        self.assertEqual(result["harmonies"]["complementary"], ["#00FFFF"])
+        self.assertEqual(result["harmonies"]["triadic"], ["#00FF00", "#0000FF"])
+
+    def test_discounted_cash_flow_matches_independent_present_value_sum(self):
+        initial, flows, rate = 100.0, [60.0, 60.0], 0.1
+        result = self.execute("business_management", "discounted_cash_flow", {
+            "initial_investment": initial, "cash_flows": flows, "discount_rate": rate,
+        })
+        expected_periods = [flow / ((1 + rate) ** (index + 1)) for index, flow in enumerate(flows)]
+        expected_npv = -initial + sum(expected_periods)
+        self.assertEqual(len(result["present_value_by_period"]), 2)
+        for actual, expected in zip(result["present_value_by_period"], expected_periods):
+            self.assertAlmostEqual(actual, expected, places=12)
+        self.assertAlmostEqual(result["net_present_value"], expected_npv, places=12)
+
+    def test_center_loaded_beam_matches_euler_bernoulli_closed_form(self):
+        force, span_mm, modulus_n_mm2, inertia = 1000.0, 2000.0, 200000.0, 1_000_000.0
+        result = self.execute("engineering", "simply_supported_beam_center_load", {
+            "point_load_n": force, "span_m": 2, "youngs_modulus_gpa": 200,
+            "second_moment_mm4": inertia,
+        })
+        expected_deflection = force * span_mm ** 3 / (48 * modulus_n_mm2 * inertia)
+        self.assertAlmostEqual(result["support_reaction_each_n"], force / 2, places=12)
+        self.assertAlmostEqual(result["maximum_bending_moment_n_m"], force * 2 / 4, places=12)
+        self.assertAlmostEqual(result["maximum_midspan_deflection_mm"], expected_deflection, places=12)
+        self.assertAlmostEqual(expected_deflection, 5 / 6, places=12)
+
+    def test_propositional_truth_table_classifies_tautology_by_exhaustive_rows(self):
+        result = self.execute("philosophy_ethics", "propositional_truth_table", {
+            "expression": "(A AND B) -> A",
+        })
+        self.assertEqual(result["variables"], ["A", "B"])
+        self.assertEqual(len(result["rows"]), 4)
+        self.assertTrue(all(row["result"] == ((not (row["A"] and row["B"])) or row["A"]) for row in result["rows"]))
+        self.assertEqual(result["classification"], "tautology")
+
+    def test_largest_remainder_allocation_matches_quota_remainders(self):
+        result = self.execute("political_science", "largest_remainder_allocation", {
+            "parties": [{"name": "A", "votes": 100}, {"name": "B", "votes": 80},
+                        {"name": "C", "votes": 30}],
+            "seats": 5,
+        })
+        seats = {row["name"]: row["seats"] for row in result["results"]}
+        self.assertEqual(seats, {"A": 2, "B": 2, "C": 1})
+        self.assertEqual(sum(seats.values()), 5)
+        self.assertEqual(result["total_votes"], 210)
+
+    def test_cronbach_alpha_matches_two_identical_item_sample_variances(self):
+        result = self.execute("psychology", "cronbach_alpha", {
+            "responses": [[1, 1], [2, 2], [3, 3], [4, 4]],
+        })
+        item_variance = 5 / 3
+        total_variance = 20 / 3
+        expected_alpha = 2 / 1 * (1 - (2 * item_variance) / total_variance)
+        self.assertAlmostEqual(result["item_variances"][0], item_variance, places=12)
+        self.assertAlmostEqual(result["total_score_variance"], total_variance, places=12)
+        self.assertAlmostEqual(result["cronbach_alpha"], expected_alpha, places=12)
+        self.assertAlmostEqual(result["cronbach_alpha"], 1.0, places=12)
+
+    def test_shannon_diversity_matches_equal_category_entropy(self):
+        result = self.execute("sociology_anthropology", "shannon_diversity", {
+            "counts": {"A": 1, "B": 1},
+        })
+        self.assertEqual(result["total_observations"], 2)
+        self.assertEqual(result["category_count"], 2)
+        self.assertAlmostEqual(result["shannon_entropy_nats"], math.log(2), places=12)
+        self.assertAlmostEqual(result["effective_number_of_categories"], 2.0, places=12)
+
+    def test_weekly_training_summary_matches_independent_population_dispersion(self):
+        loads = [100, 0, 100, 0, 100, 0, 100]
+        result = self.execute("health_sports_science", "weekly_training_load_summary", {
+            "daily_loads": loads,
+        })
+        mean_load = sum(loads) / 7
+        population_sd = math.sqrt(sum((value - mean_load) ** 2 for value in loads) / 7)
+        expected_monotony = mean_load / population_sd
+        self.assertEqual(result["weekly_load"], 400)
+        self.assertAlmostEqual(result["mean_daily_load"], mean_load, places=12)
+        self.assertAlmostEqual(result["population_standard_deviation"], population_sd, places=12)
+        self.assertAlmostEqual(result["training_monotony"], expected_monotony, places=12)
+        self.assertAlmostEqual(result["training_strain"], 400 * expected_monotony, places=10)
+
+    def test_timeline_interval_uses_leap_year_calendar_arithmetic(self):
+        result = self.execute("history", "timeline_interval_analysis", {
+            "start_date": "2024-02-28", "end_date": "2024-03-01",
+        })
+        self.assertEqual(result["elapsed_days"], 2)
+        self.assertEqual(result["inclusive_calendar_days"], 3)
+        self.assertAlmostEqual(result["elapsed_weeks"], 2 / 7, places=12)
+
+    def test_irac_structure_counts_each_supplied_section_without_claiming_validity(self):
+        result = self.execute("law", "irac_structure_check", {
+            "issue": "What rule applies?", "rule": "The supplied rule text.",
+            "application": "Apply each element to these facts.", "conclusion": "The issue is resolved.",
+        })
+        self.assertTrue(result["structure_complete"])
+        self.assertEqual(result["word_counts"], {
+            "issue": 3, "rule": 4, "application": 6, "conclusion": 4,
+        })
+        self.assertEqual(result["total_words"], 17)
+        self.assertIn("does not", result["limitations"])
+
+    def test_cash_conversion_cycle_matches_independent_operating_day_ratios(self):
+        result = self.execute("accounting_finance", "cash_conversion_cycle", {
+            "net_credit_sales": 3650, "cost_of_goods_sold": 3650,
+            "average_receivables": 365, "average_inventory": 730,
+            "average_payables": 365,
+        })
+        self.assertAlmostEqual(result["days_sales_outstanding"], 36.5, places=12)
+        self.assertAlmostEqual(result["days_inventory_outstanding"], 73.0, places=12)
+        self.assertAlmostEqual(result["days_payables_outstanding"], 36.5, places=12)
+        self.assertAlmostEqual(result["cash_conversion_cycle_days"], 73.0, places=12)
+
+    def test_palette_contrast_audit_matches_independent_wcag_luminance(self):
+        result = self.execute("arts_design", "palette_contrast_audit", {
+            "foregrounds": ["#000000", "#767676"], "background": "#FFFFFF",
+        })
+        def linear(channel):
+            value = channel / 255
+            return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+        def luminance(hex_color):
+            channels = [int(hex_color[index:index + 2], 16) for index in (1, 3, 5)]
+            return sum(weight * linear(channel) for weight, channel in zip((0.2126, 0.7152, 0.0722), channels))
+        white = luminance("#FFFFFF")
+        expected = [(white + 0.05) / (luminance(color) + 0.05) for color in ("#000000", "#767676")]
+        self.assertEqual(len(result["results"]), 2)
+        for row, ratio in zip(result["results"], expected):
+            self.assertAlmostEqual(row["contrast_ratio"], ratio, places=4)
+            self.assertTrue(row["wcag_aa_normal_text"])
+        self.assertEqual(result["passing_aa_normal_text"], 2)
+
+    def test_inventory_turnover_matches_average_inventory_ratio(self):
+        result = self.execute("business_management", "inventory_turnover", {
+            "cost_of_goods_sold": 1200, "opening_inventory": 100, "closing_inventory": 300,
+        })
+        self.assertAlmostEqual(result["average_inventory"], 200.0, places=12)
+        self.assertAlmostEqual(result["inventory_turnover"], 6.0, places=12)
+        self.assertAlmostEqual(result["days_inventory_outstanding"], 365 / 6, places=12)
+
+    def test_thermal_expansion_matches_linear_delta_length_equation(self):
+        result = self.execute("engineering", "thermal_expansion", {
+            "original_length_m": 10, "linear_expansion_per_c": 0.000012,
+            "temperature_change_c": 50,
+        })
+        self.assertAlmostEqual(result["length_change_m"], 0.006, places=12)
+        self.assertAlmostEqual(result["length_change_mm"], 6.0, places=12)
+        self.assertAlmostEqual(result["final_length_m"], 10.006, places=12)
+
+    def test_propositional_argument_validity_matches_truth_functional_modus_ponens(self):
+        result = self.execute("philosophy_ethics", "propositional_argument_validity", {
+            "premises": ["A -> B", "A"], "conclusion": "B",
+        })
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["classification"], "valid")
+        self.assertEqual(result["counterexamples"], [])
+
+    def test_voter_turnout_matches_independent_count_ratios(self):
+        result = self.execute("political_science", "voter_turnout", {
+            "eligible_voters": 1000, "ballots_cast": 800, "invalid_ballots": 20,
+        })
+        self.assertAlmostEqual(result["turnout_percent"], 80.0, places=12)
+        self.assertEqual(result["valid_ballots"], 780)
+        self.assertAlmostEqual(result["valid_ballot_percent_of_cast"], 97.5, places=12)
+
+    def test_z_scores_match_population_standardization_invariants(self):
+        result = self.execute("psychology", "z_score_standardization", {"values": [1, 2, 3]})
+        scores = result["z_scores"]
+        self.assertAlmostEqual(result["mean"], 2.0, places=12)
+        self.assertAlmostEqual(result["population_standard_deviation"], math.sqrt(2 / 3), places=12)
+        self.assertAlmostEqual(sum(scores) / len(scores), 0.0, places=12)
+        self.assertAlmostEqual(sum(score ** 2 for score in scores) / len(scores), 1.0, places=12)
+        self.assertAlmostEqual(scores[0], -math.sqrt(1.5), places=12)
+        self.assertAlmostEqual(scores[2], math.sqrt(1.5), places=12)
+
+    def test_gini_coefficient_matches_sorted_weighted_sum_formula(self):
+        values = [0, 0, 10, 10]
+        result = self.execute("sociology_anthropology", "gini_coefficient", {"values": values})
+        weighted_sum = sum((index + 1) * value for index, value in enumerate(sorted(values)))
+        expected = 2 * weighted_sum / (len(values) * sum(values)) - (len(values) + 1) / len(values)
+        self.assertAlmostEqual(result["gini_coefficient"], expected, places=12)
+        self.assertAlmostEqual(result["gini_coefficient"], 0.5, places=12)
+
+
+
 if __name__ == "__main__":
     unittest.main()

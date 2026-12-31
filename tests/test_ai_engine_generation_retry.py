@@ -12,14 +12,13 @@ def _valid_lesson():
                 "say": f"ধাপ {index}: আগের ফল থেকে এই কাজটি করছি, কারণ এতে পরের সম্পর্কটি পরিষ্কার হবে।",
                 "draw": {"type": "text", "content": f"x = {index}"},
                 "sequence": [
-                    {
-                        "write": f"x = {index}",
-                        "pronounce": f"এক্স সমান {index}",
-                        "explain": "এই মানটি আগের ধাপের ফলকে পরের ধাপে নিয়ে যায়।",
-                    }
+                    {"write": "x", "pronounce": "এক্স", "explain": "এটি অজানা মান।"},
+                    {"write": "=", "pronounce": "সমান", "explain": "দুই পাশের মান সমান।"},
+                    {"write": str(index), "pronounce": ["এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট"][index - 1],
+                     "explain": "এটাই নির্দিষ্ট মান।"},
                 ],
             }
-            for index in (1, 2, 3)
+            for index in (1, 2, 3, 4, 5, 6, 7, 8)
         ],
     }
 
@@ -56,6 +55,7 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
     engine.client = _Client()
     engine.models = ["test-model"]
 
+    provider_request_marks = []
     result = engine.generate_lesson(
         "math",
         "x = 1",
@@ -63,11 +63,13 @@ def test_lesson_generation_retries_once_when_schema_validation_fails():
         level="beginner",
         reference="",
         include_diagnostics=True,
+        before_provider_request=lambda: provider_request_marks.append("request"),
     )
 
     assert result["title"] == "ধাপে ধাপে সমাধান"
-    assert len(result["steps"]) == 3
+    assert len(result["steps"]) == 8
     assert len(engine.client.completions.calls) == 2
+    assert len(provider_request_marks) == 2
     assert "CORRECTION REQUIRED" in engine.client.completions.calls[1]["messages"][1]["content"]
     assert any(item["status"] == "repaired" for item in result["_generation_attempts"])
 
@@ -109,8 +111,19 @@ def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_readi
     assert "natural, expressive teacher speech" in system
     assert "raw formulas" in system
     assert "caret powers" in system
-    assert "1-2 complete, natural teacher sentences" in prompt
+    assert "strictly valid compact JSON" in prompt
+    assert '"s": "A short natural teacher explanation' in prompt
+    assert '"q": [' in prompt
     assert "Connect to the previous step" in prompt
+
+
+def test_lesson_normalizer_enforces_exact_level_step_count():
+    for level, expected in (("beginner", 8), ("intermediate", 6), ("advanced", 5)):
+        lesson = _valid_lesson()
+        lesson["steps"] = lesson["steps"][:expected]
+        assert AIEngine._normalize(lesson, level=level) is not None
+        lesson["steps"].pop()
+        assert AIEngine._normalize(lesson, level=level) is None
 
 
 def test_lesson_normalizer_rejects_raw_equations_in_spoken_fields():
@@ -127,9 +140,12 @@ def test_lesson_normalizer_accepts_verbalized_math_in_spoken_fields():
     lesson = _valid_lesson()
     lesson["steps"][0]["say"] = "এবার অজানা রাশিটির সঙ্গে দুই যোগ করার ফল পাঁচের সমান।"
     lesson["steps"][0]["sequence"][0]["pronounce"] = "এক্সের সঙ্গে এক যোগ করলে দুই হয়"
+    lesson["steps"][0]["sequence"][0]["reveal"] = [
+        {"write": "x", "spoken": "এক্সের সঙ্গে এক যোগ করলে দুই হয়"}
+    ]
     normalized = AIEngine._normalize(lesson)
     assert normalized is not None
-    assert len(normalized["steps"]) == 3
+    assert len(normalized["steps"]) == 8
 
 
 def test_lesson_normalizer_rejects_latin_variables_inside_bengali_speech():
@@ -148,8 +164,6 @@ def test_lesson_normalizer_keeps_reveal_map_optional_but_validates_maps_when_pre
     lesson = _valid_lesson()
     lesson["steps"][0]["sequence"][0]["reveal"] = [
         {"write": "x", "spoken": "এক্স"},
-        {"write": "=", "spoken": "সমান"},
-        {"write": "1", "spoken": "1"},
     ]
     normalized = AIEngine._normalize(lesson)
     assert normalized is not None

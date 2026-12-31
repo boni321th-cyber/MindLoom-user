@@ -6,6 +6,7 @@ import {
   buildTeachingTimeline,
   estimateTeachingBoundaries,
   formatBoardNotation,
+  hasCompleteSemanticRevealMapping,
   hasCompleteTeachingAlignment,
   indexTeachingBoundaries,
   isDuplicateBoardSource,
@@ -49,6 +50,42 @@ function boundariesForSegments(segments) {
     return boundary;
   }));
 }
+
+test("semantic reveal completeness is separate from provider word-timing completeness", () => {
+  const mapped = [{
+    say: "এবার অজানা রাশিটি লিখি।",
+    draw: { type: "text", content: "x" },
+    sequence: [{
+      write: "x",
+      pronounce: "এক্স",
+      explain: "এটি অজানা মান।",
+      reveal: [{ write: "x", spoken: "এক্স" }],
+    }],
+  }];
+  assert.equal(hasCompleteSemanticRevealMapping(mapped), true);
+  const implicitOneToOne = [{
+    say: "একটি চিহ্ন লিখি।",
+    draw: { type: "text", content: "x" },
+    sequence: [{ write: "x", pronounce: "এক্স", explain: "এটি অজানা মান।" }],
+  }];
+  assert.equal(hasCompleteSemanticRevealMapping(implicitOneToOne), true);
+  assert.equal(hasCompleteSemanticRevealMapping(lesson), false);
+
+  const invalid = [{
+    ...mapped[0],
+    sequence: [{
+      ...mapped[0].sequence[0],
+      reveal: [{ write: "x", spoken: "ওয়াই" }],
+    }],
+  }];
+  assert.equal(hasCompleteSemanticRevealMapping(invalid), false);
+  const mismatchedBoard = [{
+    ...mapped[0],
+    draw: { type: "text", content: "y" },
+  }];
+  assert.equal(hasCompleteSemanticRevealMapping(mismatchedBoard), false);
+  assert.equal(hasCompleteSemanticRevealMapping([]), false);
+});
 
 test("timeline preserves the spoken introduction and ordered write/pronounce/explain units", () => {
   const timeline = buildTeachingTimeline(lesson);
@@ -167,6 +204,35 @@ test("invalid semantic reveal groups fall back to bounded legacy reveal", () => 
   assert.deepEqual(revealedWriteUnits(indexed, 2.1, 0), ["+ 2"]);
 });
 
+test("invalid semantic map never falls back to positional word-to-board-token guessing", () => {
+  const timeline = buildTeachingTimeline([{
+    say: "এবার ধাপে ধাপে লিখি।",
+    sequence: [{
+      write: "longword x",
+      pronounce: "প্রথম দ্বিতীয়",
+      explain: "এটি একটি উদাহরণ।",
+      reveal: [
+        { write: "x", spoken: "প্রথম" },
+        { write: "longword", spoken: "দ্বিতীয়" },
+      ],
+    }],
+  }]);
+  const segment = timeline.segments.find((item) => item.write === "longword x");
+  assert.equal(segment.revealGroups, null);
+  assert.equal(segment.semanticRevealInvalid, true);
+  const spoken = [...segment.text.matchAll(/\S+/gu)].slice(0, 2);
+  const boundaries = spoken.map((match, index) => ({
+    text: match[0],
+    start: 1 + index,
+    end: 1.2 + index,
+    source_start: segment.start + (match.index ?? 0),
+    source_end: segment.start + (match.index ?? 0) + match[0].length,
+  }));
+  const indexed = indexTeachingBoundaries([segment], boundaries);
+  assert.equal(revealedWriteUnits(indexed, 1.1, 0)[0], "longw");
+  assert.notEqual(revealedWriteUnits(indexed, 1.1, 0)[0], "longword");
+});
+
 test("caption text reveals only words whose provider boundaries have started", () => {
   const segment = buildTeachingTimeline(lesson).segments.find((item) => item.write === "x");
   const firstWordEnd = segment.start + "এক্স".length;
@@ -209,7 +275,7 @@ test("partial provider alignment keeps exact times and estimates only missing wo
   const timeline = buildTeachingTimeline(lesson);
   const target = timeline.segments.find((item) => item.write === "+ 2");
   const firstWord = target.text.trim().split(/\s+/u)[0];
-  const exactStart = 1.25;
+  const exactStart = 3.25;
   const partial = mergeTeachingBoundaries(timeline.segments, [{
     text: firstWord,
     start: exactStart,
@@ -219,6 +285,8 @@ test("partial provider alignment keeps exact times and estimates only missing wo
   }], 12);
   const mergedTarget = partial.find((item) => item.write === "+ 2");
   assert.equal(mergedTarget.boundaries[0].start, exactStart);
+  assert.equal(mergedTarget.startTime, exactStart);
+  assert.equal(activeSegmentAtTime(partial, exactStart + 0.01), mergedTarget);
   assert.ok(mergedTarget.boundaries.length > 1);
   assert.ok(mergedTarget.boundaries.slice(1).every((item) => Number.isFinite(item.start)));
   assert.ok(partial.every((segment) => Number.isFinite(segment.startTime)));

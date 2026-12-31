@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options
+    from .ai_provider_policy import classify_provider_error, configured_groq_models, estimate_prompt_tokens, fit_completion_budget, model_request_options
 except ImportError:  # direct-module compatibility
     from ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options
 
@@ -41,7 +41,7 @@ except Exception:  # graph module unavailable: every graph step becomes a text s
 
 # How many steps a lesson of each level should have, and how many output tokens to allow.
 # Reasoning models spend part of the budget on thinking, so these are deliberately generous.
-_STEP_RANGE = {"beginner": (6, 8), "intermediate": (5, 7), "advanced": (4, 6)}
+_STEP_RANGE = {"beginner": (8, 8), "intermediate": (6, 6), "advanced": (5, 5)}
 _TOKEN_BUDGET = {"beginner": 4096, "intermediate": 3584, "advanced": 3072}
 _MIN_STEPS = 3
 _MAX_STEPS = 14
@@ -439,10 +439,10 @@ LESSON ARC
 
 OUTPUT CONTRACT
 1. Return {self._level_rules(level)}.
-2. Return strictly valid JSON. Every step must contain exactly one "say", one "draw", and one "sequence".
-3. say: 1 concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
-4. draw: a text or math object with concise board content, at most 2 short lines. A graph is allowed only for a function of x and must include a validated expression, xmin, xmax and a short caption.
-5. sequence: 1-4 ordered board units per step. Each unit has write, pronounce and explain. Join the write values in order with single spaces; the result must equal draw.content after whitespace normalization. A reveal map is OPTIONAL: include an ordered array of 1-12 {{write, spoken}} fragments only when you can map every written fragment to the exact spoken word(s) without guessing. If included, joining reveal.write fragments with spaces must reproduce unit.write tokens exactly and joining reveal.spoken fragments must reproduce pronounce words exactly. Do not invent mappings. When a reliable map is unavailable, omit reveal; provider word-alignment may be used separately during playback. Split a multi-part board line only at meaningful teaching boundaries, so each unit can be written, pronounced and explained naturally. Keep pronounce brief (at most 8 words) and explain to one short sentence (at most 12 words).
+2. Return strictly valid compact JSON. Every step has keys s (spoken sentence), d (draw object), q (ordered sequence units). Keep title and steps keys unchanged.
+3. s: one concise, complete teacher sentence (about 8-14 words). Connect to the previous step, state what we do and why. In Bengali, never put Latin variable letters or raw formulas in spoken text; verbalize them naturally.
+4. d: concise board object with t (type: text/math/graph) and c (content), at most 2 short lines. For graph only, add expression, xmin, xmax.
+5. q: split every multi-token board line into 2-4 ordered units; use one unit only when d.c is a single token. Each unit has w (write), p (pronounce) and e (explain). Split formulas and terms into meaningful fragments. A w unit may contain at most 3 whitespace-separated tokens. Join w values in order; result must equal d.c after whitespace normalization. For one-token w spoken as exactly one word, omit r. If w has multiple tokens OR p has multiple words, include r: an exact array of 1-12 {{w, s}} fragments. Joined r.w must reproduce w tokens exactly; joined r.s must reproduce p words exactly. Never invent mappings. Keep p brief (at most 8 words) and e to one short sentence (at most 8 words).
 6. Use one main idea per step. Include essential formulas, terms, names or dates only when reliable. Never invent sources, dates, values, examples or units.
 7. PRACTICE QUESTION: the final step gives one practice question answerable from the lesson and does not reveal its answer.
 8. For calculations, show checkable arithmetic, preserve units, and verify the result when possible.
@@ -450,15 +450,16 @@ OUTPUT CONTRACT
 
 SUBJECT GUIDANCE ({subject}): {guide}
 {ref_block}{engine_block}
-Return only valid JSON matching this structure:
+Return only valid JSON matching this compact structure:
 {{
   "title": "Lesson title",
   "steps": [
     {{
-      "say": "A short natural teacher explanation in the requested language.",
-      "draw": {{"type": "text", "content": "Concise board content"}},
-      "sequence": [
-        {{"write": "Exact board unit", "pronounce": "Natural spoken form", "explain": "Why this unit matters.", "reveal": [{{"write": "board fragment", "spoken": "matching spoken words"}}]}}
+      "s": "A short natural teacher explanation in the requested language.",
+      "d": {{"t": "text", "c": "Concise board content"}},
+      "q": [
+        {{"w": "x", "p": "এক্স", "e": "This is the unknown value."}},
+        {{"w": "+ 2", "p": "যোগ দুই", "e": "We add two to both sides.", "r": [{{"w": "+", "s": "যোগ"}}, {{"w": "2", "s": "দুই"}}]}}
       ]{extra_fields}
     }}
   ]
@@ -485,23 +486,285 @@ Return only valid JSON matching this structure:
         return None
 
     @staticmethod
-    def _normalize(lesson):
-        """Validate lesson content and its explicit write/pronounce/explain sequence."""
+    def _lesson_shape_diagnostics(payload, level=None):
+        """Describe failed model output structure without retaining learner-facing text."""
+        if not isinstance(payload, dict):
+            return {"payload_type": type(payload).__name__}
+
+        def safe_keys(mapping):
+            keys = []
+            for key in mapping:
+                value = str(key)
+                keys.append(value if len(value) <= 40 and value.isidentifier() else "[non_identifier_key]")
+            return sorted(keys)[:20]
+
+        raw_steps = payload.get("steps")
+        expected = _STEP_RANGE.get(str(level or "").strip().lower(), _STEP_RANGE["beginner"])[0]
+        if not isinstance(raw_steps, list):
+            return {
+                "top_level_keys": safe_keys(payload),
+                "steps_type": type(raw_steps).__name__,
+                "expected_step_count": expected,
+                "repairable_steps": [],
+                "targeted_repair_possible": False,
+            }
+
+        summaries = []
+        repairable_steps = []
+        for step_index, raw_step in enumerate(raw_steps, 1):
+            issues = []
+            if not isinstance(raw_step, dict):
+                summaries.append({
+                    "step_index": step_index,
+                    "step_type": type(raw_step).__name__,
+                    "issues": ["step_not_object"],
+                    "units": [],
+                })
+                repairable_steps.append(step_index)
+                continue
+
+            say = _tidy(raw_step.get("say", raw_step.get("s")))
+            raw_draw = raw_step.get("draw", raw_step.get("d"))
+            if isinstance(raw_draw, str):
+                draw_content, draw_type = raw_draw, "text"
+            elif isinstance(raw_draw, dict):
+                draw_content = _tidy(raw_draw.get("content", raw_draw.get("c")))
+                draw_type = str(raw_draw.get("type", raw_draw.get("t", "text"))).strip().lower()
+            else:
+                draw_content, draw_type = "", "unsupported"
+            draw_tokens = len(draw_content.split())
+            raw_sequence = raw_step.get("sequence", raw_step.get("q"))
+            sequence_count = len(raw_sequence) if isinstance(raw_sequence, list) else -1
+
+            if not say:
+                issues.append("missing_spoken_sentence")
+            elif _contains_raw_math_notation(say):
+                issues.append("raw_notation_in_spoken_sentence")
+            if not draw_content:
+                issues.append("missing_board_content")
+            if draw_type not in {"text", "math", "equation", "formula", "graph"}:
+                issues.append("unsupported_draw_type")
+            if not isinstance(raw_sequence, list) or not 1 <= sequence_count <= 4:
+                issues.append("sequence_unit_count_out_of_range")
+            elif draw_tokens > 1 and sequence_count < 2:
+                issues.append("multi_token_board_needs_multiple_units")
+
+            unit_summaries = []
+            if isinstance(raw_sequence, list):
+                for unit_index, unit in enumerate(raw_sequence[:4], 1):
+                    if not isinstance(unit, dict):
+                        unit_summaries.append({"unit_index": unit_index, "unit_type": type(unit).__name__})
+                        issues.append("sequence_unit_not_object")
+                        continue
+                    write = _tidy(unit.get("write", unit.get("w")))
+                    pronounce = _tidy(unit.get("pronounce", unit.get("p")))
+                    explain = _tidy(unit.get("explain", unit.get("e")))
+                    write_tokens = write.split()
+                    pronounce_words = pronounce.split()
+                    raw_reveal = unit.get("reveal", unit.get("r"))
+                    reveal_count = len(raw_reveal) if isinstance(raw_reveal, list) else (-1 if raw_reveal is not None else 0)
+                    if not 1 <= len(write_tokens) <= 3:
+                        issues.append("write_unit_token_limit")
+                    if not pronounce:
+                        issues.append("missing_pronunciation")
+                    if not explain:
+                        issues.append("missing_explanation")
+                    if _contains_raw_math_notation(pronounce) or _contains_raw_math_notation(explain):
+                        issues.append("raw_notation_in_spoken_unit")
+                    if raw_reveal is None and (len(write_tokens) > 1 or len(pronounce_words) > 1):
+                        issues.append("missing_reveal_map")
+                    elif raw_reveal is not None:
+                        mapped_write, mapped_speech = [], []
+                        if not isinstance(raw_reveal, list) or not 1 <= len(raw_reveal) <= 12:
+                            issues.append("invalid_reveal_map")
+                        else:
+                            for fragment in raw_reveal:
+                                if not isinstance(fragment, dict):
+                                    issues.append("invalid_reveal_map")
+                                    break
+                                mapped_write.extend(_tidy(fragment.get("write", fragment.get("w"))).split())
+                                mapped_speech.extend(_tidy(fragment.get("spoken", fragment.get("s"))).split())
+                            if mapped_write != write_tokens or mapped_speech != pronounce_words:
+                                issues.append("invalid_reveal_map")
+                    unit_summaries.append({
+                        "unit_index": unit_index,
+                        "keys": safe_keys(unit)[:12],
+                        "write_token_count": len(write_tokens),
+                        "pronounce_word_count": len(pronounce_words),
+                        "explain_present": bool(explain),
+                        "reveal_count": reveal_count,
+                    })
+
+            joined = " ".join(
+                _tidy(unit.get("write", unit.get("w")))
+                for unit in raw_sequence if isinstance(unit, dict)
+            ) if isinstance(raw_sequence, list) else ""
+            board_matches = " ".join(joined.split()) == " ".join(draw_content.split())
+            if draw_content and isinstance(raw_sequence, list) and not board_matches:
+                issues.append("board_reconstruction_mismatch")
+
+            issues = sorted(set(issues))
+            if issues:
+                repairable_steps.append(step_index)
+            summaries.append({
+                "step_index": step_index,
+                "keys": safe_keys(raw_step)[:12],
+                "say_present": bool(say),
+                "draw_type": draw_type if draw_type in {"text", "math", "equation", "formula", "graph"} else "unsupported",
+                "draw_content_chars": len(draw_content),
+                "draw_token_count": draw_tokens,
+                "sequence_type": type(raw_sequence).__name__,
+                "sequence_count": sequence_count,
+                "board_reconstruction_matches": board_matches,
+                "issues": issues,
+                "units": unit_summaries,
+            })
+
+        step_count_matches = len(raw_steps) == expected
+        return {
+            "top_level_keys": safe_keys(payload),
+            "step_count": len(raw_steps),
+            "expected_step_count": expected,
+            "step_count_matches": step_count_matches,
+            "steps": summaries,
+            "repairable_steps": repairable_steps,
+            "targeted_repair_possible": step_count_matches and 1 <= len(repairable_steps) <= 4,
+        }
+
+    @staticmethod
+    def _build_step_repair_prompt(payload, diagnostics, subject, topic, voice_lang, level):
+        """Build a small repair request containing only invalid steps and nearby context."""
+        if not isinstance(payload, dict) or not diagnostics.get("targeted_repair_possible"):
+            return None
+        steps = payload.get("steps")
+        targets = diagnostics.get("repairable_steps", [])
+        if not isinstance(steps, list) or not targets:
+            return None
+
+        def compact_step(raw_step):
+            if not isinstance(raw_step, dict):
+                return {}
+            raw_draw = raw_step.get("draw", raw_step.get("d"))
+            if isinstance(raw_draw, str):
+                draw = {"t": "text", "c": raw_draw}
+            elif isinstance(raw_draw, dict):
+                draw = {
+                    "t": raw_draw.get("type", raw_draw.get("t", "text")),
+                    "c": raw_draw.get("content", raw_draw.get("c", "")),
+                }
+                if str(draw["t"]).strip().lower() == "graph":
+                    for key in ("expression", "xmin", "xmax"):
+                        if key in raw_draw:
+                            draw[key] = raw_draw[key]
+            else:
+                draw = {"t": "text", "c": ""}
+            raw_sequence = raw_step.get("sequence", raw_step.get("q"))
+            units = []
+            if isinstance(raw_sequence, list):
+                for unit in raw_sequence[:4]:
+                    if not isinstance(unit, dict):
+                        continue
+                    compact_unit = {
+                        "w": unit.get("write", unit.get("w", "")),
+                        "p": unit.get("pronounce", unit.get("p", "")),
+                        "e": unit.get("explain", unit.get("e", "")),
+                    }
+                    reveal = unit.get("reveal", unit.get("r"))
+                    if isinstance(reveal, list):
+                        compact_unit["r"] = [
+                            {"w": item.get("write", item.get("w", "")),
+                             "s": item.get("spoken", item.get("s", ""))}
+                            for item in reveal if isinstance(item, dict)
+                        ]
+                    units.append(compact_unit)
+            return {"s": raw_step.get("say", raw_step.get("s", "")), "d": draw, "q": units}
+
+        repair_items = []
+        for step_index in targets:
+            raw_step = steps[step_index - 1]
+            context = []
+            for neighbor_index in (step_index - 1, step_index + 1):
+                if 1 <= neighbor_index <= len(steps) and isinstance(steps[neighbor_index - 1], dict):
+                    neighbor = compact_step(steps[neighbor_index - 1])
+                    context.append({
+                        "i": neighbor_index,
+                        "s": neighbor.get("s", ""),
+                        "c": neighbor.get("d", {}).get("c", ""),
+                    })
+            repair_items.append({
+                "i": step_index,
+                "issues": diagnostics["steps"][step_index - 1].get("issues", []),
+                "context": context,
+                "step": compact_step(raw_step),
+            })
+
+        repair_context = json.dumps(repair_items, ensure_ascii=False, separators=(",", ":"))
+        return (
+            f"Repair only invalid lesson steps for {subject} on topic {topic}. "
+            f"Requested language: {voice_lang}. Level: {level}. "
+            "Keep the intended meaning and continuity. Do not rewrite valid steps. "
+            "Return only JSON shaped as {\"repairs\":[{\"i\":1,\"step\":{\"s\":\"...\",\"d\":{\"t\":\"text\",\"c\":\"...\"},\"q\":[{\"w\":\"...\",\"p\":\"...\",\"e\":\"...\"}]}}]}. "
+            "The i value is the original 1-based step index. Return exactly one repair for each listed index. "
+            "Use 2-4 units when board content has multiple tokens, at most 3 written tokens per unit, "
+            "and exact r mappings whenever w or p has multiple words. Joined w values must reproduce d.c exactly. "
+            "Keep p and e concise; never put raw formula notation in Bengali speech. "
+            "Invalid steps and adjacent context: " + repair_context
+        )
+
+    @staticmethod
+    def _apply_step_repairs(original, repair_payload, target_indices):
+        """Apply only the requested step repairs; reject partial, duplicate or out-of-range patches."""
+        if not isinstance(original, dict) or not isinstance(repair_payload, dict):
+            return None
+        original_steps = original.get("steps")
+        repairs = repair_payload.get("repairs")
+        if not isinstance(original_steps, list) or not isinstance(repairs, list):
+            return None
+        expected = set(target_indices)
+        repaired = {}
+        for item in repairs:
+            if not isinstance(item, dict):
+                return None
+            index = item.get("i")
+            step = item.get("step")
+            if isinstance(index, bool) or not isinstance(index, int) or index not in expected:
+                return None
+            if index in repaired or not isinstance(step, dict):
+                return None
+            repaired[index] = step
+        if set(repaired) != expected:
+            return None
+        merged_steps = list(original_steps)
+        for index, step in repaired.items():
+            old_step = merged_steps[index - 1]
+            preserved = {
+                key: old_step[key] for key in ("kind", "source")
+                if isinstance(old_step, dict) and key in old_step
+            }
+            merged_steps[index - 1] = {**preserved, **step}
+        merged = dict(original)
+        merged["steps"] = merged_steps
+        return merged
+
+    @staticmethod
+    def _normalize(lesson, level=None):
+        """Validate exact lesson length and granular write/pronounce/explain units."""
         if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
             return None
         steps, graphs = [], 0
         for raw_step in lesson["steps"]:
             if not isinstance(raw_step, dict):
                 continue
-            say = _tidy(raw_step.get("say"))
-            raw_draw = raw_step.get("draw")
+            # Accept compact model-output aliases as well as the readable legacy schema.
+            say = _tidy(raw_step.get("say", raw_step.get("s")))
+            raw_draw = raw_step.get("draw", raw_step.get("d"))
             if isinstance(raw_draw, str):
                 raw_draw = {"type": "text", "content": raw_draw}
             if not say or _contains_raw_math_notation(say) or not isinstance(raw_draw, dict):
                 continue
             draw = dict(raw_draw)
-            kind = str(draw.get("type") or "text").strip().lower()
-            content = _tidy(draw.get("content"))
+            kind = str(draw.get("type", draw.get("t")) or "text").strip().lower()
+            content = _tidy(draw.get("content", draw.get("c")))
             if not content:
                 continue
             if kind == "graph":
@@ -529,22 +792,32 @@ Return only valid JSON matching this structure:
             else:
                 continue
 
-            raw_sequence = raw_step.get("sequence")
+            raw_sequence = raw_step.get("sequence", raw_step.get("q"))
             if not isinstance(raw_sequence, list) or not 1 <= len(raw_sequence) <= 4:
+                continue
+            board_token_count = len(content.split())
+            if board_token_count > 1 and len(raw_sequence) < 2:
                 continue
             sequence = []
             for unit in raw_sequence:
                 if not isinstance(unit, dict):
                     sequence = []
                     break
-                write = _tidy(unit.get("write"))
-                pronounce = _tidy(unit.get("pronounce"))
-                explain = _tidy(unit.get("explain"))
-                if not write or len(write) > 120 or not pronounce or len(pronounce) > 240 or not explain or len(explain) > 360:
+                write = _tidy(unit.get("write", unit.get("w")))
+                pronounce = _tidy(unit.get("pronounce", unit.get("p")))
+                explain = _tidy(unit.get("explain", unit.get("e")))
+                write_tokens = write.split()
+                pronounce_words = pronounce.split()
+                if (not write or len(write) > 120 or not pronounce or len(pronounce) > 240
+                        or not explain or len(explain) > 360 or not 1 <= len(write_tokens) <= 3):
                     sequence = []
                     break
                 normalized_unit = {"write": write, "pronounce": pronounce, "explain": explain}
-                raw_reveal = unit.get("reveal")
+                raw_reveal = unit.get("reveal", unit.get("r"))
+                if (raw_reveal is None
+                        and (len(write_tokens) > 1 or len(pronounce_words) > 1)):
+                    sequence = []
+                    break
                 if raw_reveal is not None:
                     if not isinstance(raw_reveal, list) or not 1 <= len(raw_reveal) <= 12:
                         sequence = []
@@ -554,8 +827,8 @@ Return only valid JSON matching this structure:
                         if not isinstance(fragment, dict):
                             reveal = []
                             break
-                        fragment_write = _tidy(fragment.get("write"))
-                        fragment_spoken = _tidy(fragment.get("spoken"))
+                        fragment_write = _tidy(fragment.get("write", fragment.get("w")))
+                        fragment_spoken = _tidy(fragment.get("spoken", fragment.get("s")))
                         if (not fragment_write or len(fragment_write) > 80 or
                                 not fragment_spoken or len(fragment_spoken) > 100):
                             reveal = []
@@ -591,6 +864,10 @@ Return only valid JSON matching this structure:
             steps.append(step_out)
         if len(steps) < _MIN_STEPS:
             return None
+        if level is not None:
+            expected_steps = _STEP_RANGE.get(str(level).strip().lower(), _STEP_RANGE["beginner"])[0]
+            if len(steps) != expected_steps:
+                return None
         if len(steps) > _MAX_STEPS:
             steps = steps[:_MAX_STEPS - 1] + [steps[-1]]
         title = str(lesson.get("title") or "").strip()
@@ -697,7 +974,7 @@ Return only valid JSON matching this structure:
                 print(f"[AIEngine response attempt {model_name} failed]: {exc}")
         return {"ok": False, "error": "এই কাজের জন্য নির্ভরযোগ্য উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।"}
 
-    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False, model_token_budgets: dict | None = None, blocked_models=None) -> dict:
+    def generate_lesson(self, subject: str, topic: str, voice_lang: str = "Bengali", level: str = "beginner", reference=None, intent: str = "explain", engine_context: str = "", include_diagnostics: bool = False, model_token_budgets: dict | None = None, blocked_models=None, before_provider_request=None) -> dict:
         subject = subject.strip().lower()
         topic = str(topic or "").strip()
         attempts = []
@@ -730,8 +1007,21 @@ Return only valid JSON matching this structure:
                 try:
                     lesson = None
                     first_failure = None
+                    last_parsed = None
+                    model_continuation_requests = 0
+                    truncation_continuations = 0
+                    repair_source = None
+                    repair_target_indices = []
+                    retry_mode = "full_regeneration"
                     for correction_round in range(2):
                         response_options = model_request_options(model_name)
+                        if callable(before_provider_request):
+                            estimated_tokens = estimate_prompt_tokens(system + "\n" + retry_prompt) + retry_budget
+                            try:
+                                before_provider_request(model_name, estimated_tokens)
+                            except TypeError:
+                                # Keep the benchmark's legacy zero-argument pacing callback compatible.
+                                before_provider_request()
                         response = self.client.chat.completions.create(
                             model=model_name,
                             messages=[
@@ -745,27 +1035,103 @@ Return only valid JSON matching this structure:
                             **response_options,
                         )
                         choice = response.choices[0]
-                        if getattr(choice, "finish_reason", None) == "length":
-                            # Repeating the same large prompt cannot repair a length-limited
-                            # response; continue to the next model without increasing TPM use.
+                        response_content = choice.message.content or ""
+                        finish_reason = getattr(choice, "finish_reason", None)
+                        continuation_requests = 0
+                        if finish_reason == "length" and model_name == "qwen/qwen3.8-27b" and response_content:
+                            # Qwen's account-specific output-token/minute limit is lower than
+                            # a complete lesson. Continue the same JSON in separately paced,
+                            # sub-limit requests rather than raising the per-request cap.
+                            continuation_messages = [
+                                {"role": "system", "content": system},
+                                {"role": "user", "content": retry_prompt},
+                                {"role": "assistant", "content": response_content},
+                                {"role": "user", "content": (
+                                    "Continue the exact JSON response from the previous character. "
+                                    "Do not repeat any earlier content, do not add markdown, and "
+                                    "finish the same JSON object."
+                                )},
+                            ]
+                            for _ in range(2):
+                                continuation_context = "\n".join(
+                                    str(item.get("content") or "") for item in continuation_messages
+                                )
+                                continuation_budget = fit_completion_budget(
+                                    continuation_context, min(retry_budget, 900)
+                                )
+                                if continuation_budget < 256:
+                                    break
+                                if callable(before_provider_request):
+                                    estimated_tokens = estimate_prompt_tokens(continuation_context) + continuation_budget
+                                    try:
+                                        before_provider_request(model_name, estimated_tokens)
+                                    except TypeError:
+                                        before_provider_request()
+                                continuation_response = self.client.chat.completions.create(
+                                    model=model_name,
+                                    messages=continuation_messages,
+                                    temperature=0,
+                                    max_completion_tokens=continuation_budget,
+                                    **response_options,
+                                )
+                                continuation_choice = continuation_response.choices[0]
+                                continuation_piece = continuation_choice.message.content or ""
+                                response_content += continuation_piece
+                                continuation_requests += 1
+                                model_continuation_requests += 1
+                                finish_reason = getattr(continuation_choice, "finish_reason", None)
+                                if finish_reason != "length" or not continuation_piece:
+                                    break
+                                continuation_messages.extend([
+                                    {"role": "assistant", "content": continuation_piece},
+                                    {"role": "user", "content": (
+                                        "Continue the same JSON exactly where it stopped. "
+                                        "Do not repeat previous content or add markdown."
+                                    )},
+                                ])
+                        if finish_reason == "length":
                             first_failure = "output_truncated"
+                            truncation_continuations = continuation_requests
                             break
-                        parsed = self._parse_json(choice.message.content)
-                        lesson = self._normalize(parsed) if parsed is not None else None
+                        parsed = self._parse_json(response_content)
+                        if correction_round == 1 and retry_mode == "targeted_step_repair":
+                            repaired_payload = self._apply_step_repairs(
+                                repair_source, parsed, repair_target_indices
+                            ) if parsed is not None else None
+                            last_parsed = repaired_payload if repaired_payload is not None else repair_source
+                            lesson = self._normalize(repaired_payload, level=level) if repaired_payload is not None else None
+                        else:
+                            last_parsed = parsed
+                            lesson = self._normalize(parsed, level=level) if parsed is not None else None
                         if lesson:
                             break
                         first_failure = "invalid_json" if parsed is None else "invalid_lesson_or_sequence_contract"
 
                         if correction_round == 0:
-                            retry_prompt = (
-                                prompt
-                                + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
-                                "Use the exact level step count; each step needs say, draw and 1-3 sequence units. "
-                                "Keep say to one natural sentence and explain to one concise sentence. "
-                                "Every write unit must join to reproduce draw.content exactly. Include a reveal map whose ordered write fragments reconstruct each unit and whose spoken fragments cover pronounce words in order. "
-                                "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
-                            )
-                            retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
+                            diagnostics = self._lesson_shape_diagnostics(parsed, level) if parsed is not None else None
+                            targeted_prompt = self._build_step_repair_prompt(
+                                parsed, diagnostics, subject, topic, voice_lang, level
+                            ) if diagnostics is not None else None
+                            if targeted_prompt:
+                                retry_mode = "targeted_step_repair"
+                                repair_source = parsed
+                                repair_target_indices = diagnostics["repairable_steps"]
+                                retry_prompt = targeted_prompt
+                                retry_budget = fit_completion_budget(
+                                    system + "\n" + retry_prompt, min(configured_budget, 1400)
+                                )
+                            else:
+                                retry_mode = "full_regeneration"
+                                retry_prompt = (
+                                    prompt
+                                    + "\n\nCORRECTION REQUIRED: Return the complete lesson as valid JSON. "
+                                    f"Use exactly {_STEP_RANGE[level][0]} steps. Use compact keys s,d,q and unit keys w,p,e (optional r reveal fragments w,s). "
+                                    "Every multi-token board line needs 2-4 ordered units; each w unit is at most 3 tokens. "
+                                    "Keep s to one natural sentence and e to at most 8 words. Joined w values must reproduce d.c exactly. "
+                                    "A single-token w with one spoken word needs no r; otherwise r must exactly cover board tokens and spoken words. "
+                                    "Verbalize formulas in spoken fields; do not put raw notation in Bengali speech."
+                                )
+                                retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
                             if retry_budget < 256:
                                 break
                     if not lesson:
@@ -779,6 +1145,13 @@ Return only valid JSON matching this structure:
                             attempt["estimated_prompt_tokens"] = math.ceil(
                                 len(system + "\n" + retry_prompt) / 2.5
                             )
+                            if truncation_continuations:
+                                attempt["continuation_requests"] = truncation_continuations
+                        if include_diagnostics and last_parsed is not None:
+                            attempt["validation_shape"] = self._lesson_shape_diagnostics(last_parsed, level)
+                        attempt["repair_mode"] = retry_mode
+                        if repair_target_indices:
+                            attempt["repair_target_steps"] = repair_target_indices
                         attempts.append(attempt)
                         print(f"[AIEngine {model_name}] lesson validation failed after one correction retry")
                         # A length-limited response has already consumed a large completion
@@ -789,9 +1162,15 @@ Return only valid JSON matching this structure:
                             break
                         continue
                     if first_failure:
-                        attempts.append({"model": model_name, "status": "repaired",
-                                         "reason": "schema_correction_retry_succeeded"})
-                    if reference:
+                        repaired_attempt = {
+                            "model": model_name,
+                            "status": "repaired",
+                            "reason": "schema_correction_retry_succeeded",
+                            "repair_mode": retry_mode,
+                        }
+                        if repair_target_indices:
+                            repaired_attempt["repair_target_steps"] = repair_target_indices
+                        attempts.append(repaired_attempt)
                         problems = self._verify_grounded(lesson, reference)
                         if problems:
                             attempts.append({"model": model_name, "status": "rejected",
@@ -799,7 +1178,12 @@ Return only valid JSON matching this structure:
                                              "problem_count": len(problems)})
                             print(f"[AIEngine {model_name}] lesson rejected, not supported by the notes: " + "; ".join(problems[:4]))
                             continue
-                    attempts.append({"model": model_name, "status": "accepted", "reason": "lesson_contract_valid"})
+                    attempts.append({
+                        "model": model_name, "status": "accepted",
+                        "reason": "lesson_contract_valid",
+                        **({"continuation_requests": model_continuation_requests}
+                           if model_continuation_requests else {}),
+                    })
                     # Local-note support is not the same as independent teacher verification.
                     lesson["_source_supported"] = bool(reference)
                     lesson["_grounded"] = False

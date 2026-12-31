@@ -4,8 +4,11 @@ Run with GROQ_API_KEY set:
     python -m tests.subject_topic_benchmark --output subject-topic-benchmark.json
 
 The prompts are ephemeral test inputs only. They are never ingested into knowledge,
-saved as lessons, or registered as engine capabilities. Each subject receives ten
-consecutive model requests. The JSON report preserves every response for human review.
+saved as lessons, or registered as engine capabilities. The ten original subject
+contexts receive ten core prompts each; the fifteen additional contexts receive
+six core prompts each. Every subject also receives one Bengali notation/number/unit
+stress prompt, for 215 requests total. The JSON report preserves every response
+for human review.
 """
 from __future__ import annotations
 
@@ -303,7 +306,7 @@ SEQUENCE_STRESS_CASES = {
 }
 
 
-_LEVEL_STEP_RANGES = {"beginner": (8,11), "intermediate": (6,8), "advanced": (5,7)}
+_LEVEL_STEP_RANGES = {"beginner": (8,8), "intermediate": (6,6), "advanced": (5,5)}
 
 def assess_lesson_structure(lesson, level):
     """Mechanical shape checks only; not a factual or learning-gain score."""
@@ -319,7 +322,7 @@ def assess_lesson_structure(lesson, level):
     final_board = final_draw.get("content", "")
     checks = {
       "title_present": bool(isinstance(lesson, dict) and isinstance(lesson.get("title"), str) and lesson["title"].strip()),
-      "level_step_count": low <= len(steps) <= high,
+      "level_step_count": len(steps) == low,
       "spoken_explanation_each_step": bool(steps) and all(isinstance(s,dict) and isinstance(s.get("say"),str) and s["say"].strip() for s in steps),
       "board_content_each_step": bool(steps) and all(isinstance(s,dict) and isinstance(s.get("draw"),dict) and isinstance(s["draw"].get("content"), str) and s["draw"]["content"].strip() for s in steps),
       "final_step_is_question": bool(steps) and ("?" in str(final_say) or "?" in str(final_board) or "？" in str(final_say) or "？" in str(final_board)),
@@ -329,12 +332,18 @@ def assess_lesson_structure(lesson, level):
             "step_count":len(steps)}
 
 def _semantic_reveal_map_status(unit):
-    """Report optional semantic board/speech mapping without rejecting legacy lessons."""
-    if not isinstance(unit, dict) or unit.get("reveal") is None:
-        return "missing"
-    reveal = unit.get("reveal")
+    """Distinguish explicit maps, safe one-token mappings and missing required maps."""
+    if not isinstance(unit, dict):
+        return "invalid"
     write = unit.get("write")
     pronounce = unit.get("pronounce")
+    if not isinstance(write, str) or not isinstance(pronounce, str):
+        return "invalid"
+    if unit.get("reveal") is None:
+        if len(write.split()) == 1 and len(pronounce.split()) == 1:
+            return "not_required"
+        return "missing"
+    reveal = unit.get("reveal")
     if (not isinstance(reveal, list) or not 1 <= len(reveal) <= 12
             or not isinstance(write, str) or not isinstance(pronounce, str)):
         return "invalid"
@@ -368,7 +377,7 @@ def assess_teaching_sequence(lesson):
         draw = step.get("draw") if isinstance(step, dict) else None
         board = draw.get("content") if isinstance(draw, dict) else None
         sequence = step.get("sequence") if isinstance(step, dict) else None
-        valid_units = isinstance(sequence, list) and 1 <= len(sequence) <= 12
+        valid_units = isinstance(sequence, list) and 1 <= len(sequence) <= 4
         unit_checks = []
         reveal_map_statuses = []
         if valid_units:
@@ -400,11 +409,22 @@ def assess_teaching_sequence(lesson):
             }
             for u in sequence
         ) if valid_units else False
+        progressive_units = bool(
+            valid_units and isinstance(board, str)
+            and (len(board.split()) <= 1 or len(sequence) >= 2)
+            and all(
+                isinstance(unit, dict)
+                and 1 <= len(str(unit.get("write", "")).split()) <= 3
+                for unit in sequence
+            )
+        )
         checks = {
             "sequence_present_and_bounded": valid_units,
             "write_pronounce_explain_fields_valid": bool(unit_checks) and all(all(v.values()) for v in unit_checks),
             "write_units_reconstruct_board_exactly": reconstructs,
+            "board_is_split_into_small_progressive_units": progressive_units,
             "explanation_adds_meaning_not_verbatim_echo": explanation_is_not_echo,
+            "no_missing_required_semantic_reveal_maps": all(status != "missing" for status in reveal_map_statuses),
             "no_invalid_semantic_reveal_maps": all(status != "invalid" for status in reveal_map_statuses),
         }
         step_results.append({
@@ -433,14 +453,18 @@ def assess_teaching_sequence(lesson):
     reveal_valid = reveal_statuses.count("valid")
     reveal_missing = reveal_statuses.count("missing")
     reveal_invalid = reveal_statuses.count("invalid")
+    reveal_not_required = reveal_statuses.count("not_required")
+    reveal_required = reveal_valid + reveal_missing + reveal_invalid
     return {
         "checks": checks,
         "semantic_reveal_map": {
             "valid_units": reveal_valid,
             "missing_units": reveal_missing,
             "invalid_units": reveal_invalid,
+            "not_required_units": reveal_not_required,
+            "required_units": reveal_required,
             "total_units": len(reveal_statuses),
-            "coverage": round(reveal_valid / len(reveal_statuses), 4) if reveal_statuses else 0.0,
+            "coverage": round(reveal_valid / reveal_required, 4) if reveal_required else 1.0,
         },
         "score": sum(checks.values()),
         "max_score": len(checks),
@@ -454,26 +478,47 @@ def assess_teaching_sequence(lesson):
     }
 
 
-def build_benchmark_cases(subjects=None):
-    """Return the full ephemeral benchmark corpus or a validated subject subset."""
+def benchmark_language(subject: str, subject_index: int, index: int, question: str) -> str:
+    """Alternate core prompt language across subjects; keep notation stress in Bengali."""
+    is_stress_case = question == SEQUENCE_STRESS_CASES.get(subject)
+    return "Bengali" if (
+        subject == "bangla" or is_stress_case or (index + subject_index) % 2 == 0
+    ) else "English"
+
+
+def build_benchmark_cases(subjects=None, cases_per_subject=None):
+    """Return the full corpus or a bounded, deterministic subject pilot."""
     combined = {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}
     all_cases = {
         subject: questions + [SEQUENCE_STRESS_CASES[subject]]
         for subject, questions in combined.items()
     }
-    if subjects is None or not str(subjects).strip():
-        return all_cases
-    requested = {
-        item.strip().lower()
-        for item in str(subjects).split(",")
-        if item.strip()
-    }
-    if not requested:
-        raise ValueError("at_least_one_subject_is_required")
-    unknown = sorted(requested - set(all_cases))
-    if unknown:
-        raise ValueError("unknown_subjects: " + ", ".join(unknown))
-    return {subject: questions for subject, questions in all_cases.items() if subject in requested}
+    if subjects is not None and str(subjects).strip():
+        requested = {
+            item.strip().lower()
+            for item in str(subjects).split(",")
+            if item.strip()
+        }
+        if not requested:
+            raise ValueError("at_least_one_subject_is_required")
+        unknown = sorted(requested - set(all_cases))
+        if unknown:
+            raise ValueError("unknown_subjects: " + ", ".join(unknown))
+        all_cases = {
+            subject: questions for subject, questions in all_cases.items()
+            if subject in requested
+        }
+    if cases_per_subject is not None:
+        if isinstance(cases_per_subject, bool) or not isinstance(cases_per_subject, int) or cases_per_subject < 1:
+            raise ValueError("cases_per_subject_must_be_positive_integer")
+        for subject, questions in all_cases.items():
+            if cases_per_subject == 1 or len(questions) <= cases_per_subject:
+                all_cases[subject] = questions[:cases_per_subject]
+            else:
+                # Keep the final Bengali notation/unit stress case while sampling
+                # the earliest cases for predictable level/language coverage.
+                all_cases[subject] = questions[:cases_per_subject - 1] + [questions[-1]]
+    return all_cases
 
 
 def human_review_template():
@@ -495,6 +540,8 @@ def main() -> int:
                         help="Resume only mechanically valid cases from a prior report or checkpoint.")
     parser.add_argument("--subjects", default=None,
                         help="Optional comma-separated subject subset for a controlled live pilot.")
+    parser.add_argument("--cases-per-subject", type=int, default=None,
+                        help="Optional bounded pilot size per subject; keeps the final notation/unit stress case.")
     parser.add_argument("--max-rate-limit-wait", type=int,
                         default=int(os.getenv("MINDLOOM_BENCHMARK_MAX_RATE_LIMIT_WAIT_SECONDS", "60")))
     parser.add_argument("--min-request-interval", type=int,
@@ -509,7 +556,7 @@ def main() -> int:
 
     core = GlobalCore()
     try:
-        all_cases = build_benchmark_cases(args.subjects)
+        all_cases = build_benchmark_cases(args.subjects, cases_per_subject=args.cases_per_subject)
     except ValueError as exc:
         raise SystemExit(str(exc))
     expected_total = sum(len(questions) for questions in all_cases.values())
@@ -527,11 +574,13 @@ def main() -> int:
     atomic_write_json(args.checkpoint, checkpoint)
     report = {
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "benchmark_version": "5.1",
+        "benchmark_version": "5.2",
         "mode": "live_groq_model_aware_resumable_teaching_sequence_contract",
         "prompt_count": expected_total,
+        "cases_per_subject_limit": args.cases_per_subject,
+        "pilot_sampling_policy": "A one-case pilot selects the first core question per subject; bounded pilots of 2+ cases keep the first N-1 prompts plus the final Bengali notation/unit stress case per subject.",
         "sequence_stress_cases": len(SEQUENCE_STRESS_CASES),
-        "language_coverage": "Each subject includes English and Bengali-output prompts; one Bengali notation/number/unit stress case is included per subject.",
+        "language_coverage": "The full corpus includes English and Bengali prompts plus one Bengali notation/number/unit stress case per subject; selected pilot language distribution is recorded per case.",
         "subjects_with_prompt_coverage": sorted(all_cases),
         "subjects_without_prompt_coverage": sorted(set(core.subjects) - set(all_cases)),
         "subject_count": len(all_cases),
@@ -540,12 +589,12 @@ def main() -> int:
         "lesson_generator": "AIEngine.generate_lesson",
         "scope_note": (
             "This measures real Groq-backed shared lesson generation across the selected subject contexts. "
-            "Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain "
-            "schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth."
+            "Subject-engine registration is not engine execution. Automated checks validate exact level length, granular board units, "
+            "write/pronounce/explain fields, required semantic reveal maps and board reconstruction; they cannot certify pronunciation accuracy, semantic correctness or factual truth."
         ),
         "test_inputs_persisted_as_knowledge": False,
         "checkpoint_semantics": "Benchmark evaluation cache only; never learner lesson history, curriculum or student data.",
-        "model_token_budget_policy": "Per-model caps are supplied to AIEngine; Qwen defaults below the observed 1,000 OTPM account limit. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
+        "model_token_budget_policy": "GPT-OSS uses model-specific lesson caps; Qwen uses 900-token chunks with at most two separately paced JSON continuations. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
         "concurrency": 1,
         "human_review_rubric": human_review_template(),
         "cases": [],
@@ -570,10 +619,19 @@ def main() -> int:
     min_request_interval = max(0, args.min_request_interval)
     last_provider_request_at = None
 
-    for subject, questions in all_cases.items():
+    def wait_for_provider_window():
+        nonlocal last_provider_request_at
+        if last_provider_request_at is not None and min_request_interval:
+            elapsed_since_request = time.monotonic() - last_provider_request_at
+            wait_for_window = min_request_interval - elapsed_since_request
+            if wait_for_window > 0:
+                time.sleep(wait_for_window)
+        last_provider_request_at = time.monotonic()
+
+    for subject_index, (subject, questions) in enumerate(all_cases.items()):
         for index, question in enumerate(questions, 1):
             level = ("beginner", "intermediate", "advanced")[(index - 1) % 3]
-            language = "Bengali" if subject == "bangla" or index == len(questions) or index % 2 == 0 else "English"
+            language = benchmark_language(subject, subject_index, index, question)
             identifier = case_id(subject, index, question, level, language)
             if identifier in completed_ids:
                 print(f"[{subject} {index}/{len(questions)}] RESUME SKIP (validated checkpoint)", flush=True)
@@ -589,11 +647,6 @@ def main() -> int:
             attempts_for_case = []
             retry_count = 0
             while True:
-                if last_provider_request_at is not None and min_request_interval:
-                    elapsed_since_request = time.monotonic() - last_provider_request_at
-                    wait_for_window = min_request_interval - elapsed_since_request
-                    if wait_for_window > 0:
-                        time.sleep(wait_for_window)
                 lesson = ai.generate_lesson(
                     subject=subject,
                     topic=question,
@@ -604,17 +657,12 @@ def main() -> int:
                     include_diagnostics=True,
                     model_token_budgets=model_token_budgets(level),
                     blocked_models=blocked_models,
+                    before_provider_request=wait_for_provider_window,
                 )
                 attempts_for_case = lesson.get("_generation_attempts", lesson.get("generation_attempts", [])) if isinstance(lesson, dict) else []
-                provider_attempted = False
                 for attempt in attempts_for_case:
                     reason = attempt.get("reason")
                     model = attempt.get("model")
-                    if reason not in {
-                        "model_quota_blocked", "invalid_model_token_budget",
-                        "prompt_exceeds_safe_tpm_budget",
-                    } and attempt.get("status") != "skipped":
-                        provider_attempted = True
                     if reason == "daily_quota_exhausted":
                         blocked_models.add(model)
                         blocked_daily_quota_models.add(model)
@@ -626,8 +674,6 @@ def main() -> int:
                         if truncation_counts[model] >= 2:
                             blocked_models.add(model)
                             blocked_output_truncation_models.add(model)
-                if provider_attempted:
-                    last_provider_request_at = time.monotonic()
                 usable = isinstance(lesson, dict) and isinstance(lesson.get("steps"), list)
                 if usable:
                     break
@@ -670,7 +716,8 @@ def main() -> int:
                 "factual_board_grounding_review_required": True,
                 "score_semantics": "mechanical_contract_only_not_pronunciation_accuracy_or_factual_truth"
             }
-            contract_valid = bool(usable and sequence_assessment["contract_valid"])
+            structure_contract_valid = bool(usable and assessment["score"] == assessment["max_score"])
+            contract_valid = bool(structure_contract_valid and sequence_assessment["contract_valid"])
             failure_classes = sorted({
                 item.get("reason", "provider_error")
                 for item in attempts_for_case
@@ -693,6 +740,7 @@ def main() -> int:
                 "grounded": bool(lesson.get("_grounded", False)) if usable else False,
                 "structure_assessment": assessment,
                 "teaching_sequence_assessment": sequence_assessment,
+                "structure_contract_valid": structure_contract_valid,
                 "teaching_sequence_contract_valid": contract_valid,
                 "generation_attempts": attempts_for_case,
                 "elapsed_seconds": elapsed,
@@ -737,6 +785,10 @@ def main() -> int:
         "blocked_output_truncation_models": sorted(blocked_output_truncation_models),
         "output_truncation_counts_by_model": dict(sorted(truncation_counts.items())),
         "minimum_provider_request_interval_seconds": min_request_interval,
+        "language_distribution": {
+            language: sum(case.get("language") == language for case in cases)
+            for language in ("English", "Bengali")
+        },
         "model_attempts": {
             "total": len(attempts),
             "accepted": sum(item.get("status") == "accepted" for item in attempts),

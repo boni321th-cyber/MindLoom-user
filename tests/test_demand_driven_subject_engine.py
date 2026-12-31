@@ -51,6 +51,35 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "invalid_input")
         self.assertEqual(self.loads, [])
 
+    def test_optional_input_is_manifested_and_accepted(self):
+        optional = DemandDrivenSubjectEngine("physics", "Physics")
+        optional.declare_capability(CapabilitySpec(
+            "projectile_motion", "Bounded projectile motion",
+            lambda: _handler, required_fields=("value",),
+            optional_fields=("angle_deg",),
+        ))
+        manifest = optional.capability_manifest()[0]
+        self.assertEqual(manifest["required_fields"], ["value"])
+        self.assertEqual(manifest["optional_fields"], ["angle_deg"])
+        self.assertTrue(optional.execute(
+            "projectile_motion", {"value": 4, "angle_deg": 45}
+        )["ok"])
+
+    def test_undeclared_extra_input_is_rejected_before_loading(self):
+        result = self.engine.execute("concept_explanation", {
+            "value": 4, "unregistered_field": 99,
+        })
+        self.assertEqual(result["status"], "invalid_input")
+        self.assertEqual(result["unexpected_fields"], ["unregistered_field"])
+        self.assertEqual(self.loads, [])
+
+    def test_required_and_optional_fields_must_be_disjoint(self):
+        with self.assertRaises(ValueError):
+            self.engine.declare_capability(CapabilitySpec(
+                "overlapping_fields", "Invalid overlap", lambda: _handler,
+                required_fields=("value",), optional_fields=("value",),
+            ))
+
     def test_disabled_capability_cannot_execute(self):
         self.engine.disable("concept_explanation")
         result = self.engine.execute("concept_explanation", {"value": 1})

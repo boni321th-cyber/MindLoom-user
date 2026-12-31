@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, formatBoardNotation, hasCompleteTeachingAlignment, indexTeachingBoundaries, isDuplicateBoardSource, mergeTeachingBoundaries, revealSegmentText, revealedBoardByStep, splitGraphemes } from "./lesson-audio.mjs";
+import { activeSegmentAtTime, activeStepAtTime, buildTeachingTimeline, estimateTeachingBoundaries, formatBoardNotation, hasCompleteSemanticRevealMapping, hasCompleteTeachingAlignment, indexTeachingBoundaries, isDuplicateBoardSource, mergeTeachingBoundaries, revealSegmentText, revealedBoardByStep, splitGraphemes } from "./lesson-audio.mjs";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
@@ -271,6 +271,7 @@ export default function Home() {
       wordBoundariesRef.current = Array.isArray(data.word_boundaries) ? data.word_boundaries : [];
       alignmentCompleteRef.current = Boolean(data.alignment_complete) &&
         hasCompleteTeachingAlignment(timeline.segments, wordBoundariesRef.current);
+      const semanticRevealComplete = hasCompleteSemanticRevealMapping(steps);
       segmentsRef.current = alignmentCompleteRef.current
         ? indexTeachingBoundaries(timeline.segments, wordBoundariesRef.current)
         : timeline.segments;
@@ -308,7 +309,14 @@ export default function Home() {
           setPlaying(false); setPaused(false); setAudioReady(false);
         }
       };
-      setAlignmentNotice(alignmentCompleteRef.current ? "" : "কিছু শব্দের নির্ভুল সময় পাওয়া যায়নি; সেগুলোর লেখা অডিওর মোট সময় ধরে আনুমানিকভাবে মেলানো হচ্ছে।");
+      const alignmentMessages = [];
+      if (!alignmentCompleteRef.current) {
+        alignmentMessages.push("কিছু শব্দের নির্ভুল সময় পাওয়া যায়নি; সেগুলোর লেখা অডিওর মোট সময় ধরে আনুমানিকভাবে মেলানো হচ্ছে।");
+      }
+      if (!semanticRevealComplete) {
+        alignmentMessages.push("কিছু বোর্ড-অংশের নির্দিষ্ট শব্দ-মানচিত্র নেই; ওই অংশের লেখা আনুমানিকভাবে কণ্ঠের সঙ্গে মিলছে।");
+      }
+      setAlignmentNotice(alignmentMessages.join(" "));
     };
     prepare().catch((error) => {
       if (cancelled || error?.name === "AbortError") return;
@@ -668,7 +676,6 @@ export default function Home() {
         {lesson?.lesson && current && (
           <div className="board-content">
             <div className="chalkboard" aria-live="polite">
-              <div className="board-step-indicator">ধাপ {step + 1} / {total}</div>
               {steps.slice(0, step + 1).map((boardStep, index) => {
                 const visible = revealedBoardUnits.find((item) => item.stepIndex === index)?.units ?? [];
                 return <article className={`board-line${index === step ? " active-line" : ""}`} key={index}>
@@ -686,7 +693,7 @@ export default function Home() {
               {error && <p className="inline-error" role="alert">{error}</p>}
               {audioLoading && <span className="subtle" role="status">শিক্ষকের কণ্ঠ ও শব্দের সময় প্রস্তুত হচ্ছে…</span>}
               {voiceNotice && <span className="subtle" role="status">{voiceNotice}</span>}
-              {alignmentNotice && <span className="subtle" role="status">{alignmentNotice}</span>}
+              {captionsEnabled && alignmentNotice && <span className="subtle" role="status">{alignmentNotice}</span>}
             </div>
             {quiz.length > 0 && <section className="quiz-panel">
               <div className="section-heading"><strong>পাঠভিত্তিক অনুশীলন</strong><span>{quizIndex < quiz.length ? `প্রশ্ন ${quizIndex + 1}/${quiz.length}` : "সম্পন্ন"} · সঠিক {quizScore}</span></div>

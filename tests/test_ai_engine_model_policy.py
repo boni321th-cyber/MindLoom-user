@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from src.ai_engine import AIEngine
-from src.ai_provider_policy import configured_groq_models, fit_completion_budget, model_token_budgets
+from src.ai_provider_policy import classify_provider_error, configured_groq_models, fit_completion_budget, model_request_options, model_token_budgets
 
 
 class FakeMessage:
@@ -30,6 +30,7 @@ class FakeError(Exception):
 class FakeCompletions:
     def __init__(self, failures=None):
         self.failures = failures or {}
+        self.responses = []
         self.calls = []
 
     def create(self, **kwargs):
@@ -37,6 +38,8 @@ class FakeCompletions:
         model = kwargs["model"]
         if model in self.failures:
             raise self.failures[model]
+        if self.responses:
+            return self.responses.pop(0)
         return FakeResponse()
 
 
@@ -52,7 +55,7 @@ def configured_engine(models, failures=None):
     engine.models = models
     engine._build_prompt = lambda *args, **kwargs: ("system", "prompt")
     engine._parse_json = lambda content: {}
-    engine._normalize = lambda payload: {
+    engine._normalize = lambda payload, level=None: {
         "title": "Validated lesson",
         "steps": [{"say": "A", "draw": {"content": "A"}}],
     }
@@ -106,6 +109,60 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-a"])
         self.assertEqual(result["generation_attempts"][0]["reason"], "output_truncated")
 
+    def test_qwen_continues_truncated_json_in_separately_paced_sub_limit_requests(self):
+        def response(content, finish_reason):
+            message = type("Message", (), {"content": content})()
+            choice = type("Choice", (), {"message": message, "finish_reason": finish_reason})()
+            return type("Response", (), {"choices": [choice]})()
+
+        engine = configured_engine(["qwen/qwen3.8-27b"])
+        engine.client.chat.completions.responses = [
+            response('{"title":', "length"),
+            response('"ok"}', "stop"),
+        ]
+        parsed = []
+        engine._parse_json = lambda content: parsed.append(content) or {"title": "ok"}
+        pacing_calls = []
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"qwen/qwen3.8-27b": 900},
+            before_provider_request=lambda model, tokens: pacing_calls.append((model, tokens)),
+        )
+        self.assertEqual(result["_model"], "qwen/qwen3.8-27b")
+        self.assertEqual(parsed, ['{"title":"ok"}'])
+        self.assertEqual(len(engine.client.chat.completions.calls), 2)
+        self.assertEqual(
+            [call["max_completion_tokens"] for call in engine.client.chat.completions.calls],
+            [900, 900],
+        )
+        self.assertEqual(len(pacing_calls), 2)
+        continuation_messages = engine.client.chat.completions.calls[1]["messages"]
+        self.assertEqual(continuation_messages[2]["content"], '{"title":')
+        self.assertIn("Continue the exact JSON", continuation_messages[3]["content"])
+        self.assertEqual(result["_generation_attempts"][-1]["continuation_requests"], 1)
+
+    def test_qwen_truncation_stops_after_two_bounded_continuations(self):
+        def response(content):
+            message = type("Message", (), {"content": content})()
+            choice = type("Choice", (), {"message": message, "finish_reason": "length"})()
+            return type("Response", (), {"choices": [choice]})()
+
+        engine = configured_engine(["qwen/qwen3.8-27b", "openai/gpt-oss-120b"])
+        engine.client.chat.completions.responses = [
+            response('{"steps":['),
+            response('{"partial":1'),
+            response(',"more":2'),
+        ]
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"qwen/qwen3.8-27b": 900, "openai/gpt-oss-120b": 3000},
+        )
+        self.assertFalse(result["ok"])
+        self.assertEqual([call["model"] for call in engine.client.chat.completions.calls],
+                         ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b", "qwen/qwen3.8-27b"])
+        self.assertEqual(result["generation_attempts"][0]["reason"], "output_truncated")
+        self.assertEqual(result["generation_attempts"][0]["continuation_requests"], 2)
+
     def test_rate_limit_stops_fallback_until_retry_after_is_respected(self):
         engine = configured_engine(
             ["model-a", "model-b"],
@@ -118,6 +175,13 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-a"])
         self.assertEqual(result["generation_attempts"][0]["reason"], "minute_token_limit")
+
+    def test_provider_org_identifier_is_redacted_from_benchmark_error_metadata(self):
+        error = FakeError("TPD tokens per day quota exceeded")
+        error.body = {"error": {"message": "TPD tokens per day quota exceeded for org_secret123"}}
+        result = classify_provider_error(error)
+        self.assertNotIn("org_secret123", result["provider_message"])
+        self.assertIn("[REDACTED_ORG]", result["provider_message"])
 
     def test_daily_quota_is_classified_and_fallback_continues(self):
         engine = configured_engine(
@@ -186,11 +250,30 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         )
         self.assertIn("কিছুক্ষণ পরে", result["error"])
         self.assertNotIn("১২০ মিনিট", result["error"])
+    def test_gpt_oss_uses_low_reasoning_effort_to_reserve_completion_tokens_for_the_lesson(self):
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            with self.subTest(model=model):
+                self.assertEqual(
+                    model_request_options(model),
+                    {"include_reasoning": False, "reasoning_effort": "low"},
+                )
+
+    def test_qwen_disables_optional_reasoning_tokens_for_structured_lesson_output(self):
+        self.assertEqual(
+            model_request_options("qwen/qwen3.8-27b"),
+            {"reasoning_format": "hidden", "reasoning_effort": "none"},
+        )
+
     def test_default_model_budgets_give_each_fallback_room_for_a_lesson(self):
         budgets = model_token_budgets("beginner")
         self.assertEqual(budgets["openai/gpt-oss-120b"], 3500)
         self.assertEqual(budgets["openai/gpt-oss-20b"], 3000)
-        self.assertEqual(budgets["qwen/qwen3.8-27b"], 1000)
+        self.assertEqual(budgets["qwen/qwen3.8-27b"], 900)
+
+    def test_qwen_uses_a_lesson_sized_budget_within_its_model_ceiling(self):
+        for level in ("beginner", "intermediate", "advanced"):
+            with self.subTest(level=level):
+                self.assertEqual(model_token_budgets(level)["qwen/qwen3.8-27b"], 900)
 
     def test_benchmark_budget_overrides_are_bounded_by_model_specific_ceilings(self):
         settings = '{"openai/gpt-oss-120b":3200,"openai/gpt-oss-20b":2800,"qwen/qwen3.8-27b":1200}'
@@ -198,7 +281,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             budgets = model_token_budgets("beginner")
         self.assertEqual(budgets["openai/gpt-oss-120b"], 3200)
         self.assertEqual(budgets["openai/gpt-oss-20b"], 2800)
-        self.assertEqual(budgets["qwen/qwen3.8-27b"], 1000)
+        self.assertEqual(budgets["qwen/qwen3.8-27b"], 900)
 
     def test_truncated_lesson_message_does_not_blame_student_question_length(self):
         engine = configured_engine(["model-a"])

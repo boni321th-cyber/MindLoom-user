@@ -215,10 +215,13 @@ The injectable browser speech controller has regression coverage for voice selec
 
 ## Independent correctness oracle coverage (2026-12-31)
 
-`tests/test_subject_engine_independent_oracles.py` contains 35 deterministic checks across all 25 subject engines. These compare selected outputs with
-independent calculations, conservation laws, accepted reference values or
-explicit structural invariants. They are a minimum oracle layer, not exhaustive
-verification of every capability or proof of teaching quality.
+`tests/test_subject_engine_independent_oracles.py` contains 61 deterministic
+tests: 59 distinct capability checks cover all 58 entries in this execution
+matrix plus the separately exposed Statistics `one_sample_t_test`; two more
+negative tests reject arbitrary code-execution payloads at the symbolic-calculus
+and numerical-ODE parser boundaries. Each matrix capability now has at least
+one independent expected-value or invariant oracle. This is not exhaustive
+verification of every possible topic, external fact or generated lesson.
 
 The Mathematics additions are deliberately bounded:
 - `linear_algebra`: exact matrix rank, determinant, inverse and linear-system
@@ -254,10 +257,10 @@ SQLGlot supports many SQL dialects and AST traversal, but explicitly documents
 that its parser is intentionally lenient and that a successful parse does not
 guarantee a target database will execute the query. MindLoom therefore reports
 `parser_accepted`/static findings only and never claims database validation.
-The optional SQL regression suite runs under Python 3.12 and 3.13 in the
-engine-dependency audit workflow.
+Before parsing, the adapter applies a 10,000-character source limit, a 40-level lexical nesting limit, a 2,000-token limit and a 10-statement limit. SQLGlot parsing is additionally capped at 3,000 AST nodes with `max_nodes`. The preflight scanner skips quoted strings, quoted identifiers, line/block comments and valid PostgreSQL dollar-quoted text so delimiters inside literals/comments do not inflate or bypass the bounds. The optional SQL regression suite (16 tests) runs under Python 3.12 and 3.13 in the engine-dependency audit workflow.
 
-SQL static-analysis design references:
+### SQL static-analysis design references
+
 - SQLGlot parser API and its parser-time `max_nodes` option: https://sqlglot.com/sqlglot/parser.html
 - SQLGlot parser API, including forwarding parser options through `sqlglot.parse`: https://sqlglot.com/
 - SQLFluff security notes on bounding parse depth and parse-node counts: https://docs.sqlfluff.com/en/stable/usage/security.html

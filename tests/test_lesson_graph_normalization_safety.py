@@ -18,11 +18,26 @@ class LessonGraphNormalizationSafetyTests(unittest.TestCase):
                         "xmax": xmax,
                         "content": "y equals x squared",
                     },
-                    "sequence": [{
-                        "write": "y equals x squared",
-                        "pronounce": "why equals x squared",
-                        "explain": "This names the plotted function.",
-                    }],
+                    "sequence": [
+                        {
+                            "write": "y equals",
+                            "pronounce": "why equals",
+                            "explain": "This names the output relation.",
+                            "reveal": [
+                                {"write": "y", "spoken": "why"},
+                                {"write": "equals", "spoken": "equals"},
+                            ],
+                        },
+                        {
+                            "write": "x squared",
+                            "pronounce": "ex squared",
+                            "explain": "The input value is squared.",
+                            "reveal": [
+                                {"write": "x", "spoken": "ex"},
+                                {"write": "squared", "spoken": "squared"},
+                            ],
+                        },
+                    ],
                 }
                 for _ in range(3)
             ],

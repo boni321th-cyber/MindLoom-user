@@ -17,22 +17,23 @@ class LessonWritingQualityPromptTests(unittest.TestCase):
         self.assertIn("natural spoken rhythm", prompt)
         self.assertIn("Never add unsupported claims", prompt)
 
-    def test_semantic_reveal_map_is_optional_not_a_generation_blocker(self):
+    def test_reveal_map_is_required_for_multiword_fragments_but_not_one_to_one_units(self):
         _, prompt = self.engine._build_prompt(
             "biology", "cell membrane transport", "Bengali", "beginner"
         )
-        self.assertIn("A reveal map is OPTIONAL", prompt)
-        self.assertIn("When a reliable map is unavailable, omit reveal", prompt)
-        self.assertNotIn("Also include reveal:", prompt)
+        self.assertIn("For one-token w spoken as exactly one word, omit r.", prompt)
+        self.assertIn("include r:", prompt)
+        self.assertNotIn("A reveal map is OPTIONAL", prompt)
 
     def test_writing_quality_does_not_remove_teaching_contract(self):
         _, prompt = self.engine._build_prompt(
             "physics", "speed and velocity", "English", "intermediate"
         )
-        self.assertIn("exactly one \"say\", one \"draw\", and one \"sequence\"", prompt)
-        self.assertIn("1-4 ordered board units per step", prompt)
-        self.assertIn("Join the write values in order with single spaces", prompt)
-        self.assertIn("each unit can be written, pronounced and explained naturally", prompt)
+        self.assertIn("Every step has keys s (spoken sentence), d (draw object), q (ordered sequence units)", prompt)
+        self.assertIn("2-4 ordered units", prompt)
+        self.assertIn("A w unit may contain at most 3 whitespace-separated tokens", prompt)
+        self.assertIn("Join w values in order", prompt)
+        self.assertIn("Split formulas and terms into meaningful fragments", prompt)
         self.assertIn("PROFESSIONAL WRITING AND EDITORIAL QUALITY", prompt)
 
 

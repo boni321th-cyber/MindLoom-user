@@ -5,6 +5,8 @@ import json
 import math
 import os
 import re
+import threading
+import time
 
 
 def classify_provider_error(exc: Exception) -> dict:
@@ -36,6 +38,7 @@ def classify_provider_error(exc: Exception) -> dict:
     provider_message = provider_error.get("message")
     if isinstance(provider_message, str) and provider_message.strip():
         safe_message = re.sub(r"(?i)(gsk_[A-Za-z0-9_-]+|sk-[A-Za-z0-9_-]+)", "[REDACTED]", provider_message)
+        safe_message = re.sub(r"(?i)\borg_[A-Za-z0-9]+\b", "[REDACTED_ORG]", safe_message)
         diagnostic["provider_message"] = safe_message[:240]
     if status == 429 and any(term in message for term in ("tokens per day", "token per day", "tpd", "daily token")):
         category, scope = "daily_quota_exhausted", "daily"
@@ -79,7 +82,7 @@ def configured_groq_models() -> list[str]:
 
 # These are MindLoom's hard per-request safety ceilings, not the model vendors'
 # published maximums or estimates of the account's remaining minute quota.
-# Qwen is deliberately held at the observed 1,000 output-token/minute account cap.
+# Qwen's completion cap is bounded by MindLoom's shared TPM envelope, not the model's published maximum.
 _MODEL_OUTPUT_CEILINGS = {
     "openai/gpt-oss-120b": 3600,
     "openai/gpt-oss-20b": 3000,
@@ -94,7 +97,7 @@ def model_token_budgets(level: str) -> dict[str, int]:
     defaults = {
         "openai/gpt-oss-120b": {"beginner": 3500, "intermediate": 3300, "advanced": 3000},
         "openai/gpt-oss-20b": {"beginner": 3000, "intermediate": 2800, "advanced": 2500},
-        "qwen/qwen3.8-27b": {"beginner": 1000, "intermediate": 900, "advanced": 800},
+        "qwen/qwen3.8-27b": {"beginner": 900, "intermediate": 900, "advanced": 900},
     }
     budgets = {model: limits[level] for model, limits in defaults.items()}
     raw = os.getenv("MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS", "").strip()
@@ -140,10 +143,71 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
     return min(configured_budget, available_completion)
 
 
+def estimate_prompt_tokens(prompt: str) -> int:
+    """Conservative character-based token estimate for mixed Bengali/English text."""
+    return math.ceil(len(str(prompt or "")) / 2.5)
+
+
+class GroqTokenPacer:
+    """Thread-safe per-process model-aware pacing based on reserved prompt+output tokens.
+
+    This prevents concurrent requests in one API worker from bursting through the
+    configured TPM envelope. It is intentionally not described as a distributed
+    quota lock: serverless instances still share the provider account independently.
+    """
+
+    def __init__(self, *, tpm_limit: int | None = None, reserve_tokens: int | None = None,
+                 max_wait_seconds: float = 120.0, clock=None, sleep=None):
+        self.tpm_limit = tpm_limit
+        self.reserve_tokens = reserve_tokens
+        self.max_wait_seconds = max_wait_seconds
+        self._clock = clock or time.monotonic
+        self._sleep = sleep or time.sleep
+        self._lock = threading.Lock()
+        self._next_allowed: dict[str, float] = {}
+
+    def wait(self, model_name: str, estimated_tokens: int) -> dict:
+        if model_name not in DEFAULT_GROQ_MODELS:
+            raise ValueError("unsupported_groq_model")
+        if isinstance(estimated_tokens, bool) or not isinstance(estimated_tokens, int) or estimated_tokens < 1:
+            raise ValueError("estimated_tokens_must_be_positive_integer")
+        try:
+            limit = self.tpm_limit if self.tpm_limit is not None else int(
+                os.getenv("MINDLOOM_GROQ_TPM_BUDGET", "5500")
+            )
+            reserve = self.reserve_tokens if self.reserve_tokens is not None else int(
+                os.getenv("MINDLOOM_GROQ_TPM_RESERVE", "700")
+            )
+        except (TypeError, ValueError):
+            raise ValueError("invalid_groq_tpm_configuration")
+        available = limit - reserve
+        if limit < 512 or reserve < 0 or available < 256:
+            raise ValueError("invalid_groq_tpm_configuration")
+        if estimated_tokens > available:
+            raise ValueError("request_exceeds_reserved_tpm_budget")
+
+        interval = max(0.25, (estimated_tokens / available) * 60.0)
+        with self._lock:
+            now = self._clock()
+            start_at = max(now, self._next_allowed.get(model_name, now))
+            delay = max(0.0, start_at - now)
+            self._next_allowed[model_name] = start_at + interval
+        if delay > self.max_wait_seconds:
+            raise TimeoutError("groq_request_pacing_wait_exceeds_limit")
+        if delay:
+            self._sleep(delay)
+        return {
+            "model": model_name,
+            "reserved_tokens": estimated_tokens,
+            "wait_seconds": round(delay, 3),
+            "scheduled_interval_seconds": round(interval, 3),
+        }
+
+
 def model_request_options(model_name: str) -> dict:
     """Return only reasoning parameters supported by the selected Groq model."""
     if model_name in {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}:
-        return {"include_reasoning": False}
+        return {"include_reasoning": False, "reasoning_effort": "low"}
     if model_name == "qwen/qwen3.8-27b":
-        return {"reasoning_format": "hidden", "reasoning_effort": "medium"}
+        return {"reasoning_format": "hidden", "reasoning_effort": "none"}
     return {}
