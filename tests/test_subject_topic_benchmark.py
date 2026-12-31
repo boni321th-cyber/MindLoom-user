@@ -69,6 +69,11 @@ class SubjectTopicBenchmarkContractTests(unittest.TestCase):
             self.assertEqual(selected[subject][:2], full[subject][:2])
             self.assertEqual(selected[subject][-1], full[subject][-1])
 
+    def test_case_limit_applies_when_all_subjects_are_selected(self):
+        selected = build_benchmark_cases(cases_per_subject=3)
+        self.assertEqual(len(selected), 25)
+        self.assertTrue(all(len(questions) == 3 for questions in selected.values()))
+
     def test_bounded_subject_pilot_rejects_nonpositive_case_limits(self):
         with self.assertRaisesRegex(ValueError, "cases_per_subject_must_be_positive_integer"):
             build_benchmark_cases("biology", cases_per_subject=0)
