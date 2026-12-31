@@ -2,6 +2,7 @@ import unittest
 from threading import Event, Lock, Thread
 from unittest.mock import patch
 
+from src.engines.engine_registry import EngineCapability, EngineRegistry
 from src.engines.demand_driven_subject_engine import (
     CapabilityResourceProfile, CapabilitySpec, DemandDrivenSubjectEngine,
 )
@@ -257,7 +258,7 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
         profile = CapabilityResourceProfile(
             max_concurrency=1, admission_wait_seconds=0.01,
         )
-        for index in range(7):
+        for index in range(6):
             engine = DemandDrivenSubjectEngine(f"subject_{index}", f"Subject {index}")
             engine.declare_capability(CapabilitySpec(
                 "blocking", "Bounded process work", lambda: blocking_handler,
@@ -272,7 +273,12 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
         for worker in workers:
             worker.start()
         self.assertTrue(all_entered.wait(timeout=1))
-        seventh = engines[6].execute("blocking", {})
+        shared_registry = EngineRegistry()
+        shared_registry.register(EngineCapability(
+            "shared_blocking", "1.0", "Shared registry admission", (), (), ("ok",),
+            lambda payload: {"ok": True}, resource_profile=profile,
+        ))
+        seventh = shared_registry.execute("shared_blocking", {})
         self.assertEqual(seventh["status"], "resource_limit")
         self.assertEqual(seventh["error"], "global_capability_concurrency_limit")
         release.set()
