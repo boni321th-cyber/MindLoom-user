@@ -30,6 +30,7 @@ class FakeError(Exception):
 class FakeCompletions:
     def __init__(self, failures=None):
         self.failures = failures or {}
+        self.responses = []
         self.calls = []
 
     def create(self, **kwargs):
@@ -37,6 +38,8 @@ class FakeCompletions:
         model = kwargs["model"]
         if model in self.failures:
             raise self.failures[model]
+        if self.responses:
+            return self.responses.pop(0)
         return FakeResponse()
 
 
@@ -105,6 +108,60 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual([call["model"] for call in engine.client.chat.completions.calls], ["model-a"])
         self.assertEqual(result["generation_attempts"][0]["reason"], "output_truncated")
+
+    def test_qwen_continues_truncated_json_in_separately_paced_sub_limit_requests(self):
+        def response(content, finish_reason):
+            message = type("Message", (), {"content": content})()
+            choice = type("Choice", (), {"message": message, "finish_reason": finish_reason})()
+            return type("Response", (), {"choices": [choice]})()
+
+        engine = configured_engine(["qwen/qwen3.8-27b"])
+        engine.client.chat.completions.responses = [
+            response('{"title":', "length"),
+            response('"ok"}', "stop"),
+        ]
+        parsed = []
+        engine._parse_json = lambda content: parsed.append(content) or {"title": "ok"}
+        pacing_calls = []
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"qwen/qwen3.8-27b": 900},
+            before_provider_request=lambda model, tokens: pacing_calls.append((model, tokens)),
+        )
+        self.assertEqual(result["_model"], "qwen/qwen3.8-27b")
+        self.assertEqual(parsed, ['{"title":"ok"}'])
+        self.assertEqual(len(engine.client.chat.completions.calls), 2)
+        self.assertEqual(
+            [call["max_completion_tokens"] for call in engine.client.chat.completions.calls],
+            [900, 900],
+        )
+        self.assertEqual(len(pacing_calls), 2)
+        continuation_messages = engine.client.chat.completions.calls[1]["messages"]
+        self.assertEqual(continuation_messages[2]["content"], '{"title":')
+        self.assertIn("Continue the exact JSON", continuation_messages[3]["content"])
+        self.assertEqual(result["_generation_attempts"][-1]["continuation_requests"], 1)
+
+    def test_qwen_truncation_stops_after_two_bounded_continuations(self):
+        def response(content):
+            message = type("Message", (), {"content": content})()
+            choice = type("Choice", (), {"message": message, "finish_reason": "length"})()
+            return type("Response", (), {"choices": [choice]})()
+
+        engine = configured_engine(["qwen/qwen3.8-27b", "openai/gpt-oss-120b"])
+        engine.client.chat.completions.responses = [
+            response('{"steps":['),
+            response('{"partial":1'),
+            response(',"more":2'),
+        ]
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"qwen/qwen3.8-27b": 900, "openai/gpt-oss-120b": 3000},
+        )
+        self.assertFalse(result["ok"])
+        self.assertEqual([call["model"] for call in engine.client.chat.completions.calls],
+                         ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b", "qwen/qwen3.8-27b"])
+        self.assertEqual(result["generation_attempts"][0]["reason"], "output_truncated")
+        self.assertEqual(result["generation_attempts"][0]["continuation_requests"], 2)
 
     def test_rate_limit_stops_fallback_until_retry_after_is_respected(self):
         engine = configured_engine(
