@@ -81,7 +81,7 @@ class LessonOutputDiagnosticsTests(unittest.TestCase):
             reference="", include_diagnostics=True, model_token_budgets={"test-model": 700},
         )
 
-        attempt = result["_generation_attempts"][0]
+        attempt = result["generation_attempts"][0]
         shape = attempt["validation_shape"]
         self.assertEqual(attempt["reason"], "invalid_lesson_or_sequence_contract")
         self.assertEqual(shape["step_count"], 1)
