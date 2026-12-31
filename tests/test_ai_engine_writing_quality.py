@@ -29,7 +29,7 @@ class LessonWritingQualityPromptTests(unittest.TestCase):
         _, prompt = self.engine._build_prompt(
             "physics", "speed and velocity", "English", "intermediate"
         )
-        self.assertIn("exactly one \"say\", one \"draw\", and one \"sequence\"", prompt)
+        self.assertIn("Every step has keys s (spoken sentence), d (draw object), q (ordered sequence units)", prompt)
         self.assertIn("2-4 ordered units", prompt)
         self.assertIn("A w unit may contain at most 3 whitespace-separated tokens", prompt)
         self.assertIn("Join w values in order", prompt)
