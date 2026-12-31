@@ -570,9 +570,9 @@ def main() -> int:
         "mode": "live_groq_model_aware_resumable_teaching_sequence_contract",
         "prompt_count": expected_total,
         "cases_per_subject_limit": args.cases_per_subject,
-        "pilot_sampling_policy": "When bounded to 2+ cases, keep the first N-1 prompts plus the final Bengali notation/unit stress case per subject.",
+        "pilot_sampling_policy": "A one-case pilot selects the first core question per subject; bounded pilots of 2+ cases keep the first N-1 prompts plus the final Bengali notation/unit stress case per subject.",
         "sequence_stress_cases": len(SEQUENCE_STRESS_CASES),
-        "language_coverage": "Each subject includes English and Bengali-output prompts; one Bengali notation/number/unit stress case is included per subject.",
+        "language_coverage": "The full corpus includes English and Bengali prompts plus one Bengali notation/number/unit stress case per subject; selected pilot language distribution is recorded per case.",
         "subjects_with_prompt_coverage": sorted(all_cases),
         "subjects_without_prompt_coverage": sorted(set(core.subjects) - set(all_cases)),
         "subject_count": len(all_cases),
@@ -586,7 +586,7 @@ def main() -> int:
         ),
         "test_inputs_persisted_as_knowledge": False,
         "checkpoint_semantics": "Benchmark evaluation cache only; never learner lesson history, curriculum or student data.",
-        "model_token_budget_policy": "Per-model caps are supplied to AIEngine; Qwen defaults to a 3,000-token lesson budget under the shared TPM envelope. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
+        "model_token_budget_policy": "GPT-OSS uses model-specific lesson caps; Qwen uses 900-token chunks with at most two separately paced JSON continuations. Overrides use MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS JSON.",
         "concurrency": 1,
         "human_review_rubric": human_review_template(),
         "cases": [],
@@ -620,10 +620,11 @@ def main() -> int:
                 time.sleep(wait_for_window)
         last_provider_request_at = time.monotonic()
 
-    for subject, questions in all_cases.items():
+    for subject_index, (subject, questions) in enumerate(all_cases.items()):
         for index, question in enumerate(questions, 1):
             level = ("beginner", "intermediate", "advanced")[(index - 1) % 3]
-            language = "Bengali" if subject == "bangla" or index == len(questions) or index % 2 == 0 else "English"
+            is_stress_case = question == SEQUENCE_STRESS_CASES.get(subject)
+            language = "Bengali" if subject == "bangla" or is_stress_case or (index + subject_index) % 2 == 0 else "English"
             identifier = case_id(subject, index, question, level, language)
             if identifier in completed_ids:
                 print(f"[{subject} {index}/{len(questions)}] RESUME SKIP (validated checkpoint)", flush=True)
@@ -777,6 +778,10 @@ def main() -> int:
         "blocked_output_truncation_models": sorted(blocked_output_truncation_models),
         "output_truncation_counts_by_model": dict(sorted(truncation_counts.items())),
         "minimum_provider_request_interval_seconds": min_request_interval,
+        "language_distribution": {
+            language: sum(case.get("language") == language for case in cases)
+            for language in ("English", "Bengali")
+        },
         "model_attempts": {
             "total": len(attempts),
             "accepted": sum(item.get("status") == "accepted" for item in attempts),
