@@ -23,6 +23,7 @@ class ComputerScienceEngine(SourceGroundedSubjectEngine):
             loader=lambda: analyze_sql_source,
             required_fields=("sql",),
             version="1.0",
+            optional_fields=("dialect",),
         ))
 
 
