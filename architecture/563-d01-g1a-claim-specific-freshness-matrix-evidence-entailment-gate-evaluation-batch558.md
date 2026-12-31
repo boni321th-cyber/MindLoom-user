@@ -150,13 +150,13 @@ If intervals overlap, order is unknown. Do not sort by string timestamp and infe
 | RND-003 | E4 live service configuration/linkage | F2, ≤5 min | service_id, workspace_id, repo identity, branch/ref, updatedAt | LINK-001; permission visibility |
 | RND-004 | E4 deploy record + service identity | F3, ≤5 min | service_id, deploy_id, commit SHA, deploy status, observed_at | LINK-002; "latest successful" requires complete deploy listing |
 | RND-005 | E4/E5 current deploy + runtime confirmation | F3, ≤60 sec before action/release decision | current service/deploy ID, runtime build identity, health evidence, interval | G8/G13/G15; deploy record alone insufficient |
-| RND-006 | E2/E4 direct service key-name inventory | F4, ≤5 min | service_id, DIRECT_SERVICE, key-name set digest, secret flags, value_captured=false | G5/G9; does not cover groups |
-| RND-007 | E2/E4 linked group linkage + approved group key-name export | F4, ≤5 min | service_id, environment_group_id, LINKED_GROUP, sanitized key-name digest | G5/G9; if no safe key-name path, PARTIAL |
+| RND-006 | E6 owner-sanitized direct-service key-name export | F4, ≤5 min | service_id, DIRECT_SERVICE export digest, key names/secret flags only | G5/G9; direct API endpoint is prohibited because it returns values |
+| RND-007 | E2/E4 linked group metadata + E6 owner-sanitized group key-name export | F4, ≤5 min | service_id, environment_group_id, LINKED_GROUP export digest, key names/secret flags only | G5/G9; if no owner export, PARTIAL |
 | RND-008 | E6 complete package scan + reviewer receipt | F6, exact package digest | scanner/policy version, sanitized package digest, detector summary | G5/G9; no values or value hashes |
 | RND-009 | E4 sanitized runtime config/project-ref confirmation | F3, ≤5 min | service_id, exact Supabase project_ref, source field and redaction receipt | LINK-003; source .env example insufficient |
 | RND-010 | E4 current service metadata | F2, ≤5 min | service_id, workspace_id, plan/region/runtime, updatedAt | G0/G8; missing conditional fields remain explicit |
 
-Render key-name inventories are separate direct and linked-group claims. If group key names cannot be acquired without exposing values, the claim remains PARTIALLY_SUPPORTED; do not broaden token scope or export values to close it.
+Render direct-service and linked-group key-name inventories both require owner-sanitized exports. Neither variable endpoint may be called under the no-secret-value policy. If either export is unavailable, its claim remains PARTIALLY_SUPPORTED; do not broaden token scope or export values to close it.
 
 ## 6. Claim-specific matrix — Supabase and database
 
