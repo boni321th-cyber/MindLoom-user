@@ -38,6 +38,7 @@ def classify_provider_error(exc: Exception) -> dict:
     provider_message = provider_error.get("message")
     if isinstance(provider_message, str) and provider_message.strip():
         safe_message = re.sub(r"(?i)(gsk_[A-Za-z0-9_-]+|sk-[A-Za-z0-9_-]+)", "[REDACTED]", provider_message)
+        safe_message = re.sub(r"(?i)\borg_[A-Za-z0-9]+\b", "[REDACTED_ORG]", safe_message)
         diagnostic["provider_message"] = safe_message[:240]
     if status == 429 and any(term in message for term in ("tokens per day", "token per day", "tpd", "daily token")):
         category, scope = "daily_quota_exhausted", "daily"
