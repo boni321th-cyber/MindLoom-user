@@ -501,8 +501,12 @@ Return only valid JSON matching this structure:
         return None
 
     @staticmethod
-    def _normalize(lesson):
-        """Validate lesson content and its explicit write/pronounce/explain sequence."""
+    def _normalize(lesson, *, allow_graph_draw: bool = False):
+        """Validate lesson content and its explicit write/pronounce/explain sequence.
+
+        Graph output is denied unless an internal caller explicitly opts in and
+        the optional graph-expression cleaner validates the expression.
+        """
         if not isinstance(lesson, dict) or not isinstance(lesson.get("steps"), list):
             return None
         steps, graphs = [], 0
@@ -522,8 +526,18 @@ Return only valid JSON matching this structure:
                 continue
             if kind == "graph":
                 expr = draw.get("expression")
-                valid_graph = (isinstance(expr, str) and graphs < 2 and
-                               (_clean_expr is None or _clean_expr(expr) is not None))
+                valid_graph = (
+                    allow_graph_draw is True
+                    and isinstance(expr, str)
+                    and graphs < 2
+                    and callable(_clean_expr)
+                )
+                if valid_graph:
+                    try:
+                        cleaned_expr = _clean_expr(expr)
+                        valid_graph = isinstance(cleaned_expr, str) and bool(cleaned_expr.strip())
+                    except Exception:
+                        valid_graph = False
                 if valid_graph:
                     graphs += 1
                     for key, default in (("xmin", -5), ("xmax", 5)):
