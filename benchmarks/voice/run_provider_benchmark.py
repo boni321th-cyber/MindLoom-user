@@ -74,6 +74,14 @@ def load_reviewed_records(path: Path, allow_pending_smoke: bool = False) -> list
     return records
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def _write_json(path: Path, value: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -141,7 +149,7 @@ def synthesize_chunk(provider: str, engine: VoiceEngine, text: str, destination:
         audio_path, boundaries, complete = engine._generate_piper_with_alignment(text)
         shutil.copyfile(audio_path, destination)
         model_path = engine.cache_dir / "models" / "bn_BD-google-medium.onnx"
-        model_digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
+        model_digest = sha256_file(model_path)
         return {
             "model": "bn_BD-google-medium",
             "model_sha256": model_digest,
@@ -173,13 +181,13 @@ def synthesize_chunk(provider: str, engine: VoiceEngine, text: str, destination:
             raise LookupError("missing_GOOGLE_CLOUD_PROJECT")
         audio_path, boundaries, complete = engine._generate_gemini_tts(text, "bn-BD")
         shutil.copyfile(audio_path, destination)
-        model, voice, location, _style = engine.gemini_tts_settings("bn-BD")
+        model, voice, location, style = engine.gemini_tts_settings("bn-BD")
         return {
             "model": model,
             "client_version": importlib.metadata.version("google-genai"),
             "voice": voice,
             "location": location,
-            "style_sha256": hashlib.sha256(os.getenv("MINDLOOM_GEMINI_TTS_STYLE", "").encode("utf-8")).hexdigest(),
+            "style_sha256": hashlib.sha256(style.encode("utf-8")).hexdigest(),
             "alignment_type": "none",
             "alignment_complete": False,
             "boundaries": boundaries,
