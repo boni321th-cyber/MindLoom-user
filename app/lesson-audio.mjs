@@ -96,7 +96,7 @@ export function indexTeachingBoundaries(segments, boundaries) {
 export function hasCompleteTeachingAlignment(segments, boundaries) {
   const indexed = indexTeachingBoundaries(segments, Array.isArray(boundaries) ? boundaries : []);
   return indexed.every((segment) => {
-    const expected = [...segment.text.matchAll(/\\S+/gu)].map((match) => {
+    const expected = [...segment.text.matchAll(/\S+/gu)].map((match) => {
       const start = segment.start + (match.index ?? 0);
       return `${start}:${start + match[0].length}`;
     });
