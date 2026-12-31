@@ -193,9 +193,11 @@ class DemandDrivenSubjectEngineTests(unittest.TestCase):
         self.assertEqual(result["error"], "payload_node_limit_exceeded")
 
     def test_non_finite_and_non_json_inputs_fail_closed(self):
-        result = self.engine.execute("concept_explanation", {"value": float("nan")})
-        self.assertEqual(result["status"], "resource_limit")
-        self.assertEqual(result["error"], "payload_not_json_compatible")
+        for value in (float("nan"), "\ud800"):
+            with self.subTest(value=repr(value)):
+                result = self.engine.execute("concept_explanation", {"value": value})
+                self.assertEqual(result["status"], "resource_limit")
+                self.assertEqual(result["error"], "payload_not_json_compatible")
 
     def test_oversized_engine_output_is_rejected(self):
         engine = DemandDrivenSubjectEngine("geography", "Geography")
