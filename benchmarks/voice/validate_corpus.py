@@ -36,7 +36,7 @@ def validate_record(record: object, line_number: int) -> list[str]:
     if not isinstance(record, dict):
         return [f"{prefix}: record must be a JSON object"]
 
-    missing = sorted(ALLOWED_FIELDS - {"notes"} - record.keys())
+    missing = sorted(ALLOWED_FIELDS - {"notes", "quality_signals"} - record.keys())
     unknown = sorted(record.keys() - ALLOWED_FIELDS)
     if missing:
         errors.append(f"{prefix}: missing required fields: {', '.join(missing)}")
