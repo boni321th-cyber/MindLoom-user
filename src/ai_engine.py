@@ -1011,7 +1011,6 @@ Return only valid JSON matching this compact structure:
                     model_continuation_requests = 0
                     model_continuation_fragment_lengths = []
                     model_continuation_modes = []
-                    truncation_continuations = 0
                     repair_source = None
                     repair_target_indices = []
                     retry_mode = "full_regeneration"
@@ -1120,7 +1119,6 @@ Return only valid JSON matching this compact structure:
                                 ]
                         if finish_reason == "length":
                             first_failure = "output_truncated"
-                            truncation_continuations = continuation_requests
                             break
                         if parsed is None:
                             parsed = self._parse_json(response_content)
