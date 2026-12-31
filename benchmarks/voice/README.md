@@ -100,7 +100,7 @@ After real MindLoom lessons have been captured and a Bangladesh Bengali reviewer
 
     python benchmarks/voice/run_provider_benchmark.py --corpus benchmarks/voice/corpus.jsonl
 
-The runner refuses pending/rejected records. It calls each provider directly and bypasses the production `generate_voice_with_alignment` fallback chain. Thus a Piper failure cannot silently turn into Edge audio, and every provider result has its own explicit status.
+The runner refuses pending/rejected records. It calls each provider directly and bypasses the production `generate_voice_with_alignment` fallback chain. Thus a Piper failure cannot silently turn into Edge audio, and every provider result has its own explicit status. For a first audio-only smoke test before human review, `--allow-pending-for-smoke-test` accepts only `pending` records and marks the manifest `unreviewed_smoke_only_not_for_scoring`. Rejected records remain blocked. This mode is only for producing auditionable audio; it must not be used to publish provider quality scores.
 
 All providers receive the same source narration. To stay within the Eleven v4 Text-to-Dialogue API's documented 2,000-character request limit, the runner splits only at whitespace into identical source-preserving chunks (maximum 1,800 characters). Concatenating the chunks exactly reproduces the original narration. This is a matched-chunk comparison, not a claim that any provider retained full-document prosodic context. Each chunk records source offsets and a text hash.
 
@@ -116,7 +116,7 @@ Example with an explicit output directory:
 
     python benchmarks/voice/run_provider_benchmark.py --corpus benchmarks/voice/corpus.jsonl --output-dir artifacts/voice-benchmark/provider-runs
 
-The runner may incur provider charges. Run it only after reviewing the corpus and confirming the intended provider credentials/budget.
+The runner may incur provider charges. The opt-in capture workflow passes optional Google and ElevenLabs repository secrets only to the isolated job; missing credentials are recorded as `unavailable`. Confirm the intended provider credentials/budget before configuring paid-provider secrets.
 
 ## Current status and next batch
 
