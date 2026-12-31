@@ -475,7 +475,7 @@ def assess_teaching_sequence(lesson):
     }
 
 
-def build_benchmark_cases(subjects=None):
+def build_benchmark_cases(subjects=None, cases_per_subject=None):
     """Return the full ephemeral benchmark corpus or a validated subject subset."""
     combined = {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}
     all_cases = {
@@ -494,7 +494,18 @@ def build_benchmark_cases(subjects=None):
     unknown = sorted(requested - set(all_cases))
     if unknown:
         raise ValueError("unknown_subjects: " + ", ".join(unknown))
-    return {subject: questions for subject, questions in all_cases.items() if subject in requested}
+    all_cases = {subject: questions for subject, questions in all_cases.items() if subject in requested}
+    if cases_per_subject is not None:
+        if isinstance(cases_per_subject, bool) or not isinstance(cases_per_subject, int) or cases_per_subject < 1:
+            raise ValueError("cases_per_subject_must_be_positive_integer")
+        for subject, questions in all_cases.items():
+            if cases_per_subject == 1 or len(questions) <= cases_per_subject:
+                all_cases[subject] = questions[:cases_per_subject]
+            else:
+                # Keep the final Bengali notation/unit stress case while sampling
+                # the earliest cases for predictable level/language coverage.
+                all_cases[subject] = questions[:cases_per_subject - 1] + [questions[-1]]
+    return all_cases
 
 
 def human_review_template():
@@ -516,6 +527,8 @@ def main() -> int:
                         help="Resume only mechanically valid cases from a prior report or checkpoint.")
     parser.add_argument("--subjects", default=None,
                         help="Optional comma-separated subject subset for a controlled live pilot.")
+    parser.add_argument("--cases-per-subject", type=int, default=None,
+                        help="Optional bounded pilot size per subject; keeps the final notation/unit stress case.")
     parser.add_argument("--max-rate-limit-wait", type=int,
                         default=int(os.getenv("MINDLOOM_BENCHMARK_MAX_RATE_LIMIT_WAIT_SECONDS", "60")))
     parser.add_argument("--min-request-interval", type=int,
@@ -530,7 +543,7 @@ def main() -> int:
 
     core = GlobalCore()
     try:
-        all_cases = build_benchmark_cases(args.subjects)
+        all_cases = build_benchmark_cases(args.subjects, cases_per_subject=args.cases_per_subject)
     except ValueError as exc:
         raise SystemExit(str(exc))
     expected_total = sum(len(questions) for questions in all_cases.values())
@@ -551,6 +564,7 @@ def main() -> int:
         "benchmark_version": "5.1",
         "mode": "live_groq_model_aware_resumable_teaching_sequence_contract",
         "prompt_count": expected_total,
+        "cases_per_subject_limit": args.cases_per_subject,
         "sequence_stress_cases": len(SEQUENCE_STRESS_CASES),
         "language_coverage": "Each subject includes English and Bengali-output prompts; one Bengali notation/number/unit stress case is included per subject.",
         "subjects_with_prompt_coverage": sorted(all_cases),
