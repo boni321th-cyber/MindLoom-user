@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.14  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 563; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.15  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 564; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6747,3 +6747,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds DRF001–DRF022 and rotation/revocation/preflight adversarial test requirements.
 - No provider credential created/inspected/rotated/revoked/used; no provider account/resource or DB role accessed; no schema, code, dependency, test, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 564 — D-01 G1-A permission drift threat model, rotation failure scenarios and recovery acceptance matrix.
+
+
+## Batch 564 — D-01 Permission Drift Threat Model and Rotation Failure Recovery
+
+- **Document:** [569 — D-01 G1-A Permission Drift Threat Model, Rotation Failure Scenarios and Recovery Acceptance Matrix](569-d01-g1a-permission-drift-threat-model-rotation-failure-recovery-acceptance-batch564.md).
+- Defines 24 STRIDE-style threats covering credential theft, overprivilege, principal-role drift, scope escalation, confused deputy, cross-provider authority, revocation delay, replay, unknown outcomes, audit gaps and DB role inheritance.
+- Defines 16 rotation/recovery failure scenarios, provider-specific recovery acceptance for GitHub/Render/Supabase/PostgreSQL, S0–S4 incident severity and fail-closed recovery state machine.
+- Requires reconciliation of unknown create/revoke outcomes, old-credential revocation proof, replacement scope proof, new evidence run and independent review; no blind retry or credential overlap during compromise.
+- Adds recovery receipt fields and THR001–THR020 findings plus fault-injection acceptance scenarios.
+- No credential/key/token created, inspected, rotated, revoked or used; no provider account/resource or database role accessed; no schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 565 — D-01 G1-A permission receipt canonicalization, digest binding and provider scope comparison rules.
