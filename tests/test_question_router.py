@@ -8,8 +8,10 @@ from src.engines.question_router import QuestionRouter
 class FakeCompletions:
     def __init__(self, payload):
         self.payload = payload
+        self.calls = []
 
     def create(self, **kwargs):
+        self.calls.append(kwargs)
         message = SimpleNamespace(content=self.payload)
         choice = SimpleNamespace(message=message)
         return SimpleNamespace(choices=[choice])
@@ -158,7 +160,7 @@ class QuestionRouterTests(unittest.TestCase):
         self.assertEqual(result["engine_capability"], "domain_query")
         self.assertEqual(result["engine_payload"], {"query": question})
 
-    def test_manifest_accepts_registered_math_capability_missing_from_legacy_prompt_hints(self):
+    def test_manifest_only_routing_accepts_capability_without_a_parallel_prompt_registry(self):
         question = "Calculate matrix [[1, 2], [3, 4]]"
         ai = FakeAI(
             '{"subject":"math","intent":"calculate","topic":"matrix",'
@@ -171,6 +173,25 @@ class QuestionRouterTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["engine_capability"], "linear_algebra")
         self.assertEqual(result["engine_payload"]["matrix"], [[1, 2], [3, 4]])
+        self.assertEqual(len(ai.client.chat.completions.calls), 2)
+        classification_prompt = ai.client.chat.completions.calls[0]["messages"][1]["content"]
+        capability_prompt = ai.client.chat.completions.calls[1]["messages"][1]["content"]
+        self.assertNotIn("LIVE SUBJECT MANIFEST", classification_prompt)
+        self.assertIn('"id":"linear_algebra"', capability_prompt)
+        self.assertNotIn('"id":"projectile_motion"', capability_prompt)
+        self.assertNotIn('"id":"reaction_balance"', capability_prompt)
+
+    def test_conceptual_question_skips_second_model_call(self):
+        question = "Explain why cells need energy."
+        ai = FakeAI(
+            '{"subject":"biology","intent":"explain","topic":"cell energy",'
+            '"language":"English","level":"beginner","clarification_needed":false,'
+            '"clarification":"","expression":"","equation":"","graph_expression":""}'
+        )
+        result = QuestionRouter(ai).understand(question)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["engine_capability"], "domain_query")
+        self.assertEqual(len(ai.client.chat.completions.calls), 1)
 
     def test_no_model_client_returns_clear_error(self):
         ai = SimpleNamespace(client=None, models=[])
