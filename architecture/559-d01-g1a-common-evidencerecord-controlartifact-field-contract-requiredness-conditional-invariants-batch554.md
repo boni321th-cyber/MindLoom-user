@@ -201,13 +201,15 @@ Required fields:
 - policy_id and policy_version.
 - scanner_id and scanner_version when scanning was performed.
 - redaction_receipt_ref when state is REDACTED.
-- scanned_artifact_digest and sanitized_artifact_digest when artifact transformation occurred.
+- sanitized_artifact_digest when artifact transformation occurred.
+- source_artifact_digest only when the source contains no secret, low-entropy sensitive value or prohibited data; otherwise use a non-secret source_event_ref and do not hash the raw source.
 - finding_summary: counts by detector class only; never include matched values or snippets.
 - manual_review: NOT_REQUIRED, PENDING, PASSED or FAILED, plus reviewer receipt when required.
 
 Rules:
 - REDACTION_FAILED or NOT_SCANNED blocks package COMPLETE when redaction is mandatory.
 - Never hash or log secret values as a substitute for redaction.
+- Do not persist a digest of a raw secret-bearing source artifact; a whole-file digest can become a low-entropy guessing oracle when the artifact is small or predictable. Use a source event/reference and digest only the sanitized projection.
 - Do not include low-entropy secret hashes, raw matched snippets, student names, emails, phones or lesson/assessment rows.
 - Render environment evidence contains only key names, presence and secret boolean; no values/value hashes.
 - Supabase catalog/security evidence contains metadata only; no application rows.
