@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from src.ai_engine import AIEngine
-from src.ai_provider_policy import fit_completion_budget, model_token_budgets
+from src.ai_provider_policy import configured_groq_models, fit_completion_budget, model_token_budgets
 
 
 class FakeMessage:
@@ -60,6 +60,22 @@ def configured_engine(models, failures=None):
 
 
 class AIEngineModelPolicyTests(unittest.TestCase):
+    def test_benchmark_model_order_is_allowlisted_and_deduplicated(self):
+        with patch.dict("os.environ", {
+            "MINDLOOM_GROQ_MODELS": "qwen/qwen3.8-27b,openai/gpt-oss-120b,qwen/qwen3.8-27b,unknown/model"
+        }):
+            self.assertEqual(
+                configured_groq_models(),
+                ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"],
+            )
+
+    def test_invalid_model_override_preserves_default_chain(self):
+        with patch.dict("os.environ", {"MINDLOOM_GROQ_MODELS": "unknown/model"}):
+            self.assertEqual(
+                configured_groq_models(),
+                ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+            )
+
     def test_per_model_token_budget_is_sent_to_the_matching_model(self):
         engine = configured_engine(["model-a"])
         engine.generate_lesson(
