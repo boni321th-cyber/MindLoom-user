@@ -3,7 +3,7 @@ name: MindLoom voice benchmark lesson capture
 on:
   workflow_dispatch:
   push:
-    branches: ["benchmark/**"]
+    branches: ["benchmark/**", "quality/**"]
     paths:
       - "benchmarks/voice/**"
       - ".github/workflows/voice-benchmark-capture.yml"
