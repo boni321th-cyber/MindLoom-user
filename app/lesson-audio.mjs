@@ -58,9 +58,12 @@ export function hasCompleteSemanticRevealMapping(steps) {
     const reconstructed = sequence.map((unit) => String(unit?.write ?? "")).join(" ");
     const normalize = (value) => String(value ?? "").trim().split(/\\s+/u).join(" ");
     if (normalize(reconstructed) !== normalize(board)) return false;
-    return sequence.every((unit) =>
-      buildRevealGroups(unit?.pronounce, unit?.reveal, unit?.write) !== null
-    );
+    return sequence.every((unit) => {
+      const writeWords = String(unit?.write ?? "").trim().split(/\\s+/u).filter(Boolean);
+      const spokenWords = String(unit?.pronounce ?? "").trim().split(/\\s+/u).filter(Boolean);
+      if (unit?.reveal == null && writeWords.length === 1 && spokenWords.length === 1) return true;
+      return buildRevealGroups(unit?.pronounce, unit?.reveal, unit?.write) !== null;
+    });
   });
 }
 
