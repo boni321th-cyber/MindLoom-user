@@ -14,6 +14,7 @@ import {
   revealedBoardByStep,
   revealedWriteUnits,
   splitGraphemes,
+  splitGraphemesFallback,
 } from "../lesson-audio.mjs";
 
 const lesson = [
@@ -184,6 +185,18 @@ test("Bengali grapheme segmentation never splits a combining cluster or emoji", 
   const partial = revealedWriteUnits(indexed, 0.3, 0)[0];
   assert.equal(partial, splitGraphemes("বাংলা").slice(0, 1).join(""));
   assert.equal(revealedWriteUnits(indexed, 1.3, 0)[0], "বাংলা");
+});
+
+test("conservative grapheme fallback keeps Bengali marks, conjuncts and emoji sequences intact", () => {
+  assert.deepEqual(splitGraphemesFallback("কি"), ["কি"]);
+  assert.deepEqual(splitGraphemesFallback("প্র"), ["প্র"]);
+  assert.deepEqual(splitGraphemesFallback("ক্ষ"), ["ক্ষ"]);
+  assert.deepEqual(splitGraphemesFallback("ক্‌ষ"), ["ক্‌ষ"]);
+  assert.deepEqual(splitGraphemesFallback("👩🏽‍🏫"), ["👩🏽‍🏫"]);
+  assert.deepEqual(splitGraphemesFallback("🇧🇩"), ["🇧🇩"]);
+  for (const sample of ["বাংলা", "জ্ঞ", "ত্র", "কী", "👩🏽‍🏫🇧🇩"]) {
+    assert.equal(splitGraphemesFallback(sample).join(""), sample);
+  }
 });
 
 test("malformed or out-of-segment source spans are discarded", () => {
