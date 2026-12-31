@@ -10,7 +10,7 @@ This section describes the repository code, not an assertion that every change i
 - `tests/test_subject_engine_capability_matrix.py` exercises 58 deterministic capability calls across all 25 registered subject engines.
 - `tests/test_subject_engine_independent_oracles.py` contains 61 tests: independent expected-value/invariant checks cover all 58 capability-matrix entries plus the separate Statistics `one_sample_t_test`; two additional tests reject arbitrary code execution at expression-parser boundaries.
 - The current Mathematics engine exposes polynomial equation solving, bounded exact linear algebra, AST-restricted one-variable symbolic calculus and bounded scalar first-order numerical ODE solving. SymPy/SciPy are optional and lazy-loaded.
-- Computer Science has non-executing Python AST analysis plus optional SQLGlot SQL AST analysis. The SQL parser is intentionally lenient; parser acceptance is not database validation, and no query is executed.
+- Computer Science has non-executing Python AST analysis plus optional SQLGlot SQL AST analysis. SQL input is bounded (10,000 characters, nesting 40, 2,000 lexical tokens, 10 statements, 3,000 AST nodes). The parser is intentionally lenient; parser acceptance is not database validation, no query is executed, and static findings are not a security guarantee.
 
 ## Live lesson benchmark: scope and status
 
