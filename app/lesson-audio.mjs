@@ -93,6 +93,19 @@ export function indexTeachingBoundaries(segments, boundaries) {
   });
 }
 
+export function hasCompleteTeachingAlignment(segments, boundaries) {
+  const indexed = indexTeachingBoundaries(segments, Array.isArray(boundaries) ? boundaries : []);
+  return indexed.every((segment) => {
+    const expected = [...segment.text.matchAll(/\\S+/gu)].map((match) => {
+      const start = segment.start + (match.index ?? 0);
+      return `${start}:${start + match[0].length}`;
+    });
+    if (!expected.length) return true;
+    const actual = new Set(segment.boundaries.map((item) => `${item.source_start}:${item.source_end}`));
+    return expected.every((span) => actual.has(span));
+  });
+}
+
 export function activeStepAtTime(stepRanges, boundaries, currentTime, leadSeconds = 0) {
   let active = 0;
   for (const range of stepRanges) {
