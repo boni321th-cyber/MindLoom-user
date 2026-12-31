@@ -77,6 +77,22 @@ class VoiceAlignmentTests(unittest.TestCase):
             [(0, 1), (2, 3), (4, 5)],
         )
 
+    def test_english_math_symbols_use_english_speech_and_keep_source_spans(self):
+        engine = VoiceEngine(tempfile.mkdtemp())
+        prepared, spans = engine._prepare_text_with_source_spans("x = 2", lang="english")
+        self.assertIn("equals", prepared)
+        self.assertNotIn("সমান", prepared)
+        mapped, complete = engine._map_prepared_word_boundaries(prepared, spans, [
+            {"text": "x", "offset": 0, "duration": 10},
+            {"text": "equals", "offset": 10, "duration": 10},
+            {"text": "2", "offset": 20, "duration": 10},
+        ])
+        self.assertTrue(complete)
+        self.assertEqual(
+            [(item["source_start"], item["source_end"]) for item in mapped],
+            [(0, 1), (2, 3), (4, 5)],
+        )
+
     def test_prepared_boundary_offsets_preserve_leading_source_whitespace(self):
         engine = VoiceEngine(tempfile.mkdtemp())
         source = "  x = 2"
