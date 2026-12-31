@@ -478,6 +478,14 @@ def assess_teaching_sequence(lesson):
     }
 
 
+def benchmark_language(subject: str, subject_index: int, index: int, question: str) -> str:
+    """Alternate core prompt language across subjects; keep notation stress in Bengali."""
+    is_stress_case = question == SEQUENCE_STRESS_CASES.get(subject)
+    return "Bengali" if (
+        subject == "bangla" or is_stress_case or (index + subject_index) % 2 == 0
+    ) else "English"
+
+
 def build_benchmark_cases(subjects=None, cases_per_subject=None):
     """Return the full corpus or a bounded, deterministic subject pilot."""
     combined = {**TOPIC_CASES, **ADDITIONAL_SUBJECT_CASES}
@@ -623,8 +631,7 @@ def main() -> int:
     for subject_index, (subject, questions) in enumerate(all_cases.items()):
         for index, question in enumerate(questions, 1):
             level = ("beginner", "intermediate", "advanced")[(index - 1) % 3]
-            is_stress_case = question == SEQUENCE_STRESS_CASES.get(subject)
-            language = "Bengali" if subject == "bangla" or is_stress_case or (index + subject_index) % 2 == 0 else "English"
+            language = benchmark_language(subject, subject_index, index, question)
             identifier = case_id(subject, index, question, level, language)
             if identifier in completed_ids:
                 print(f"[{subject} {index}/{len(questions)}] RESUME SKIP (validated checkpoint)", flush=True)
