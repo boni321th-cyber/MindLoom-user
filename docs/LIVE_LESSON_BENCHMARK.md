@@ -75,4 +75,4 @@ The attempt record uses bounded categories such as `daily_quota_exhausted`, `min
 
 ### Controlled subject pilots
 
-The live workflow accepts an optional comma-separated `subjects` input. Use it to test a representative pilot (for example `mathematics,biology,physics,bangla,computer_science`) before spending quota on all 215 cases. Leaving it blank runs the full corpus. The CLI supports the same selection with `--subjects`. The report records the selected subject contexts and still distinguishes them from actual per-engine capability execution.
+The live workflow accepts an optional comma-separated `subjects` input. Use it to test a representative pilot (for example `mathematics,biology,physics,bangla,computer_science`) before spending quota on all 215 cases. Leaving it blank runs the full corpus. A controlled push-triggered pilot is also configured for branch `quality/pilot-five-subjects` and selects those five subjects. The CLI supports the same selection with `--subjects`. The report records the selected subject contexts and still distinguishes them from actual per-engine capability execution.
