@@ -1003,7 +1003,7 @@ Return only valid JSON matching this compact structure:
                 retry_prompt = prompt
                 if model_name == "qwen/qwen3.8-27b":
                     retry_prompt += (
-                        "\\n\\nQWEN LOW-OUTPUT TEACHING MODE: Preserve every required step and the full JSON schema, "
+                        "\n\nQWEN LOW-OUTPUT TEACHING MODE: Preserve every required step and the full JSON schema, "
                         "but fit the complete lesson within the 900-token completion budget. "
                         "Use exactly one short board token per step; never write a multiword board line. "
                         "Each step must have exactly one q unit whose w equals that token; p is one spoken word "
@@ -1012,7 +1012,7 @@ Return only valid JSON matching this compact structure:
                         "The final step must still ask one answerable practice question in s. "
                         "Preserve factual accuracy and the required level-specific step count; never omit required steps."
                     )
-                retry_budget = fit_completion_budget(system + "\\n" + retry_prompt, configured_budget)
+                retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
                 if retry_budget < 256:
                     attempts.append({"model": model_name, "status": "skipped", "reason": "prompt_exceeds_safe_tpm_budget"})
                     continue
