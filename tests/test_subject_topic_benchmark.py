@@ -69,6 +69,16 @@ class SubjectTopicBenchmarkContractTests(unittest.TestCase):
             self.assertEqual(selected[subject][:2], full[subject][:2])
             self.assertEqual(selected[subject][-1], full[subject][-1])
 
+    def test_two_case_pilot_pairs_one_core_question_with_each_subjects_bengali_stress_case(self):
+        full = build_benchmark_cases()
+        selected = build_benchmark_cases(cases_per_subject=2)
+        self.assertEqual(len(selected), 25)
+        for subject, questions in selected.items():
+            self.assertEqual(len(questions), 2)
+            self.assertEqual(questions[0], full[subject][0])
+            self.assertEqual(questions[1], full[subject][-1])
+            self.assertIn("বাংলায় শেখাও", questions[1])
+
     def test_case_limit_applies_when_all_subjects_are_selected(self):
         selected = build_benchmark_cases(cases_per_subject=3)
         self.assertEqual(len(selected), 25)
