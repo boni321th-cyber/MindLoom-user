@@ -7,6 +7,10 @@ on:
         description: "Optional previous Actions run ID whose benchmark artifact should seed valid checkpoint cases"
         required: false
         type: string
+      subjects:
+        description: "Optional comma-separated subject subset for a controlled live pilot; blank runs all 25"
+        required: false
+        type: string
   pull_request:
     branches: [main]
   push:
@@ -177,16 +181,19 @@ jobs:
         run: |
           gh run download "$RESUME_RUN_ID" --repo "${{ github.repository }}" --name mindloom-subject-topic-benchmark --dir resume-artifact
           test -s resume-artifact/subject-topic-benchmark.json
-      - name: Run resumable model-aware Groq benchmark across all 25 subject contexts
+      - name: Run resumable model-aware Groq benchmark across selected subject contexts
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS: ${{ vars.MINDLOOM_GROQ_MODEL_TOKEN_BUDGETS }}
+          BENCHMARK_SUBJECTS: ${{ inputs.subjects }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "GROQ_API_KEY secret is required for live benchmark."; exit 1; fi
+          SUBJECT_ARGS=()
+          if [ -n "$BENCHMARK_SUBJECTS" ]; then SUBJECT_ARGS+=(--subjects "$BENCHMARK_SUBJECTS"); fi
           if [ -s resume-artifact/subject-topic-benchmark.json ]; then
-            python tests/subject_topic_benchmark.py --resume-from resume-artifact/subject-topic-benchmark.json --output subject-topic-benchmark.json --checkpoint subject-topic-benchmark.checkpoint.json
+            python tests/subject_topic_benchmark.py "${SUBJECT_ARGS[@]}" --resume-from resume-artifact/subject-topic-benchmark.json --output subject-topic-benchmark.json --checkpoint subject-topic-benchmark.checkpoint.json
           else
-            python tests/subject_topic_benchmark.py --output subject-topic-benchmark.json --checkpoint subject-topic-benchmark.checkpoint.json
+            python tests/subject_topic_benchmark.py "${SUBJECT_ARGS[@]}" --output subject-topic-benchmark.json --checkpoint subject-topic-benchmark.checkpoint.json
           fi
       - name: Upload topic benchmark report and checkpoint
         if: always()
