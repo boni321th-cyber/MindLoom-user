@@ -164,7 +164,7 @@ jobs:
           PY
 
   topic-benchmark:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/quality/') && contains(github.event.head_commit.message, '[run-subject-benchmark]')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (startsWith(github.ref, 'refs/heads/quality/') || startsWith(github.ref, 'refs/heads/work/')) && contains(github.event.head_commit.message, '[run-subject-benchmark]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
