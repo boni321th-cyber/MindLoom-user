@@ -1038,6 +1038,11 @@ Return only valid JSON matching this compact structure:
                         response_content = choice.message.content or ""
                         finish_reason = getattr(choice, "finish_reason", None)
                         continuation_requests = 0
+                        parsed = self._parse_json(response_content) if finish_reason == "length" else None
+                        if finish_reason == "length" and isinstance(parsed, dict):
+                            # A length stop after a complete JSON object is not a truncation
+                            # failure; the object still must pass the full lesson contract.
+                            finish_reason = "stop"
                         if finish_reason == "length" and model_name == "qwen/qwen3.8-27b" and response_content:
                             # Qwen's account-specific output-token/minute limit is lower than
                             # a complete lesson. Continue the same JSON in separately paced,
@@ -1093,7 +1098,8 @@ Return only valid JSON matching this compact structure:
                             first_failure = "output_truncated"
                             truncation_continuations = continuation_requests
                             break
-                        parsed = self._parse_json(response_content)
+                        if parsed is None:
+                            parsed = self._parse_json(response_content)
                         if correction_round == 1 and retry_mode == "targeted_step_repair":
                             repaired_payload = self._apply_step_repairs(
                                 repair_source, parsed, repair_target_indices
