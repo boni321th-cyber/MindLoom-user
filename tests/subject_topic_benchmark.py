@@ -328,6 +328,34 @@ def assess_lesson_structure(lesson, level):
             "score_semantics":"structure_only_not_factual_accuracy_or_learning_gain",
             "step_count":len(steps)}
 
+def _semantic_reveal_map_status(unit):
+    """Report optional semantic board/speech mapping without rejecting legacy lessons."""
+    if not isinstance(unit, dict) or unit.get("reveal") is None:
+        return "missing"
+    reveal = unit.get("reveal")
+    write = unit.get("write")
+    pronounce = unit.get("pronounce")
+    if (not isinstance(reveal, list) or not 1 <= len(reveal) <= 12
+            or not isinstance(write, str) or not isinstance(pronounce, str)):
+        return "invalid"
+    mapped_write, mapped_speech = [], []
+    for fragment in reveal:
+        if not isinstance(fragment, dict):
+            return "invalid"
+        fragment_write = fragment.get("write")
+        fragment_spoken = fragment.get("spoken")
+        if (not isinstance(fragment_write, str) or not fragment_write.strip()
+                or len(fragment_write.strip()) > 80
+                or not isinstance(fragment_spoken, str) or not fragment_spoken.strip()
+                or len(fragment_spoken.strip()) > 100):
+            return "invalid"
+        mapped_write.extend(fragment_write.split())
+        mapped_speech.extend(fragment_spoken.split())
+    return "valid" if (
+        mapped_write == write.split() and mapped_speech == pronounce.split()
+    ) else "invalid"
+
+
 def assess_teaching_sequence(lesson):
     """Strict mechanical checks for the new board/audio teaching contract.
 
@@ -342,10 +370,12 @@ def assess_teaching_sequence(lesson):
         sequence = step.get("sequence") if isinstance(step, dict) else None
         valid_units = isinstance(sequence, list) and 1 <= len(sequence) <= 12
         unit_checks = []
+        reveal_map_statuses = []
         if valid_units:
             for unit in sequence:
                 if not isinstance(unit, dict):
                     unit_checks.append({"write": False, "pronounce": False, "explain": False})
+                    reveal_map_statuses.append("invalid")
                     continue
                 write = unit.get("write")
                 pronounce = unit.get("pronounce")
@@ -355,6 +385,7 @@ def assess_teaching_sequence(lesson):
                     "pronounce": isinstance(pronounce, str) and bool(pronounce.strip()) and len(pronounce.strip()) <= 240,
                     "explain": isinstance(explain, str) and bool(explain.strip()) and len(explain.strip()) <= 360,
                 })
+                reveal_map_statuses.append(_semantic_reveal_map_status(unit))
         reconstructs = False
         if valid_units and isinstance(board, str):
             writes = [u.get("write", "") if isinstance(u, dict) else "" for u in sequence]
@@ -374,6 +405,7 @@ def assess_teaching_sequence(lesson):
             "write_pronounce_explain_fields_valid": bool(unit_checks) and all(all(v.values()) for v in unit_checks),
             "write_units_reconstruct_board_exactly": reconstructs,
             "explanation_adds_meaning_not_verbatim_echo": explanation_is_not_echo,
+            "no_invalid_semantic_reveal_maps": all(status != "invalid" for status in reveal_map_statuses),
         }
         step_results.append({
             "step": index,
@@ -381,6 +413,7 @@ def assess_teaching_sequence(lesson):
             "score": sum(checks.values()),
             "max_score": len(checks),
             "unit_count": len(sequence) if valid_units else 0,
+            "semantic_reveal_map_statuses": reveal_map_statuses,
             "unit_field_failures": [
                 {"unit": unit_index, "failed_fields": [key for key, ok in check.items() if not ok]}
                 for unit_index, check in enumerate(unit_checks, 1) if not all(check.values())
@@ -392,13 +425,29 @@ def assess_teaching_sequence(lesson):
         ),
         "minimum_three_steps": len(steps) >= 3,
     }
+    reveal_statuses = [
+        status
+        for result in step_results
+        for status in result.get("semantic_reveal_map_statuses", [])
+    ]
+    reveal_valid = reveal_statuses.count("valid")
+    reveal_missing = reveal_statuses.count("missing")
+    reveal_invalid = reveal_statuses.count("invalid")
     return {
         "checks": checks,
+        "semantic_reveal_map": {
+            "valid_units": reveal_valid,
+            "missing_units": reveal_missing,
+            "invalid_units": reveal_invalid,
+            "total_units": len(reveal_statuses),
+            "coverage": round(reveal_valid / len(reveal_statuses), 4) if reveal_statuses else 0.0,
+        },
         "score": sum(checks.values()),
         "max_score": len(checks),
         "contract_valid": all(checks.values()),
         "step_results": step_results,
         "human_pronunciation_review_required": True,
+        "human_semantic_reveal_review_required": True,
         "semantic_explanation_review_required": True,
         "factual_board_grounding_review_required": True,
         "score_semantics": "mechanical_contract_only_not_pronunciation_accuracy_or_factual_truth",
