@@ -20,7 +20,7 @@ export function formatBoardNotation(value) {
   );
 }
 
-function buildRevealGroups(pronounce, reveal) {
+function buildRevealGroups(pronounce, reveal, write) {
   if (!Array.isArray(reveal) || reveal.length === 0) return null;
   if (reveal.some((fragment) => !fragment || typeof fragment.write !== "string" ||
       typeof fragment.spoken !== "string" || !fragment.write.trim() || !fragment.spoken.trim())) return null;
@@ -28,8 +28,12 @@ function buildRevealGroups(pronounce, reveal) {
   const expectedWords = stripTerminalPunctuation(pronounce).match(/\S+/gu) || [];
   const mappedSpeech = reveal.map((fragment) => fragment.spoken.trim()).join(" ");
   const mappedWords = stripTerminalPunctuation(mappedSpeech).match(/\S+/gu) || [];
+  const expectedWrite = String(write ?? "").trim().match(/\S+/gu) || [];
+  const mappedWrite = reveal.map((fragment) => fragment.write.trim()).join(" ").match(/\S+/gu) || [];
   if (expectedWords.length !== mappedWords.length ||
-      expectedWords.some((word, index) => word !== mappedWords[index])) return null;
+      expectedWords.some((word, index) => word !== mappedWords[index]) ||
+      expectedWrite.length !== mappedWrite.length ||
+      expectedWrite.some((word, index) => word !== mappedWrite[index])) return null;
 
   const groups = [];
   let cursor = 0;
@@ -72,7 +76,7 @@ export function buildTeachingTimeline(steps) {
         const pronounceEnd = segmentStart + spokenPronounce.length;
         const pronounceWords = (spokenPronounce.match(/\S+/gu) || []).length;
         segments.push({ kind: "pronounce", text: value, start: segmentStart, end, stepIndex, unitIndex,
-          write: unit.write, revealGroups: buildRevealGroups(spokenPronounce, unit.reveal),
+          write: unit.write, revealGroups: buildRevealGroups(spokenPronounce, unit.reveal, unit.write),
           pronounceEnd, pronounceWords, startTime: null, boundaries: [] });
         parts.push(value);
         cursor = end + 1;
