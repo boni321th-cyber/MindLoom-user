@@ -301,7 +301,7 @@ class SubjectEngineIndependentOracleTests(unittest.TestCase):
         self.assertEqual(len(result["results"]), 2)
         self.assertAlmostEqual(result["results"][0]["contrast_ratio"], 21.0, places=4)
         self.assertAlmostEqual(result["results"][1]["contrast_ratio"], 4.542, places=2)
-        self.assertEqual(result["passing_aa_normal_text"], 1)
+        self.assertEqual(result["passing_aa_normal_text"], 2)
 
     def test_inventory_turnover_matches_average_inventory_formula(self):
         result = self.execute("business_management", "inventory_turnover", {
