@@ -10,7 +10,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 
 - Architecture name: **MindLoom Universal Teaching Intelligence Architecture**.
 - Baseline: the six-component architecture and four cross-cutting responsibilities in [00-architecture-plan.md](00-architecture-plan.md).
-- Current document stage: **Batch 1 contract DRAFT; Batches 2–580 IN_RESEARCH / DRAFT**.
+- Current document stage: **Batch 1 contract DRAFT; Batches 2–581 IN_RESEARCH / DRAFT**.
 - Batch 1 was explicitly authorized by the owner to proceed; formal contract acceptance remains pending.
 - Latest research focus: 25 Subject Engines, 108 subject-scoped contract identities (50 inherited + 58 custom) plus three global tools; PR0 static-source inventory and evidence graph; and D-01 G1 fail-closed lesson graph handling, test fixtures, retry/failure semantics, threadpool isolation and API boundary evidence.
 - Historical application `main` HEAD at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; this baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead, 11 changed paths. Current tree has 227 entries / 209 blobs / 18 directories and 65 test modules. Ten top-level test functions in two modules are not collected by the current unittest-only workflow.
@@ -23,7 +23,7 @@ Define, review, and finalize the architecture in small, evidence-backed batches.
 - Documentation work is on `docs/mindloom-architecture-plan`. The 21 research documents for Batches 241–261 were individually fetched and verified. The branch ref advances with each documentation commit; the previously recorded SHA `11979d57d13b0f7141d92c7828ecef208b99c1bc` is a historical snapshot, not the current branch head.
 - Research batches remain documentation-only. No application source, tests, dependencies, CI workflow, database migration, merge or deployment were changed in Batches 241–323.
 - Canonical owner decisions remain in [238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md](238-owner-architecture-approval-record-and-decision-revision-protocol-batch233.md); latest scope/approval boundary is in [266-final-architecture-decision-pack-and-approval-boundary-batch261.md](266-final-architecture-decision-pack-and-approval-boundary-batch261.md).
-- Next: **Batch 581 — D-01 G1-A DISC claim entailment, freshness, contradiction and evidence-class conformance matrix**.
+- Next: **Batch 582 — D-01 G1-A DISC claim freshness policy, trusted time, expiry and revocation race conditions**.
 
 ## Reading order
 
@@ -4626,3 +4626,12 @@ The next sequential batch is **Batch 357 — PR0 runtime probe harness bootstrap
 - Defines digest binding, freshness, contradictions and G16 mapping; proposed claim count 54→59 pending approval.
 - No registry/schema implementation or release created.
 - Next: Batch 581 — D-01 G1-A DISC claim entailment, freshness, contradiction and evidence-class conformance matrix.
+
+
+## Batch 581 — D-01 DISC Claim Entailment and Evidence-Class Conformance
+
+- [586 — D-01 G1-A DISC Claim Entailment, Freshness, Contradiction and Evidence-Class Conformance Matrix](586-d01-g1a-disc-claim-entailment-freshness-contradiction-evidence-class-matrix-batch581.md) defines propositions and evidence/freshness/contradiction rules for DISC-001–005.
+- Separates E0–E6 factual evidence from CONTROL_AUTHORITY, CHANNEL_EVENT and RECIPIENT_ATTESTATION; E6 does not substitute for owner release approval.
+- Distinguishes shared/delivered/accessed/downloaded and platform revocation/recipient-copy deletion.
+- Adds ENL001–ENL016; no registry/schema/verifier or release created.
+- Next: Batch 582 — D-01 G1-A DISC claim freshness policy, trusted time, expiry and revocation race conditions.
