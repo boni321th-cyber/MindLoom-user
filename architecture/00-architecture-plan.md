@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.27  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 576; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.28  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 577; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6899,3 +6899,15 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds DSH-COM/DSH-AUD/DSH-CH/DSH-WD/DSH-G16 cases and DFX001–DFX016; no test fixtures or reports created.
 - No real data, recipient, external channel, share link, release, withdrawal, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 577 — D-01 G1-A external disclosure risk scoring, recipient trust and release tier calibration.
+
+
+## Batch 577 — D-01 External Disclosure Risk Scoring, Recipient Trust and Release Tier Calibration
+
+- **Document:** [582 — D-01 G1-A External Disclosure Risk Scoring, Recipient Trust and Release Tier Calibration](582-d01-g1a-external-disclosure-risk-scoring-recipient-trust-release-tier-calibration-batch577.md).
+- Defines RT0–RT4 recipient trust and R0–R6 disclosure tiers; recipient authentication alone is not sufficient for external sharing.
+- Defines disclosure risk dimensions (sensitivity, identifiability, linkability, rarity, recipient capability, purpose, retention, onward sharing, withdrawal and security posture) without unapproved numeric weights.
+- Establishes hard denial conditions, R4/R5/R6 rules, recipient terms, residual-risk acceptance boundaries and G16 decision algorithm.
+- Owner risk acceptance cannot waive D0/D1 secret/application-row prohibitions or unresolved authority/privacy hard stops.
+- Adds RSK001–RSK020 and recipient/risk acceptance tests; no recipient, release, report, share link or risk acceptance created.
+- No real data/provider access, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 578 — D-01 G1-A G16 disclosure gate dependency graph, risk acceptance state machine and release revocation semantics.
