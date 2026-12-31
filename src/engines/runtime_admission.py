@@ -65,7 +65,11 @@ def json_resource_error(
         if isinstance(current, str):
             if len(current) > max_string_chars:
                 return "payload_string_limit_exceeded"
-            estimated_bytes += len(current.encode("utf-8")) + 2
+            try:
+                encoded_length = len(current.encode("utf-8"))
+            except UnicodeError:
+                return "payload_not_json_compatible"
+            estimated_bytes += encoded_length + 2
             estimated_bytes += sum(1 for char in current if char in ('"', "\\"))
             estimated_bytes += 5 * sum(1 for char in current if ord(char) < 0x20)
         elif isinstance(current, dict):
@@ -77,7 +81,11 @@ def json_resource_error(
                     return "payload_not_json_compatible"
                 if len(key) > max_string_chars:
                     return "payload_string_limit_exceeded"
-                estimated_bytes += len(key.encode("utf-8")) + 3
+                try:
+                    encoded_key_length = len(key.encode("utf-8"))
+                except UnicodeError:
+                    return "payload_not_json_compatible"
+                estimated_bytes += encoded_key_length + 3
                 estimated_bytes += sum(1 for char in key if char in ('"', "\\"))
                 estimated_bytes += 5 * sum(1 for char in key if ord(char) < 0x20)
                 stack.append((item, depth + 1))
