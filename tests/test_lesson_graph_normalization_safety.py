@@ -51,6 +51,16 @@ class LessonGraphNormalizationSafetyTests(unittest.TestCase):
                 AIEngine._normalize(lesson, allow_graph_draw=True)
             )
 
+    def test_non_callable_cleaner_denies_graph(self):
+        lesson = self._lesson([
+            {"type": "graph", "expression": "x**2", "content": "y equals x squared"}
+            for _ in range(3)
+        ])
+        with patch.object(ai_engine, "_clean_expr", object()):
+            self._assert_graphs_downgraded(
+                AIEngine._normalize(lesson, allow_graph_draw=True)
+            )
+
     def test_none_cleaner_result_denies_graph(self):
         lesson = self._lesson([
             {"type": "graph", "expression": "x**2", "content": "y equals x squared"}
@@ -82,6 +92,19 @@ class LessonGraphNormalizationSafetyTests(unittest.TestCase):
         ])
         with patch.object(ai_engine, "_clean_expr", return_value="x**2"):
             self._assert_graphs_downgraded(AIEngine._normalize(lesson))
+
+    def test_non_boolean_authorization_denies_graph(self):
+        for authorization in (1, "true", None):
+            with self.subTest(authorization=repr(authorization)):
+                lesson = self._lesson([
+                    {"type": "graph", "expression": "x**2",
+                     "content": "y equals x squared"}
+                    for _ in range(3)
+                ])
+                with patch.object(ai_engine, "_clean_expr", return_value="x**2"):
+                    self._assert_graphs_downgraded(
+                        AIEngine._normalize(lesson, allow_graph_draw=authorization)
+                    )
 
     def test_explicit_false_authorization_denies_graph(self):
         lesson = self._lesson([
