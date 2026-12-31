@@ -319,7 +319,7 @@ def assess_lesson_structure(lesson, level):
     final_board = final_draw.get("content", "")
     checks = {
       "title_present": bool(isinstance(lesson, dict) and isinstance(lesson.get("title"), str) and lesson["title"].strip()),
-      "level_step_count": low <= len(steps) <= high,
+      "level_step_count": len(steps) == low,
       "spoken_explanation_each_step": bool(steps) and all(isinstance(s,dict) and isinstance(s.get("say"),str) and s["say"].strip() for s in steps),
       "board_content_each_step": bool(steps) and all(isinstance(s,dict) and isinstance(s.get("draw"),dict) and isinstance(s["draw"].get("content"), str) and s["draw"]["content"].strip() for s in steps),
       "final_step_is_question": bool(steps) and ("?" in str(final_say) or "?" in str(final_board) or "？" in str(final_say) or "？" in str(final_board)),
@@ -329,12 +329,18 @@ def assess_lesson_structure(lesson, level):
             "step_count":len(steps)}
 
 def _semantic_reveal_map_status(unit):
-    """Report optional semantic board/speech mapping without rejecting legacy lessons."""
-    if not isinstance(unit, dict) or unit.get("reveal") is None:
-        return "missing"
-    reveal = unit.get("reveal")
+    """Distinguish explicit maps, safe one-token mappings and missing required maps."""
+    if not isinstance(unit, dict):
+        return "invalid"
     write = unit.get("write")
     pronounce = unit.get("pronounce")
+    if not isinstance(write, str) or not isinstance(pronounce, str):
+        return "invalid"
+    if unit.get("reveal") is None:
+        if len(write.split()) == 1 and len(pronounce.split()) == 1:
+            return "not_required"
+        return "missing"
+    reveal = unit.get("reveal")
     if (not isinstance(reveal, list) or not 1 <= len(reveal) <= 12
             or not isinstance(write, str) or not isinstance(pronounce, str)):
         return "invalid"
@@ -400,11 +406,18 @@ def assess_teaching_sequence(lesson):
             }
             for u in sequence
         ) if valid_units else False
+        progressive_units = bool(
+            valid_units and isinstance(board, str)
+            and (len(board.split()) <= 1 or len(sequence) >= 2)
+            and all(1 <= len(str(unit.get("write", "")).split()) <= 3 for unit in sequence)
+        )
         checks = {
             "sequence_present_and_bounded": valid_units,
             "write_pronounce_explain_fields_valid": bool(unit_checks) and all(all(v.values()) for v in unit_checks),
             "write_units_reconstruct_board_exactly": reconstructs,
+            "board_is_split_into_small_progressive_units": progressive_units,
             "explanation_adds_meaning_not_verbatim_echo": explanation_is_not_echo,
+            "no_missing_required_semantic_reveal_maps": all(status != "missing" for status in reveal_map_statuses),
             "no_invalid_semantic_reveal_maps": all(status != "invalid" for status in reveal_map_statuses),
         }
         step_results.append({
@@ -433,14 +446,18 @@ def assess_teaching_sequence(lesson):
     reveal_valid = reveal_statuses.count("valid")
     reveal_missing = reveal_statuses.count("missing")
     reveal_invalid = reveal_statuses.count("invalid")
+    reveal_not_required = reveal_statuses.count("not_required")
+    reveal_required = reveal_valid + reveal_missing + reveal_invalid
     return {
         "checks": checks,
         "semantic_reveal_map": {
             "valid_units": reveal_valid,
             "missing_units": reveal_missing,
             "invalid_units": reveal_invalid,
+            "not_required_units": reveal_not_required,
+            "required_units": reveal_required,
             "total_units": len(reveal_statuses),
-            "coverage": round(reveal_valid / len(reveal_statuses), 4) if reveal_statuses else 0.0,
+            "coverage": round(reveal_valid / reveal_required, 4) if reveal_required else 1.0,
         },
         "score": sum(checks.values()),
         "max_score": len(checks),
@@ -540,8 +557,8 @@ def main() -> int:
         "lesson_generator": "AIEngine.generate_lesson",
         "scope_note": (
             "This measures real Groq-backed shared lesson generation across the selected subject contexts. "
-            "Subject-engine registration is not engine execution. Automated checks validate the write/pronounce/explain "
-            "schema and exact board reconstruction only; they cannot certify pronunciation accuracy, semantic correctness or factual truth."
+            "Subject-engine registration is not engine execution. Automated checks validate exact level length, granular board units, "
+            "write/pronounce/explain fields, required semantic reveal maps and board reconstruction; they cannot certify pronunciation accuracy, semantic correctness or factual truth."
         ),
         "test_inputs_persisted_as_knowledge": False,
         "checkpoint_semantics": "Benchmark evaluation cache only; never learner lesson history, curriculum or student data.",
@@ -670,7 +687,8 @@ def main() -> int:
                 "factual_board_grounding_review_required": True,
                 "score_semantics": "mechanical_contract_only_not_pronunciation_accuracy_or_factual_truth"
             }
-            contract_valid = bool(usable and sequence_assessment["contract_valid"])
+            structure_contract_valid = bool(usable and assessment["score"] == assessment["max_score"])
+            contract_valid = bool(structure_contract_valid and sequence_assessment["contract_valid"])
             failure_classes = sorted({
                 item.get("reason", "provider_error")
                 for item in attempts_for_case
@@ -693,6 +711,7 @@ def main() -> int:
                 "grounded": bool(lesson.get("_grounded", False)) if usable else False,
                 "structure_assessment": assessment,
                 "teaching_sequence_assessment": sequence_assessment,
+                "structure_contract_valid": structure_contract_valid,
                 "teaching_sequence_contract_valid": contract_valid,
                 "generation_attempts": attempts_for_case,
                 "elapsed_seconds": elapsed,
