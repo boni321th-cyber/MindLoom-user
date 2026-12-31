@@ -480,7 +480,8 @@ class StatisticsEngine(SourceGroundedSubjectEngine):
         self.declare_capability(CapabilitySpec(
             "probability_distribution",
             "PDF/PMF, CDF, survival, quantile, moments and intervals for common discrete and continuous distributions",
-            lambda: _probability_distribution, ("distribution", "parameters", "operation"), version="1.0.0"))
+            lambda: _probability_distribution, ("distribution", "parameters", "operation"), version="1.0.0",
+            optional_fields=("x", "q", "confidence_level")))
         self.declare_capability(CapabilitySpec(
             "hypothesis_test",
             "Validated parametric and nonparametric tests for means, ranks, proportions, contingency tables and normality",
