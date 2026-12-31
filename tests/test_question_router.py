@@ -110,8 +110,8 @@ class QuestionRouterTests(unittest.TestCase):
         result = QuestionRouter(ai).understand(question)
         self.assertTrue(result["ok"])
         self.assertEqual(result["subject"], "biology")
-        self.assertEqual(result["engine_capability"], "")
-        self.assertEqual(result["engine_payload"], {})
+        self.assertEqual(result["engine_capability"], "domain_query")
+        self.assertEqual(result["engine_payload"], {"query": question})
 
     def test_discards_subject_engine_payload_with_invented_value(self):
         ai = FakeAI(
@@ -124,8 +124,53 @@ class QuestionRouterTests(unittest.TestCase):
         result = QuestionRouter(ai).understand(
             "Calculate linear motion with initial velocity 4 m/s and acceleration 3 m/s2")
         self.assertTrue(result["ok"])
-        self.assertEqual(result["engine_capability"], "")
-        self.assertEqual(result["engine_payload"], {})
+        self.assertEqual(result["engine_capability"], "domain_query")
+        self.assertEqual(
+            result["engine_payload"],
+            {"query": "Calculate linear motion with initial velocity 4 m/s and acceleration 3 m/s2"},
+        )
+
+    def test_manifest_optional_fields_allow_grounded_physics_inputs(self):
+        question = "Launch at 10 m/s and 45 degrees, gravity 9.8 m/s2, initial height 0 m"
+        ai = FakeAI(
+            '{"subject":"physics","intent":"calculate","topic":"projectile motion",'
+            '"language":"English","level":"beginner","clarification_needed":false,'
+            '"clarification":"","expression":"","equation":"","graph_expression":"",'
+            '"engine_capability":"projectile_motion",'
+            '"engine_payload":{"speed_m_s":10,"angle_deg":45,"gravity_m_s2":9.8,"initial_height_m":0}}'
+        )
+        result = QuestionRouter(ai).understand(question)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["engine_capability"], "projectile_motion")
+        self.assertEqual(result["engine_payload"]["gravity_m_s2"], 9.8)
+
+    def test_manifest_rejects_undeclared_extra_fields_and_falls_back_to_domain_query(self):
+        question = "Calculate linear motion with initial velocity 4 m/s, acceleration 3 m/s2 and time 5 s"
+        ai = FakeAI(
+            '{"subject":"physics","intent":"calculate","topic":"linear motion",'
+            '"language":"English","level":"beginner","clarification_needed":false,'
+            '"clarification":"","expression":"","equation":"","graph_expression":"",'
+            '"engine_capability":"linear_kinematics",'
+            '"engine_payload":{"initial_velocity_m_s":4,"acceleration_m_s2":3,"time_s":5,"untrusted":1}}'
+        )
+        result = QuestionRouter(ai).understand(question)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["engine_capability"], "domain_query")
+        self.assertEqual(result["engine_payload"], {"query": question})
+
+    def test_manifest_accepts_registered_math_capability_missing_from_legacy_prompt_hints(self):
+        question = "Calculate matrix [[1, 2], [3, 4]]"
+        ai = FakeAI(
+            '{"subject":"math","intent":"calculate","topic":"matrix",'
+            '"language":"English","level":"beginner","clarification_needed":false,'
+            '"clarification":"","expression":"","equation":"","graph_expression":"",'
+            '"engine_capability":"linear_algebra",'
+            '"engine_payload":{"matrix":[[1,2],[3,4]]}}'
+        )
+        result = QuestionRouter(ai).understand(question)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["engine_capability"], "linear_algebra")
+        self.assertEqual(result["engine_payload"]["matrix"], [[1, 2], [3, 4]])
 
     def test_no_model_client_returns_clear_error(self):
         ai = SimpleNamespace(client=None, models=[])
