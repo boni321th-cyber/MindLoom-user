@@ -180,6 +180,11 @@ class DemandDrivenSubjectEngine:
             missing = [name for name in spec.required_fields if name not in payload]
             if missing:
                 return {"ok": False, "status": "invalid_input", "missing_fields": missing}
+            allowed_fields = set(spec.required_fields) | set(spec.optional_fields)
+            unexpected = sorted(set(payload) - allowed_fields)
+            if unexpected:
+                return {"ok": False, "status": "invalid_input",
+                        "unexpected_fields": unexpected}
             handler = self._loaded.get(key)
             if handler is None:
                 try:
