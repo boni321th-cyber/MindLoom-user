@@ -13,7 +13,8 @@ def valid_lesson():
                 "sequence": [
                     {"write": "x", "pronounce": "এক্স", "explain": "এটি অজানা মানকে বোঝায়।"},
                     {"write": " + 2", "pronounce": "যোগ দুই", "explain": "অজানা মানের সঙ্গে দুই যোগ হয়েছে।"},
-                    {"write": " = 5", "pronounce": "সমান পাঁচ", "explain": "বাম পাশের মান পাঁচের সমান।"},
+                    {"write": " = 5", "pronounce": "সমান পাঁচ", "explain": "বাম পাশের মান পাঁচের সমান।",
+                     "reveal": [{"write": "=", "spoken": "সমান"}, {"write": "5", "spoken": "পাঁচ"}]},
                 ],
             }
             for _ in range(3)
@@ -38,13 +39,21 @@ class SubjectTopicBenchmarkContractTests(unittest.TestCase):
         result = assess_teaching_sequence(valid_lesson())
         self.assertTrue(result["contract_valid"])
 
-    def test_reports_legacy_missing_reveal_maps_without_rejecting_old_lessons(self):
-        result = assess_teaching_sequence(valid_lesson())
-        self.assertTrue(result["contract_valid"])
+    def test_reports_legacy_missing_required_reveal_maps_without_claiming_sync(self):
+        lesson = valid_lesson()
+        for step in lesson["steps"]:
+            for unit in step["sequence"]:
+                unit.pop("reveal", None)
+        result = assess_teaching_sequence(lesson)
+        self.assertFalse(result["contract_valid"])
         self.assertEqual(result["semantic_reveal_map"], {
-            "valid_units": 0, "missing_units": 9, "invalid_units": 0,
+            "valid_units": 0, "missing_units": 6, "invalid_units": 0,
+            "not_required_units": 3, "required_units": 6,
             "total_units": 9, "coverage": 0.0,
         })
+        self.assertFalse(
+            result["step_results"][0]["checks"]["no_missing_required_semantic_reveal_maps"]
+        )
 
     def test_measures_valid_semantic_reveal_map_coverage(self):
         lesson = valid_lesson()
@@ -64,15 +73,34 @@ class SubjectTopicBenchmarkContractTests(unittest.TestCase):
 
     def test_rejects_invalid_semantic_reveal_map_but_reports_missing_separately(self):
         lesson = valid_lesson()
+        for step in lesson["steps"]:
+            for unit in step["sequence"]:
+                if len(unit["write"].split()) > 1 or len(unit["pronounce"].split()) > 1:
+                    unit.pop("reveal", None)
         lesson["steps"][0]["sequence"][0]["reveal"] = [
             {"write": "x", "spoken": "ওয়াই"}
         ]
         result = assess_teaching_sequence(lesson)
         self.assertFalse(result["contract_valid"])
         self.assertEqual(result["semantic_reveal_map"]["invalid_units"], 1)
-        self.assertEqual(result["semantic_reveal_map"]["missing_units"], 8)
+        self.assertEqual(result["semantic_reveal_map"]["missing_units"], 6)
         self.assertFalse(
             result["step_results"][0]["checks"]["no_invalid_semantic_reveal_maps"]
+        )
+
+    def test_rejects_full_board_line_in_one_write_unit(self):
+        lesson = valid_lesson()
+        for step in lesson["steps"]:
+            step["sequence"] = [{
+                "write": "x + 2 = 5",
+                "pronounce": "এক্স যোগ দুই সমান পাঁচ",
+                "explain": "সমীকরণটি সম্পূর্ণ দেখি।",
+                "reveal": [{"write": "x + 2 = 5", "spoken": "এক্স যোগ দুই সমান পাঁচ"}],
+            }]
+        result = assess_teaching_sequence(lesson)
+        self.assertFalse(result["contract_valid"])
+        self.assertFalse(
+            result["step_results"][0]["checks"]["board_is_split_into_small_progressive_units"]
         )
 
     def test_rejects_board_content_not_reconstructed_by_write_units(self):
