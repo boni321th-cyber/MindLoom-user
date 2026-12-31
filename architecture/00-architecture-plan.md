@@ -2,8 +2,8 @@
 
 **Document ID:** MINDLOOM-ARCH-PLAN-001  
 **Architecture name:** MindLoom Universal Teaching Intelligence Architecture  
-**Plan version:** 12.28  
-**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 577; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
+**Plan version:** 12.29  
+**Status:** IN_RESEARCH / DRAFT — detailed research history updated through Batch 578; Batch 264 supplementary CI/source verification incorporated; overall architecture not ready for owner approval; scoped G1 package pending owner approval  
 **Initial repository source baseline:** `main` at `718a804fde8716289373b67d6e187ac02f135c3b` (historical starting snapshot). Historical `main` HEAD reverified at Batches 316/323: `58b2f5a1897ab622d8bf21f4c9b89c44b5d8e443`; root tree `60c7a46e0a10fffacf5b85f347ea25ff51f5c875`. This historical source baseline is superseded for current audits. Current `main` HEAD reverified at Batch 375: `9fc8cbb210a758fcd88481487e007f64ad81f6ac`; root tree `a14be715cb0614d1564bf00812a373df8ab0809e`; 36 commits ahead and 0 behind relative to the historical baseline. The delta changes 11 paths, including AI lesson prompt/token budgeting, provider diagnostics, tests and the dependency-audit workflow. Current tree: 227 entries / 209 blobs / 18 directories; 65 test modules. Ten module-level test functions in two modules are not collected by the current unittest-only workflow. The earlier 41-file source map and CI evidence remain historical to the 58b2f baseline. Documentation branch at audit start `5d7d4a5a3fb646ca770bad1cfa2a1a7a6f5203f4` is historical; current documentation branch is `docs/mindloom-architecture-plan`.  
 **Scope:** master architecture roadmap and evidence-gated batch history. Current research batches remain documentation-only; no application code, engine implementation, tests, database, or deployment configuration is changed by this plan.
 
@@ -6911,3 +6911,14 @@ These addenda are supplementary research only. They do not replace or renumber B
 - Adds RSK001–RSK020 and recipient/risk acceptance tests; no recipient, release, report, share link or risk acceptance created.
 - No real data/provider access, schema, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
 - **Next:** Batch 578 — D-01 G1-A G16 disclosure gate dependency graph, risk acceptance state machine and release revocation semantics.
+
+
+## Batch 578 — D-01 G16 Disclosure Gate Dependencies, Risk Acceptance and Release Revocation
+
+- **Document:** [583 — D-01 G1-A G16 Disclosure Gate Dependency Graph, Risk Acceptance State Machine and Release Revocation Semantics](583-d01-g1a-g16-disclosure-gate-dependency-risk-acceptance-release-revocation-batch578.md).
+- Defines G16 as a separate release gate, not provider acquisition or mutation; separates it from G2 evidence scope and G12/G13/G14 action authorization.
+- Defines base/conditional G0–G15 prerequisites, non-circular gate algorithm, G16 states and risk acceptance states.
+- Defines release lifecycle, expiry/revocation triggers, recipient-copy deletion limits and propagation when source claims become stale/conflicted/refuted after release.
+- Adds G16-001–G16-016 and gate-cycle/release lifecycle acceptance tests; G16 remains a proposal pending design freeze.
+- No release, report, recipient, link, approval or risk acceptance created; no provider data, credentials, personal data, schema, gate engine, code, dependency, test, fixture, workflow, source, branch, PR, database, merge or deployment changed.
+- **Next:** Batch 579 — D-01 G1-A G16 gate coverage audit, cross-gate dependency cycle detection and release lifecycle consistency review.
