@@ -247,8 +247,8 @@ class SourceGroundedSubjectEngine(DemandDrivenSubjectEngine):
         # The in-memory passage API remains useful for isolated tests and controlled ingestion.
         shared = {"matches": [], "status": "shared_store_unavailable"}
         try:
-            from src.engines.rag_knowledge_base import RAGKnowledgeBase
-            shared = RAGKnowledgeBase().retrieve(query, self.subject_id, limit=20)
+            from src.engines.rag_knowledge_base import get_shared_rag_knowledge_base
+            shared = get_shared_rag_knowledge_base().retrieve(query, self.subject_id, limit=20)
         except Exception as exc:
             shared = {"matches": [], "status": "shared_store_error",
                       "error": type(exc).__name__}
