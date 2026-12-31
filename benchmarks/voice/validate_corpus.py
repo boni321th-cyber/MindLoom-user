@@ -94,7 +94,7 @@ def validate_record(record: object, line_number: int) -> list[str]:
             if not isinstance(language, str) or language not in {"bn-BD", "en", "und"}:
                 errors.append(f"{prefix}: language span {index} has unsupported language")
             if not isinstance(span_text, str) or spoken[start:end] != span_text:
-                errors.append(f"{prefix}: language span {index} text does not match visible_text offsets")
+                errors.append(f"{prefix}: language span {index} text does not match spoken_text offsets")
             previous_end = end
 
     tags = record["tags"]
