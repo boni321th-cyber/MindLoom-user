@@ -111,7 +111,9 @@ def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_readi
     assert "natural, expressive teacher speech" in system
     assert "raw formulas" in system
     assert "caret powers" in system
-    assert "1-2 complete, natural teacher sentences" in prompt
+    assert "strictly valid compact JSON" in prompt
+    assert '"s": "A short natural teacher explanation' in prompt
+    assert '"q": [' in prompt
     assert "Connect to the previous step" in prompt
 
 
