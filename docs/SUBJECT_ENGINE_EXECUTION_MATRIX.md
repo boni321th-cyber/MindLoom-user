@@ -232,10 +232,26 @@ The Mathematics additions are deliberately bounded:
   stiff-ODE solver.
 
 SymPy and SciPy remain optional and are imported only when these capabilities
-are invoked. Computer Science SQL static analysis remains unimplemented.
+are invoked. Computer Science now also exposes optional SQL AST static analysis through SQLGlot. Its parser is intentionally lenient and is not a database execution/validation engine; the optional adapter is tested separately from the 58 base capability-matrix calls.
 
 ### Implementation references
 
 - SciPy `solve_ivp` initial-value solver and RK45 tolerance/step controls: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html
 - SymPy differentiation and integration APIs: https://docs.sympy.org/latest/tutorials/intro-tutorial/calculus.html
 - Python AST expression node model used for the allowlist parser: https://docs.python.org/3/library/ast.html
+
+### Optional SQL static-analysis adapter
+
+Computer Science also declares `sql_static_analysis`, backed by SQLGlot from
+`requirements-optional/computer-science.txt`. The package is pure Python and
+has no runtime dependencies; it is not installed in the base API. The analyzer
+reports statement/table/column shape, placeholders, and heuristic findings for
+unbounded destructive statements, schema changes, multiple statements and
+`SELECT *`. It never opens a database connection or executes SQL.
+
+SQLGlot supports many SQL dialects and AST traversal, but explicitly documents
+that its parser is intentionally lenient and that a successful parse does not
+guarantee a target database will execute the query. MindLoom therefore reports
+`parser_accepted`/static findings only and never claims database validation.
+The optional SQL regression suite runs under Python 3.12 and 3.13 in the
+engine-dependency audit workflow.
