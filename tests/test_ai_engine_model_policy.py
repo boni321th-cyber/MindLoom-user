@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from src.ai_engine import AIEngine
-from src.ai_provider_policy import fit_completion_budget, model_token_budgets
+from src.ai_provider_policy import fit_completion_budget, model_request_options, model_token_budgets
 
 
 class FakeMessage:
@@ -60,6 +60,20 @@ def configured_engine(models, failures=None):
 
 
 class AIEngineModelPolicyTests(unittest.TestCase):
+    def test_gpt_oss_uses_low_reasoning_to_reserve_completion_tokens_for_lesson(self):
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            with self.subTest(model=model):
+                self.assertEqual(
+                    model_request_options(model),
+                    {"include_reasoning": False, "reasoning_effort": "low"},
+                )
+
+    def test_qwen_disables_reasoning_for_schema_constrained_lesson_generation(self):
+        self.assertEqual(
+            model_request_options("qwen/qwen3.8-27b"),
+            {"reasoning_format": "hidden", "reasoning_effort": "none"},
+        )
+
     def test_per_model_token_budget_is_sent_to_the_matching_model(self):
         engine = configured_engine(["model-a"])
         engine.generate_lesson(
