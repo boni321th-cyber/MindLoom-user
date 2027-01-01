@@ -124,5 +124,5 @@ def model_request_options(model_name: str) -> dict:
     if model_name in {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}:
         return {"include_reasoning": False}
     if model_name == "qwen/qwen3.8-27b":
-        return {"reasoning_format": "hidden", "reasoning_effort": "medium"}
+        return {"reasoning_format": "hidden", "reasoning_effort": "low"}
     return {}
