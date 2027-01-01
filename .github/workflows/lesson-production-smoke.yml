@@ -1,0 +1,89 @@
+name: MindLoom production lesson smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/lesson-production-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  production-lesson:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Wait for the matching Render auto-deploy
+        run: sleep 180
+      - name: Generate and validate one real production lesson
+        run: |
+          python - <<'PY'
+          import json
+          import time
+          import urllib.error
+          import urllib.request
+
+          url = "https://mindloom-6uy2.onrender.com/api/lesson"
+          payload = {
+              "question": "Explain step by step why 2x + 3 = 7 gives x = 2.",
+              "subject": "mathematics",
+              "level": "beginner",
+          }
+          request = urllib.request.Request(
+              url,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          started = time.monotonic()
+          try:
+              with urllib.request.urlopen(request, timeout=240) as response:
+                  status = response.status
+                  raw = response.read().decode("utf-8")
+          except urllib.error.HTTPError as error:
+              status = error.code
+              raw = error.read().decode("utf-8", errors="replace")
+          elapsed = round(time.monotonic() - started, 2)
+          print(f"HTTP status: {status}; elapsed_seconds: {elapsed}")
+          try:
+              result = json.loads(raw)
+          except json.JSONDecodeError:
+              raise SystemExit(f"FAIL: response was not valid JSON: {raw[:3000]}")
+
+          if status != 200:
+              raise SystemExit(f"FAIL: production API returned HTTP {status}: {json.dumps(result, ensure_ascii=False)[:5000]}")
+          if result.get("ok") is not True:
+              raise SystemExit(f"FAIL: lesson generation returned ok=false: {json.dumps(result, ensure_ascii=False)[:5000]}")
+
+          lesson = result.get("lesson")
+          if not isinstance(lesson, dict):
+              raise SystemExit(f"FAIL: missing lesson object: {json.dumps(result, ensure_ascii=False)[:3000]}")
+          steps = lesson.get("steps")
+          if not isinstance(steps, list) or len(steps) < 3:
+              raise SystemExit(f"FAIL: lesson has fewer than 3 steps: {json.dumps(lesson, ensure_ascii=False)[:3000]}")
+          for index, step in enumerate(steps, 1):
+              if not isinstance(step, dict) or not isinstance(step.get("say"), str) or not step["say"].strip():
+                  raise SystemExit(f"FAIL: step {index} has no spoken explanation")
+              draw = step.get("draw")
+              if not isinstance(draw, dict) or not isinstance(draw.get("content"), str) or not draw["content"].strip():
+                  raise SystemExit(f"FAIL: step {index} has no board content")
+              sequence = step.get("sequence")
+              if not isinstance(sequence, list) or not sequence:
+                  raise SystemExit(f"FAIL: step {index} has no synchronized writing sequence")
+              for item in sequence:
+                  if not isinstance(item, dict) or not all(isinstance(item.get(key), str) and item[key].strip() for key in ("write", "pronounce", "explain")):
+                      raise SystemExit(f"FAIL: step {index} contains an incomplete writing sequence")
+                  if " ".join(item["write"].split()) != " ".join(draw["content"].split()):
+                      raise SystemExit(f"FAIL: step {index} board/sequence mismatch")
+
+          print("PASS: one real production lesson generated.")
+          print(json.dumps({
+              "title": lesson.get("title"),
+              "steps": len(steps),
+              "subject": (result.get("route") or {}).get("subject"),
+              "engine_architecture": result.get("engine_architecture"),
+              "elapsed_seconds": elapsed,
+              "board_voice_sequence_validation": "passed",
+          }, ensure_ascii=False))
+          PY
