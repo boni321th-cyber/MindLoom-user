@@ -492,7 +492,7 @@ Return only valid JSON matching this structure:
         request_header = prompt[:writing_section].strip()
         subject_and_evidence = prompt[subject_section:].strip()
         compact_rules = (
-            "\\nCOMPACT COMPLETION RETRY: Return exactly 3 complete steps. "
+            "\nCOMPACT COMPLETION RETRY: Return exactly 3 complete steps. "
             "Step 1: a brief context/example and the core idea. "
             "Step 2: the essential method with one justified board unit. "
             "Step 3: a concise recap and one unanswered practice question. "
@@ -501,7 +501,7 @@ Return only valid JSON matching this structure:
             "The sequence.write must exactly match draw.content after whitespace normalization. "
             "Keep formulas only on the board; verbalize them in spoken fields. "
             "Preserve source restrictions, factual accuracy, required fields and valid JSON. "
-            "Do not include markdown fences or omit any JSON syntax.\\n\\n"
+            "Do not include markdown fences or omit any JSON syntax.\n\n"
         )
         return request_header + compact_rules + subject_and_evidence
 
