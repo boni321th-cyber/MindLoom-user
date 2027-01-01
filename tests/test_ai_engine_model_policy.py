@@ -194,8 +194,6 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertEqual(budget, 777)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
     def test_truncated_completion_compact_retry_succeeds_for_each_configured_model(self):
@@ -271,3 +269,7 @@ if __name__ == "__main__":
                 self.assertEqual(queued.calls[0]["max_completion_tokens"], 777)
                 self.assertEqual(queued.calls[1]["max_completion_tokens"], 777)
                 self.assertEqual(len(result["steps"]), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
