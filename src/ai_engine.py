@@ -482,6 +482,21 @@ Return only valid JSON matching this structure:
 """
         return system, user
 
+    @staticmethod
+    def _compact_retry_prompt(prompt: str) -> str:
+        """Build a three-step fallback that preserves the validated lesson schema."""
+        return (
+            prompt
+            + "\n\nCOMPACT COMPLETION RETRY (overrides the earlier step-count and length guidance): "
+            "Return exactly 3 complete steps: (1) context/example plus the core idea, "
+            "(2) the essential method with one justified board unit, "
+            "(3) a concise recap followed by one unanswered practice question. "
+            "Keep each say to 5-9 words, each draw to one short board line, "
+            "and each sequence to exactly one item with short pronounce and explain fields. "
+            "Preserve all required JSON keys, factual/source rules, spoken-language rules, "
+            "and exact sequence-to-board matching. Do not omit or abbreviate JSON syntax."
+        )
+
     # ------------------------------------------------------------------ checking what the model returned
 
     @staticmethod
@@ -702,6 +717,7 @@ Return only valid JSON matching this structure:
         # 1. Groq AI Generation
         if self.client:
             system, prompt = self._build_prompt(subject, topic, voice_lang, level, reference, intent, engine_context)
+            compact_retry_used = False
             for model_name in self.models:
                 if model_name in blocked_models:
                     attempts.append({"model": model_name, "status": "skipped", "reason": "model_quota_blocked"})
@@ -734,9 +750,19 @@ Return only valid JSON matching this structure:
                         )
                         choice = response.choices[0]
                         if getattr(choice, "finish_reason", None) == "length":
-                            # Repeating the same large prompt cannot repair a length-limited
-                            # response; continue to the next model without increasing TPM use.
                             first_failure = "output_truncated"
+                            if not compact_retry_used:
+                                compact_retry_used = True
+                                retry_prompt = self._compact_retry_prompt(prompt)
+                                retry_budget = fit_completion_budget(
+                                    system + "\n" + retry_prompt, configured_budget
+                                )
+                                if retry_budget >= 256:
+                                    print(
+                                        f"[AIEngine {model_name}] output truncated; "
+                                        "trying one compact three-step completion"
+                                    )
+                                    continue
                             break
                         parsed = self._parse_json(choice.message.content)
                         lesson = self._normalize(parsed) if parsed is not None else None
