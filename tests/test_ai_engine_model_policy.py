@@ -196,3 +196,78 @@ class AIEngineModelPolicyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_truncated_completion_compact_retry_succeeds_for_each_configured_model(self):
+        import json
+
+        lesson_payload = {
+            "title": "সংক্ষিপ্ত পাঠ",
+            "steps": [
+                {
+                    "say": "প্রথমে একটি পরিচিত উদাহরণ থেকে মূল ধারণাটি বুঝি।",
+                    "draw": {"type": "text", "content": "পরিচিত উদাহরণ"},
+                    "sequence": [
+                        {"write": "পরিচিত উদাহরণ", "pronounce": "পরিচিত উদাহরণ",
+                         "explain": "এটি নতুন ধারণার সঙ্গে পরিচয় করায়।"}
+                    ],
+                },
+                {
+                    "say": "এবার মূল নিয়মটি ছোট ধাপে প্রয়োগ করি।",
+                    "draw": {"type": "text", "content": "মূল নিয়ম"},
+                    "sequence": [
+                        {"write": "মূল নিয়ম", "pronounce": "মূল নিয়ম",
+                         "explain": "নিয়মটি সমাধানের পদ্ধতি দেখায়।"}
+                    ],
+                },
+                {
+                    "say": "শেষে সারাংশ মনে রেখে নিজে একটি প্রশ্ন চেষ্টা করো।",
+                    "draw": {"type": "text", "content": "অনুশীলন: একটি উদাহরণ দাও"},
+                    "sequence": [
+                        {"write": "অনুশীলন: একটি উদাহরণ দাও", "pronounce": "একটি উদাহরণ দাও",
+                         "explain": "নিজে প্রয়োগ করলে বোঝা যাচাই হবে।"}
+                    ],
+                },
+            ],
+        }
+
+        class QueuedCompletions:
+            def __init__(self):
+                self.calls = []
+
+            def create(self, **kwargs):
+                self.calls.append(kwargs)
+                if len(self.calls) == 1:
+                    choice = type("Choice", (), {
+                        "finish_reason": "length",
+                        "message": type("Message", (), {"content": ""})(),
+                    })()
+                else:
+                    choice = type("Choice", (), {
+                        "finish_reason": "stop",
+                        "message": type("Message", (), {
+                            "content": json.dumps(lesson_payload, ensure_ascii=False)
+                        })(),
+                    })()
+                return type("Response", (), {"choices": [choice]})()
+
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"):
+            with self.subTest(model=model):
+                engine = configured_engine([model])
+                queued = QueuedCompletions()
+                engine.client.chat.completions = queued
+                engine._parse_json = AIEngine._parse_json
+                engine._normalize = AIEngine._normalize
+
+                result = engine.generate_lesson(
+                    "mathematics", "সংক্ষিপ্ত প্রশ্ন", voice_lang="Bengali",
+                    model_token_budgets={model: 777},
+                )
+
+                self.assertTrue(result.get("ok", True) is not False)
+                self.assertEqual(result["_model"], model)
+                self.assertEqual(len(queued.calls), 2)
+                self.assertIn("COMPACT COMPLETION RETRY", queued.calls[1]["messages"][1]["content"])
+                self.assertEqual(queued.calls[0]["max_completion_tokens"], 777)
+                self.assertEqual(queued.calls[1]["max_completion_tokens"], 777)
+                self.assertEqual(len(result["steps"]), 3)
