@@ -28,10 +28,13 @@ class OptionalLibraryManifestPolicyTests(unittest.TestCase):
                 ]
                 self.assertTrue(lines)
 
-    def test_render_base_requirements_do_not_pull_optional_science_stacks(self):
+    def test_render_base_requirements_include_shared_core_solver_only(self):
         base = (ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
+        # SymPy is a required base runtime dependency for Mathematics and the
+        # Chemistry balancing fallback; the other scientific stacks stay optional.
+        self.assertRegex(base, r"(?m)^sympy>=1\\.13,<2$")
         for package in (
-            "sympy", "numpy", "scipy", "rdkit", "cantera", "spacy",
+            "numpy", "scipy", "rdkit", "cantera", "spacy",
             "scikit-learn", "faster-whisper", "sentence-transformers", "pybkt", "transformers", "manim", "jupyterlab",
         ):
             with self.subTest(package=package):
