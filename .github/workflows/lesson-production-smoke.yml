@@ -19,7 +19,37 @@ jobs:
     timeout-minutes: 8
     steps:
       - name: Wait for the matching Render auto-deploy
-        run: sleep 120
+        run: sleep 180
+      - name: Confirm Render API is stable after deployment
+        run: |
+          python - <<'PY'
+          import json
+          import time
+          import urllib.request
+
+          url = "https://mindloom-6uy2.onrender.com/api/health"
+          deadline = time.monotonic() + 180
+          consecutive_successes = 0
+          last_error = "health endpoint has not responded"
+          while time.monotonic() < deadline:
+              try:
+                  with urllib.request.urlopen(url, timeout=15) as response:
+                      payload = json.loads(response.read().decode("utf-8"))
+                      if response.status == 200 and payload.get("status") == "ok":
+                          consecutive_successes += 1
+                          print(f"Health check passed ({consecutive_successes}/3)")
+                          if consecutive_successes == 3:
+                              break
+                      else:
+                          consecutive_successes = 0
+                          last_error = f"unexpected health response: {payload}"
+              except Exception as error:
+                  consecutive_successes = 0
+                  last_error = str(error)
+              time.sleep(5)
+          else:
+              raise SystemExit(f"Render API did not remain healthy for 3 checks: {last_error}")
+          PY
       - name: Generate and validate one real production lesson
         run: |
           python - <<'PY'
