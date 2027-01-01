@@ -717,8 +717,8 @@ Return only valid JSON matching this structure:
         # 1. Groq AI Generation
         if self.client:
             system, prompt = self._build_prompt(subject, topic, voice_lang, level, reference, intent, engine_context)
-            compact_retry_used = False
             for model_name in self.models:
+                compact_retry_used = False
                 if model_name in blocked_models:
                     attempts.append({"model": model_name, "status": "skipped", "reason": "model_quota_blocked"})
                     continue
