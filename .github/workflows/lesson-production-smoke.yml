@@ -7,6 +7,8 @@ on:
       - ".github/workflows/lesson-production-smoke.yml"
       - "src/ai_engine.py"
       - "tests/test_ai_engine_generation_retry.py"
+      - "src/ai_provider_policy.py"
+      - "tests/test_ai_engine_model_policy.py"
 
 permissions:
   contents: read
