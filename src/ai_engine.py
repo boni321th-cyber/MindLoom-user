@@ -485,14 +485,8 @@ Return only valid JSON matching this structure:
     @staticmethod
     def _compact_retry_prompt(prompt: str) -> str:
         """Rebuild a genuinely shorter retry while retaining topic, sources and schema."""
-        writing_section = prompt.find("PROFESSIONAL WRITING AND EDITORIAL QUALITY")
-        subject_section = prompt.find("SUBJECT GUIDANCE (")
-        if writing_section < 0 or subject_section < 0 or subject_section <= writing_section:
-            return prompt
-        request_header = prompt[:writing_section].strip()
-        subject_and_evidence = prompt[subject_section:].strip()
         compact_rules = (
-            "\nCOMPACT COMPLETION RETRY: Return exactly 3 complete steps. "
+            "COMPACT COMPLETION RETRY: Return exactly 3 complete steps. "
             "Step 1: a brief context/example and the core idea. "
             "Step 2: the essential method with one justified board unit. "
             "Step 3: a concise recap and one unanswered practice question. "
@@ -501,9 +495,15 @@ Return only valid JSON matching this structure:
             "The sequence.write must exactly match draw.content after whitespace normalization. "
             "Keep formulas only on the board; verbalize them in spoken fields. "
             "Preserve source restrictions, factual accuracy, required fields and valid JSON. "
-            "Do not include markdown fences or omit any JSON syntax.\n\n"
+            "Do not include markdown fences or omit any JSON syntax."
         )
-        return request_header + compact_rules + subject_and_evidence
+        writing_section = prompt.find("PROFESSIONAL WRITING AND EDITORIAL QUALITY")
+        subject_section = prompt.find("SUBJECT GUIDANCE (")
+        if writing_section < 0 or subject_section < 0 or subject_section <= writing_section:
+            return prompt.strip() + "\n\n" + compact_rules
+        request_header = prompt[:writing_section].strip()
+        subject_and_evidence = prompt[subject_section:].strip()
+        return request_header + "\n" + compact_rules + "\n\n" + subject_and_evidence
 
     # ------------------------------------------------------------------ checking what the model returned
 
