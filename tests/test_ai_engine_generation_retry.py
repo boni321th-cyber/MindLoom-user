@@ -141,6 +141,23 @@ def test_each_model_gets_one_compact_retry_after_truncation():
     assert "COMPACT COMPLETION RETRY" in completions.calls[1]["messages"][1]["content"]
     assert "COMPACT COMPLETION RETRY" in completions.calls[3]["messages"][1]["content"]
 
+def test_compact_retry_reduces_prompt_and_preserves_source_and_engine_context():
+    engine = AIEngine.__new__(AIEngine)
+    _system, prompt = engine._build_prompt(
+        "math", "quadratic equations", "Bengali", "beginner",
+        reference="A quadratic equation has degree two.",
+        engine_context='{"capability":"linear_equation","result":{"verified":true}}',
+    )
+    compact = engine._compact_retry_prompt(prompt)
+
+    assert len(compact) < len(prompt)
+    assert "quadratic equations" in compact
+    assert "A quadratic equation has degree two." in compact
+    assert '"verified":true' in compact
+    assert '"title": "Lesson title"' in compact
+    assert "exactly 3 complete steps" in compact
+
+
 def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_reading():
     engine = AIEngine.__new__(AIEngine)
     system, prompt = engine._build_prompt("math", "x^2", "Bengali", "beginner")
