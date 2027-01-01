@@ -155,7 +155,9 @@ def test_compact_retry_reduces_prompt_and_preserves_source_and_engine_context():
     assert "A quadratic equation has degree two." in compact
     assert '"verified":true' in compact
     assert '"title": "Lesson title"' in compact
-    assert "exactly 3 complete steps" in compact
+    assert "exactly 3 steps" in compact
+    assert "at most 450 output words" in compact
+    assert "say must be one natural sentence of 5–9 words" in compact
 
 
 def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_reading():
