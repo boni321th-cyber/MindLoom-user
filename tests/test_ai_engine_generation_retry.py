@@ -103,6 +103,44 @@ def test_truncated_output_does_not_repeat_the_large_prompt_or_raise_its_budget()
     assert engine.client.chat.completions.calls[0]["max_completion_tokens"] <= 700
 
 
+
+def test_each_model_gets_one_compact_retry_after_truncation():
+    class MultiModelCompletions:
+        def __init__(self):
+            self.calls = []
+            self.responses = [
+                ("length", '{"title":"cut off"'),
+                ("length", '{"title":"still cut off"'),
+                ("length", '{"title":"cut off"'),
+                ("stop", json.dumps(_valid_lesson(), ensure_ascii=False)),
+            ]
+
+        def create(self, **kwargs):
+            self.calls.append(kwargs)
+            finish_reason, content = self.responses.pop(0)
+            return SimpleNamespace(
+                choices=[SimpleNamespace(
+                    finish_reason=finish_reason,
+                    message=SimpleNamespace(content=content),
+                )]
+            )
+
+    completions = MultiModelCompletions()
+    engine = AIEngine.__new__(AIEngine)
+    engine.client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    engine.models = ["first-model", "second-model"]
+
+    result = engine.generate_lesson(
+        "math", "x = 1", voice_lang="Bengali", level="beginner",
+        reference="", include_diagnostics=True,
+    )
+
+    assert result["ok"] is True
+    assert result["title"] == "ধাপে ধাপে সমাধান"
+    assert len(completions.calls) == 4
+    assert "COMPACT COMPLETION RETRY" in completions.calls[1]["messages"][1]["content"]
+    assert "COMPACT COMPLETION RETRY" in completions.calls[3]["messages"][1]["content"]
+
 def test_bengali_lesson_prompt_requires_teacher_style_reasoning_not_symbol_reading():
     engine = AIEngine.__new__(AIEngine)
     system, prompt = engine._build_prompt("math", "x^2", "Bengali", "beginner")
