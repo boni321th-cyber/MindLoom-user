@@ -122,7 +122,11 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
 def model_request_options(model_name: str) -> dict:
     """Return only reasoning parameters supported by the selected Groq model."""
     if model_name in {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}:
-        return {"include_reasoning": False}
+        # Groq defaults GPT-OSS to medium reasoning; low preserves reasoning
+        # capability while reserving more of max_completion_tokens for the lesson.
+        return {"include_reasoning": False, "reasoning_effort": "low"}
     if model_name == "qwen/qwen3.8-27b":
-        return {"reasoning_format": "hidden", "reasoning_effort": "low"}
+        # Qwen defaults to no reasoning on Groq; "low" enables extra reasoning
+        # tokens, so explicitly disable them for this schema-constrained lesson task.
+        return {"reasoning_format": "hidden", "reasoning_effort": "none"}
     return {}
