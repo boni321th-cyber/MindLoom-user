@@ -11,7 +11,7 @@ class ModelRequestCompatibilityTests(unittest.TestCase):
 
     def test_qwen_uses_hidden_reasoning_format(self):
         self.assertEqual(model_request_options("qwen/qwen3.8-27b"), {
-            "reasoning_format": "hidden", "reasoning_effort": "medium",
+            "reasoning_format": "hidden", "reasoning_effort": "low",
         })
 
     def test_qwen_budget_leaves_headroom_under_observed_minute_limit(self):
