@@ -402,7 +402,9 @@ def validate_inventory(report: dict) -> list[str]:
     ):
         failures.append("unmapped_capability_package_group")
     if any(
-        binding.get("requirement_status") != "declared"
+        binding.get("requirement_status") not in {
+            "declared_base_runtime", "declared_optional",
+        }
         for subject in report["subjects"] for capability in subject["capabilities"]
         for binding in capability["package_bindings"]
     ):
