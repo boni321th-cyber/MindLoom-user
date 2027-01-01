@@ -12,7 +12,7 @@ def _solve(p: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(equation, str):
         return {"ok": False, "status": "invalid_input",
                 "error": "equation_must_be_text"}
-    # Keep SymPy optional: importing the manifest must not require the solver stack.
+    # Keep the solver import lazy; SymPy is installed as a base runtime dependency.
     from src.engines.symbolic_math_executor import SymbolicMathExecutor
 
     result = SymbolicMathExecutor().solve(equation)
