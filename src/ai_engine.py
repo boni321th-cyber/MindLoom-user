@@ -484,18 +484,26 @@ Return only valid JSON matching this structure:
 
     @staticmethod
     def _compact_retry_prompt(prompt: str) -> str:
-        """Build a three-step fallback that preserves the validated lesson schema."""
-        return (
-            prompt
-            + "\n\nCOMPACT COMPLETION RETRY (overrides the earlier step-count and length guidance): "
-            "Return exactly 3 complete steps: (1) context/example plus the core idea, "
-            "(2) the essential method with one justified board unit, "
-            "(3) a concise recap followed by one unanswered practice question. "
-            "Keep each say to 5-9 words, each draw to one short board line, "
-            "and each sequence to exactly one item with short pronounce and explain fields. "
-            "Preserve all required JSON keys, factual/source rules, spoken-language rules, "
-            "and exact sequence-to-board matching. Do not omit or abbreviate JSON syntax."
+        """Rebuild a genuinely shorter retry while retaining topic, sources and schema."""
+        writing_section = prompt.find("PROFESSIONAL WRITING AND EDITORIAL QUALITY")
+        subject_section = prompt.find("SUBJECT GUIDANCE (")
+        if writing_section < 0 or subject_section < 0 or subject_section <= writing_section:
+            return prompt
+        request_header = prompt[:writing_section].strip()
+        subject_and_evidence = prompt[subject_section:].strip()
+        compact_rules = (
+            "\\nCOMPACT COMPLETION RETRY: Return exactly 3 complete steps. "
+            "Step 1: a brief context/example and the core idea. "
+            "Step 2: the essential method with one justified board unit. "
+            "Step 3: a concise recap and one unanswered practice question. "
+            "Each step must contain exactly one say, one draw and one sequence item. "
+            "Keep say natural and concise; keep draw to one short board line. "
+            "The sequence.write must exactly match draw.content after whitespace normalization. "
+            "Keep formulas only on the board; verbalize them in spoken fields. "
+            "Preserve source restrictions, factual accuracy, required fields and valid JSON. "
+            "Do not include markdown fences or omit any JSON syntax.\\n\\n"
         )
+        return request_header + compact_rules + subject_and_evidence
 
     # ------------------------------------------------------------------ checking what the model returned
 
