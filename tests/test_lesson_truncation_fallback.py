@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 from src.ai_engine import AIEngine
+from src.ai_provider_policy import model_request_options
 
 
 MODELS = [
@@ -139,3 +140,10 @@ def test_compact_retry_can_return_a_valid_three_step_lesson():
     assert result["_model"] == MODELS[0]
     assert len(engine.client.chat.completions.calls) == 2
     assert "exactly 3 complete steps" in engine.client.chat.completions.calls[1]["messages"][1]["content"]
+
+
+def test_qwen_uses_low_reasoning_effort_to_reserve_completion_budget():
+    assert model_request_options("qwen/qwen3.8-27b") == {
+        "reasoning_format": "hidden",
+        "reasoning_effort": "low",
+    }
