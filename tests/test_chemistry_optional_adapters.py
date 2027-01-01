@@ -28,6 +28,15 @@ class ChemistryOptionalAdapterTests(unittest.TestCase):
         self.assertEqual(result["reactants"], {"H2": 2, "O2": 1})
         self.assertEqual(result["products"], {"H2O": 2})
 
+    def test_sympy_internal_fallback_balances_reaction_without_chempy(self):
+        from src.engines.chemistry_engine import _balance_internal
+
+        result = _balance_internal(["H2", "O2"], ["H2O"])
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["coefficients"], [2, 1, 2])
+        self.assertEqual(result["reactants"], {"H2": 2, "O2": 1})
+        self.assertEqual(result["products"], {"H2O": 2})
+
     def test_molecule_analysis_runs_rdkit_or_reports_unavailable(self):
         response = self.engine.execute("molecule_analysis", {"smiles": "CCO"})
         result = response["result"]
