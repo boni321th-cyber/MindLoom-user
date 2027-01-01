@@ -32,7 +32,7 @@ class OptionalLibraryManifestPolicyTests(unittest.TestCase):
         base = (ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
         # SymPy is a required base runtime dependency for Mathematics and the
         # Chemistry balancing fallback; the other scientific stacks stay optional.
-        self.assertRegex(base, r"(?m)^sympy>=1\\.13,<2$")
+        self.assertRegex(base, r"(?m)^sympy>=1\.13,<2$")
         for package in (
             "numpy", "scipy", "rdkit", "cantera", "spacy",
             "scikit-learn", "faster-whisper", "sentence-transformers", "pybkt", "transformers", "manim", "jupyterlab",
