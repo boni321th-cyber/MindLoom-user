@@ -58,8 +58,15 @@ class EngineDependencyAuditTests(unittest.TestCase):
         self.assertEqual(len(bindings), 9)
         for binding in bindings:
             with self.subTest(distribution=binding["distribution"]):
-                self.assertEqual(binding["requirement_status"], "declared")
-                self.assertTrue(binding["requirement_file"].startswith("requirements-optional/"))
+                self.assertIn(binding["requirement_status"], {
+                    "declared_base_runtime", "declared_optional",
+                })
+                self.assertIn(binding["requirement_file"], {
+                    "requirements.txt",
+                    "requirements-optional/chemistry.txt",
+                    "requirements-optional/science-core.txt",
+                    "requirements-optional/language-nlp.txt",
+                })
                 self.assertTrue(binding["requirement_specifier"])
                 self.assertIn(binding["constraint_status"], {
                     "bounded_range", "lower_bound_only",
@@ -68,6 +75,22 @@ class EngineDependencyAuditTests(unittest.TestCase):
                 self.assertEqual(binding["platform_wheel_validation"], "not_run")
         rdkit = next(item for item in bindings if item["distribution"] == "rdkit")
         self.assertEqual(rdkit["constraint_status"], "lower_bound_only")
+
+    def test_sympy_is_declared_in_base_runtime_for_math_and_chemistry_fallback(self):
+        report = build_inventory()
+        for subject_id, capability_id in (
+            ("mathematics", "linear_equation"),
+            ("chemistry", "reaction_balance"),
+        ):
+            subject = next(item for item in report["subjects"]
+                           if item["subject_id"] == subject_id)
+            capability = next(item for item in subject["capabilities"]
+                              if item["capability_id"] == capability_id)
+            sympy = next(item for item in capability["package_bindings"]
+                         if item["distribution"] == "sympy")
+            self.assertEqual(sympy["requirement_file"], "requirements.txt")
+            self.assertEqual(sympy["requirement_status"], "declared_base_runtime")
+            self.assertEqual(sympy["requirement_specifier"], ">=1.13,<2")
 
     def test_inventory_distinguishes_execution_tests_from_name_references(self):
         report = build_inventory()
