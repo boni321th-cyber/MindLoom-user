@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/lesson-production-smoke.yml"
+      - "src/ai_engine.py"
+      - "tests/test_ai_engine_generation_retry.py"
 
 permissions:
   contents: read
@@ -15,7 +17,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - name: Wait for the matching Render auto-deploy
-        run: sleep 180
+        run: sleep 120
       - name: Generate and validate one real production lesson
         run: |
           python - <<'PY'
