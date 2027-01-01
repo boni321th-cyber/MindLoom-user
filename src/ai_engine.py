@@ -486,16 +486,22 @@ Return only valid JSON matching this structure:
     def _compact_retry_prompt(prompt: str) -> str:
         """Rebuild a genuinely shorter retry while retaining topic, sources and schema."""
         compact_rules = (
-            "COMPACT COMPLETION RETRY: Return exactly 3 complete steps. "
-            "Step 1: a brief context/example and the core idea. "
-            "Step 2: the essential method with one justified board unit. "
-            "Step 3: a concise recap and one unanswered practice question. "
-            "Each step must contain exactly one say, one draw and one sequence item. "
-            "Keep say natural and concise; keep draw to one short board line. "
-            "The sequence.write must exactly match draw.content after whitespace normalization. "
-            "Keep formulas only on the board; verbalize them in spoken fields. "
-            "Preserve source restrictions, factual accuracy, required fields and valid JSON. "
-            "Do not include markdown fences or omit any JSON syntax."
+            "COMPACT COMPLETION RETRY — STRICT OUTPUT LIMITS: "
+            "Return one valid JSON object only, with a short title and exactly 3 steps. "
+            "Do not add markdown, preface, conclusion outside JSON, or extra keys. "
+            "Step 1 teaches the core idea with one tiny example. "
+            "Step 2 shows the essential solving method. "
+            "Step 3 checks or recaps the result and gives one unanswered practice question. "
+            "Every step has exactly one say string, one draw object, and one sequence array containing exactly one object. "
+            "say must be one natural sentence of 5–9 words. "
+            "draw.content must be one short board line, at most 12 words. "
+            "sequence.write must exactly equal draw.content after whitespace normalization. "
+            "sequence.pronounce must be at most 6 words; sequence.explain must be one sentence of at most 10 words. "
+            "Use the smallest sufficient explanation; do not repeat the same idea in different fields. "
+            "Keep all essential values and calculation steps correct. "
+            "Keep formulas only in draw.content and sequence.write; verbalize them in say, pronounce and explain. "
+            "Preserve source restrictions and any required source quotes. "
+            "Return no more than 450 output words."
         )
         writing_section = prompt.find("PROFESSIONAL WRITING AND EDITORIAL QUALITY")
         subject_section = prompt.find("SUBJECT GUIDANCE (")
