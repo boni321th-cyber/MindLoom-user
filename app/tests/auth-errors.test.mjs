@@ -23,6 +23,13 @@ test("weak-password validation does not expose provider text", () => {
   assert.doesNotMatch(output, /12 characters/i);
 });
 
+test("weak_password code does not falsely claim the password was leaked", () => {
+  assert.equal(
+    authErrorMessage({ code: "weak_password", message: "Password should be stronger" }, "signup"),
+    "পাসওয়ার্ডটি আরও দীর্ঘ ও শক্তিশালী করো।",
+  );
+});
+
 test("invalid credentials produce a neutral sign-in message", () => {
   assert.equal(
     authErrorMessage({ code: "invalid_credentials", message: "Invalid login credentials" }),
