@@ -156,7 +156,21 @@ class GlobalCore:
                 except Exception as exc:
                     return {"ok": False, "status": "engine_load_failed",
                             "subject": key, "error": type(exc).__name__}
-        result = engine.execute(capability, payload)
+        try:
+            result = engine.execute(capability, payload)
+        except Exception as exc:
+            return {
+                "ok": False,
+                "status": "engine_execution_failed",
+                "subject": key,
+                "error": type(exc).__name__,
+            }
+        if not isinstance(result, dict) or not isinstance(result.get("ok"), bool):
+            return {
+                "ok": False,
+                "status": "invalid_engine_output",
+                "subject": key,
+            }
         return {"subject": key, "engine_version": engine.version, **result}
 
     def health(self) -> dict[str, Any]:
