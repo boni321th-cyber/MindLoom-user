@@ -76,7 +76,7 @@ jobs:
         run: |
           tmp_dir="$(mktemp -d)"
           mkdir -p "$tmp_dir/supabase"
-          printf 'project_id = "mindloom-cli-scaffold-check"\\n' > "$tmp_dir/supabase/config.toml"
+          printf 'project_id = "mindloom-cli-scaffold-check"\n' > "$tmp_dir/supabase/config.toml"
           cd "$tmp_dir"
           supabase migration new mindloom_cli_scaffold_check
           generated="$(find supabase/migrations -maxdepth 1 -name '*_mindloom_cli_scaffold_check.sql' -print -quit)"
