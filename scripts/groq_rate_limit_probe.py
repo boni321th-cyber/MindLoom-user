@@ -101,6 +101,31 @@ def response_summary(model: str, status: int, headers, payload: dict) -> dict:
     }
 
 
+def probe_failure_reason(results: list[dict]) -> str | None:
+    """Fail closed: only HTTP 200 for every model qualifies as preflight success."""
+    limited = [item["model"] for item in results if item.get("http_status") == 429]
+    if limited:
+        return "Rate-limited model(s): " + ", ".join(limited) + ". Do not run production lesson smoke."
+    failures = [
+        item for item in results
+        if item.get("http_status") != 200
+    ]
+    if failures:
+        details = ", ".join(
+            f'{item.get("model", "unknown")}={item.get("classification", "unknown")}'
+            for item in failures
+        )
+        return "Probe could not verify every model: " + details
+    missing_headers = [
+        item.get("model", "unknown") for item in results
+        if not item.get("rate_limits", {}).get("x-ratelimit-limit-tokens")
+        or not item.get("rate_limits", {}).get("x-ratelimit-remaining-tokens")
+    ]
+    if missing_headers:
+        return "Groq did not return token-limit headers for: " + ", ".join(missing_headers)
+    return None
+
+
 def probe_model(api_key: str, model: str, options: dict) -> dict:
     payload = {
         "model": model,
@@ -159,23 +184,11 @@ def main() -> None:
         results.append(result)
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
-    failures = [item for item in results if item["http_status"] not in (200, 429)]
-    missing_headers = [
-        item["model"] for item in results
-        if not item["rate_limits"].get("x-ratelimit-limit-tokens")
-        or not item["rate_limits"].get("x-ratelimit-remaining-tokens")
-    ]
-    if failures:
-        raise SystemExit(
-            "Probe could not verify every model; inspect only the sanitized status summaries above."
-        )
-    if missing_headers:
-        raise SystemExit(
-            "Groq did not return token-limit headers for: " + ", ".join(missing_headers)
-        )
-    print("Groq rate-limit probe completed. This is not a lesson-generation test.")
-    if any(item["http_status"] == 429 for item in results):
-        print("At least one model is currently rate-limited; do not run the production lesson smoke yet.")
+    failure = probe_failure_reason(results)
+    if failure:
+        raise SystemExit(failure)
+    print("Groq rate-limit probe completed. All configured models returned HTTP 200 with token-limit headers.")
+    print("This is not a lesson-generation test.")
 
 
 if __name__ == "__main__":
