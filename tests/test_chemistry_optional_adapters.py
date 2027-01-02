@@ -37,6 +37,23 @@ class ChemistryOptionalAdapterTests(unittest.TestCase):
             self.assertEqual(result["adapter_fallback"], "chempy_runtime_error")
             self.assertTrue(result["adapter_error_type"])
 
+    def test_chempy_import_failure_uses_explicit_sympy_fallback(self):
+        from src.engines.chemistry_engine import _chempy
+
+        broken_adapter = types.ModuleType("chempy")
+        def fail_import(name):
+            raise RuntimeError("simulated optional dependency import failure")
+        broken_adapter.__getattr__ = fail_import
+        with patch.dict(sys.modules, {"chempy": broken_adapter}):
+            result = _chempy({"reactants": ["H2", "O2"], "products": ["H2O"]})
+
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["reactants"], {"H2": 2, "O2": 1})
+        self.assertEqual(result["products"], {"H2O": 2})
+        self.assertEqual(result["tool"], "MindLoom stoichiometric matrix solver (SymPy fallback)")
+        self.assertEqual(result["adapter_fallback"], "chempy_import_error")
+        self.assertEqual(result["adapter_error_type"], "RuntimeError")
+
     def test_chempy_runtime_failure_uses_explicit_sympy_fallback(self):
         from src.engines.chemistry_engine import _chempy
 
