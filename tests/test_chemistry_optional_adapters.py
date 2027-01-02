@@ -17,6 +17,7 @@ class ChemistryOptionalAdapterTests(unittest.TestCase):
             "reactants": ["H2", "O2"],
             "products": ["H2O"],
         })
+        self.assertIn("result", response, f"Unexpected reaction-balance response: {response!r}")
         result = response["result"]
         if importlib.util.find_spec("chempy") is None:
             if importlib.util.find_spec("sympy") is None:
