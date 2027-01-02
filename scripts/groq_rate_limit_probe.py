@@ -148,6 +148,11 @@ def probe_model(api_key: str, model: str, options: dict) -> dict:
     return response_summary(model, status, headers, data)
 
 
+def failed_models(results: list[dict]) -> list[str]:
+    """Fail closed: every configured production model must answer HTTP 200."""
+    return [item["model"] for item in results if item.get("http_status") != 200]
+
+
 def main() -> None:
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:
@@ -159,7 +164,7 @@ def main() -> None:
         results.append(result)
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
-    failures = [item for item in results if item["http_status"] not in (200, 429)]
+    failures = failed_models(results)
     missing_headers = [
         item["model"] for item in results
         if not item["rate_limits"].get("x-ratelimit-limit-tokens")
@@ -167,15 +172,14 @@ def main() -> None:
     ]
     if failures:
         raise SystemExit(
-            "Probe could not verify every model; inspect only the sanitized status summaries above."
+            "Preflight blocked: every production model must return HTTP 200; unavailable models: "
+            + ", ".join(failures)
         )
     if missing_headers:
         raise SystemExit(
             "Groq did not return token-limit headers for: " + ", ".join(missing_headers)
         )
-    print("Groq rate-limit probe completed. This is not a lesson-generation test.")
-    if any(item["http_status"] == 429 for item in results):
-        print("At least one model is currently rate-limited; do not run the production lesson smoke yet.")
+    print("Groq rate-limit preflight passed for every configured model. This is not a lesson-generation test.")
 
 
 if __name__ == "__main__":
