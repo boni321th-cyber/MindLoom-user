@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/production-voice-owner-isolation.yml"
       - "scripts/production_voice_owner_isolation_smoke.py"
+      - "tests/test_production_voice_audio_validation.py"
   workflow_dispatch:
     inputs:
       confirm_production_write:
@@ -26,6 +27,8 @@ jobs:
           python-version: "3.12"
       - name: Validate production smoke script syntax
         run: python -m py_compile scripts/production_voice_owner_isolation_smoke.py
+      - name: Test completed production voice audio validation
+        run: python -m unittest discover -s tests -p 'test_production_voice_audio_validation.py' -v
 
   voice-owner-isolation:
     if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_production_write == 'RUN' }}
