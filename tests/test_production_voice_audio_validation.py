@@ -52,6 +52,10 @@ class CompletedVoiceAudioValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "signature"):
             validate_completed_audio_result(mp3_result(audio_mime="audio/ogg"))
 
+    def test_expected_locale_is_enforced(self):
+        with self.assertRaisesRegex(ValueError, "locale mismatch"):
+            validate_completed_audio_result(mp3_result(), expected_locale="bn-BD")
+
     def test_provider_metadata_is_required(self):
         with self.assertRaisesRegex(ValueError, "provider/model/locale"):
             validate_completed_audio_result(mp3_result(voice_provider="unknown"))
