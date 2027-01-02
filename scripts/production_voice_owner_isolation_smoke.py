@@ -76,7 +76,7 @@ def _has_audio_signature(audio: bytes, mime: str) -> bool:
     return False
 
 
-def validate_completed_audio_result(result: dict) -> dict:
+def validate_completed_audio_result(result: dict, expected_locale: str | None = None) -> dict:
     """Validate a completed voice result without returning or printing audio bytes."""
     if result.get("ok") is not True:
         raise ValueError("completed voice result did not declare ok=true")
@@ -101,6 +101,8 @@ def validate_completed_audio_result(result: dict) -> dict:
     if not all(isinstance(value, str) and value.strip() and value != "unknown"
                for value in (provider, model, locale)):
         raise ValueError("voice provider/model/locale metadata is missing")
+    if expected_locale is not None and locale != expected_locale:
+        raise ValueError(f"voice locale mismatch: expected {expected_locale}")
 
     alignment_complete = result.get("alignment_complete")
     boundaries = result.get("word_boundaries")
@@ -133,7 +135,8 @@ def validate_completed_audio_result(result: dict) -> dict:
 
 
 def poll_for_completed_audio(api_base: str, job_id: str, token: str,
-                             timeout_seconds: int = 30) -> dict:
+                             timeout_seconds: int = 30,
+                             expected_locale: str | None = None) -> dict:
     deadline = time.monotonic() + timeout_seconds
     while time.monotonic() < deadline:
         status, result = request_json(
@@ -142,7 +145,7 @@ def poll_for_completed_audio(api_base: str, job_id: str, token: str,
         )
         if status == 200:
             try:
-                return validate_completed_audio_result(result)
+                return validate_completed_audio_result(result, expected_locale=expected_locale)
             except ValueError as exc:
                 raise SystemExit(f"FAIL: owner job returned invalid audio result ({exc}).") from exc
         if status == 202:
@@ -174,8 +177,8 @@ def main() -> None:
         f"{api_base}/api/lesson/voice/jobs",
         method="POST",
         payload={
-            "text": "MindLoom voice ownership isolation check.",
-            "language": "english",
+            "text": "বাংলাদেশের রাজধানী ঢাকা।",
+            "language": "bengali",
         },
         headers={
             "Authorization": f"Bearer {token_a}",
@@ -202,7 +205,7 @@ def main() -> None:
     if "audio_base64" in b_result or "result" in b_result:
         raise SystemExit("FAIL: user B response exposed voice-job data.")
 
-    metadata = poll_for_completed_audio(api_base, job_id, token_a)
+    metadata = poll_for_completed_audio(api_base, job_id, token_a, expected_locale="bn-BD")
     print("PASS: user A created and retrieved a completed voice job.")
     print("PASS: user B receives the same 404 as an unknown job ID.")
     print(
