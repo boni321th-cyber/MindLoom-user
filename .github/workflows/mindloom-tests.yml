@@ -69,6 +69,19 @@ jobs:
           python-version: "3.12"
       - name: Install PostgreSQL test driver
         run: python -m pip install "psycopg[binary]"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Generate the voice owner migration scaffold with Supabase CLI
+        run: |
+          tmp_dir="$(mktemp -d)"
+          mkdir -p "$tmp_dir/supabase"
+          printf 'project_id = "mindloom-cli-scaffold-check"\n' > "$tmp_dir/supabase/config.toml"
+          cd "$tmp_dir"
+          supabase migration new mindloom_voice_job_owner_not_null
+          generated="$(find supabase/migrations -maxdepth 1 -name '*_mindloom_voice_job_owner_not_null.sql' -print -quit)"
+          test -n "$generated"
+          echo "Supabase CLI scaffolded: $generated"
       - name: Validate voice ownership migration on disposable PostgreSQL
         env:
           PGHOST: localhost
@@ -159,7 +172,15 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: python tests/replay_recovered_migration_baseline.py
-      - name: Verify deployable migration directory matches recovered ledger
+      - name: Validate voice owner NOT NULL forward migration on disposable PostgreSQL
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: python tests/validate_voice_job_owner_not_null_migration.py
+      - name: Verify deployable migration directory matches recovered ledger and reviewed pending sources
         run: python tests/verify_supabase_migration_source_alignment.py
 
   topic-benchmark:
