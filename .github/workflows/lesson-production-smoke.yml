@@ -1,20 +1,23 @@
 name: MindLoom production lesson smoke test
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/lesson-production-smoke.yml"
-      - "src/ai_engine.py"
-      - "tests/test_ai_engine_generation_retry.py"
-      - "src/ai_provider_policy.py"
-      - "tests/test_ai_engine_model_policy.py"
+  workflow_dispatch:
+    inputs:
+      confirm_production_test:
+        description: "Type RUN only after Groq access and quota have been verified"
+        required: true
+        type: choice
+        options:
+          - "NO"
+          - "RUN"
+        default: "NO"
 
 permissions:
   contents: read
 
 jobs:
   production-lesson:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_production_test == 'RUN'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
