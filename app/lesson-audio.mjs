@@ -159,9 +159,9 @@ function splitGraphemes(value) {
     const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
     return [...segmenter.segment(text)].map((item) => item.segment);
   }
-  // Code-point fallback for older runtimes; modern supported browsers use
-  // Intl.Segmenter so combining-mark clusters remain intact.
-  return Array.from(text);
+  // Without grapheme segmentation, reveal the whole unit atomically. A
+  // code-point fallback can detach Bengali combining marks and conjuncts.
+  return text ? [text] : [];
 }
 
 export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
