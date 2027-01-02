@@ -6,6 +6,7 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "../lib/supabase";
+import { authErrorMessage } from "./auth-errors.mjs";
 
 type LessonStep = { say: unknown; sequence?: Array<{ write: string; pronounce: string; explain: string }>; draw?: { type?: unknown; content?: unknown; expression?: unknown } };
 type Lesson = {
@@ -328,7 +329,7 @@ export default function Home() {
         }
       }
     } catch (e) {
-      setAuthMsg(e instanceof Error ? e.message : "অ্যাকাউন্ট যাচাই করা যায়নি।");
+      setAuthMsg(authErrorMessage(e, mode));
     } finally { setBusy(false); }
   }
 
