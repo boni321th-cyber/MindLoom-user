@@ -1,0 +1,48 @@
+name: MindLoom production voice owner isolation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/production-voice-owner-isolation.yml"
+      - "scripts/production_voice_owner_isolation_smoke.py"
+  workflow_dispatch:
+    inputs:
+      confirm_production_write:
+        description: "Type RUN to create one short-lived production voice job using two dedicated test accounts."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  static-check:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate production smoke script syntax
+        run: python -m py_compile scripts/production_voice_owner_isolation_smoke.py
+
+  voice-owner-isolation:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_production_write == 'RUN' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify owner-A / owner-B isolation in production
+        env:
+          MINDLOOM_API_BASE_URL: https://mindloom-6uy2.onrender.com
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          MINDLOOM_VOICE_TEST_USER_A_EMAIL: ${{ secrets.MINDLOOM_VOICE_TEST_USER_A_EMAIL }}
+          MINDLOOM_VOICE_TEST_USER_A_PASSWORD: ${{ secrets.MINDLOOM_VOICE_TEST_USER_A_PASSWORD }}
+          MINDLOOM_VOICE_TEST_USER_B_EMAIL: ${{ secrets.MINDLOOM_VOICE_TEST_USER_B_EMAIL }}
+          MINDLOOM_VOICE_TEST_USER_B_PASSWORD: ${{ secrets.MINDLOOM_VOICE_TEST_USER_B_PASSWORD }}
+        run: python scripts/production_voice_owner_isolation_smoke.py
