@@ -16,3 +16,5 @@ and replace the private RPC with the obsolete public-table implementation.
 
 Do not deploy these archived files. They are retained as evidence of source
 drift only.
+
+The active migration directory is checked by `tests/verify_supabase_migration_source_alignment.py`; the historical ledger snapshot is replayed separately by `tests/replay_recovered_migration_baseline.py`.
