@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = ROOT / "supabase" / "migrations"
 TEST_DB = "mindloom_voice_owner_not_null_test"
 OWNER_MIGRATION = MIGRATIONS / "20261223160045_mindloom_voice_job_ownership.sql"
-NOT_NULL_MIGRATION = MIGRATIONS / "20270102090000_mindloom_voice_job_owner_not_null.sql"
+NOT_NULL_MIGRATION = MIGRATIONS / "20270102082807_mindloom_voice_job_owner_not_null.sql"
 
 
 def dsn(database: str) -> str:
