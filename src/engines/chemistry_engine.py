@@ -147,7 +147,16 @@ def _chempy(p:dict[str,Any])->dict[str,Any]:
         if "" in left or "" in right or len(left) != len(left_values) or len(right) != len(right_values):
             raise ValueError("invalid_reaction_formula_list")
         r,prod=balance_stoichiometry(left,right)
-        return {"ok":True,"reactants":dict(r),"products":dict(prod),"tool":"ChemPy"}
+        def json_coefficients(values):
+            normalized = {}
+            for formula, coefficient in values.items():
+                integer = int(coefficient)
+                if integer <= 0 or coefficient != integer:
+                    raise ValueError("invalid_stoichiometric_coefficient")
+                normalized[str(formula)] = integer
+            return normalized
+        return {"ok":True,"reactants":json_coefficients(r),
+                "products":json_coefficients(prod),"tool":"ChemPy"}
     except (KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as exc:
         return {"ok":False,"error":"reaction_balance_failed","detail":str(exc)[:160]}
     except Exception as exc:
