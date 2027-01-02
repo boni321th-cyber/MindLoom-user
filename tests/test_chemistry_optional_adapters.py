@@ -1,6 +1,9 @@
 """Optional Chemistry adapter contracts, including explicit missing-package behavior."""
 import importlib.util
+import sys
+import types
 import unittest
+from unittest.mock import patch
 
 from src.engines.chemistry_engine import ChemistryEngine
 
@@ -24,9 +27,32 @@ class ChemistryOptionalAdapterTests(unittest.TestCase):
                 self.assertIn("SymPy", result["tool"])
             return
         self.assertTrue(response["ok"], response)
-        self.assertEqual(result["tool"], "ChemPy")
+        self.assertIn(result["tool"], {
+            "ChemPy",
+            "MindLoom stoichiometric matrix solver (SymPy fallback)",
+        })
         self.assertEqual(result["reactants"], {"H2": 2, "O2": 1})
         self.assertEqual(result["products"], {"H2O": 2})
+        if result["tool"].endswith("(SymPy fallback)"):
+            self.assertEqual(result["adapter_fallback"], "chempy_runtime_error")
+            self.assertTrue(result["adapter_error_type"])
+
+    def test_chempy_runtime_failure_uses_explicit_sympy_fallback(self):
+        from src.engines.chemistry_engine import _chempy
+
+        broken_adapter = types.ModuleType("chempy")
+        def fail_to_balance(*args, **kwargs):
+            raise RuntimeError("simulated optional adapter failure")
+        broken_adapter.balance_stoichiometry = fail_to_balance
+        with patch.dict(sys.modules, {"chempy": broken_adapter}):
+            result = _chempy({"reactants": ["H2", "O2"], "products": ["H2O"]})
+
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["reactants"], {"H2": 2, "O2": 1})
+        self.assertEqual(result["products"], {"H2O": 2})
+        self.assertEqual(result["tool"], "MindLoom stoichiometric matrix solver (SymPy fallback)")
+        self.assertEqual(result["adapter_fallback"], "chempy_runtime_error")
+        self.assertEqual(result["adapter_error_type"], "RuntimeError")
 
     def test_molecule_analysis_runs_rdkit_or_reports_unavailable(self):
         response = self.engine.execute("molecule_analysis", {"smiles": "CCO"})
