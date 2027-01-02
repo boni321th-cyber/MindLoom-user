@@ -2,6 +2,7 @@ import unittest
 
 from scripts.groq_rate_limit_probe import (
     classify_http_status,
+    probe_failure_reason,
     rate_limit_summary,
     response_summary,
 )
@@ -93,6 +94,41 @@ class GroqRateLimitProbeTests(unittest.TestCase):
         )
         self.assertIsNone(summary["usage"]["total_tokens"])
         self.assertNotIn("secret-like detail", str(summary))
+
+    def test_any_429_fails_preflight_even_when_quota_headers_exist(self):
+        results = [{
+            "model": "qwen/qwen3.8-27b",
+            "http_status": 429,
+            "classification": "rate_limit_or_quota_exceeded",
+            "rate_limits": {
+                "x-ratelimit-limit-tokens": "1000",
+                "x-ratelimit-remaining-tokens": "0",
+            },
+        }]
+        self.assertIn("Do not run production lesson smoke", probe_failure_reason(results))
+
+    def test_non_200_permission_error_fails_preflight(self):
+        results = [{
+            "model": "openai/gpt-oss-120b",
+            "http_status": 403,
+            "classification": "permission_or_access_denied",
+            "rate_limits": {},
+        }]
+        self.assertIn("permission_or_access_denied", probe_failure_reason(results))
+
+    def test_all_models_need_success_and_token_limit_headers(self):
+        results = [{
+            "model": "openai/gpt-oss-20b",
+            "http_status": 200,
+            "classification": "success",
+            "rate_limits": {
+                "x-ratelimit-limit-tokens": "8000",
+                "x-ratelimit-remaining-tokens": "7990",
+            },
+        }]
+        self.assertIsNone(probe_failure_reason(results))
+        results[0]["rate_limits"]["x-ratelimit-remaining-tokens"] = None
+        self.assertIn("token-limit headers", probe_failure_reason(results))
 
 
 if __name__ == "__main__":
