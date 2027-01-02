@@ -1,0 +1,45 @@
+name: Groq rate-limit preflight
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/groq-rate-limit-probe.yml"
+      - "scripts/groq_rate_limit_probe.py"
+      - "tests/test_groq_rate_limit_probe.py"
+  workflow_dispatch:
+    inputs:
+      confirm_provider_probe:
+        description: "Type RUN to send one tiny completion probe to each production model. No lesson request is made."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  static-check:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate probe script syntax
+        run: python -m py_compile scripts/groq_rate_limit_probe.py
+      - name: Test sanitized quota summary
+        run: python -m unittest discover -s tests -p 'test_groq_rate_limit_probe.py' -v
+
+  rate-limit-probe:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_provider_probe == 'RUN' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe rate-limit headers with one tiny completion per production model
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python scripts/groq_rate_limit_probe.py
