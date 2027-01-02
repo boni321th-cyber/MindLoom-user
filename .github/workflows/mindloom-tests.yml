@@ -48,6 +48,23 @@ jobs:
       - name: Run standard-library unit tests
         run: python -m unittest discover -s tests -v
 
+  security-regression:
+    name: Security regression gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install API and security test dependencies
+        run: python -m pip install -r requirements.txt -r requirements-optional/science-core.txt pypdf httpx
+      - name: Run focused authentication, rate-limit and voice ownership regressions
+        run: |
+          python -m unittest -v \
+            tests.test_supabase_api_key_headers \
+            tests.test_rate_limiting \
+            tests.test_voice_job_api
+
   migration-validation:
     runs-on: ubuntu-latest
     services:

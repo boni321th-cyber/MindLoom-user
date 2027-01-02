@@ -156,8 +156,22 @@ class GlobalCore:
                 except Exception as exc:
                     return {"ok": False, "status": "engine_load_failed",
                             "subject": key, "error": type(exc).__name__}
-        result = engine.execute(capability, payload)
-        return {"subject": key, "engine_version": engine.version, **result}
+        try:
+            result = engine.execute(capability, payload)
+        except Exception as exc:
+            return {"ok": False, "status": "engine_execution_failed",
+                    "subject": key, "error": type(exc).__name__}
+
+        if not isinstance(result, dict) or not isinstance(result.get("ok"), bool):
+            return {"ok": False, "status": "invalid_engine_output", "subject": key}
+
+        try:
+            engine_version = str(getattr(engine, "version", "unknown"))
+        except Exception:
+            engine_version = "unknown"
+
+        # Trusted routing metadata must always override engine-controlled output.
+        return {**result, "subject": key, "engine_version": engine_version}
 
     def health(self) -> dict[str, Any]:
         with self._lock:
