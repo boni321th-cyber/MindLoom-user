@@ -118,22 +118,59 @@ def _balance_internal(reactants, products) -> dict[str, Any]:
 
 def _chempy(p:dict[str,Any])->dict[str,Any]:
     try:
+        from chempy import balance_stoichiometry
+    except ImportError:
         try:
-            from chempy import balance_stoichiometry
-            left_values, right_values = p["reactants"], p["products"]
-            if (not isinstance(left_values, (list, tuple)) or not isinstance(right_values, (list, tuple))
-                or not left_values or not right_values or len(left_values) + len(right_values) > 24):
-                raise ValueError("invalid_reaction_size")
-            left=set(str(item).strip() for item in left_values)
-            right=set(str(item).strip() for item in right_values)
-            if "" in left or "" in right or len(left) != len(left_values) or len(right) != len(right_values):
-                raise ValueError("invalid_reaction_formula_list")
-            r,prod=balance_stoichiometry(left,right)
-            return {"ok":True,"reactants":dict(r),"products":dict(prod),"tool":"ChemPy"}
-        except ImportError:
             return _balance_internal(p["reactants"], p["products"])
-    except (ImportError, KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as exc:
+        except (ImportError, KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as exc:
+            return {"ok":False,"error":"reaction_balance_failed","detail":str(exc)[:160]}
+    except Exception as exc:
+        # Import-time failures in optional native/dependency stacks need the same
+        # explicit fallback as failures raised while executing ChemPy.
+        try:
+            fallback = _balance_internal(p["reactants"], p["products"])
+        except (ImportError, KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as fallback_exc:
+            return {"ok":False,"error":"reaction_balance_failed",
+                    "detail":type(fallback_exc).__name__}
+        fallback["tool"] = "MindLoom stoichiometric matrix solver (SymPy fallback)"
+        fallback["adapter_fallback"] = "chempy_import_error"
+        fallback["adapter_error_type"] = type(exc).__name__
+        return fallback
+
+    try:
+        left_values, right_values = p["reactants"], p["products"]
+        if (not isinstance(left_values, (list, tuple)) or not isinstance(right_values, (list, tuple))
+            or not left_values or not right_values or len(left_values) + len(right_values) > 24):
+            raise ValueError("invalid_reaction_size")
+        left=set(str(item).strip() for item in left_values)
+        right=set(str(item).strip() for item in right_values)
+        if "" in left or "" in right or len(left) != len(left_values) or len(right) != len(right_values):
+            raise ValueError("invalid_reaction_formula_list")
+        r,prod=balance_stoichiometry(left,right)
+        def json_coefficients(values):
+            normalized = {}
+            for formula, coefficient in values.items():
+                integer = int(coefficient)
+                if integer <= 0 or coefficient != integer:
+                    raise ValueError("invalid_stoichiometric_coefficient")
+                normalized[str(formula)] = integer
+            return normalized
+        return {"ok":True,"reactants":json_coefficients(r),
+                "products":json_coefficients(prod),"tool":"ChemPy"}
+    except (KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as exc:
         return {"ok":False,"error":"reaction_balance_failed","detail":str(exc)[:160]}
+    except Exception as exc:
+        # A present but incompatible/broken optional ChemPy installation must not
+        # disable a valid core reaction-balancing capability. Fall back explicitly.
+        try:
+            fallback = _balance_internal(p["reactants"], p["products"])
+        except (ImportError, KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as fallback_exc:
+            return {"ok":False,"error":"reaction_balance_failed",
+                    "detail":type(fallback_exc).__name__}
+        fallback["tool"] = "MindLoom stoichiometric matrix solver (SymPy fallback)"
+        fallback["adapter_fallback"] = "chempy_runtime_error"
+        fallback["adapter_error_type"] = type(exc).__name__
+        return fallback
 
 
 def _cantera(p:dict[str,Any])->dict[str,Any]:
