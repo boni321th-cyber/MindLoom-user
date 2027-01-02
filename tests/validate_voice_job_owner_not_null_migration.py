@@ -45,10 +45,12 @@ def main() -> None:
         admin.execute(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)")
         admin.execute(f"CREATE DATABASE {TEST_DB}")
         for role in ("anon", "authenticated", "service_role"):
-            admin.execute(
-                f"DO $$ BEGIN CREATE ROLE {role}; "
-                "EXCEPTION WHEN duplicate_object THEN NULL; END $$;"
-            )
+            existing = admin.execute(
+                "SELECT 1 FROM pg_roles WHERE rolname = %s",
+                (role,),
+            ).fetchone()
+            if not existing:
+                admin.execute(f'CREATE ROLE "{role}"')
 
     try:
         with psycopg.connect(dsn(TEST_DB)) as connection:
