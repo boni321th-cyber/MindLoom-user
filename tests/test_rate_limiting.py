@@ -115,7 +115,7 @@ class LessonRateLimitEndpointTests(unittest.TestCase):
         })
         env.start()
         self.addCleanup(env.stop)
-        self.client = TestClient(app)
+        self.client = TestClient(app, client=("127.0.0.1", 12345))
         self.body = {"question": "Explain a concept"}
 
     def test_guest_over_limit_gets_429_with_bengali_message_and_no_ai_call(self):
