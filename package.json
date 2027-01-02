@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "test:voice": "node --test app/tests/lesson-audio.test.mjs",
+    "test:auth": "node --test app/tests/auth-errors.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
