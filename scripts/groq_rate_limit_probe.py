@@ -1,12 +1,14 @@
 """One-token-per-model Groq rate-limit probe for a manual pre-production gate.
 
 Never prints API keys, response bodies, prompts, or generated text. It reports
-only model IDs, HTTP status, rate-limit headers, and token usage counters.
+only model IDs, HTTP status, a safe status classification, quota headers, and
+token usage counters.
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 
@@ -25,6 +27,7 @@ RATE_LIMIT_HEADERS = (
     "x-ratelimit-reset-tokens",
     "retry-after",
 )
+SAFE_CODE = re.compile(r"^[a-zA-Z0-9_.-]{1,80}$")
 
 
 def rate_limit_summary(headers) -> dict[str, str | None]:
@@ -35,23 +38,65 @@ def rate_limit_summary(headers) -> dict[str, str | None]:
     }
 
 
+def classify_http_status(status: int | None) -> str:
+    """Classify transport outcomes without guessing the provider's root cause."""
+    if status is None:
+        return "network_error"
+    if status == 200:
+        return "success"
+    if status == 401:
+        return "authentication_error"
+    if status == 403:
+        return "permission_or_access_denied"
+    if status == 404:
+        return "model_or_endpoint_not_found"
+    if status == 429:
+        return "rate_limit_or_quota_exceeded"
+    if 500 <= status <= 599:
+        return "provider_server_error"
+    if 400 <= status <= 499:
+        return "request_rejected"
+    return "unexpected_http_status"
+
+
+def _safe_provider_error(payload: dict) -> tuple[str | None, str | None]:
+    """Extract only short identifier fields; never include provider messages."""
+    error = payload.get("error")
+    if isinstance(error, dict):
+        code = error.get("code")
+        error_type = error.get("type")
+    elif isinstance(error, str):
+        code = None
+        error_type = None
+    else:
+        code = payload.get("code")
+        error_type = payload.get("type")
+
+    safe_code = code if isinstance(code, str) and SAFE_CODE.fullmatch(code) else None
+    safe_type = (
+        error_type
+        if isinstance(error_type, str) and SAFE_CODE.fullmatch(error_type)
+        else None
+    )
+    return safe_code, safe_type
+
+
 def response_summary(model: str, status: int, headers, payload: dict) -> dict:
     usage = payload.get("usage")
     if not isinstance(usage, dict):
         usage = {}
-    error = payload.get("error")
-    if not isinstance(error, dict):
-        error = {}
+    error_code, error_type = _safe_provider_error(payload)
     return {
         "model": model,
         "http_status": status,
+        "classification": classify_http_status(status),
         "rate_limits": rate_limit_summary(headers),
         "usage": {
             key: usage.get(key)
             for key in ("prompt_tokens", "completion_tokens", "total_tokens")
         },
-        "provider_error_code": error.get("code") if isinstance(error.get("code"), str) else None,
-        "provider_error_type": error.get("type") if isinstance(error.get("type"), str) else None,
+        "provider_error_code": error_code,
+        "provider_error_type": error_type,
         "quota_available": status == 200,
     }
 
@@ -86,9 +131,10 @@ def probe_model(api_key: str, model: str, options: dict) -> dict:
         return {
             "model": model,
             "http_status": None,
+            "classification": "network_error",
             "rate_limits": {name: None for name in RATE_LIMIT_HEADERS},
             "usage": {"prompt_tokens": None, "completion_tokens": None, "total_tokens": None},
-            "provider_error_code": "network_error",
+            "provider_error_code": None,
             "provider_error_type": None,
             "quota_available": False,
         }
