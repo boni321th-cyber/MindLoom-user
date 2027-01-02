@@ -10,12 +10,17 @@ import re
 def classify_provider_error(exc: Exception) -> dict:
     """Return bounded provider metadata; never persist raw exception messages."""
     response = getattr(exc, "response", None)
-    status = getattr(exc, "status_code", None) or getattr(response, "status_code", None)
+    status = getattr(exc, "status_code", None)
+    if not isinstance(status, int):
+        status = getattr(response, "status_code", None)
+    if not isinstance(status, int):
+        status = None
     headers = getattr(response, "headers", None) or getattr(exc, "headers", None) or {}
     try:
         retry_after = float(headers.get("retry-after")) if headers.get("retry-after") is not None else None
     except (TypeError, ValueError):
         retry_after = None
+
     message = str(exc).lower()
     error_body = getattr(exc, "body", None)
     if not isinstance(error_body, dict):
@@ -28,37 +33,41 @@ def classify_provider_error(exc: Exception) -> dict:
     provider_error = error_body.get("error", error_body)
     if not isinstance(provider_error, dict):
         provider_error = {}
+
     diagnostic = {}
     for field in ("code", "type", "param"):
         value = provider_error.get(field)
         if isinstance(value, str) and value.strip():
-            diagnostic["provider_" + field] = re.sub(r"[^A-Za-z0-9_.:/-]", "_", value.strip())[:120]
-    provider_message = provider_error.get("message")
-    if isinstance(provider_message, str) and provider_message.strip():
-        safe_message = re.sub(r"(?i)(gsk_[A-Za-z0-9_-]+|sk-[A-Za-z0-9_-]+)", "[REDACTED]", provider_message)
-        diagnostic["provider_message"] = safe_message[:240]
+            diagnostic["provider_" + field] = re.sub(r"[^A-Za-z0-9_.:/-]", "_", value.strip())[:80]
+
     if status == 429 and any(term in message for term in ("tokens per day", "token per day", "tpd", "daily token")):
         category, scope = "daily_quota_exhausted", "daily"
     elif status == 429 and any(term in message for term in ("tokens per minute", "token per minute", "otpm", "tpm")):
         category, scope = "minute_token_limit", "minute"
     elif status == 429:
         category, scope = "rate_limit", "unknown"
-    elif status in (400, 401, 403, 404, 422):
+    elif status == 401:
+        category, scope = "authentication_error", "credentials"
+    elif status == 403:
+        category, scope = "permission_or_access_denied", "permissions"
+    elif status == 404:
+        category, scope = "model_or_endpoint_not_found", "configuration"
+    elif isinstance(status, int) and 400 <= status <= 499:
         category, scope = "request_rejected", "request"
+    elif isinstance(status, int) and 500 <= status <= 599:
+        category, scope = "provider_server_error", "provider"
     else:
         category, scope = "provider_error", "unknown"
+
     return {
         "category": category,
         "quota_scope": scope,
-        "http_status": status if isinstance(status, int) else None,
+        "http_status": status,
         "retry_after_seconds": retry_after if retry_after is not None and retry_after >= 0 else None,
         **diagnostic,
     }
 
 
-# These are hard per-request completion ceilings, not estimates of the account's
-# remaining minute quota. In particular, Groq rejected Qwen requests above 1,000
-# output tokens per minute, so no environment override may raise that ceiling.
 _MODEL_OUTPUT_CEILINGS = {
     "openai/gpt-oss-120b": 1800,
     "openai/gpt-oss-20b": 1500,
@@ -93,14 +102,7 @@ def model_token_budgets(level: str) -> dict[str, int]:
 def fit_completion_budget(prompt: str, configured_budget: int, *,
                           tpm_limit: int | None = None,
                           reserve_tokens: int | None = None) -> int:
-    """Fit output tokens under a conservative prompt+completion TPM envelope.
-
-    Character-based estimation deliberately errs high for mixed Bengali/English
-    prompts. The default request envelope leaves headroom for recent account usage
-    under the observed 8,000-token/minute ceiling. Set MINDLOOM_GROQ_TPM_BUDGET and
-    MINDLOOM_GROQ_TPM_RESERVE when the provider account's published limits differ.
-    Returns 0 when no safe request of at least 256 completion tokens fits.
-    """
+    """Fit output tokens under a conservative prompt+completion TPM envelope."""
     if not isinstance(configured_budget, int) or isinstance(configured_budget, bool):
         return 0
     if configured_budget < 256 or configured_budget > 8192:
@@ -122,11 +124,7 @@ def fit_completion_budget(prompt: str, configured_budget: int, *,
 def model_request_options(model_name: str) -> dict:
     """Return only reasoning parameters supported by the selected Groq model."""
     if model_name in {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}:
-        # Groq defaults GPT-OSS to medium reasoning; low preserves reasoning
-        # capability while reserving more of max_completion_tokens for the lesson.
         return {"include_reasoning": False, "reasoning_effort": "low"}
     if model_name == "qwen/qwen3.8-27b":
-        # Qwen defaults to no reasoning on Groq; "low" enables extra reasoning
-        # tokens, so explicitly disable them for this schema-constrained lesson task.
         return {"reasoning_format": "hidden", "reasoning_effort": "none"}
     return {}
