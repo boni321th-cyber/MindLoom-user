@@ -1,6 +1,10 @@
 name: MindLoom production voice owner isolation
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/production-voice-owner-isolation.yml"
+      - "scripts/production_voice_owner_isolation_smoke.py"
   workflow_dispatch:
     inputs:
       confirm_production_write:
@@ -12,8 +16,19 @@ permissions:
   contents: read
 
 jobs:
+  static-check:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate production smoke script syntax
+        run: python -m py_compile scripts/production_voice_owner_isolation_smoke.py
+
   voice-owner-isolation:
-    if: ${{ github.event.inputs.confirm_production_write == 'RUN' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_production_write == 'RUN' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
