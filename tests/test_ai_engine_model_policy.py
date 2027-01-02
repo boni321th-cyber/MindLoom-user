@@ -213,7 +213,6 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         engine.client.chat.completions.responses = [
             response('{"steps":['),
             response('{"steps":['),
-            response('{"steps":['),
         ]
         result = engine.generate_lesson(
             "mathematics", "runtime input", include_diagnostics=True,
@@ -221,7 +220,9 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         )
         self.assertFalse(result["ok"])
         self.assertEqual([call["model"] for call in engine.client.chat.completions.calls],
-                         ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"])
+                         ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b"])
+        # A no-progress truncated response stops this generation instead of
+        # immediately retrying another model against the same shared TPM window.
         attempt = result["generation_attempts"][0]
         self.assertEqual(attempt["reason"], "output_truncated")
         self.assertEqual(attempt["continuation_requests"], 1)
