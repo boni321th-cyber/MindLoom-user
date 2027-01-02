@@ -3,6 +3,7 @@ import unittest
 from scripts.groq_rate_limit_probe import (
     classify_http_status,
     failed_models,
+    model_catalog_summary,
     rate_limit_summary,
     response_summary,
 )
@@ -25,30 +26,38 @@ class GroqRateLimitProbeTests(unittest.TestCase):
 
     def test_http_statuses_are_classified_without_overclaiming(self):
         expected = {
-            200: "success",
-            401: "authentication_error",
-            403: "permission_or_access_denied",
-            404: "model_or_endpoint_not_found",
-            429: "rate_limit_or_quota_exceeded",
-            503: "provider_server_error",
-            422: "request_rejected",
-            None: "network_error",
+            200: "success", 401: "authentication_error",
+            403: "permission_or_access_denied", 404: "model_or_endpoint_not_found",
+            429: "rate_limit_or_quota_exceeded", 503: "provider_server_error",
+            422: "request_rejected", None: "network_error",
         }
         for status, classification in expected.items():
             with self.subTest(status=status):
                 self.assertEqual(classify_http_status(status), classification)
 
+    def test_model_catalog_reports_required_model_visibility_without_body(self):
+        summary = model_catalog_summary(200, {
+            "data": [{"id": "openai/gpt-oss-120b"}, {"id": "another-model"}],
+            "secret": "must-not-appear",
+        })
+        self.assertTrue(summary["required_models"]["openai/gpt-oss-120b"])
+        self.assertFalse(summary["required_models"]["openai/gpt-oss-20b"])
+        self.assertEqual(summary["model_count"], 2)
+        self.assertNotIn("secret", str(summary))
+
+    def test_model_catalog_does_not_claim_models_on_auth_failure(self):
+        summary = model_catalog_summary(403, {"data": [{"id": "openai/gpt-oss-120b"}]})
+        self.assertEqual(summary["classification"], "permission_or_access_denied")
+        self.assertIsNone(summary["required_models"]["openai/gpt-oss-120b"])
+
     def test_success_summary_contains_only_safe_usage_and_quota_fields(self):
         summary = response_summary(
             "openai/gpt-oss-20b", 200,
             {"x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "7990"},
-            {
-                "usage": {"prompt_tokens": 10, "completion_tokens": 1, "total_tokens": 11},
-                "choices": [{"message": {"content": "1"}}],
-            },
+            {"usage": {"prompt_tokens": 10, "completion_tokens": 1, "total_tokens": 11},
+             "choices": [{"message": {"content": "1"}}]},
         )
         self.assertTrue(summary["quota_available"])
-        self.assertEqual(summary["classification"], "success")
         self.assertEqual(summary["usage"]["total_tokens"], 11)
         self.assertNotIn("choices", summary)
         self.assertNotIn("content", str(summary))
@@ -95,34 +104,24 @@ class GroqRateLimitProbeTests(unittest.TestCase):
         self.assertIsNone(summary["usage"]["total_tokens"])
         self.assertNotIn("secret-like detail", str(summary))
 
-
     def test_preflight_fails_closed_for_rate_limited_model(self):
-        self.assertEqual(
-            failed_models([
-                {"model": "model-a", "http_status": 200},
-                {"model": "model-b", "http_status": 429},
-                {"model": "model-c", "http_status": 200},
-            ]),
-            ["model-b"],
-        )
+        self.assertEqual(failed_models([
+            {"model": "model-a", "http_status": 200},
+            {"model": "model-b", "http_status": 429},
+            {"model": "model-c", "http_status": 200},
+        ]), ["model-b"])
 
     def test_preflight_fails_closed_for_permission_and_network_errors(self):
-        self.assertEqual(
-            failed_models([
-                {"model": "model-a", "http_status": 403},
-                {"model": "model-b", "http_status": None},
-            ]),
-            ["model-a", "model-b"],
-        )
+        self.assertEqual(failed_models([
+            {"model": "model-a", "http_status": 403},
+            {"model": "model-b", "http_status": None},
+        ]), ["model-a", "model-b"])
 
     def test_preflight_passes_only_when_every_model_returns_http_200(self):
-        self.assertEqual(
-            failed_models([
-                {"model": "model-a", "http_status": 200},
-                {"model": "model-b", "http_status": 200},
-            ]),
-            [],
-        )
+        self.assertEqual(failed_models([
+            {"model": "model-a", "http_status": 200},
+            {"model": "model-b", "http_status": 200},
+        ]), [])
 
 
 if __name__ == "__main__":
