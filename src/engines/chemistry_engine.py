@@ -124,6 +124,18 @@ def _chempy(p:dict[str,Any])->dict[str,Any]:
             return _balance_internal(p["reactants"], p["products"])
         except (ImportError, KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as exc:
             return {"ok":False,"error":"reaction_balance_failed","detail":str(exc)[:160]}
+    except Exception as exc:
+        # Import-time failures in optional native/dependency stacks need the same
+        # explicit fallback as failures raised while executing ChemPy.
+        try:
+            fallback = _balance_internal(p["reactants"], p["products"])
+        except (ImportError, KeyError, TypeError, ValueError, ArithmeticError, RecursionError) as fallback_exc:
+            return {"ok":False,"error":"reaction_balance_failed",
+                    "detail":type(fallback_exc).__name__}
+        fallback["tool"] = "MindLoom stoichiometric matrix solver (SymPy fallback)"
+        fallback["adapter_fallback"] = "chempy_import_error"
+        fallback["adapter_error_type"] = type(exc).__name__
+        return fallback
 
     try:
         left_values, right_values = p["reactants"], p["products"]
