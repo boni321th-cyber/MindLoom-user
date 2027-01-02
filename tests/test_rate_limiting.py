@@ -109,6 +109,7 @@ class LessonRateLimitEndpointTests(unittest.TestCase):
     def setUp(self):
         env = patch.dict(os.environ, {
             "MINDLOOM_RATE_LIMIT_MODE": "enforce", "MINDLOOM_TRUSTED_PROXY_HOPS": "1",
+            "ENVIRONMENT": "development", "MINDLOOM_LOCAL_GUEST_MODE": "1",
             "MINDLOOM_LESSON_GUEST_PER_MINUTE": "", "MINDLOOM_LESSON_GUEST_PER_DAY": "",
             "MINDLOOM_LESSON_USER_PER_MINUTE": "", "MINDLOOM_LESSON_USER_PER_DAY": "",
         })
