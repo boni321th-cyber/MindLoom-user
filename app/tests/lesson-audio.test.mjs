@@ -175,3 +175,26 @@ test("progressive board writing never splits Bengali grapheme clusters", () => {
   assert.deepEqual(visible, [expected]);
   assert.ok(visible[0].length > 0);
 });
+
+
+test("board writing stays atomic when grapheme segmentation is unavailable", () => {
+  const original = Intl.Segmenter;
+  try {
+    Object.defineProperty(Intl, "Segmenter", { configurable: true, value: undefined });
+    const timeline = buildTeachingTimeline([{
+      say: "এবার শব্দটি লিখি।",
+      sequence: [{ write: "ক্ষেত্রের", pronounce: "ক্ষেত্রের", explain: "শব্দটি ধীরে ধীরে পড়ি।" }],
+    }]);
+    const segment = timeline.segments.find((item) => item.kind === "pronounce");
+    const indexed = indexTeachingBoundaries([segment], [{
+      text: segment.text,
+      start: 0,
+      end: 2,
+      source_start: segment.start,
+      source_end: segment.end,
+    }]);
+    assert.deepEqual(revealedWriteUnits(indexed, 0.5, 0), ["ক্ষেত্রের"]);
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", { configurable: true, writable: true, value: original });
+  }
+});
