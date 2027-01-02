@@ -74,12 +74,19 @@ class CapabilityCatalogTests(unittest.TestCase):
         self.assertEqual(first["manifest_hash"], second["manifest_hash"])
         self.assertEqual(first["capability_count"], len(first["capabilities"]))
 
-    def test_catalog_does_not_claim_unmeasured_resource_or_verification_status(self):
+    def test_catalog_exposes_enforced_profiles_for_subject_and_shared_capabilities(self):
         result = capability_catalog("chemistry")
 
         for item in result["capabilities"]:
-            self.assertEqual(item["execution"]["resource_profile"], "unmeasured")
             self.assertIn("status", item["verification"])
+            profile = item["execution"]["resource_profile"]
+            self.assertEqual(profile["max_input_bytes"], 65_536)
+            self.assertEqual(profile["max_output_bytes"], 262_144)
+            self.assertEqual(
+                item["execution"]["resource_admission"],
+                "bounded_json_input_output_and_process_concurrency",
+            )
+            self.assertEqual(item["execution"]["timeout_policy"], "not_enforced")
 
 
 if __name__ == "__main__":
