@@ -51,7 +51,7 @@ class GlobalCoreManifestTests(unittest.TestCase):
         from src.engines.global_core import _CORE_ENGINE_FACTORIES
 
         self.assertEqual(len(_CORE_ENGINE_FACTORIES), 25)
-        with patch("src.engines.rag_knowledge_base.RAGKnowledgeBase") as rag_class:
+        with patch("src.engines.rag_knowledge_base.get_shared_rag_knowledge_base") as rag_class:
             rag_class.return_value.retrieve.return_value = {"matches": [], "status": "empty"}
             for subject in _CORE_ENGINE_FACTORIES:
                 with self.subTest(subject=subject):

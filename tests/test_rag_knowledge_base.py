@@ -1,12 +1,23 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from src.engines.rag_knowledge_base import RAGKnowledgeBase
+from src.engines.rag_knowledge_base import RAGKnowledgeBase, get_shared_rag_knowledge_base
 from src.engines.rag_reasoning import SharedRAGReasoner
 
 
 class SharedRAGTests(unittest.TestCase):
+    def test_shared_store_is_initialized_lazily_and_reused_once_per_process(self):
+        get_shared_rag_knowledge_base.cache_clear()
+        self.addCleanup(get_shared_rag_knowledge_base.cache_clear)
+        with patch("src.engines.rag_knowledge_base.RAGKnowledgeBase") as factory:
+            self.assertEqual(factory.call_count, 0)
+            first = get_shared_rag_knowledge_base()
+            second = get_shared_rag_knowledge_base()
+        self.assertIs(first, second)
+        factory.assert_called_once_with()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.store = RAGKnowledgeBase(Path(self.temp.name) / "rag.sqlite3")

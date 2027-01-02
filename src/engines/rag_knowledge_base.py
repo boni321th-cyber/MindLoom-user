@@ -12,6 +12,7 @@ import re
 import sqlite3
 from datetime import datetime, timezone
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 from threading import RLock
 from typing import Any
@@ -332,3 +333,8 @@ class RAGKnowledgeBase:
                 "approved_chunks": statuses.get("approved", 0),
                 "rejected_chunks": statuses.get("rejected", 0),
                 "retrieval": "sqlite_fts5" if self.fts_available else "lexical_fallback"}
+
+@lru_cache(maxsize=1)
+def get_shared_rag_knowledge_base() -> RAGKnowledgeBase:
+    """Reuse one lazily initialized RAG store across subject engines in this process."""
+    return RAGKnowledgeBase()

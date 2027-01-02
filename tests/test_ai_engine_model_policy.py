@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -100,6 +101,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
 
     def test_output_truncation_stops_costly_fallback_chain(self):
         engine = configured_engine(["model-a", "model-b"])
+        engine._parse_json = lambda content: None
         with patch.object(FakeChoice, "finish_reason", "length"):
             result = engine.generate_lesson(
                 "mathematics", "long lesson request", include_diagnostics=True,
@@ -121,7 +123,13 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             response('"ok"}', "stop"),
         ]
         parsed = []
-        engine._parse_json = lambda content: parsed.append(content) or {"title": "ok"}
+        def parse_json(content):
+            parsed.append(content)
+            try:
+                return json.loads(content)
+            except ValueError:
+                return None
+        engine._parse_json = parse_json
         pacing_calls = []
         result = engine.generate_lesson(
             "mathematics", "runtime input", include_diagnostics=True,
@@ -129,7 +137,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
             before_provider_request=lambda model, tokens: pacing_calls.append((model, tokens)),
         )
         self.assertEqual(result["_model"], "qwen/qwen3.8-27b")
-        self.assertEqual(parsed, ['{"title":"ok"}'])
+        self.assertEqual(parsed[-1], '{"title":"ok"}')
         self.assertEqual(len(engine.client.chat.completions.calls), 2)
         self.assertEqual(
             [call["max_completion_tokens"] for call in engine.client.chat.completions.calls],
@@ -141,17 +149,70 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         self.assertIn("Continue the exact JSON", continuation_messages[3]["content"])
         self.assertEqual(result["_generation_attempts"][-1]["continuation_requests"], 1)
 
-    def test_qwen_truncation_stops_after_two_bounded_continuations(self):
+    def test_qwen_restarted_json_continuation_replaces_incomplete_prefix_instead_of_duplicating(self):
+        def response(content, finish_reason):
+            message = type("Message", (), {"content": content})()
+            choice = type("Choice", (), {"message": message, "finish_reason": finish_reason})()
+            return type("Response", (), {"choices": [choice]})()
+
+        engine = configured_engine(["qwen/qwen3.8-27b"])
+        engine.client.chat.completions.responses = [
+            response('{"title":', "length"),
+            response('{"title":"complete"}', "stop"),
+        ]
+        parsed = []
+        def parse_json(content):
+            parsed.append(content)
+            try:
+                return json.loads(content)
+            except ValueError:
+                return None
+        engine._parse_json = parse_json
+        valid = {"title": "complete", "steps": [
+            {"say": "First.", "draw": {"type": "text", "content": "First"}},
+            {"say": "Next.", "draw": {"type": "text", "content": "Next"}},
+            {"say": "Try it.", "draw": {"type": "text", "content": "Practice"}},
+        ]}
+        engine._normalize = lambda parsed, level: valid
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"qwen/qwen3.8-27b": 900},
+        )
+        self.assertEqual(parsed[-1], '{"title":"complete"}')
+        self.assertEqual(result["_generation_attempts"][-1]["continuation_modes"], ["restarted"])
+
+    def test_qwen_accepts_complete_json_when_provider_stops_at_token_limit(self):
+        message = type("Message", (), {"content": '{"title":"complete"}'})()
+        choice = type("Choice", (), {"message": message, "finish_reason": "length"})()
+        response = type("Response", (), {"choices": [choice]})()
+        engine = configured_engine(["qwen/qwen3.8-27b"])
+        engine.client.chat.completions.responses = [response]
+        engine._parse_json = lambda content: {"title": "complete"}
+        valid = {"title": "complete", "steps": [
+            {"say": "First.", "draw": {"type": "text", "content": "First"}},
+            {"say": "Next.", "draw": {"type": "text", "content": "Next"}},
+            {"say": "Try it.", "draw": {"type": "text", "content": "Practice"}},
+        ]}
+        engine._normalize = lambda parsed, level: valid
+        result = engine.generate_lesson(
+            "mathematics", "runtime input", include_diagnostics=True,
+            model_token_budgets={"qwen/qwen3.8-27b": 900},
+        )
+        self.assertEqual(result["_model"], "qwen/qwen3.8-27b")
+        self.assertEqual(len(engine.client.chat.completions.calls), 1)
+        self.assertNotIn("continuation_requests", result["_generation_attempts"][-1])
+
+    def test_qwen_repeated_truncation_stops_after_one_no_progress_continuation(self):
         def response(content):
             message = type("Message", (), {"content": content})()
             choice = type("Choice", (), {"message": message, "finish_reason": "length"})()
             return type("Response", (), {"choices": [choice]})()
 
         engine = configured_engine(["qwen/qwen3.8-27b", "openai/gpt-oss-120b"])
+        engine._parse_json = lambda content: None
         engine.client.chat.completions.responses = [
             response('{"steps":['),
-            response('{"partial":1'),
-            response(',"more":2'),
+            response('{"steps":['),
         ]
         result = engine.generate_lesson(
             "mathematics", "runtime input", include_diagnostics=True,
@@ -159,9 +220,20 @@ class AIEngineModelPolicyTests(unittest.TestCase):
         )
         self.assertFalse(result["ok"])
         self.assertEqual([call["model"] for call in engine.client.chat.completions.calls],
-                         ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b", "qwen/qwen3.8-27b"])
-        self.assertEqual(result["generation_attempts"][0]["reason"], "output_truncated")
-        self.assertEqual(result["generation_attempts"][0]["continuation_requests"], 2)
+                         ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b"])
+        # A no-progress truncated response stops this generation instead of
+        # immediately retrying another model against the same shared TPM window.
+        attempt = result["generation_attempts"][0]
+        self.assertEqual(attempt["reason"], "output_truncated")
+        self.assertEqual(attempt["continuation_requests"], 1)
+        self.assertTrue(attempt["continuation_no_progress"])
+        self.assertEqual(attempt["continuation_modes"], ["restarted_no_progress"])
+        self.assertEqual(len(attempt["continuation_fragment_hashes"]), 1)
+        self.assertEqual(len(attempt["continuation_fragment_hashes"][0]), 16)
+        prompt = engine.client.chat.completions.calls[0]["messages"][1]["content"]
+        self.assertIn("QWEN LOW-OUTPUT TEACHING MODE", prompt)
+        self.assertIn("one short board token per step", prompt)
+        self.assertEqual(engine.client.chat.completions.calls[0]["temperature"], 0.0)
 
     def test_rate_limit_stops_fallback_until_retry_after_is_respected(self):
         engine = configured_engine(
@@ -285,6 +357,7 @@ class AIEngineModelPolicyTests(unittest.TestCase):
 
     def test_truncated_lesson_message_does_not_blame_student_question_length(self):
         engine = configured_engine(["model-a"])
+        engine._parse_json = lambda content: None
         with patch.object(FakeChoice, "finish_reason", "length"):
             result = engine.generate_lesson(
                 "mathematics", "short question", voice_lang="Bengali",

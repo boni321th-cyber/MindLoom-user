@@ -1,5 +1,6 @@
 import os
 import json
+from hashlib import sha256
 import math
 import re
 import unicodedata
@@ -1000,6 +1001,17 @@ Return only valid JSON matching this compact structure:
                     attempts.append({"model": model_name, "status": "rejected", "reason": "invalid_model_token_budget"})
                     continue
                 retry_prompt = prompt
+                if model_name == "qwen/qwen3.8-27b":
+                    retry_prompt += (
+                        "\n\nQWEN LOW-OUTPUT TEACHING MODE: Preserve every required step and the full JSON schema, "
+                        "but fit the complete lesson within the 900-token completion budget. "
+                        "Use exactly one short board token per step; never write a multiword board line. "
+                        "Each step must have exactly one q unit whose w equals that token; p is one spoken word "
+                        "and e is at most five words. Keep s to one complete 8-10-word teacher sentence. "
+                        "Do not add optional keys, markdown, repeated explanations, or pretty-print whitespace. "
+                        "The final step must still ask one answerable practice question in s. "
+                        "Preserve factual accuracy and the required level-specific step count; never omit required steps."
+                    )
                 retry_budget = fit_completion_budget(system + "\n" + retry_prompt, configured_budget)
                 if retry_budget < 256:
                     attempts.append({"model": model_name, "status": "skipped", "reason": "prompt_exceeds_safe_tpm_budget"})
@@ -1009,7 +1021,10 @@ Return only valid JSON matching this compact structure:
                     first_failure = None
                     last_parsed = None
                     model_continuation_requests = 0
-                    truncation_continuations = 0
+                    model_continuation_fragment_lengths = []
+                    model_continuation_modes = []
+                    model_continuation_fragment_hashes = []
+                    model_continuation_no_progress = False
                     repair_source = None
                     repair_target_indices = []
                     retry_mode = "full_regeneration"
@@ -1028,7 +1043,7 @@ Return only valid JSON matching this compact structure:
                                 {"role": "system", "content": system},
                                 {"role": "user", "content": retry_prompt}
                             ],
-                            temperature=0.15 if correction_round else 0.2,
+                            temperature=0.0 if model_name == "qwen/qwen3.8-27b" else (0.15 if correction_round else 0.2),
                             max_completion_tokens=retry_budget,
                             # Parse and validate JSON locally. Groq JSON mode can reject a
                             # model-generated response with HTTP 400 before our correction retry runs.
@@ -1038,6 +1053,20 @@ Return only valid JSON matching this compact structure:
                         response_content = choice.message.content or ""
                         finish_reason = getattr(choice, "finish_reason", None)
                         continuation_requests = 0
+                        continuation_fragment_lengths = []
+                        continuation_modes = []
+                        continuation_fragment_hashes = []
+                        continuation_no_progress = False
+                        prevalidated_lesson = None
+                        parsed = self._parse_json(response_content) if finish_reason == "length" else None
+                        if finish_reason == "length" and isinstance(parsed, dict):
+                            # A length stop after a complete, contract-valid lesson is not
+                            # truncation. A merely parseable partial object must still continue.
+                            prevalidated_lesson = self._normalize(parsed, level=level)
+                            if prevalidated_lesson is not None:
+                                finish_reason = "stop"
+                            else:
+                                parsed = None
                         if finish_reason == "length" and model_name == "qwen/qwen3.8-27b" and response_content:
                             # Qwen's account-specific output-token/minute limit is lower than
                             # a complete lesson. Continue the same JSON in separately paced,
@@ -1076,24 +1105,55 @@ Return only valid JSON matching this compact structure:
                                 )
                                 continuation_choice = continuation_response.choices[0]
                                 continuation_piece = continuation_choice.message.content or ""
-                                response_content += continuation_piece
                                 continuation_requests += 1
                                 model_continuation_requests += 1
+                                continuation_fragment_lengths.append(len(continuation_piece))
+                                model_continuation_fragment_lengths.append(len(continuation_piece))
+                                fragment_hash = sha256(continuation_piece.encode("utf-8", errors="replace")).hexdigest()[:16]
+                                continuation_fragment_hashes.append(fragment_hash)
+                                model_continuation_fragment_hashes.append(fragment_hash)
                                 finish_reason = getattr(continuation_choice, "finish_reason", None)
+                                if continuation_piece and continuation_piece == response_content:
+                                    # The model repeated the exact same truncated prefix; stop
+                                    # immediately instead of spending another rate-limited request.
+                                    continuation_modes.append("restarted_no_progress")
+                                    model_continuation_modes.append("restarted_no_progress")
+                                    continuation_no_progress = True
+                                    model_continuation_no_progress = True
+                                    break
+                                if response_content and continuation_piece.startswith(
+                                    response_content[:min(64, len(response_content))]
+                                ):
+                                    # Some chat models restart the JSON instead of continuing
+                                    # at the cursor. Replace the partial response rather than
+                                    # concatenating a duplicate document.
+                                    response_content = continuation_piece
+                                    continuation_modes.append("restarted")
+                                    model_continuation_modes.append("restarted")
+                                else:
+                                    overlap = min(len(response_content), len(continuation_piece), 512)
+                                    while overlap and not response_content.endswith(continuation_piece[:overlap]):
+                                        overlap -= 1
+                                    response_content += continuation_piece[overlap:]
+                                    mode = "overlap" if overlap else "appended"
+                                    continuation_modes.append(mode)
+                                    model_continuation_modes.append(mode)
                                 if finish_reason != "length" or not continuation_piece:
                                     break
-                                continuation_messages.extend([
-                                    {"role": "assistant", "content": continuation_piece},
+                                continuation_messages = [
+                                    {"role": "system", "content": system},
+                                    {"role": "user", "content": retry_prompt},
+                                    {"role": "assistant", "content": response_content},
                                     {"role": "user", "content": (
                                         "Continue the same JSON exactly where it stopped. "
                                         "Do not repeat previous content or add markdown."
                                     )},
-                                ])
+                                ]
                         if finish_reason == "length":
                             first_failure = "output_truncated"
-                            truncation_continuations = continuation_requests
                             break
-                        parsed = self._parse_json(response_content)
+                        if parsed is None:
+                            parsed = self._parse_json(response_content)
                         if correction_round == 1 and retry_mode == "targeted_step_repair":
                             repaired_payload = self._apply_step_repairs(
                                 repair_source, parsed, repair_target_indices
@@ -1102,7 +1162,9 @@ Return only valid JSON matching this compact structure:
                             lesson = self._normalize(repaired_payload, level=level) if repaired_payload is not None else None
                         else:
                             last_parsed = parsed
-                            lesson = self._normalize(parsed, level=level) if parsed is not None else None
+                            lesson = prevalidated_lesson or (
+                                self._normalize(parsed, level=level) if parsed is not None else None
+                            )
                         if lesson:
                             break
                         first_failure = "invalid_json" if parsed is None else "invalid_lesson_or_sequence_contract"
@@ -1145,8 +1207,12 @@ Return only valid JSON matching this compact structure:
                             attempt["estimated_prompt_tokens"] = math.ceil(
                                 len(system + "\n" + retry_prompt) / 2.5
                             )
-                            if truncation_continuations:
-                                attempt["continuation_requests"] = truncation_continuations
+                        if model_continuation_requests:
+                            attempt["continuation_requests"] = model_continuation_requests
+                            attempt["continuation_fragment_lengths"] = model_continuation_fragment_lengths
+                            attempt["continuation_fragment_hashes"] = model_continuation_fragment_hashes
+                            attempt["continuation_modes"] = model_continuation_modes
+                            attempt["continuation_no_progress"] = model_continuation_no_progress
                         if include_diagnostics and last_parsed is not None:
                             attempt["validation_shape"] = self._lesson_shape_diagnostics(last_parsed, level)
                         attempt["repair_mode"] = retry_mode
@@ -1181,8 +1247,13 @@ Return only valid JSON matching this compact structure:
                     attempts.append({
                         "model": model_name, "status": "accepted",
                         "reason": "lesson_contract_valid",
-                        **({"continuation_requests": model_continuation_requests}
-                           if model_continuation_requests else {}),
+                        **({
+                            "continuation_requests": model_continuation_requests,
+                            "continuation_fragment_lengths": model_continuation_fragment_lengths,
+                            "continuation_fragment_hashes": model_continuation_fragment_hashes,
+                            "continuation_modes": model_continuation_modes,
+                            "continuation_no_progress": model_continuation_no_progress,
+                        } if model_continuation_requests else {}),
                     })
                     # Local-note support is not the same as independent teacher verification.
                     lesson["_source_supported"] = bool(reference)

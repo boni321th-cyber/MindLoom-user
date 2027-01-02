@@ -46,6 +46,25 @@ expert systems. Any unregistered capability in any subject still returns
 `build_required` with `approval_required`; no tool is invented at runtime.
 Source retrieval without approved passages still returns no evidence.
 
+## Subject routing and shared RAG execution (2026-12-31)
+
+All 25 subject engines expose the shared `domain_query` capability. An
+explicit subject selection in `POST /api/lesson` routes through
+`TaskPlanner` and `ExecutionOrchestrator` to `GlobalCore.route` before
+the shared lesson generator runs. The API integration regression iterates all
+25 registered engines and verifies that the selected engine's domain query
+appears in the teacher's validated engine context.
+
+The shared persistent RAG store is initialized lazily and reused within the
+process. Subject engines use subject-scoped retrieval; they do not create
+separate database schemas or load subject-specific corpora. If no approved
+passage matches, the engine returns `no_approved_evidence`; it does not
+manufacture citations or silently approve uploaded material.
+
+This verifies routing and bounded retrieval integration, not that every
+subject has an adequate approved knowledge corpus or that generated teaching
+is factually correct.
+
 ## How to run
 
 ```powershell
@@ -62,8 +81,9 @@ optional science dependencies.
 - It does not test every input boundary for every handler; each capability
   still needs dedicated unit, property-based and reference-value tests.
 - It does not measure factual accuracy of generated explanations.
-- It does not execute subject-engine handlers as part of the shared AI lesson
-  generator.
+- The live Groq teaching benchmark calls the shared AIEngine with 25 subject
+  contexts and does not execute subject handlers; the separate API integration
+  regression verifies explicit subject routing through GlobalCore.
 - It does not establish production performance or learner learning gain.
 
 
