@@ -9,7 +9,11 @@ from api.index import app
 class StudentAccessBoundaryTests(unittest.TestCase):
     def setUp(self):
         # These tests cover authentication boundaries; rate limiting has its own tests.
-        env = patch.dict(os.environ, {\n            "MINDLOOM_RATE_LIMIT_MODE": "off",\n            "ENVIRONMENT": "development",\n            "MINDLOOM_LOCAL_GUEST_MODE": "1",\n        })
+        env = patch.dict(os.environ, {
+            "MINDLOOM_RATE_LIMIT_MODE": "off",
+            "ENVIRONMENT": "development",
+            "MINDLOOM_LOCAL_GUEST_MODE": "1",
+        })
         env.start()
         self.addCleanup(env.stop)
         self.client = TestClient(app, client=("127.0.0.1", 12345))
