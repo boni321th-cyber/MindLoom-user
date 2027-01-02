@@ -79,7 +79,7 @@ jobs:
           printf 'project_id = "mindloom-cli-scaffold-check"\n' > "$tmp_dir/supabase/config.toml"
           cd "$tmp_dir"
           supabase migration new mindloom_voice_job_owner_not_null
-          generated="$(find supabase/migrations -maxdepth 1 -name '*_mindloom_cli_scaffold_check.sql' -print -quit)"
+          generated="$(find supabase/migrations -maxdepth 1 -name '*_mindloom_voice_job_owner_not_null.sql' -print -quit)"
           test -n "$generated"
           echo "Supabase CLI scaffolded: $generated"
       - name: Validate voice ownership migration on disposable PostgreSQL
