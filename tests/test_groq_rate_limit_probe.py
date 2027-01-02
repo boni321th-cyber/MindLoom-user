@@ -2,6 +2,7 @@ import unittest
 
 from scripts.groq_rate_limit_probe import (
     classify_http_status,
+    failed_models,
     rate_limit_summary,
     response_summary,
 )
@@ -93,6 +94,35 @@ class GroqRateLimitProbeTests(unittest.TestCase):
         )
         self.assertIsNone(summary["usage"]["total_tokens"])
         self.assertNotIn("secret-like detail", str(summary))
+
+
+    def test_preflight_fails_closed_for_rate_limited_model(self):
+        self.assertEqual(
+            failed_models([
+                {"model": "model-a", "http_status": 200},
+                {"model": "model-b", "http_status": 429},
+                {"model": "model-c", "http_status": 200},
+            ]),
+            ["model-b"],
+        )
+
+    def test_preflight_fails_closed_for_permission_and_network_errors(self):
+        self.assertEqual(
+            failed_models([
+                {"model": "model-a", "http_status": 403},
+                {"model": "model-b", "http_status": None},
+            ]),
+            ["model-a", "model-b"],
+        )
+
+    def test_preflight_passes_only_when_every_model_returns_http_200(self):
+        self.assertEqual(
+            failed_models([
+                {"model": "model-a", "http_status": 200},
+                {"model": "model-b", "http_status": 200},
+            ]),
+            [],
+        )
 
 
 if __name__ == "__main__":
