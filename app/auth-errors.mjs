@@ -14,14 +14,13 @@ export function authErrorMessage(error, mode = "login") {
   const context = `${code} ${message}`;
 
   if (
-    code === "weak_password" ||
     code === "password_compromised" ||
     LEAKED_PASSWORD_PATTERN.test(context)
   ) {
     return "এই পাসওয়ার্ডটি নিরাপদ নয় বা আগে ফাঁস হয়েছে। নতুন ও আলাদা পাসওয়ার্ড বেছে নাও।";
   }
 
-  if (WEAK_PASSWORD_PATTERN.test(message) && /password/i.test(message)) {
+  if (code === "weak_password" || (WEAK_PASSWORD_PATTERN.test(message) && /password/i.test(message))) {
     return "পাসওয়ার্ডটি আরও দীর্ঘ ও শক্তিশালী করো।";
   }
 
