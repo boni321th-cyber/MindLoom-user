@@ -159,6 +159,8 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: python tests/replay_recovered_migration_baseline.py
+      - name: Verify deployable migration directory matches recovered ledger
+        run: python tests/verify_supabase_migration_source_alignment.py
 
   topic-benchmark:
     if: ${{ github.event_name == 'workflow_dispatch' }}

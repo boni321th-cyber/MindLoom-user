@@ -1,3 +1,4 @@
+
 create table if not exists public.voice_generation_jobs (
   id uuid primary key,
   status text not null check (status in ('queued', 'processing', 'completed', 'failed')),
