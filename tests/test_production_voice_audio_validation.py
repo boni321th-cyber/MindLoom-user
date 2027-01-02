@@ -33,8 +33,16 @@ class CompletedVoiceAudioValidationTests(unittest.TestCase):
         result = mp3_result(
             audio_base64=base64.b64encode(audio).decode("ascii"),
             audio_mime="audio/wav",
+            voice_provider="google-gemini-tts",
+            voice_model="gemini-tts",
+            voice_locale="bn-BD",
+            alignment_complete=False,
+            word_boundaries=[],
         )
-        self.assertEqual(validate_completed_audio_result(result)["audio_mime"], "audio/wav")
+        metadata = validate_completed_audio_result(result, expected_locale="bn-BD")
+        self.assertEqual(metadata["audio_mime"], "audio/wav")
+        self.assertFalse(metadata["alignment_complete"])
+        self.assertEqual(metadata["word_boundary_count"], 0)
 
     def test_failed_generation_is_not_accepted(self):
         with self.assertRaisesRegex(ValueError, "ok=true"):
@@ -55,6 +63,11 @@ class CompletedVoiceAudioValidationTests(unittest.TestCase):
     def test_expected_locale_is_enforced(self):
         with self.assertRaisesRegex(ValueError, "locale mismatch"):
             validate_completed_audio_result(mp3_result(), expected_locale="bn-BD")
+        bengali = mp3_result(voice_locale="bn-BD")
+        self.assertEqual(
+            validate_completed_audio_result(bengali, expected_locale="bn-BD")["voice_locale"],
+            "bn-BD",
+        )
 
     def test_provider_metadata_is_required(self):
         with self.assertRaisesRegex(ValueError, "provider/model/locale"):
