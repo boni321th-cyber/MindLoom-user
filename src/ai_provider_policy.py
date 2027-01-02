@@ -52,12 +52,10 @@ def classify_provider_error(exc: Exception) -> dict:
         category, scope = "permission_or_access_denied", "permissions"
     elif status == 404:
         category, scope = "model_or_endpoint_not_found", "configuration"
-    elif status in (400, 422):
-        category, scope = "invalid_request", "request"
-    elif isinstance(status, int) and 500 <= status <= 599:
-        category, scope = "provider_server_error", "provider"
     elif isinstance(status, int) and 400 <= status <= 499:
         category, scope = "request_rejected", "request"
+    elif isinstance(status, int) and 500 <= status <= 599:
+        category, scope = "provider_server_error", "provider"
     else:
         category, scope = "provider_error", "unknown"
 
