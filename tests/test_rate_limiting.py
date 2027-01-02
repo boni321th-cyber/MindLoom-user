@@ -109,12 +109,13 @@ class LessonRateLimitEndpointTests(unittest.TestCase):
     def setUp(self):
         env = patch.dict(os.environ, {
             "MINDLOOM_RATE_LIMIT_MODE": "enforce", "MINDLOOM_TRUSTED_PROXY_HOPS": "1",
+            "ENVIRONMENT": "development", "MINDLOOM_LOCAL_GUEST_MODE": "1",
             "MINDLOOM_LESSON_GUEST_PER_MINUTE": "", "MINDLOOM_LESSON_GUEST_PER_DAY": "",
             "MINDLOOM_LESSON_USER_PER_MINUTE": "", "MINDLOOM_LESSON_USER_PER_DAY": "",
         })
         env.start()
         self.addCleanup(env.stop)
-        self.client = TestClient(app)
+        self.client = TestClient(app, client=("127.0.0.1", 12345))
         self.body = {"question": "Explain a concept"}
 
     def test_guest_over_limit_gets_429_with_bengali_message_and_no_ai_call(self):

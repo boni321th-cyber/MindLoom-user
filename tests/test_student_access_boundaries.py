@@ -9,10 +9,14 @@ from api.index import app
 class StudentAccessBoundaryTests(unittest.TestCase):
     def setUp(self):
         # These tests cover authentication boundaries; rate limiting has its own tests.
-        env = patch.dict(os.environ, {"MINDLOOM_RATE_LIMIT_MODE": "off"})
+        env = patch.dict(os.environ, {
+            "MINDLOOM_RATE_LIMIT_MODE": "off",
+            "ENVIRONMENT": "development",
+            "MINDLOOM_LOCAL_GUEST_MODE": "1",
+        })
         env.start()
         self.addCleanup(env.stop)
-        self.client = TestClient(app)
+        self.client = TestClient(app, client=("127.0.0.1", 12345))
 
     def test_guest_lesson_generation_is_allowed_without_a_bearer_session(self):
         expected = {"ok": True, "lesson": {"steps": [{"say": "Guest lesson"}]}}
