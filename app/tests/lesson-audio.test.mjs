@@ -153,3 +153,48 @@ test("plain-text mathematical powers display as proper superscripts", () => {
   assert.equal(formatBoardNotation("(x+1)^2 - x^-2"), "(x+1)² - x⁻²");
   assert.equal(formatBoardNotation("ordinary text stays unchanged"), "ordinary text stays unchanged");
 });
+
+
+test("progressive board writing never splits Bengali grapheme clusters", () => {
+  const timeline = buildTeachingTimeline([{
+    say: "এবার শব্দটি লিখি।",
+    sequence: [{ write: "ক্ষেত্রের", pronounce: "ক্ষেত্রের", explain: "শব্দটি ধীরে ধীরে পড়ি।" }],
+  }]);
+  const segment = timeline.segments.find((item) => item.kind === "pronounce");
+  const indexed = indexTeachingBoundaries([segment], [{
+    text: segment.text,
+    start: 0,
+    end: 2,
+    source_start: segment.start,
+    source_end: segment.end,
+  }]);
+  const visible = revealedWriteUnits(indexed, 1, 0);
+  const expectedGraphemes = [...new Intl.Segmenter("bn", { granularity: "grapheme" }).segment("ক্ষেত্রের")]
+    .map((item) => item.segment);
+  const expected = expectedGraphemes.slice(0, Math.ceil(expectedGraphemes.length / 2)).join("");
+  assert.deepEqual(visible, [expected]);
+  assert.ok(visible[0].length > 0);
+});
+
+
+test("board writing stays atomic when grapheme segmentation is unavailable", () => {
+  const original = Intl.Segmenter;
+  try {
+    Object.defineProperty(Intl, "Segmenter", { configurable: true, value: undefined });
+    const timeline = buildTeachingTimeline([{
+      say: "এবার শব্দটি লিখি।",
+      sequence: [{ write: "ক্ষেত্রের", pronounce: "ক্ষেত্রের", explain: "শব্দটি ধীরে ধীরে পড়ি।" }],
+    }]);
+    const segment = timeline.segments.find((item) => item.kind === "pronounce");
+    const indexed = indexTeachingBoundaries([segment], [{
+      text: segment.text,
+      start: 0,
+      end: 2,
+      source_start: segment.start,
+      source_end: segment.end,
+    }]);
+    assert.deepEqual(revealedWriteUnits(indexed, 0.5, 0), ["ক্ষেত্রের"]);
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", { configurable: true, writable: true, value: original });
+  }
+});

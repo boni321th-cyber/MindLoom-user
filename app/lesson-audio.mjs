@@ -149,6 +149,21 @@ export function mergeTeachingBoundaries(segments, boundaries, duration) {
   });
 }
 
+/**
+ * Split board text into user-perceived characters. Bengali vowel signs, virama
+ * sequences and other combining marks must never be revealed as detached glyphs.
+ */
+function splitGraphemes(value) {
+  const text = String(value ?? "");
+  if (typeof Intl.Segmenter === "function") {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    return [...segmenter.segment(text)].map((item) => item.segment);
+  }
+  // Without grapheme segmentation, reveal the whole unit atomically. A
+  // code-point fallback can detach Bengali combining marks and conjuncts.
+  return text ? [text] : [];
+}
+
 export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
   const byStep = new Map();
   for (const segment of segments) {
@@ -162,10 +177,11 @@ export function revealedBoardByStep(segments, currentTime, leadSeconds = 0) {
     const lastEnd = Math.max(...boundaries.map((item) => item.end));
     const duration = Math.max(0.12, lastEnd - firstStart);
     const progress = Math.max(0, Math.min(1, (currentTime + leadSeconds - firstStart) / duration));
-    const charCount = progress >= 1
-      ? segment.write.length
-      : Math.min(segment.write.length, Math.max(1, Math.ceil(segment.write.length * progress)));
-    const partial = segment.write.slice(0, charCount).trimEnd();
+    const graphemes = splitGraphemes(segment.write);
+    const graphemeCount = progress >= 1
+      ? graphemes.length
+      : Math.min(graphemes.length, Math.max(1, Math.ceil(graphemes.length * progress)));
+    const partial = graphemes.slice(0, graphemeCount).join("").trimEnd();
     const units = byStep.get(segment.stepIndex) || [];
     units[segment.unitIndex] = partial;
     byStep.set(segment.stepIndex, units);
