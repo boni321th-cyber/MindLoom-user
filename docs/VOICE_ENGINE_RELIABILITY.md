@@ -7,7 +7,8 @@
 - Provider offsets are expressed in 100-nanosecond ticks and converted to seconds only at the API boundary.
 - Word events are mapped to exact source-text spans. The API converts Python Unicode code-point offsets to browser UTF-16 code-unit offsets before returning them. Unmatched events receive no fabricated source span; alignment_complete is false if any source token cannot be mapped.
 - The learner UI preloads one lesson narration track before playback, so the first play action is initiated by a direct user click. Writing progress is derived from the audio element's current playback time and actual word timestamps.
-- Bengali defaults to Microsoft's Bangladesh-locale bn-BD-NabanitaNeural; English defaults to en-US-AriaNeural. The existing generate_voice interface remains available for older callers.
+- For short Bengali narration (up to `PIPER_MAX_TEXT_CHARS`, default 900), the aligned API path prefers the official Piper `bn_BD-google-medium` model and falls back to Bangladesh-locale Edge-TTS `bn-BD-NabanitaNeural` if Piper is unavailable. Longer Bengali narration uses bounded chunking and preserves global word times where provider metadata permits.
+- English defaults to Edge-TTS `en-US-AriaNeural`. An optional `MINDLOOM_VOICE_PROVIDER=gemini` path uses Google Gemini TTS and returns WAV audio without word boundaries; its `alignment_complete` value is therefore false rather than fabricated. The existing `generate_voice` interface remains available for older callers.
 - The voice route has a separate guest/user rate limit and stores its cache under /tmp by default for serverless filesystem compatibility.
 
 ## Reliability and provider limits
