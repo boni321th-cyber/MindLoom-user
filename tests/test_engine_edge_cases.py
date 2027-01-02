@@ -1,4 +1,5 @@
 """Regression tests for strict input typing and physical/domain invariants."""
+import math
 import unittest
 
 from src.engines.biology_engine import BiologyEngine
@@ -29,7 +30,12 @@ class EngineEdgeCaseRegressionTests(unittest.TestCase):
         engine = MusicEngine()
         for note in (69.5, "69.5", -0.1, 127.1, True, float("nan"), float("inf")):
             with self.subTest(note=note):
-                result = engine.execute("midi_pitch_frequency", {"midi_note": note})["result"]
+                execution = engine.execute("midi_pitch_frequency", {"midi_note": note})
+                if isinstance(note, float) and not math.isfinite(note):
+                    self.assertEqual(execution["status"], "resource_limit")
+                    self.assertEqual(execution["error"], "payload_not_json_compatible")
+                    continue
+                result = execution["result"]
                 self.assertFalse(result["ok"])
                 self.assertEqual(
                     result["error"],
