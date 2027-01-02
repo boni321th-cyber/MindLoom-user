@@ -55,6 +55,27 @@ class ChemistryOptionalAdapterTests(unittest.TestCase):
         self.assertEqual(result["adapter_fallback"], "chempy_import_error")
         self.assertEqual(result["adapter_error_type"], "RuntimeError")
 
+    def test_chempy_coefficients_are_normalized_to_json_safe_integers(self):
+        from src.engines.chemistry_engine import _chempy
+        import sympy
+
+        fake_adapter = types.ModuleType("chempy")
+        fake_adapter.balance_stoichiometry = lambda left, right: (
+            {"H2": sympy.Integer(2), "O2": sympy.Integer(1)},
+            {"H2O": sympy.Integer(2)},
+        )
+        with patch.dict(sys.modules, {"chempy": fake_adapter}):
+            response = self.engine.execute("reaction_balance", {
+                "reactants": ["H2", "O2"], "products": ["H2O"],
+            })
+
+        self.assertIn("result", response, response)
+        self.assertTrue(response["ok"], response)
+        self.assertEqual(response["result"]["tool"], "ChemPy")
+        self.assertEqual(response["result"]["reactants"], {"H2": 2, "O2": 1})
+        self.assertEqual(response["result"]["products"], {"H2O": 2})
+        self.assertIs(type(response["result"]["reactants"]["H2"]), int)
+
     def test_chempy_runtime_failure_uses_explicit_sympy_fallback(self):
         from src.engines.chemistry_engine import _chempy
 
